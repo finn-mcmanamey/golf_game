@@ -7,6 +7,7 @@ import {N8AOPostPass} from 'n8ao';
 import {shadowSettings} from './phases/ph009-shadows';
 import {LightPool} from './art/lightpool';
 import {SkyEnv} from './art/skyenv';
+import {SHADOW_LAYER} from './art/batch';
 
 // --- sky-tinted height fog -------------------------------------------------------------------------------
 /** One shared object: every fogged material and the sky dome hold a reference, so world.ts tints them all at once. */
@@ -77,7 +78,7 @@ export class Look {
     this.csm = new CSM({camera, parent: world.scene, cascades: 3, maxFar: 240, mode: 'practical', lightMargin: 100, shadowBias: -0.0002, shadowMapSize: 2048}); // [G]
     this.csm.fade = true; this.csm.updateFrustums();
     // Fixed cascade count: changing it would recompile every material mid-play (QG-07). Quality moves reach and resolution.
-    for (const l of this.csm.lights) l.shadow.normalBias = 0.02;
+    for (const l of this.csm.lights) { l.shadow.normalBias = 0.02; l.shadow.camera.layers.enable(SHADOW_LAYER); } // see art/batch.ts
     this.pool = new LightPool(world.scene);
     this.pmrem = new THREE.PMREMGenerator(renderer);
     this.env = new SkyEnv(renderer, world.skyMaterial, this.pmrem);

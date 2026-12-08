@@ -6,6 +6,12 @@ import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const CELL = 64; // metres; per-cell merges keep frustum culling useful
+/** Layer seen only by shadow cameras (look.ts enables it on the cascades). Shadow proxies live here. */
+export const SHADOW_LAYER = 30;
+const PROXY_MAT = {
+  [THREE.FrontSide]: new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false}),
+  [THREE.DoubleSide]: new THREE.MeshBasicMaterial({colorWrite: false, depthWrite: false, side: THREE.DoubleSide}),
+};
 type Std = THREE.MeshStandardMaterial;
 const mergeable = (m: THREE.Material) =>
   ((m as Std).isMeshStandardMaterial || (m as THREE.MeshLambertMaterial).isMeshLambertMaterial || (m as THREE.MeshBasicMaterial).isMeshBasicMaterial)
@@ -70,7 +76,8 @@ export function batchStatic(parent: THREE.Object3D, skip: ReadonlySet<THREE.Obje
     gr.geos.push(flat); gr.meshes.push(mesh);
   }
   let before = 0, after = 0;
-  for (const gr of groups.values()) {
+  const casters = new Map<string, {side: THREE.Side; geos: THREE.BufferGeometry[]; outs: THREE.Mesh[]}>();
+  for (const [key, gr] of groups) {
     // a lone plain mesh still moves to the shared material: fewer materials means fewer state changes
     const merged = gr.geos.length > 1 || gr.mat !== gr.meshes[0]!.material ? mergeGeometries(gr.geos) : null;
     gr.geos.forEach((g) => g.dispose());
@@ -86,6 +93,22 @@ export function batchStatic(parent: THREE.Object3D, skip: ReadonlySet<THREE.Obje
     for (const o of gr.meshes) parent.remove(o);
     parent.add(out);
     before += gr.meshes.length; after++;
+    // Shadow maps ignore colour and texture, so every caster in a cell can share one shadow-only mesh.
+    const side = gr.mat.side === THREE.FrontSide || gr.mat.side === THREE.DoubleSide ? gr.mat.side : null;
+    if (gr.cast && side !== null && !tag) {
+      const [cx, cz] = key.slice(key.lastIndexOf('|') + 1).split(',').map(Number), ck = `${cx! >> 1},${cz! >> 1}|${side}`; // 128 m cells
+      let c = casters.get(ck);
+      if (!c) casters.set(ck, c = {side, geos: [], outs: []});
+      const pos = new THREE.BufferGeometry(); pos.setAttribute('position', merged.attributes.position!);
+      c.geos.push(pos); c.outs.push(out);
+    }
+  }
+  for (const c of casters.values()) {
+    if (c.outs.length < 2) continue;
+    const proxy = new THREE.Mesh(mergeGeometries(c.geos)!, c.side === THREE.DoubleSide ? PROXY_MAT[THREE.DoubleSide] : PROXY_MAT[THREE.FrontSide]);
+    proxy.layers.set(SHADOW_LAYER); proxy.castShadow = true; proxy.userData.batched = c.outs.length;
+    for (const o of c.outs) o.castShadow = false;
+    parent.add(proxy);
   }
   return {before, after};
 }
