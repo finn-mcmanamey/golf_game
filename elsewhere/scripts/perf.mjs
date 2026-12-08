@@ -8,7 +8,6 @@ const p = await b.newPage({viewport: {width: Number(process.env.W ?? 960), heigh
 const errs = []; p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto(new URL('../dist/elsewhere.html', import.meta.url).href);
 await p.waitForTimeout(600); await p.click('.card'); await p.waitForTimeout(2000);
-await p.evaluate(() => { const r = __elsewhere.renderer; r.info.autoReset = false; });
 
 const views = {
   'start-platform': {pos: [40, 1, -4], yaw: Math.PI / 2, hour: 12},
@@ -25,7 +24,7 @@ const measure = (n) => p.evaluate((n) => new Promise((done) => {
   Object.assign(P, {sim: 0, scene: 0, render: 0, n: 0});
   let last = performance.now();
   const f = (now) => {
-    t.push(now - last); last = now; calls.push(r.info.render.calls); tris.push(r.info.render.triangles); r.info.reset();
+    t.push(now - last); last = now; calls.push(P.calls); tris.push(P.tris);
     if (t.length < n) return requestAnimationFrame(f);
     const sorted = [...t].sort((a, b) => a - b), med = (a) => [...a].sort((x, y) => x - y)[a.length >> 1];
     let lights = 0, meshes = 0, vis = 0, shadow = 0;
@@ -34,7 +33,7 @@ const measure = (n) => p.evaluate((n) => new Promise((done) => {
       cpu: {sim: +(P.sim / P.n).toFixed(2), scene: +(P.scene / P.n).toFixed(2), render: +(P.render / P.n).toFixed(2)},
       calls: med(calls), tris: med(tris), programs: r.info.programs.length, geometries: r.info.memory.geometries, textures: r.info.memory.textures, lights, meshes, shadowCasters: shadow});
   };
-  r.info.reset(); requestAnimationFrame(f);
+  requestAnimationFrame(f);
 }), n);
 
 const day = await p.evaluate((hours) => { const E = __elsewhere; for (let d = 1; ; d++) if (hours.every((h) => !E.S.raining(E.s.seed, d * 1440 + h * 60))) return d; }, Object.values(views).map((v) => v.hour));
