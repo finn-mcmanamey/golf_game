@@ -1,26 +1,17 @@
-# ELSEWHERE · first playable (v0.2)
+# ELSEWHERE · first playable (v0.3)
 
 Open `dist/elsewhere.html` in a desktop browser with WebGL2. It runs offline; no network needed.
 
-## The loop
-Midnight is the heartbeat. By day you keep fed, watered, warm and rested, earn money and trade. At dusk you choose where to stand.
-At 00:00 the Convergence swaps **East Fields** and **North Hollow** for pieces of two other worlds. Where they go is deterministic from the seed, but nobody can know it in advance.
-- **Crossing bet:** if you stand inside a field at midnight, you cross with it, and its resources yield double for you that day.
-- **Stakes:** each midnight strands 4 train passengers in the new land. Find and talk to them before the next midnight, or they are lost elsewhere for good.
-- **Trade:** each world has a resource (resin, thermal cells, salvage, lattice glass, ember ore) worth far more than valley goods at Cedar Market.
+## The loop (v0.3)
+Midnight is the heartbeat. Each game day runs in beats: Reveal, Rest, Exploit, Work, Position, Midnight. Press **Z** to wait for the next beat, and the game autosaves at every beat change. At the default 5× story pace a day lasts 24 real minutes; 1× is the canonical 2 hours.
 
-## What's in
-- **Start:** pick one of the 80 roster passengers on the 16:37 train. Their occupation gives a small perk.
-- **World:** walkable valley with a station, train, town, market, lodging, orchard, woods, quarry, river and freight yard.
-- **Survival:** condition-based needs (food, water, warmth, rest). There is no HP bar. If a need runs out you build strain, and a collapse reloads your last checkpoint.
-- **Sources:** the pump is clean and the river risks illness. Rain and wading chill you. A coat, fire or thermal cell warms you.
-- **Economy:** money is integer minor units and every transfer is double-entry, so the total is conserved (tested). Prices move with stock, and the townsfolk buy and restock every hour.
-- **Freight job:** haul crates to the shed for wages.
-- **Sleep:** sleeping fast-forwards time, and the Convergence still happens while you sleep.
-- **Five migratory biomes:** each has its own temperature, fog, light, hazard and resources. The Still and The Drowned have shelter or water hazards.
-- **NPC routines:** 14 townsfolk keep deterministic daily routines and say context-aware lines.
-- **Saves:** autosave plus manual save, with export and import as JSON.
-- **Time scale:** T toggles 1×, 10× or 60×. 1× is the canonical speed.
+- **Forecast board** in the station hall gives the odds for what each field becomes tonight. They're probabilities, not promises.
+- **Midnight Service:** a railcar runs between Greyhaven and East Fields Halt. The 23:52 service crosses during the Convergence. Riding it, or standing in a field at midnight, doubles that land's harvest for you.
+- **Tonight-only trader:** each crossing brings a trader who pays several times the market price for valley cargo (firewood in the snow, apples in the cavern…). They leave at the next midnight.
+- **Stranded passengers:** each midnight strands 4 passengers, and the first one always includes someone you know. Find them before the next midnight or they're lost.
+- **Errands:** townsfolk ask for goods and pay for them. Freight hauling and Cedar Market trade still work.
+- **Journal (J):** shows today's, this week's and long-term goals, including a personal ambition from your occupation, the people you know and 8 Meridian notes to find.
+- **Prologue:** you start with 6 featured passengers. Hints walk you through stepping off the train, talking, eating, reading the board and choosing where to be at midnight.
 
 ## Scope cuts (deliberate, vs. the 150-phase spec)
 - Blockout visuals only. There is no photoreal pipeline, Rapier physics or authored assets.

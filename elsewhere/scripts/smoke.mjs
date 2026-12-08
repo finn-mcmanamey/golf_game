@@ -1,24 +1,26 @@
+// Headless browser smoke run: start, ride the Midnight Service across a Convergence, visit the trader.
 import {chromium} from 'playwright-core';
-const b = await chromium.launch({executablePath: '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
+const out = process.env.SHOTS ?? '/tmp/shots';
+const b = await chromium.launch({executablePath: process.env.ELSEWHERE_CHROMIUM ?? '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
 const p = await b.newPage({viewport: {width: 1280, height: 720}});
 const errs = []; p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(String(e)));
-await p.goto('file:///home/user/elsewhere/dist/elsewhere.html');
-await p.waitForTimeout(800); await p.screenshot({path: '/tmp/shots/0-start.png'});
-await p.click('.card'); await p.waitForTimeout(1500); await p.screenshot({path: '/tmp/shots/1-carriage.png'});
-// walk out of the door
-await p.keyboard.down('KeyW'); await p.waitForTimeout(2500); await p.keyboard.up('KeyW'); await p.waitForTimeout(300);
-console.log('after walk', await p.evaluate(() => __elsewhere.s.pos.map((v) => v.toFixed(2))));
-await p.screenshot({path: '/tmp/shots/2-platform.png'});
-const tele = (x, z, yaw, minute) => p.evaluate(([x, z, yaw, minute]) => { const s = __elsewhere.s; s.pos = [x, 30, z]; s.yaw = yaw; if (minute) s.minute = minute; }, [x, z, yaw, minute]);
-await tele(0, 45, 0, 1440 * 0 + 12 * 60); await p.waitForTimeout(1500); await p.screenshot({path: '/tmp/shots/3-town.png'});
-await tele(160, 0, 0, 1430); await p.evaluate(() => { const E = __elsewhere; E.handle(E.S.tick(E.s, 15, E.ctxNow())); }); await p.waitForTimeout(500);
-console.log('after midnight', await p.evaluate(() => JSON.stringify({z: __elsewhere.s.zones, st: __elsewhere.s.stranded, h: __elsewhere.s.history})));
-for (const w of ['overgrowth', 'still', 'drowned', 'unwritten', 'beneath']) {
-  await p.evaluate((w) => { const E = __elsewhere; E.s.zones.east = w; E.world.setZones(E.s.zones, 9); E.s.pos = [150, 0, 8]; E.s.yaw = -Math.PI / 2; E.s.minute = 1440 + 11 * 60; }, w);
-  await p.waitForTimeout(2500); await p.screenshot({path: `/tmp/shots/4-${w}.png`});
-}
-await p.evaluate(() => { const E = __elsewhere; E.s.pos = [-20, 0, 37]; E.s.yaw = 0; E.s.minute = 1440 + 22 * 60; });
-await p.waitForTimeout(2000); await p.screenshot({path: '/tmp/shots/6-night-street.png'});
-await p.keyboard.press('KeyJ'); await p.waitForTimeout(300); await p.screenshot({path: '/tmp/shots/5-journal.png'});
+const shot = (n) => p.screenshot({path: `${out}/${n}.png`});
+const ev = (f, a) => p.evaluate(f, a);
+await p.goto(new URL('../dist/elsewhere.html', import.meta.url).href);
+await p.waitForTimeout(600); await shot('0-start');
+await p.click('.card'); await p.waitForTimeout(1500); await shot('1-carriage');
+// station hall, looking at the board
+await ev(() => { const E = __elsewhere; E.s.pos = [0, 1, 6]; E.s.yaw = Math.PI; }); await p.waitForTimeout(1500); await shot('2-board');
+// board the railcar at Greyhaven at 23:30, wait for departure, cross midnight
+await ev(() => { const E = __elsewhere; E.s.minute = 1410; E.s.pos = [62, 1, -6]; E.board(); E.wait(); });
+await p.waitForTimeout(1200); await shot('3-riding');
+await ev(() => { const E = __elsewhere; E.run(16); });
+await p.waitForTimeout(1500); await shot('4-arrived');
+console.log(await ev(() => { const s = __elsewhere.s; return JSON.stringify({pos: s.pos.map(Math.round), rides: s.rides, crossed: s.crossed, zones: s.zones, trader: __elsewhere.S.trader(s), stranded: s.stranded}); }));
+await ev(() => { const E = __elsewhere, t = E.S.trader(E.s); E.s.pos = [t.x, 0, t.z + 6]; E.s.yaw = 0; E.s.minute = 1440 + 9 * 60; });
+await p.waitForTimeout(2000); await shot('5-trader');
+await ev(() => { const E = __elsewhere; E.s.minute = 1440 + 22.5 * 60; E.s.pos = [0, 0, 26]; E.s.yaw = 0; });
+await p.waitForTimeout(2000); await shot('6-aurora');
+await p.keyboard.press('KeyJ'); await p.waitForTimeout(300); await shot('7-journal');
 console.log('errors', errs);
 await b.close();

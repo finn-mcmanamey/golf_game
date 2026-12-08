@@ -7,7 +7,7 @@
 <title>ELSEWHERE · first playable</title>
 <meta name="claude:search" content="A first-person 3D survival sandbox you play in the browser. You step off a stopped train into a rainy valley town, keep fed, warm and rested, trade at a market and haul freight. Every game midnight two fields turn into pieces of other worlds, such as a forest, snowfield, flooded shallows, concrete lattice or ember cavern. Low-poly blockout look with fog and day-night lighting.">
 <style>
-:root{color-scheme:dark;font:15px/1.45 system-ui,sans-serif;color:#ece9df;background:#0e1514}
+:root{color-scheme:dark;font:16px/1.45 system-ui,sans-serif;color:#ece9df;background:#0e1514}
 [hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;overflow:hidden}
 #scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
 h1,h2,h3{font-family:Georgia,serif;font-weight:500;margin:.2em 0 .4em}h1{font-size:clamp(34px,6vw,64px);letter-spacing:.08em}
@@ -23,7 +23,14 @@ button:hover:not(:disabled){background:#2c4741}button:disabled{opacity:.35;curso
 .need{position:relative;height:15px;margin:3px 0;background:#ffffff14;border-radius:3px;overflow:hidden}
 .need i{position:absolute;inset:0 auto 0 0;background:#7fa36b;opacity:.75}.need.low i{background:#c4553f}
 .need span{position:relative;z-index:1;padding-left:5px;font-size:11px}
-#cond{color:#e7a37a;min-height:1em}#conv{color:#a9c0d6}#conv.soon{color:#ffb26b;font-weight:600}#goal{color:#c9d7b0}
+#cond{color:#e7a37a;min-height:1em}#conv{color:#a9c0d6}#conv.soon{color:#ffb26b;font-weight:600}
+#next{position:fixed;right:14px;top:12px;max-width:min(420px,40vw);padding:7px 11px;background:#0b1413c0;border:1px solid #3c5650;border-radius:6px;font-size:14px;color:#e8dcb0;pointer-events:none}#next:empty{display:none}
+#beat{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 12px #000}
+#beat b{display:block;font:500 clamp(30px,5vw,54px) Georgia,serif;letter-spacing:.06em}#beat span{font-size:18px;color:#dfe7d6}
+#beat.show{animation:beat 5s ease forwards}@keyframes beat{0%{opacity:0;margin-top:10px}12%,70%{opacity:1;margin-top:0}100%{opacity:0}}
+.cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.cols ul{padding-left:18px;margin:4px 0}
+li.done{color:#7f9a86;text-decoration:line-through}.dim{color:#9fb0a6}blockquote{font:17px/1.5 Georgia,serif;margin:12px 0;padding-left:14px;border-left:3px solid #c9b27a}
+@media (prefers-reduced-motion:reduce){#beat.show{animation-duration:.01s;opacity:1}}
 #log{position:fixed;left:14px;top:12px;max-width:min(560px,80vw);font-size:14px;pointer-events:none}
 #log div{background:#0b1413b0;padding:5px 9px;margin-bottom:4px;border-radius:4px;animation:f 9s forwards}
 @keyframes f{0%,80%{opacity:1}100%{opacity:0}}
@@ -38,13 +45,13 @@ details{position:fixed;right:10px;bottom:8px;font-size:11px;color:#8a9a93;max-wi
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div>
-<div id="hud" hidden><div id="clock"></div><div id="place"></div><div id="money"></div><div id="needs"></div><div id="cond"></div><div id="conv"></div><div id="goal"></div></div>
+<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div><div id="beat"></div><div id="next"></div>
+<div id="hud" hidden><div id="clock"></div><div id="place"></div><div id="money"></div><div id="needs"></div><div id="cond"></div><div id="conv"></div></div>
 <div id="panel" hidden></div>
 <section id="start">
   <h1>ELSEWHERE</h1>
   <div class="tag">The world is not where you left it.</div>
-  <p>The 16:37 into Greyhaven Central has stopped and will not go on. Choose who you are.</p>
+  <p>The 16:37 into Greyhaven Central has stopped and will not go on. At midnight the land will change. Choose who you are.</p>
   <div id="choices"></div>
 </section>
 <details><summary>Licences</summary><pre>__LICENSE__</pre></details>

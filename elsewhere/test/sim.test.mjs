@@ -40,3 +40,23 @@ test('starvation leads to collapse', () => {
   const s = S.newGame(5, 'P030'); s.needs.food = 0; s.needs.water = 0;
   assert.ok(S.tick(s, 1440, ctx).includes('collapse'));
 });
+test('the Midnight Service is under way at 00:00 and arrives at the halt', () => {
+  assert.equal(S.railcar(1439).at, null);
+  assert.equal(S.railcar(1440).at, null);
+  assert.equal(S.railcar(1440 + 20).at, 'E');
+  assert.equal(S.railcar(1430).at, 'G');
+});
+test('forecast gives probabilities, and errands and traders conserve money', () => {
+  const s = S.newGame(9, 'P045'), total = S.totalMoney(s);
+  for (const z of ['east', 'north']) { const sum = S.forecast(s)[z].reduce((a, f) => a + f.p, 0); assert.ok(sum >= 97 && sum <= 103); }
+  const e = S.errandFor(s, 'P003'); s.errands.push(e); S.give(s, e.want, e.n);
+  assert.match(S.completeErrand(s, e), /Errand done/);
+  S.converge(s); S.give(s, 'apple', 3); S.give(s, 'wood', 3); S.give(s, 'stone', 3); S.give(s, 'bread', 3);
+  for (const id of ['apple', 'wood', 'stone', 'bread']) S.sellToTrader(s, id);
+  S.buyFromTrader(s);
+  assert.equal(S.totalMoney(s), total);
+});
+test('the first midnight strands someone the player knows', () => {
+  const s = S.newGame(11, 'P002'); s.minute = 1439; S.tick(s, 2, {...ctx});
+  assert.ok(Object.keys(s.stranded).some((p) => S.knows(s, p)));
+});

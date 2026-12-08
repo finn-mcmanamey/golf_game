@@ -1,12 +1,14 @@
-// ELSEWHERE first playable: glue between simulation, world, people, input and UI.
+// ELSEWHERE: glue between simulation, world, people, input and UI.
 import * as THREE from 'three';
 import * as S from './sim';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y} from './world';
 import {People, passenger} from './npc';
+import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, nextGoal, adapted} from './content';
 
 const $ = (id: string) => document.getElementById(id)!;
 const SAVE = 'elsewhere.save.v1';
+const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // --- renderer ---------------------------------------------------------------
 const canvas = $('scene') as HTMLCanvasElement;
@@ -16,28 +18,33 @@ const renderer = new THREE.WebGLRenderer({canvas, context: gl, antialias: true})
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
-const camera = new THREE.PerspectiveCamera(72, 1, 0.08, 900);
+const camera = new THREE.PerspectiveCamera(80, 1, 0.08, 1000);
 const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
 
-// --- game state ----------------------------------------------------------------
+// --- session state ---------------------------------------------------------------
 let s: State, world: World, people: People, checkpoint = '';
-let timeScale = 1, paused = true, sleeping = false, third = false, shiftFx = 0, flash = 0, lastHour = -1;
+let paused = true, sleeping = false, third = false, shiftFx = 0, flash = 0, lastHud = -1, lastBoard = -1, lastBeat = '';
 const vel = new THREE.Vector3(), keys = new Set<string>();
 let pitch = 0, onGround = false;
 const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.7, 12), new THREE.MeshStandardMaterial({color: 0x7a5a3a}));
 const crate = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), new THREE.MeshStandardMaterial({color: 0x8a6a3e}));
 crate.position.set(0.25, -0.45, -0.7); camera.add(crate);
+const RAIL_G = height(0, -10);
 
 const perk = (re: RegExp) => re.test(passenger(s.pid).occupation);
 const crateWage = () => (perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180);
 
-// --- log & UI -------------------------------------------------------------------
+// --- log & UI ---------------------------------------------------------------------
 function log(msg: string) {
   if (!msg) return;
   const el = document.createElement('div'); el.textContent = msg; $('log').prepend(el);
   setTimeout(() => el.remove(), 9000);
   while ($('log').children.length > 5) $('log').lastChild!.remove();
+}
+function banner(title: string, sub: string) {
+  $('beat').innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`;
+  $('beat').classList.remove('show'); void $('beat').offsetWidth; $('beat').classList.add('show');
 }
 function openPanel(html: string) { $('panel').innerHTML = `<button class="x" data-a="close">✕</button>${html}`; $('panel').hidden = false; paused = true; document.exitPointerLock?.(); }
 function closePanel() { $('panel').hidden = true; paused = false; }
@@ -46,45 +53,51 @@ const bar = (label: string, v: number) => `<div class="need${v < 20 ? ' low' : '
 function hud() {
   const here = zoneAt(s.pos[0], s.pos[2]);
   const w = here && here.t > 0.3 ? s.zones[here.zone] : 'familiar';
-  const place = here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : `Greyhaven Valley · The Familiar`;
-  const toMid = 1440 - (s.minute % 1440), ctx = ctxNow();
-  $('clock').textContent = `${S.clock(s.minute)}${timeScale > 1 ? `  ⏩${timeScale}×` : ''}`;
-  $('place').textContent = `${place} · ${S.envTemp(s, ctx)}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''}`;
+  const place = here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
+  const toMid = 1440 - (s.minute % 1440);
+  $('clock').textContent = `${S.clock(s.minute)} · ${beatAt(s.minute)[1]}${s.pace !== 5 ? `  ⏩${s.pace}×` : ''}`;
+  $('place').textContent = `${place} · ${S.envTemp(s, ctxNow())}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''}`;
   $('money').textContent = S.money(s.accounts.player);
   $('needs').innerHTML = bar('Food', s.needs.food) + bar('Water', s.needs.water) + bar('Warmth', s.needs.warmth) + bar('Rest', s.needs.rest);
   $('cond').textContent = S.conditions(s).join(' · ');
   $('conv').textContent = `Convergence in ${Math.floor(toMid / 60)}h ${String(Math.floor(toMid % 60)).padStart(2, '0')}m`;
-  $('conv').classList.toggle('soon', toMid < 120);
-  const stranded = Object.keys(s.stranded).length;
-  $('goal').textContent = `Passengers found ${s.rescued.length} · lost ${s.lost.length}${stranded ? ` · ${stranded} stranded nearby` : ''}`;
+  $('conv').classList.toggle('soon', toMid < 150);
+  $('next').textContent = riding ? `Riding the railcar · ${railStatus()}` : nextGoal(s) ? `Next: ${nextGoal(s)}` : '';
 }
 
 // --- persistence --------------------------------------------------------------------
 const snapshot = () => JSON.stringify(s);
 function save(manual = false) {
   checkpoint = snapshot();
-  try { localStorage.setItem(SAVE, checkpoint); } catch { /* sandboxed: in-memory checkpoint only */ }
+  try { localStorage.setItem(SAVE, checkpoint); } catch { /* sandboxed viewer: in-memory checkpoint only */ }
   if (manual) log('Game saved.');
+}
+/** Older saves lack newer fields: fill them from a fresh game. */
+function upgrade(d: State): State {
+  const base = S.newGame(d.seed, d.pid) as unknown as Record<string, unknown>;
+  for (const [k, v] of Object.entries(base)) if (!(k in d)) (d as unknown as Record<string, unknown>)[k] = v;
+  return d;
 }
 function load(json: string) {
   const d = JSON.parse(json) as State;
   if (d.v !== 1 || typeof d.minute !== 'number') throw new Error('Not an ELSEWHERE save');
-  start(d);
+  start(upgrade(d));
 }
 const storedSave = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
 function exportSave() {
+  navigator.clipboard?.writeText(snapshot()).then(() => log('Save copied to the clipboard.'), () => log('Clipboard unavailable.'));
   const a = document.createElement('a');
   a.href = URL.createObjectURL(new Blob([snapshot()], {type: 'application/json'}));
   a.download = `elsewhere-day${S.day(s) + 1}.json`; a.click();
 }
 function importSave() {
   const i = document.createElement('input'); i.type = 'file'; i.accept = '.json';
-  i.onchange = async () => { try { load(await i.files![0]!.text()); closePanel(); } catch (e) { log(String(e)); } };
+  i.onchange = async () => { try { load(await i.files![0]!.text()); } catch (e) { log(String(e)); } };
   i.click();
 }
 
 // --- audio ------------------------------------------------------------------------
-let audio: {ctx: AudioContext; wind: GainNode; rain: GainNode; drone: GainNode} | null = null;
+let audio: {ctx: AudioContext; wind: GainNode; rain: GainNode; drone: GainNode; rail: GainNode} | null = null;
 function initAudio() {
   if (audio) return;
   const ctx = new AudioContext(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
@@ -96,14 +109,17 @@ function initAudio() {
   };
   const drone = ctx.createGain(); drone.gain.value = 0; drone.connect(ctx.destination);
   for (const f of [41, 61.7, 82.4]) { const o = ctx.createOscillator(); o.frequency.value = f; o.type = 'sawtooth'; const lp = ctx.createBiquadFilter(); lp.frequency.value = 180; o.connect(lp).connect(drone); o.start(); }
-  audio = {ctx, wind: chain('lowpass', 420), rain: chain('highpass', 2500), drone};
+  audio = {ctx, wind: chain('lowpass', 420), rain: chain('highpass', 2500), drone, rail: chain('bandpass', 140)};
 }
-function blip(f = 660) {
+function blip(f = 660, len = 0.25, type: OscillatorType = 'sine') {
   if (!audio) return;
   const o = audio.ctx.createOscillator(), g = audio.ctx.createGain(), t = audio.ctx.currentTime;
-  o.frequency.value = f; g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + 0.25);
-  o.connect(g).connect(audio.ctx.destination); o.start(); o.stop(t + 0.3);
+  o.type = type; o.frequency.setValueAtTime(f * (0.95 + Math.random() * 0.1), t);
+  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
+  o.connect(g).connect(audio.ctx.destination); o.start(); o.stop(t + len + 0.05);
 }
+const coin = () => { blip(880, 0.12, 'triangle'); setTimeout(() => blip(1320, 0.18, 'triangle'), 90); };
+const chime = () => [523, 659, 784].forEach((f, i) => setTimeout(() => blip(f, 0.5), i * 120));
 
 // --- player physics ---------------------------------------------------------------------
 const R = 0.35, STEP = 0.55, EYE = 1.62;
@@ -130,23 +146,24 @@ function waterLevel(x: number, z: number) {
   return Math.max(WATER_Y, zw ?? -Infinity);
 }
 function ctxNow(): S.Ctx {
-  const [x, , z] = s.pos, zn = zoneAt(x, z);
+  const [x, , z] = s.pos, zn = zoneAt(x, z), rc = S.railcar(s.minute);
   return {
-    zone: zn?.zone ?? null, world: zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: world.isIndoors(x, z),
-    wading: s.pos[1] < waterLevel(x, z) - 0.25, sprinting: keys.has('ShiftLeft') && vel.lengthSq() > 4 && !sleeping, sleeping,
+    zone: riding && rc.leg === 5 ? 'east' : zn?.zone ?? null,
+    world: zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: riding || world.isIndoors(x, z),
+    wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: keys.has('ShiftLeft') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
 function movePlayer(dt: number) {
   const p = new THREE.Vector3(...s.pos), c = ctxNow();
   const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
   const r = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
-  if (keys.has('ArrowLeft')) s.yaw += dt * 2; if (keys.has('ArrowRight')) s.yaw -= dt * 2;
-  const tired = s.needs.rest < 10 ? 0.6 : 1;
-  const speed = (keys.has('ShiftLeft') ? 6.2 : 3.4) * tired * (c.wading ? 0.5 : 1) * (s.carrying ? 0.75 : 1);
+  if (keys.has('ArrowLeft')) s.yaw += dt * 2.2; if (keys.has('ArrowRight')) s.yaw -= dt * 2.2;
+  const tired = s.needs.rest < 10 ? 0.65 : 1;
+  const speed = (keys.has('ShiftLeft') ? 7.5 : 4.3) * tired * (c.wading ? 0.55 : 1) * (s.carrying ? 0.8 : 1);
   const want = new THREE.Vector3(r, 0, -f).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw).multiplyScalar(speed);
-  const k = 1 - Math.exp(-dt * (onGround ? 12 : 2));
+  const k = 1 - Math.exp(-dt * (onGround ? 18 : 3));
   vel.x += (want.x - vel.x) * k; vel.z += (want.z - vel.z) * k;
-  if (keys.has('Space') && onGround) { vel.y = 4.8; onGround = false; }
+  if (keys.has('Space') && onGround) { vel.y = 5; onGround = false; }
   vel.y -= 18 * dt;
   p.x += vel.x * dt; p.z += vel.z * dt; collide(p);
   p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z));
@@ -154,31 +171,66 @@ function movePlayer(dt: number) {
   const g = groundAt(p.x, p.z, p.y);
   if (p.y <= g) { p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
   s.pos = [p.x, p.y, p.z];
+  if (!s.flags.offTrain && !(Math.abs(p.z + 10) < 1.6 && Math.abs(p.x) < 45)) { s.flags.offTrain = true; banner('Greyhaven Central', 'The line beyond the West Cut is gone. Nobody knows why.'); }
 }
 
-// --- interaction --------------------------------------------------------------------------
+// --- railcar ---------------------------------------------------------------------------
+let riding = false;
+const railStatus = () => {
+  const rc = S.railcar(s.minute);
+  if (rc.at) { const [t, , to, name] = S.nextDeparture(s.minute, rc.at); return `at ${rc.at === 'G' ? 'Greyhaven' : 'East Fields Halt'} · next: ${name} to ${to === 'G' ? 'Greyhaven' : 'East Fields'} at ${S.clock(t).slice(-5)}`; }
+  return `${S.LEGS[rc.leg]![3]} under way`;
+};
+function rideStep() {
+  const rc = S.railcar(s.minute);
+  if (rc.at && (s.flags.departed ?? false)) { alight(); return; }
+  if (!rc.at) s.flags.departed = true;
+  s.pos = [rc.x - 2.5, RAIL_G + 0.95, -10];
+}
+function alight() {
+  const rc = S.railcar(s.minute);
+  riding = false; s.flags.riding = false; s.flags.departed = false;
+  s.pos = [rc.x, RAIL_G + 0.9, -5.5]; s.yaw = Math.PI; vel.set(0, 0, 0);
+  log(rc.at === 'E' ? 'You step down at East Fields Halt.' : 'You step down at Greyhaven Central.');
+}
+function board() {
+  const rc = S.railcar(s.minute);
+  if (!rc.at) return;
+  if (!S.buyFare(s)) { log(`The fare is ${S.money(S.FARE)}. You can't afford it.`); return; }
+  riding = true; s.flags.riding = true; s.flags.departed = false; coin();
+  const [t, , , name] = S.nextDeparture(s.minute, rc.at);
+  log(`Fare paid. You take a window seat. ${name} departs ${S.clock(t).slice(-5)}. Press Z to wait, E to step off.`);
+}
+
+// --- interaction ------------------------------------------------------------------------------
 const ray = new THREE.Raycaster();
 function lookTarget(): {tag: Tag; id: string} | null {
   ray.setFromCamera(new THREE.Vector2(0, 0), camera);
-  ray.far = third ? 7 : 3.4;
-  const hit = ray.intersectObjects(world.targets, false).find((h) => h.object.visible);
-  if (!hit) return null;
-  const tag = hit.object.userData.tag as Tag;
-  return {tag, id: tag.kind === 'tree' ? `tree${hit.instanceId}` : tag.id};
+  ray.far = third ? 7.5 : 3.6;
+  for (const hit of ray.intersectObjects(world.targets, false)) {
+    let o: THREE.Object3D | null = hit.object, vis = true;
+    while (o) { vis &&= o.visible; o = o.parent; }
+    if (!vis) continue;
+    const tag = hit.object.userData.tag as Tag;
+    return {tag, id: tag.kind === 'tree' ? `tree${hit.instanceId}` : tag.id};
+  }
+  return null;
 }
 function label(t: {tag: Tag; id: string}) {
   const k = t.tag.kind;
-  if (k === 'npc') return s.stranded[t.id] ? `Guide ${passenger(t.id).name} home` : `Talk to ${passenger(t.id).name}`;
+  if (k === 'npc') return s.stranded[t.id] ? `Guide ${passenger(t.id).name} home` : `Talk to ${passenger(t.id).name}${S.knows(s, t.id) ? ' (you know them)' : ''}`;
   if ((k === 'tree' || k === 'node') && !S.ready(s, t.id)) return '';
   if (k === 'crate' && s.carrying) return '';
   if (k === 'shed' && !s.carrying) return '';
+  if (k === 'railcar') return S.railcar(s.minute).at ? `Board the railcar (${S.money(S.FARE)}) · ${railStatus()}` : '';
   return t.tag.label;
 }
 function interact() {
+  if (riding) { if (S.railcar(s.minute).at) alight(); return; }
   const t = lookTarget();
   if (!t || !label(t)) return;
   const k = t.tag.kind;
-  blip();
+  blip(520 + Math.random() * 200, 0.15);
   if (k === 'tree') { const n = perk(/farm|garden|cook|baker|chef|orchard/) ? 3 : 2; S.give(s, 'apple', n); S.cool(s, t.id, 360); log(`You pick ${n} apples.`); }
   else if (k === 'node') {
     const zone = t.id.startsWith('zone:') ? (t.id.split(':')[1] as ZoneId) : null, n = zone && s.crossed === zone ? 2 : 1;
@@ -186,44 +238,99 @@ function interact() {
     log(`+${n} ${S.item(t.tag.res as ItemId).name}${n > 1 ? ' (you crossed with this land: double yield)' : ''}`);
   }
   else if (k === 'river') {
-    s.needs.water = Math.min(100, s.needs.water + 25);
+    s.needs.water = Math.min(100, s.needs.water + 25); s.flags.fed = true;
     if (S.hash(s.seed, Math.floor(s.minute)) < 0.4 && !perk(/doctor|nurse|paramedic|medic/)) { s.ill = 360; log('You drink. Your stomach turns: the river was not clean.'); }
     else log('You drink from the river. Cold, and a little silty.');
   }
-  else if (k === 'pump') { s.needs.water = Math.min(100, s.needs.water + 35); if ((s.inv.water ?? 0) < 3) S.give(s, 'water', 1); log('Clean pump water. You fill a flask.'); }
+  else if (k === 'pump') { s.needs.water = Math.min(100, s.needs.water + 35); s.flags.fed = true; if ((s.inv.water ?? 0) < 3) S.give(s, 'water', 1); log('Clean pump water. You fill a flask.'); }
   else if (k === 'market') marketPanel();
+  else if (k === 'kiosk') kioskPanel();
+  else if (k === 'board') boardPanel();
+  else if (k === 'trader') traderPanel();
+  else if (k === 'note') readNote(t.id);
   else if (k === 'bed') sleep();
-  else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Take it to the freight shed south of the platform.'); }
-  else if (k === 'shed') { s.carrying = false; log(S.pay(s, crateWage(), 'crate haul') ? `Crate delivered. +${S.money(crateWage())}` : 'The rail fund cannot pay.'); }
+  else if (k === 'railcar') board();
+  else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
+  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'npc') talk(t.id);
 }
 
+function readNote(id: string) {
+  const zone = id.startsWith('znote:') ? (id.split(':')[1] as ZoneId) : null;
+  const text = zone ? ZONE_NOTE[s.zones[zone]] : NOTES[Number(id.slice(4))]!;
+  if (!s.notes.includes(id)) s.notes.push(id);
+  chime();
+  openPanel(`<h2>A note</h2><blockquote>${esc(text)}</blockquote><p class="dim">Meridian notes read: ${s.notes.filter((n) => n.startsWith('note')).length}/${NOTES.length}</p>`);
+}
+
 function talk(pid: string) {
-  const p = passenger(pid);
-  if (s.stranded[pid]) { log(`${p.name}: "Where is the station? The ground just... changed." ${S.rescue(s, pid)}`); return; }
-  const last = s.history.at(-1), i = Number(pid.slice(1)), m = Math.floor(s.minute / 90);
+  const p = passenger(pid), first = p.name.split(' ')[0];
+  s.flags.talked = true;
+  const known = S.knows(s, pid);
+  if (known && !s.met.includes(pid)) s.met.push(pid);
+  if (s.stranded[pid]) {
+    log(`${p.name}: "${known ? `${S.me(s).name.split(' ')[0]}! Thank God.` : 'Where is the station? The ground just... changed.'} I'll head for Greyhaven." ${S.rescue(s, pid)}`);
+    chime(); return;
+  }
+  // a shared apple teaches that needs can be met through people (Fix A)
+  if (!s.flags.shared && S.day(s) === 0) { s.flags.shared = true; S.give(s, 'apple', 1); log(`${p.name}: "You look done in. Here, take an apple. I'm ${first}, by the way."`); return; }
+  const e = s.errands.find((x) => x.npc === pid);
+  if (e) {
+    const r = S.completeErrand(s, e);
+    if (r) { coin(); log(`${first}: "You found them! Thank you." ${r}`); }
+    else log(`${first}: "Still need ${e.n} ${S.item(e.want).name}, if you come across them."`);
+    return;
+  }
+  const key = `errand:${pid}:${S.day(s)}`;
+  if (!s.flags[key] && s.errands.length < 3 && S.hash(s.seed, Number(pid.slice(1)), S.day(s)) < 0.75) {
+    s.flags[key] = true;
+    const ne = S.errandFor(s, pid); s.errands.push(ne);
+    log(`${first}: "Could you bring me ${ne.n} ${S.item(ne.want).name}? I'll pay ${S.money(ne.reward)}." (added to your journal)`);
+    return;
+  }
+  const last = s.history.at(-1), i = Number(pid.slice(1)), m = Math.floor(s.minute / 60);
+  const tr = S.trader(s), fc = S.forecast(s).east[0]!;
   const lines = [
     `I'm a ${p.occupation}. Right now I mean to ${p.immediateGoal}.`,
-    last ? `${last.replace(/^Day \d+: /, '')} Nobody can say what comes tonight.` : 'The Meridian people swore something happens at midnight. Nobody will say what.',
-    'Stand inside a changing field at midnight and you cross with it. What grows there afterwards is richer for those who did.',
-    'The pump by the street is clean. I would not drink from the river.',
-    'Freight yard pays for every crate you carry to the shed.',
-    `Cedar Market pays ${S.money(S.sellPrice(s, 'lattice'))} for lattice glass. Imagine.`,
-    'If the land turns cold, you will want a coat, or a fire.',
+    last ? `${last.replace(/^Day \d+: /, '')}` : 'The Meridian people swore something happens at midnight. Nobody will say what.',
+    `The board reckons East Fields will turn to ${S.WORLDS[fc.world].place} tonight. ${fc.p}%, it says. I wouldn't bet the house.`,
+    'Stand inside a changing field at midnight, or ride the last railcar, and you cross with it. What grows there after is richer for those who did.',
+    tr ? `There's a trader in ${S.ZONES[tr.zone].name} paying silly money for ordinary things. Gone at midnight, mind.` : 'Freight yard pays for every crate you carry to the shed.',
+    known ? `You and I go back. I ${adapted(s, pid)}.` : 'If the land turns cold, you will want a coat, or a fire.',
     Object.keys(s.stranded).length ? 'There are people out in the changed fields. If no one fetches them before midnight, they go with it.' : 'Some of us never made it off the platform that first night.',
   ];
   log(`${p.name}: "${lines[(i + m) % lines.length]}"`);
 }
 
 function sleep() {
-  if (s.needs.rest > 85) { log('You are not tired enough to sleep.'); return; }
+  if (s.needs.rest > 85) { log('You are not tired enough to sleep. Press Z to wait instead.'); return; }
   save(); sleeping = true;
   let slept = 0, ev: S.SimEvent[] = [];
   while (slept < 540 && s.needs.rest < 99 && !ev.includes('collapse')) { ev = handle(S.tick(s, 10, ctxNow())); slept += 10; }
   sleeping = false;
   if (!ev.includes('collapse')) log(`You sleep ${Math.round(slept / 60)} hours. ${S.clock(s.minute)}.`);
 }
+/** Skip to the next beat boundary (Gap C). Never skips past midnight. */
+function wait() {
+  const m = s.minute % 1440;
+  const target = m >= 1410 ? 1439 : BEATS.map(([t]) => t).find((t) => t > m) ?? 1439;
+  if (target <= m + 1) return;
+  if (riding && S.railcar(s.minute).at) {
+    const [t] = S.nextDeparture(s.minute, S.railcar(s.minute).at!);
+    const until = (t - m + 1440) % 1440;
+    run(Math.min(until, (target - m + 1440) % 1440) + 0.5); log(`You wait. ${S.clock(s.minute).slice(-5)}.`); return;
+  }
+  run((target - m + 1440) % 1440); log(`You wait until ${S.clock(s.minute).slice(-5)}.`);
+}
+function run(minutes: number) {
+  for (let done = 0; done < minutes; done += 5) {
+    const ev = handle(S.tick(s, Math.min(5, minutes - done), ctxNow()));
+    if (riding) rideStep();
+    if (ev.includes('collapse')) return;
+  }
+}
 
+// --- panels -----------------------------------------------------------------------------------
 function marketPanel() {
   const rows = (Object.keys(s.market) as ItemId[]).map((id) => {
     const m = s.market[id]!, have = s.inv[id] ?? 0, d = S.item(id);
@@ -233,6 +340,31 @@ function marketPanel() {
   openPanel(`<h2>Cedar Market</h2><p>Your purse: <b>${S.money(s.accounts.player)}</b> · prices follow stock</p>
     <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>`);
 }
+function kioskPanel() {
+  openPanel(`<h2>Platform kiosk</h2><p>"Tea's hot, buns are yesterday's. Same price as the market."</p>
+    <p><button data-a="kbuy" data-i="water">Tea in a flask · ${S.money(S.price(s, 'water'))}</button> <button data-a="kbuy" data-i="bread">Bun · ${S.money(S.price(s, 'bread'))}</button></p>
+    <p class="dim">Your purse: ${S.money(s.accounts.player)}. Use food from your pockets with I.</p>`);
+}
+function boardPanel() {
+  s.flags.board = true;
+  const fc = S.forecast(s), tr = S.trader(s);
+  const row = (z: ZoneId) => `<tr><td>${S.ZONES[z].name}<br><span class="dim">now ${S.WORLDS[s.zones[z]].name}</span></td><td>${fc[z].slice(0, 3).map((f) => `${S.WORLDS[f.world].name} <b>${f.p}%</b>`).join('<br>')}</td></tr>`;
+  const legs = S.LEGS.map(([t, a, b, n]) => `<tr><td>${S.clock(t).slice(-5)}</td><td>${n}</td><td>${a === 'G' ? 'Greyhaven' : 'East Fields Halt'} → ${b === 'G' ? 'Greyhaven' : 'East Fields Halt'}</td></tr>`).join('');
+  openPanel(`<h2>Departures · Greyhaven Central</h2>
+    <h3>Tonight's Convergence forecast</h3><p class="dim">Probabilities from Meridian's instruments. Not promises.</p>
+    <table>${row('east')}${row('north')}</table>
+    <h3>Railcar timetable · fare ${S.money(S.FARE)}</h3><table>${legs}</table>
+    <p>The <b>Midnight Service</b> crosses during the Convergence. Riders arrive in whatever East Fields becomes, and its harvest is doubled for them.</p>
+    ${tr ? `<h3>Notice</h3><p>A trader from ${S.WORLDS[tr.world].name} has set up in ${S.ZONES[tr.zone].name} until midnight. Wanted: ${Object.keys(tr.wants).filter((k) => tr.wants[k as ItemId]).map((k) => S.item(k as ItemId).name).join(', ')}.</p>` : ''}`);
+}
+function traderPanel() {
+  const tr = S.trader(s)!;
+  const rows = (Object.entries(tr.wants) as [ItemId, number][]).filter(([, m]) => m).map(([id, m]) =>
+    `<tr><td>${S.item(id).name}</td><td>${S.money(Math.round(S.item(id).base * m / 5) * 5)}</td><td>market ${S.money(S.sellPrice(s, id))}</td><td>${s.inv[id] ?? 0}</td><td><button data-a="tsell" data-i="${id}" ${s.inv[id] ? '' : 'disabled'}>Sell</button></td></tr>`).join('');
+  openPanel(`<h2>Trader from ${S.WORLDS[tr.world].name}</h2><p>"Things are scarce where I'm from. I leave at midnight." Bought tonight: ${s.traded}/${S.TRADER_CAP}</p>
+    <table><tr><th>Wants</th><th>Pays</th><th>vs</th><th>You</th><th></th></tr>${rows}</table>
+    <p><button data-a="tbuy">Buy ${S.item(tr.sells).name} · ${S.money(Math.round(S.item(tr.sells).base * 0.55 / 5) * 5)}</button></p>`);
+}
 function invPanel() {
   const rows = (Object.entries(s.inv) as [ItemId, number][]).map(([id, n]) => `<tr><td>${S.item(id).name}${id === 'coat' && s.wearing ? ' (worn)' : ''}</td><td>${n}</td><td><button data-a="use" data-i="${id}">Use</button></td></tr>`).join('');
   const p = passenger(s.pid);
@@ -240,32 +372,40 @@ function invPanel() {
     <table>${rows || '<tr><td>Empty pockets.</td></tr>'}</table>${s.carrying ? '<p>Carrying a freight crate.</p>' : ''}`);
 }
 function journalPanel() {
+  const g = goals(s), li = (x: {text: string; done: boolean}[]) => x.map((q) => `<li class="${q.done ? 'done' : ''}">${esc(q.text)}</li>`).join('') || '<li class="dim">Nothing pressing.</li>';
   const names = (ids: string[]) => ids.map((i) => passenger(i).name).join(', ') || 'none';
-  const stranded = Object.entries(s.stranded).map(([pid, z]) => `${passenger(pid).name} (${S.ZONES[z].name})`).join(', ') || 'none';
-  openPanel(`<h2>Journal</h2>
-    <p><b>Goal:</b> the first midnight scattered the train's passengers. Find those stranded in the changed fields before the next Convergence carries them off.</p>
-    <p><b>Stranded:</b> ${stranded}</p><p><b>Found:</b> ${names(s.rescued)}</p><p><b>Lost elsewhere:</b> ${names(s.lost)}</p>
+  const known = S.PASSENGERS.filter((p) => S.knows(s, p.id));
+  openPanel(`<h2>Journal · ${esc(S.me(s).name)}</h2>
+    <div class="cols"><div><h3>Today</h3><ul>${li(g.short)}</ul></div><div><h3>This week</h3><ul>${li(g.medium)}</ul></div><div><h3>Always</h3><ul>${li(g.long)}</ul></div></div>
+    <h3>People you know</h3><p>${known.map((p) => `${p.name} (${p.occupation}) · ${s.met.includes(p.id) ? 'found' : s.lost.includes(p.id) ? 'lost elsewhere' : s.stranded[p.id] ? `stranded in ${S.ZONES[s.stranded[p.id]!].name}` : 'whereabouts unknown'}`).join('<br>') || 'Nobody aboard knew you.'}</p>
+    <p><b>Found:</b> ${names(s.rescued)}<br><b>Lost elsewhere:</b> ${names(s.lost)}</p>
     <h3>Convergence record</h3><p>${s.history.slice().reverse().join('<br>') || 'No Convergence witnessed yet.'}</p>
-    <h3>Recent ledger</h3><p class="mono">${s.ledger.slice(-8).reverse().map((t) => `${S.clock(t.t)} ${t.from}→${t.to} ${S.money(t.amt)} ${t.memo}`).join('<br>')}</p>`);
+    <p class="dim">The game saves at every change of beat. This is a good place to stop.</p>`);
 }
 function pausePanel() {
-  openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="new">New game</button></p>${HELP}`);
+  openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="new">New game</button></p>
+    <p>Pace: <button data-a="pace" data-i="1">1× canon (2 h day)</button> <button data-a="pace" data-i="5">5× story (24 min day)</button> <button data-a="pace" data-i="20">20× fast</button> · now ${s.pace}×</p>${HELP}`);
 }
-const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look with the mouse (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>I</b> inventory · <b>J</b> journal · <b>V</b> camera · <b>T</b> time speed · <b>Esc</b> pause</p>
-<p>Keep fed, watered, warm and rested; if one runs out you strain, and collapse returns you to your last checkpoint. Sleep at Rowan Lodging, drink at the pump, pick apples in the orchard, haul freight for wages, trade at Cedar Market.</p>
-<p>Every midnight the <b>Convergence</b> swaps East Fields and North Hollow for pieces of other worlds. Stand in a field at midnight to cross with it and double its harvest. Passengers stranded there must be found before the next midnight.</p>`;
+const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>Z</b> wait to next beat · <b>I</b> inventory · <b>J</b> journal · <b>V</b> camera · <b>Esc</b> pause</p>
+<p>Every midnight the <b>Convergence</b> turns East Fields and North Hollow into pieces of other worlds. Read the station board for the odds. Stand in a field, or ride the <b>Midnight Service</b> railcar, to cross with it and double its harvest. Each crossing brings a <b>tonight-only trader</b> who pays well for valley cargo, and strands passengers who must be found before the next midnight.</p>
+<p>Keep fed, watered, warm and rested. Run errands for townsfolk, haul freight, trade at Cedar Market, and read the Meridian notes scattered around the valley.</p>`;
 
 $('panel').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b) return;
   const a = b.dataset.a, id = b.dataset.i as ItemId;
+  const say = (m: string) => { log(m); if (/Bought|Sold|pays/.test(m)) coin(); };
   if (a === 'close' || a === 'resume') closePanel();
-  else if (a === 'buy') { log(S.buy(s, id)); marketPanel(); }
-  else if (a === 'sell') { log(S.sell(s, id)); marketPanel(); }
-  else if (a === 'use') { log(S.use(s, id, ctxNow())); invPanel(); }
-  else if (a === 'save') { save(true); }
+  else if (a === 'buy') { say(S.buy(s, id)); marketPanel(); }
+  else if (a === 'sell') { say(S.sell(s, id)); marketPanel(); }
+  else if (a === 'kbuy') { say(S.buy(s, id)); kioskPanel(); }
+  else if (a === 'tsell') { say(S.sellToTrader(s, id)); traderPanel(); }
+  else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
+  else if (a === 'use') { const m = S.use(s, id, ctxNow()); if (/have the/.test(m)) s.flags.fed = true; log(m); invPanel(); }
+  else if (a === 'pace') { s.pace = Number(b.dataset.i); pausePanel(); }
+  else if (a === 'save') save(true);
   else if (a === 'export') exportSave();
   else if (a === 'import') importSave();
-  else if (a === 'new') location.reload();
+  else if (a === 'new') { try { localStorage.removeItem(SAVE); } catch { /* ignore */ } location.reload(); }
   hud();
 });
 
@@ -273,25 +413,54 @@ $('panel').addEventListener('click', (e) => {
 function handle(ev: S.SimEvent[]) {
   for (const e of ev) {
     if (e === 'convergence') {
-      flash = 1; world.setZones(s.zones, s.history.length); blip(110);
-      log(`Midnight. The Convergence. ${s.history.at(-1)!.replace(/^Day \d+: /, '')}`);
-      if (s.crossed) log(`You crossed with ${S.ZONES[s.crossed].name}. Its harvest is doubled for you today.`);
-      if (s.lost.length) log(`${s.lost.length} passenger(s) now lost elsewhere.`);
+      flash = 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
+      const ridingService = riding;
+      if (ridingService) s.rides++;
+      banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
+      if (s.crossed) log(`You crossed with ${S.ZONES[s.crossed].name}${ridingService ? ' aboard the Midnight Service' : ''}. Its harvest is doubled for you today.`);
+      else log('You stayed in the valley. The fields changed without you.');
+      const tr = S.trader(s); if (tr) log(`Lantern light in ${S.ZONES[tr.zone].name}: a trader from ${S.WORLDS[tr.world].name} has arrived, until midnight.`);
+      if (s.lost.length) log(`${s.lost.length} passenger(s) are now lost elsewhere.`);
       if (!s.needs.strain) save();
     } else if (e === 'collapse') {
       log('You collapse. You come to at your last checkpoint.');
-      start(JSON.parse(checkpoint || JSON.stringify(S.newGame(s.seed, s.pid))) as State);
+      start(upgrade(JSON.parse(checkpoint || JSON.stringify(S.newGame(s.seed, s.pid))) as State));
       for (const k of ['food', 'water', 'warmth', 'rest'] as const) s.needs[k] = Math.max(s.needs[k], 30);
       s.needs.strain = 0;
       return ev;
-    } else if (e === 'hour') {
-      const h = Math.floor(S.hourOf(s));
-      if (h === 20) log('Four hours to midnight. Where will you stand when the land changes?');
-      if (h === 23) log('The air is thickening. One hour.');
-      if ((h % 3 === 0 || h === 23) && s.needs.strain === 0) save();
     }
   }
+  const m = s.minute % 1440;
+  for (const [t, msg] of [[1416, 'Midnight in 24 minutes. The Midnight Service boards now.'], [1434, 'Six minutes. The air is thickening.'], [1438, 'Two minutes. Hold on.']] as const)
+    if (m >= t && !s.flags[`warn${t}:${S.day(s)}`]) { s.flags[`warn${t}:${S.day(s)}`] = true; log(msg); blip(330, 0.6, 'triangle'); }
+  const beat = beatAt(s.minute);
+  if (beat[1] !== lastBeat) {
+    if (lastBeat && beat[1] !== 'Reveal') banner(beat[1], beat[2]);
+    lastBeat = beat[1];
+    if (!s.needs.strain && !sleeping) save();
+  }
+  const zn = zoneAt(s.pos[0], s.pos[2]);
+  if (zn && zn.t > 0.5 && s.zones[zn.zone] !== 'familiar' && !s.visited.includes(s.zones[zn.zone])) {
+    s.visited.push(s.zones[zn.zone]); banner(S.WORLDS[s.zones[zn.zone]].name, `You stand in ${S.WORLDS[s.zones[zn.zone]].place}.`);
+  }
   return ev;
+}
+
+function drawBoard() {
+  const fc = S.forecast(s), tr = S.trader(s);
+  const pct = (z: ZoneId) => fc[z].slice(0, 3).map((f) => `${S.WORLDS[f.world].name.replace('The ', '')} ${f.p}%`).join('  ');
+  const [t, , to, name] = S.nextDeparture(s.minute, 'G');
+  world.drawBoard([
+    [`GREYHAVEN CENTRAL      ${S.clock(s.minute).slice(-5)}`, '#ffd27a'],
+    [`${S.clock(t).slice(-5)}  ${name.toUpperCase()}  → ${to === 'E' ? 'EAST FIELDS HALT' : 'GREYHAVEN'}`],
+    ['23:52  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
+    [''],
+    ['TONIGHT\'S CONVERGENCE (FORECAST)', '#9fd6ff'],
+    [`EAST FIELDS:   ${pct('east')}`, '#cfe8ff'],
+    [`NORTH HOLLOW:  ${pct('north')}`, '#cfe8ff'],
+    [''],
+    [tr ? `TRADER IN ${S.ZONES[tr.zone].name.toUpperCase()} UNTIL MIDNIGHT` : 'WEST CUT TUNNEL: NO SERVICE', tr ? '#ff9ad5' : '#ff8a6a'],
+  ]);
 }
 
 // --- loop -------------------------------------------------------------------------------
@@ -301,30 +470,36 @@ function frame() {
   const real = clockT.getDelta(), dt = Math.min(real, 0.05);
   if (!s) return;
   if (!paused) {
-    movePlayer(dt);
-    handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * timeScale, ctxNow()));
+    if (riding) rideStep(); else movePlayer(dt);
+    handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
   const m = s.minute % 1440;
   shiftFx = m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0;
   flash = Math.max(0, flash - real * 0.5);
   $('flash').style.opacity = String(flash);
-  const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + EYE, z);
+  const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + (riding ? 1.25 : EYE), z);
   camera.rotation.set(pitch, s.yaw, 0, 'YXZ');
   if (third) camera.position.copy(eye).add(new THREE.Vector3(0, 0.6, 3.6).applyEuler(camera.rotation));
   else camera.position.copy(eye);
+  if (shiftFx > 0.6) camera.position.add(new THREE.Vector3((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.04, 0).multiplyScalar(shiftFx));
   body.visible = third; body.position.set(x, y + 0.85, z);
   crate.visible = s.carrying && !third;
-  world.update(s, camera.position, dt, shiftFx);
+  const rc = S.railcar(s.minute), tr = S.trader(s);
+  world.update(s, camera.position, dt, shiftFx, rc.x, tr);
   people.update(s);
-  const t = !paused && lookTarget(), l = t ? label(t) : '';
-  $('prompt').textContent = l ? `E · ${l}` : '';
+  const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
+  $('prompt').textContent = riding ? (rc.at ? 'E · Step off   Z · Wait for departure' : '') : l ? `E · ${l}` : '';
   if (audio) {
     const c = ctxNow(), out = c.indoors ? 0.2 : 1;
     audio.wind.gain.value = 0.05 * out + shiftFx * 0.25;
     audio.rain.gain.value = S.raining(s.seed, s.minute) ? 0.05 * out : 0;
     audio.drone.gain.value = shiftFx * 0.12;
+    audio.rail.gain.value = riding && !rc.at ? 0.35 : !rc.at ? Math.max(0, 0.25 - Math.abs(rc.x - x) / 200) : 0;
   }
-  if (Math.floor(performance.now() / 250) !== lastHour) { lastHour = Math.floor(performance.now() / 250); hud(); }
+  const tick = Math.floor(performance.now() / 250);
+  if (tick !== lastHud) { lastHud = tick; hud(); }
+  const bm = Math.floor(s.minute / 5);
+  if (bm !== lastBoard) { lastBoard = bm; drawBoard(); }
   renderer.render(world.scene, camera);
 }
 
@@ -335,7 +510,7 @@ function start(state: State) {
     world = new World(s.seed); world.scene.add(body, camera); people = new People(world);
   }
   world.setZones(s.zones, s.history.length);
-  vel.set(0, 0, 0);
+  vel.set(0, 0, 0); riding = !!s.flags.riding; lastBeat = beatAt(s.minute)[1];
   $('start').hidden = true; $('hud').hidden = false; closePanel();
   save();
 }
@@ -344,13 +519,14 @@ function start(state: State) {
 addEventListener('keydown', (e) => {
   if (!s || $('start').hidden === false) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { $('panel').hidden ? pausePanel() : closePanel(); return; }
-  if (!$('panel').hidden) { if (['KeyI', 'KeyJ', 'Tab'].includes(e.code)) { closePanel(); e.preventDefault(); } return; }
+  if (!$('panel').hidden) { if (['KeyI', 'KeyJ', 'Tab', 'KeyE'].includes(e.code)) { closePanel(); e.preventDefault(); } return; }
   keys.add(e.code);
   if (e.code === 'KeyE') interact();
+  if (e.code === 'KeyZ') wait();
   if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); invPanel(); }
   if (e.code === 'KeyJ') journalPanel();
   if (e.code === 'KeyV') third = !third;
-  if (e.code === 'KeyT') { timeScale = timeScale === 1 ? 10 : timeScale === 10 ? 60 : 1; log(`Time runs at ${timeScale}× (canon is 1×).`); }
+  if (e.code === 'KeyT') { s.pace = s.pace === 1 ? 5 : s.pace === 5 ? 20 : 1; log(`Pace ${s.pace}× (canon is 1×).`); }
   if (e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
@@ -358,26 +534,33 @@ addEventListener('blur', () => keys.clear());
 canvas.addEventListener('click', () => { initAudio(); if (!paused) canvas.requestPointerLock?.()?.catch?.(() => {}); });
 addEventListener('mousemove', (e) => {
   if (paused || !(document.pointerLockElement === canvas || e.buttons & 1)) return;
-  s.yaw -= e.movementX * 0.0025; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0025));
+  s.yaw -= e.movementX * 0.0024; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0024));
 });
 
-// --- start screen: choose one of the 80 passengers -------------------------------------------------
-let seed = (Date.now() % 1e9) | 0;
+// --- start screen: six featured passengers (GD-06), any of 80 on request --------------------
+const FEATURED = ['P045', 'P002', 'P006', 'P059', 'P052', 'P068'];
+let seed = (Date.now() % 1e9) | 0, showAll = false;
 function startScreen() {
-  const pool = S.PASSENGERS.filter((p) => !S.TOWNSFOLK.includes(p.id));
-  const picks = [0, 1, 2, 3, 4, 5].map((k) => pool[Math.floor(S.hash(seed, k) * pool.length)]!).filter((p, i, a) => a.indexOf(p) === i);
+  const pool = showAll ? S.PASSENGERS.filter((p) => !S.TOWNSFOLK.includes(p.id)) : S.PASSENGERS.filter((p) => FEATURED.includes(p.id));
   const saved = storedSave();
-  $('choices').innerHTML = picks.map((p) => `<button class="card" data-p="${p.id}"><b>${p.name}</b>, ${p.age}<br><span>${p.occupation}</span><br><small>${p.temperament} · carries ${p.carriedItem}</small></button>`).join('')
-    + `<p><button data-a="reroll">Other passengers</button>${saved ? ' <button data-a="continue">Continue saved game</button>' : ''} <button data-a="import">Import save</button></p>`;
+  $('choices').innerHTML = pool.map((p) => {
+    const knows = p.relationships.map((r) => passenger(r).name.split(' ')[0]).join(', ');
+    return `<button class="card" data-p="${p.id}"><b>${esc(p.name)}</b>, ${p.age}<br><span>${esc(p.occupation)}</span><br><small>Wants to ${esc(p.immediateGoal)}. Knows ${esc(knows)}.</small></button>`;
+  }).join('')
+    + `<p>${saved ? '<button data-a="continue">Continue saved game</button> ' : ''}<button data-a="all">${showAll ? 'Featured passengers' : 'Show all passengers'}</button> <button data-a="import">Import save</button></p>`;
 }
 $('choices').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b) return;
   initAudio();
-  if (b.dataset.p) { start(S.newGame(seed, b.dataset.p)); log(`16:37. The train has stopped at Greyhaven Central and will not go on. You are ${passenger(s.pid).name}.`); log('Step off through the open door (WASD, click to look). Press Esc for help.'); }
-  else if (b.dataset.a === 'reroll') { seed = (seed * 7 + 13) | 0; startScreen(); }
+  if (b.dataset.p) {
+    start(S.newGame(seed, b.dataset.p));
+    banner('16:37 · Greyhaven Central', `You are ${passenger(s.pid).name}. The train will not go on.`);
+    log('Click to look around. WASD to move. Step off through the open door.');
+  }
+  else if (b.dataset.a === 'all') { showAll = !showAll; startScreen(); }
   else if (b.dataset.a === 'continue') load(storedSave()!);
   else if (b.dataset.a === 'import') importSave();
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, S, start, handle, ctxNow, interact}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, S, start, handle, ctxNow, interact, wait, run, board}});

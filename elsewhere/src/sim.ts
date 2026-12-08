@@ -58,7 +58,12 @@ export interface State {
   ledger: Tx[];
   stranded: Record<string, ZoneId>; rescued: string[]; lost: string[];
   crossed: ZoneId | null; // zone the player rode through the last Convergence: double yield there
+  pace: number;                     // game minutes per real second multiplier (1 = canon)
+  flags: Record<string, boolean>;   // prologue and first-time events
+  errands: Errand[]; done: number;  // townsfolk requests
+  notes: string[]; visited: WorldId[]; rides: number; traded: number; met: string[];
 }
+export interface Errand {npc: string; want: ItemId; n: number; reward: number}
 
 // --- deterministic hashing --------------------------------------------------
 export const hash = (...n: number[]) => {
@@ -96,6 +101,7 @@ export function newGame(seed: number, pid: string): State {
     accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000},
     market, zones: {east: 'familiar', north: 'familiar'}, history: [], cooldowns: {}, ledger: [],
     stranded: {}, rescued: [], lost: [], crossed: null,
+    pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
   };
 }
 
@@ -221,10 +227,16 @@ export function converge(s: State, playerZone: ZoneId | null = null) {
   const next = assignZones(s.seed, index, s.zones);
   for (const k of Object.keys(s.cooldowns)) if (k.startsWith('zone:')) delete s.cooldowns[k];
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
+  s.traded = 0;
   s.stranded = {};
   const free = PASSENGERS.filter((p) => p.id !== s.pid && !s.rescued.includes(p.id) && !s.lost.includes(p.id) && !TOWNSFOLK.includes(p.id));
   (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
-    for (let k = 0; k < 2 && free.length; k++) s.stranded[free.splice(Math.floor(hash(s.seed, index, zi, k, 77) * free.length), 1)[0]!.id] = z;
+    for (let k = 0; k < 2 && free.length; k++) {
+      // the first midnight always strands someone the player knows, so the search is personal
+      const known = index === 1 && zi === 0 && k === 0 ? free.findIndex((p) => knows(s, p.id)) : -1;
+      const at = known >= 0 ? known : Math.floor(hash(s.seed, index, zi, k, 77) * free.length);
+      s.stranded[free.splice(at, 1)[0]!.id] = z;
+    }
   });
   s.zones = next; s.crossed = playerZone;
   s.history.push(`Day ${index + 1}: East Fields became ${WORLDS[next.east].place}; North Hollow became ${WORLDS[next.north].place}.`);
@@ -253,3 +265,88 @@ export const conditions = (s: State) => {
   if (n.strain > 0) out.push(`strain ${Math.round(n.strain)}%`);
   return out;
 };
+
+// --- people the player knows ---------------------------------------------------
+export const me = (s: State) => PASSENGERS.find((p) => p.id === s.pid)!;
+export const knows = (s: State, pid: string) =>
+  me(s).relationships.includes(pid) || PASSENGERS.find((p) => p.id === pid)!.relationships.includes(s.pid);
+
+// --- forecast: probabilities, never certainties (GD-02 rule 4) ---------------------
+export function forecast(s: State): Record<ZoneId, {world: WorldId; p: number}[]> {
+  const next = assignZones(s.seed, day(s) + 1, s.zones), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
+  (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
+    const opts = OTHER_WORLDS.filter((w) => w !== s.zones[z]);
+    const raw = opts.map((w, i) => (w === next[z] ? 1.6 : 0.4 + hash(s.seed, day(s), zi, i, 5) * 1.2));
+    const sum = raw.reduce((a, b) => a + b, 0);
+    out[z] = opts.map((w, i) => ({world: w, p: Math.round((raw[i]! / sum) * 100)})).sort((a, b) => b.p - a.p);
+  });
+  return out;
+}
+
+// --- the Midnight Service railcar: Greyhaven (G) <-> East Fields Halt (E) ------------
+export const STOPS = {G: 62, E: 176} as const;
+export const LEGS: [number, 'G' | 'E', 'G' | 'E', string][] = [
+  [390, 'E', 'G', 'Morning shuttle'], [420, 'G', 'E', 'Field shuttle'], [1050, 'E', 'G', 'Evening shuttle'],
+  [1080, 'G', 'E', 'Field shuttle'], [1380, 'E', 'G', 'Midnight Service (empty run)'], [1432, 'G', 'E', 'Midnight Service'],
+];
+export const LEG_MIN = 14;
+/** Railcar x and state at a minute of the day: deterministic, so it needs no saved state. */
+export function railcar(minute: number): {x: number; at: 'G' | 'E' | null; leg: number} {
+  const mm = minute % 1440;
+  for (let i = 0; i < LEGS.length; i++) {
+    const [t, a, b] = LEGS[i]!, m = mm < LEG_MIN && t + LEG_MIN > 1440 ? mm + 1440 : mm; // the Midnight Service runs past 00:00
+    if (m >= t && m < t + LEG_MIN) { const k = (m - t) / LEG_MIN, e = k * k * (3 - 2 * k); return {x: STOPS[a] + (STOPS[b] - STOPS[a]) * e, at: null, leg: i}; }
+  }
+  const last = [...LEGS].reverse().find(([t]) => t + LEG_MIN <= mm) ?? LEGS[LEGS.length - 1]!;
+  return {x: STOPS[last[2]], at: last[2], leg: -1};
+}
+export function nextDeparture(minute: number, from: 'G' | 'E') {
+  const m = minute % 1440;
+  const leg = LEGS.find(([t, a]) => a === from && t >= m) ?? LEGS.find(([, a]) => a === from)!;
+  return leg;
+}
+export const FARE = 200;
+export const buyFare = (s: State) => transfer(s, 'player', 'rail', FARE, 'rail fare');
+
+// --- tonight-only trader: one per Convergence, pays for valley cargo (GD-02 rules 2-3) ----
+const WANTS: Record<WorldId, Partial<Record<ItemId, number>>> = {
+  familiar: {}, still: {wood: 5, bread: 2.5, coat: 1.6}, beneath: {apple: 5, water: 0, bread: 2}, drowned: {bread: 3.5, wood: 2.5, stone: 3},
+  overgrowth: {stone: 4, bread: 2.5, apple: 1.5}, unwritten: {apple: 4, stone: 3, wood: 2},
+};
+export function trader(s: State) {
+  if (!s.history.length) return null;
+  const zone: ZoneId = hash(s.seed, s.history.length, 61) < 0.5 ? 'east' : 'north', world = s.zones[zone];
+  const r = ZONES[zone];
+  return {zone, world, x: (r.minX + r.maxX) / 2 + 8, z: (r.minZ + r.maxZ) / 2 - 6, wants: WANTS[world], sells: WORLDS[world].resource as ItemId};
+}
+export const TRADER_CAP = 12;
+export function sellToTrader(s: State, id: ItemId): string {
+  const t = trader(s), mult = t?.wants[id];
+  if (!t || !mult) return 'The trader has no use for that.';
+  if (!s.inv[id]) return `You have no ${item(id).name}.`;
+  if (s.traded >= TRADER_CAP) return 'The trader has bought all they can carry tonight.';
+  const p = Math.round(item(id).base * mult / 5) * 5;
+  if (!transfer(s, 'town', 'player', p, `trader buys ${id}`)) return 'The trader is out of coin.';
+  give(s, id, -1); s.traded++;
+  return `The trader pays ${money(p)} for your ${item(id).name.toLowerCase()}.`;
+}
+export function buyFromTrader(s: State): string {
+  const t = trader(s); if (!t) return '';
+  const p = Math.round(item(t.sells).base * 0.55 / 5) * 5;
+  if (!transfer(s, 'player', 'town', p, `trader sells ${t.sells}`)) return `You can't afford it (${money(p)}).`;
+  give(s, t.sells, 1); return `Bought ${item(t.sells).name} for ${money(p)}. Cedar Market pays more.`;
+}
+
+// --- errands from townsfolk: small paid requests, one per person per day ------------
+const ERRAND_ITEMS: [ItemId, number][] = [['apple', 3], ['wood', 2], ['stone', 2], ['bread', 1], ['water', 2], ['berries', 2], ['resin', 1], ['salvage', 1], ['thermal', 1], ['ember', 1], ['lattice', 1]];
+export function errandFor(s: State, npc: string): Errand {
+  const pool = day(s) === 0 ? ERRAND_ITEMS.slice(0, 3) : ERRAND_ITEMS;
+  const [want, n] = pool[Math.floor(hash(s.seed, strHash(npc), day(s), 13) * pool.length)]!;
+  return {npc, want, n, reward: Math.round((item(want).base * n * 1.8 + 150) / 5) * 5};
+}
+export function completeErrand(s: State, e: Errand): string {
+  if ((s.inv[e.want] ?? 0) < e.n) return '';
+  if (!transfer(s, 'town', 'player', e.reward, `errand ${e.npc}`)) return 'They cannot pay right now.';
+  give(s, e.want, -e.n); s.errands = s.errands.filter((x) => x !== e); s.done++;
+  return `Errand done: +${money(e.reward)}.`;
+}

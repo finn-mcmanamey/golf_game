@@ -14,7 +14,9 @@ export function height(x: number, z: number) {
   let h = 2.4 * Math.sin(x * 0.021 + 1) * Math.cos(z * 0.017) + 1.1 * Math.sin((x + z) * 0.045);
   h *= 0.06 + 0.94 * smooth(70, 120, Math.hypot(x, z * 1.2));
   h += Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - 205) ** 2 * 0.03;
-  return h - 4 * Math.exp(-((x - riverX(z)) ** 2) / 140);
+  h -= 4 * Math.exp(-((x - riverX(z)) ** 2) / 140);
+  const corridor = (1 - smooth(5, 16, Math.abs(z + 10))) * smooth(-212, -200, x) * (1 - smooth(205, 215, x)); // rail embankment
+  return h * (1 - corridor);
 }
 export const inRect = (r: Rect, x: number, z: number, pad = 0) => x > r.minX - pad && x < r.maxX + pad && z > r.minZ - pad && z < r.maxZ + pad;
 /** 0 outside a zone, ramping to 1 twelve metres inside its seam. */
@@ -68,6 +70,12 @@ export class World {
   private orchard: THREE.Vector3[] = [];
   private nodes: THREE.Mesh[] = [];
   private rain: THREE.LineSegments;
+  railcar!: THREE.Group;
+  readonly boardCanvas = document.createElement('canvas');
+  readonly boardTex = new THREE.CanvasTexture(this.boardCanvas);
+  private noteMeshes: THREE.Mesh[] = [];
+  private traderMesh!: THREE.Group;
+  private sky!: THREE.Mesh; private stars!: THREE.Points; private aurora: THREE.Mesh[] = [];
   readonly sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
   readonly hemi = new THREE.HemisphereLight(0xcfdde8, 0x3d4a2c, 1.1);
   private lamps: THREE.PointLight[] = [];
@@ -86,6 +94,7 @@ export class World {
     rg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(1800 * 6), 3));
     this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({color: 0xbfd0dc, transparent: true, opacity: 0.45}));
     this.rain.frustumCulled = false; s.add(this.rain);
+    this.buildNotes(); this.buildTrader(); this.buildSky();
   }
 
   // --- helpers -------------------------------------------------------------
@@ -154,12 +163,12 @@ export class World {
   // --- railway, train, station ---------------------------------------------------
   private buildRailway() {
     const g = height(0, -10);
-    const sleepers = new THREE.InstancedMesh(BOX, mat(0x3b2f27), 176);
+    const sleepers = new THREE.InstancedMesh(BOX, mat(0x3b2f27), 212);
     const m = new THREE.Matrix4();
-    for (let i = 0; i < 176; i++) sleepers.setMatrixAt(i, m.compose(new THREE.Vector3(-222 + i * 2, height(-222 + i * 2, -10) + 0.05, -10), new THREE.Quaternion(), new THREE.Vector3(0.3, 0.12, 2.4)));
+    for (let i = 0; i < 212; i++) sleepers.setMatrixAt(i, m.compose(new THREE.Vector3(-222 + i * 2, height(-222 + i * 2, -10) + 0.05, -10), new THREE.Quaternion(), new THREE.Vector3(0.3, 0.12, 2.4)));
     sleepers.receiveShadow = true; this.scene.add(sleepers);
-    for (const dz of [-0.72, 0.72]) this.box(-47, g + 0.1, -10 + dz, 350, 0.14, 0.08, mat(0x8a8d90, {metalness: 0.8, roughness: 0.4}), false);
-    this.box(129, g, -10, 0.6, 1.2, 3, 0x8a2f24);                                    // buffer stop where the line now ends
+    for (const dz of [-0.72, 0.72]) this.box(-11, g + 0.1, -10 + dz, 422, 0.14, 0.08, mat(0x8a8d90, {metalness: 0.8, roughness: 0.4}), false);
+    this.box(201, g, -10, 0.6, 1.2, 3, 0x8a2f24);                                    // buffer stop where the line now ends
     this.box(-214, height(-214, -10), -10, 4, 9, 12, 0x3f3b37);                            // West Cut tunnel portal
     this.box(-212, height(-214, -10), -10, 0.4, 6, 5, 0x0a0a0a, false);
     // four carriages; player starts in the third
@@ -192,8 +201,22 @@ export class World {
       this.indoor.push({minX: cx - L / 2, maxX: cx + L / 2, minZ: -11.6, maxZ: -8.4});
     }
     // platform with steps down to the station hall
-    this.box(0, g, -5.2, 92, 0.9, 6.4, 0x8b8780);
-    this.box(0, g + 0.9, -8.25, 92, 0.02, 0.3, mat(0xd8c23c), false);
+    this.box(17, g, -5.2, 126, 0.9, 6.4, 0x8b8780);
+    this.box(17, g + 0.9, -8.25, 126, 0.02, 0.3, mat(0xd8c23c), false);
+    // East Fields Halt: the far end of the line, inside the migrating field
+    this.box(178, g, -5.2, 26, 0.9, 6.4, 0x8b8780);
+    this.box(178, g + 0.9, -8.25, 26, 0.02, 0.3, mat(0xd8c23c), false);
+    this.box(178, g, -1.4, 6, 0.45, 1.4, 0x8b8780);
+    const hs = sign('EAST FIELDS HALT', 4); hs.position.set(178, g + 3, -2.2); hs.rotation.y = Math.PI; this.scene.add(hs);
+    this.box(178, g + 0.9, -2.3, 0.15, 2.2, 0.15, 0x26292b, false);
+    this.railcar = this.buildRailcar(g);
+    // the station's departure board: the Convergence interface
+    this.boardCanvas.width = 1024; this.boardCanvas.height = 576;
+    const board = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshBasicMaterial({map: this.boardTex}));
+    board.position.set(0, g + 2.1, 9.8); board.rotation.y = Math.PI; this.scene.add(board);
+    this.tag(board, {kind: 'board', id: 'board', label: 'Read the departure board'});
+    this.tag(this.box(-24, g + 0.9, -4, 2, 1.1, 1.2, 0x6d3b2a), {kind: 'kiosk', id: 'kiosk', label: 'Platform kiosk: tea and buns'});
+    const ks = sign('KIOSK', 1.6); ks.position.set(-24, g + 2.4, -3.35); ks.rotation.y = Math.PI; this.scene.add(ks);
     this.box(0, g, -1.4, 8, 0.6, 1.4, 0x8b8780); this.box(0, g, 0, 8, 0.3, 1.4, 0x8b8780);
     const hy = g;
     for (const x of [-11, 11]) for (const z of [2.5, 9.5]) this.box(x, hy, z, 0.4, 4, 0.4, 0x3c3a36);
@@ -306,7 +329,9 @@ export class World {
     const before = this.targets.length;
     const rnd = (i: number, salt: number) => hash(this.seed, index, zi, i, salt);
     const at = (i: number, pad = 6) => {
-      const x = r.minX + pad + rnd(i, 1) * (r.maxX - r.minX - 2 * pad), z = r.minZ + pad + rnd(i, 2) * (r.maxZ - r.minZ - 2 * pad);
+      const x = r.minX + pad + rnd(i, 1) * (r.maxX - r.minX - 2 * pad);
+      let z = r.minZ + pad + rnd(i, 2) * (r.maxZ - r.minZ - 2 * pad);
+      if (Math.abs(z + 8) < 10) z += 20; // keep the railway and halt clear
       return [x, z, height(x, z)] as const;
     };
     const add = (geo: THREE.BufferGeometry, m: THREE.Material, x: number, y: number, z: number, solid = 0, h = 2) => {
@@ -363,8 +388,13 @@ export class World {
       const l = new THREE.PointLight(0xff6a2a, 40, 60, 1.5); l.position.set((r.minX + r.maxX) / 2, cy - 4, (r.minZ + r.maxZ) / 2); grp.add(l);
       for (let i = 0; i < 6; i++) node(i, new THREE.DodecahedronGeometry(0.45), 0xff5a1f, 'ember', 'Chip ember ore');
     }
-    // translucent seam where realities meet
+    // translucent seam where realities meet, and one note left by whoever was here before
     if (w !== 'familiar') {
+      const [nx, nz, ny] = at(200, 12);
+      this.box(nx, ny, nz, 0.6, 0.55, 0.4, 0x4a3b2c, false, grp);
+      const n = add(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshStandardMaterial({color: 0xf2ecd8, emissive: 0x8a7f60, emissiveIntensity: 0.5, side: THREE.DoubleSide}), nx, ny + 0.6, nz);
+      n.rotation.x = -Math.PI / 2.4;
+      this.noteMeshes.push(this.tag(n, {kind: 'note', id: `znote:${zone}:${index}`, label: 'Read the note'}));
       const seamMat = new THREE.MeshBasicMaterial({color: PALETTE[w].fog, transparent: true, opacity: 0.12, side: THREE.DoubleSide, depthWrite: false});
       const cx = (r.minX + r.maxX) / 2, cz = (r.minZ + r.maxZ) / 2, W = r.maxX - r.minX, D = r.maxZ - r.minZ;
       for (const [x, z, len, rot] of [[cx, r.minZ, W, 0], [cx, r.maxZ, W, 0], [r.minX, cz, D, 1], [r.maxX, cz, D, 1]] as const) {
@@ -375,7 +405,7 @@ export class World {
   }
 
   // --- per-frame ---------------------------------------------------------------
-  update(s: State, cam: THREE.Vector3, dt: number, shift: number) {
+  update(s: State, cam: THREE.Vector3, dt: number, shift: number, railX: number, trader: {x: number; z: number} | null) {
     const h = (s.minute % 1440) / 60, ang = ((h - 6) / 24) * Math.PI * 2;
     const day = Math.max(0, Math.sin(ang)), dusk = Math.max(0, 1 - Math.abs(Math.sin(ang)) * 3);
     const wet = raining(s.seed, s.minute);
@@ -387,6 +417,23 @@ export class World {
     if (shift > 0) fog.lerp(new THREE.Color().setHSL((performance.now() / 4000) % 1, 0.25, 0.55), shift * 0.6);
     const f = this.scene.fog as THREE.FogExp2;
     f.color.copy(fog); (this.scene.background as THREE.Color).copy(fog);
+    const top = fog.clone().multiplyScalar(0.55).lerp(new THREE.Color(0x2d5d9a), day * 0.6 * (1 - t) * (wet ? 0.2 : 1));
+    const u = (this.sky.material as THREE.ShaderMaterial).uniforms;
+    u.horizon!.value.copy(fog); u.top!.value.copy(top);
+    this.sky.position.copy(cam); this.stars.position.copy(cam);
+    const beneath = w === 'beneath' && t > 0.5;
+    (this.stars.material as THREE.PointsMaterial).opacity = beneath || wet ? 0 : Math.max(0, 1 - day * 6);
+    const glowUp = h >= 21 ? (h - 21) / 3 : h < 0.6 ? 1 - h / 0.6 : 0;
+    this.aurora.forEach((a, i) => {
+      const mm = a.material as THREE.MeshBasicMaterial;
+      mm.opacity = beneath ? 0 : Math.min(0.75, glowUp * 0.5 + shift * 0.5) * (0.6 + 0.4 * Math.sin(performance.now() / 900 + i));
+      mm.color.setHSL((0.38 + i * 0.07 + performance.now() / 20000) % 1, 0.8, 0.55);
+      a.position.x = cam.x; a.position.z = cam.z - 160 - i * 25;
+    });
+    this.railcar.position.x = railX;
+    for (const n of this.noteMeshes) n.visible = !s.notes.includes((n.userData.tag as Tag).id);
+    this.traderMesh.visible = !!trader;
+    if (trader) this.traderMesh.position.set(trader.x, height(trader.x, trader.z), trader.z);
     f.density = (wet ? 0.014 : 0.0065) + t * (w === 'beneath' ? 0.012 : 0.006) + shift * 0.05;
     this.sun.position.set(cam.x + Math.cos(ang) * 120, Math.max(8, Math.sin(ang) * 140), cam.z + 50);
     this.sun.target.position.copy(cam);
@@ -420,6 +467,81 @@ export class World {
   }
 
   orchardTree = (i: number) => this.orchard[i]!;
+
+  private buildRailcar(g: number) {
+    const grp = new THREE.Group(), red = 0x7d2a22, L = 14;
+    const glass = mat(0xffe6b0, {emissive: 0xffd28a, emissiveIntensity: 0.6, transparent: true, opacity: 0.55});
+    this.box(0, g, 0, L, 0.95, 3, 0x1d1f21, false, grp);
+    for (const z of [-1.5, 1.5]) { this.box(0, g + 0.95, z, L, 0.9, 0.12, red, false, grp); this.box(0, g + 1.85, z, L, 0.75, 0.1, glass, false, grp); }
+    for (const x of [-L / 2, L / 2]) { this.box(x, g + 0.95, 0, 0.12, 1.65, 3, red, false, grp); this.box(x * 1.003, g + 1.9, 0, 0.1, 0.6, 1.8, glass, false, grp); }
+    this.box(0, g + 2.6, 0, L + 0.3, 0.25, 3.2, 0xc9c2b4, false, grp);
+    this.box(L / 2 + 0.1, g + 1.1, 0, 0.1, 0.3, 0.6, glow(0xfff4d0, 3), false, grp);
+    const l = new THREE.PointLight(0xffd8a0, 6, 10, 2); l.position.set(0, g + 2.2, 0); grp.add(l);
+    for (const m of grp.children) if (m instanceof THREE.Mesh) this.tag(m, {kind: 'railcar', id: 'railcar', label: 'Board the railcar'});
+    grp.position.set(176, 0, -10); this.scene.add(grp);
+    return grp;
+  }
+
+  private buildNotes() {
+    const spots: [number, number, number][] = [[-4, 8, 0.6], [-70, 62, 0], [-150, -121, 0], [-106, 24, 0], [88, 19, 0], [-206, -3, 0], [184, -4, 0.9], [44, 12, 0]];
+    spots.forEach(([x, z, dy], i) => {
+      const y = (dy ? height(0, -10) + dy : height(x, z)) + 0.02;
+      this.box(x, y, z, 0.6, 0.55, 0.4, 0x4a3b2c, false);
+      const n = new THREE.Mesh(new THREE.PlaneGeometry(0.32, 0.42), new THREE.MeshStandardMaterial({color: 0xf2ecd8, emissive: 0x8a7f60, emissiveIntensity: 0.35, side: THREE.DoubleSide}));
+      n.rotation.x = -Math.PI / 2.4; n.position.set(x, y + 0.6, z); this.scene.add(n);
+      this.noteMeshes.push(this.tag(n, {kind: 'note', id: `note${i}`, label: 'Read the Meridian note'}));
+    });
+  }
+
+  private buildTrader() {
+    const g = this.traderMesh = new THREE.Group();
+    const awning = new THREE.Mesh(new THREE.ConeGeometry(2.4, 1.2, 6), mat(0x8c3d6b)); awning.position.y = 3;
+    const post = new THREE.Mesh(new THREE.CylinderGeometry(0.08, 0.08, 3), mat(0x2a2420)); post.position.y = 1.5;
+    const table = new THREE.Mesh(new THREE.BoxGeometry(2.2, 0.8, 1), mat(0x5b3e2a)); table.position.set(0, 0.4, 1);
+    const lamp = new THREE.Mesh(new THREE.SphereGeometry(0.18), glow(0xffc56a, 3)); lamp.position.set(0.9, 2.3, 1);
+    const who = new THREE.Mesh(new THREE.CylinderGeometry(0.28, 0.32, 1.6), mat(0x3d5c8c)); who.position.set(0, 0.8, -0.2);
+    const light = new THREE.PointLight(0xffc56a, 12, 18, 1.8); light.position.set(0.9, 2.4, 1);
+    g.add(awning, post, table, lamp, who, light);
+    for (const m of [table, who, awning]) this.tag(m, {kind: 'trader', id: 'trader', label: 'Trade with the tonight-only trader'});
+    g.visible = false; this.scene.add(g);
+  }
+
+  private buildSky() {
+    this.sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({
+      side: THREE.BackSide, depthWrite: false, fog: false,
+      uniforms: {top: {value: new THREE.Color()}, horizon: {value: new THREE.Color()}},
+      vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying float h; void main(){ gl_FragColor = vec4(mix(horizon, top, smoothstep(0.0, 0.55, h)), 1.0); }',
+    }));
+    this.sky.renderOrder = -1;
+    const n = 900, pos = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      const a = hash(i, 1) * Math.PI * 2, y = 0.12 + hash(i, 2) * 0.88, r = Math.sqrt(1 - y * y);
+      pos.set([Math.cos(a) * r * 400, y * 400, Math.sin(a) * r * 400], i * 3);
+    }
+    const sg = new THREE.BufferGeometry(); sg.setAttribute('position', new THREE.BufferAttribute(pos, 3));
+    this.stars = new THREE.Points(sg, new THREE.PointsMaterial({color: 0xffffff, size: 1.6, sizeAttenuation: false, transparent: true, fog: false, depthWrite: false}));
+    // aurora ribbons: the sky telegraphs the Convergence from 21:00
+    for (let i = 0; i < 5; i++) {
+      const geo = new THREE.PlaneGeometry(520, 90, 40, 1), p = geo.attributes.position!;
+      for (let k = 0; k < p.count; k++) p.setZ(k, Math.sin(p.getX(k) * 0.012 + i * 1.3) * 60);
+      const c = document.createElement('canvas'); c.width = 4; c.height = 64; const g = c.getContext('2d')!;
+      const gr = g.createLinearGradient(0, 0, 0, 64); gr.addColorStop(0, 'rgba(255,255,255,0)'); gr.addColorStop(0.7, 'rgba(255,255,255,0.9)'); gr.addColorStop(1, 'rgba(255,255,255,0)');
+      g.fillStyle = gr; g.fillRect(0, 0, 4, 64);
+      const m = new THREE.Mesh(geo, new THREE.MeshBasicMaterial({map: new THREE.CanvasTexture(c), transparent: true, opacity: 0, blending: THREE.AdditiveBlending, depthWrite: false, fog: false, side: THREE.DoubleSide}));
+      m.position.set(0, 150 + i * 18, -160 - i * 25); m.rotation.x = -0.35;
+      this.aurora.push(m);
+    }
+    this.scene.add(this.sky, this.stars, ...this.aurora);
+  }
+
+  drawBoard(lines: [string, string?][]) {
+    const g = this.boardCanvas.getContext('2d')!, W = 1024;
+    g.fillStyle = '#0d0f12'; g.fillRect(0, 0, W, 576);
+    g.textBaseline = 'top';
+    lines.forEach(([t, col], i) => { g.fillStyle = col ?? '#ffb347'; g.font = `${i === 0 ? 700 : 500} ${i === 0 ? 40 : 30}px ui-monospace, Menlo, monospace`; g.fillText(t, 28, 22 + i * 46, W - 56); });
+    this.boardTex.needsUpdate = true;
+  }
   colliders(): Box[] { return this.boxes.concat(this.zoneBoxes.east, this.zoneBoxes.north); }
   isIndoors(x: number, z: number) { return [...this.indoor, ...this.zoneIndoor.east, ...this.zoneIndoor.north].some((r) => inRect(r, x, z)); }
 }
