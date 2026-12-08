@@ -269,6 +269,7 @@ export class World {
     // Rowan Lodging: the player's room
     const ly = this.room(-20, 40, 10, 9, 0xb8a989, 'n');
     this.tag(this.box(-23, ly, 42.5, 2.2, 0.55, 1.2, 0xe4ddd0), {kind: 'bed', id: 'bed', label: 'Sleep at Rowan Lodging'});
+    this.tag(this.box(-16.5, ly, 43, 1.8, 0.9, 0.9, 0x6b4a30), {kind: 'bench', id: 'bench', label: 'Workbench: make things'});
     this.tag(this.box(-16, ly, 43.5, 1.4, 0.8, 0.8, 0x5b3e2a), {kind: 'stash', id: 'stash', label: 'Open your chest'});
     const ls = sign('ROWAN LODGING', 4); ls.position.set(-20, ly + 3.6, 35.4); ls.rotation.y = Math.PI; this.scene.add(ls);
     // houses
@@ -532,11 +533,13 @@ export class World {
     }
   }
   /** Items the player dropped stay where they fell (PH037). */
-  syncDrops(drops: {id: string; x: number; y: number; z: number}[]) {
+  syncDrops(drops: {id: string; item?: string; x: number; y: number; z: number}[]) {
     const live = new Set(drops.map((d) => d.id));
     for (const [id, m] of this.dropMeshes) if (!live.has(id)) { this.scene.remove(m); this.targets.splice(this.targets.indexOf(m), 1); this.dropMeshes.delete(id); }
     for (const d of drops) if (!this.dropMeshes.has(d.id)) {
-      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mat(0xb59a63)); m.position.set(d.x, d.y + 0.25, d.z); m.castShadow = true;
+      const tent = d.item === 'leanto';  // a pitched lean-to: a sloped canvas roof you can shelter under
+      const m = tent ? new THREE.Mesh(new THREE.ConeGeometry(2.2, 2, 4), mat(0x7a6a4a)) : new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mat(0xb59a63));
+      m.position.set(d.x, d.y + (tent ? 1 : 0.25), d.z); m.castShadow = true;
       this.scene.add(m); this.dropMeshes.set(d.id, this.tag(m, {kind: 'drop', id: d.id, label: 'Pick up'}));
     }
   }

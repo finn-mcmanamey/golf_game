@@ -4,6 +4,8 @@ const out = process.env.SHOTS ?? '/tmp/shots';
 const b = await chromium.launch({executablePath: process.env.ELSEWHERE_CHROMIUM ?? '/usr/bin/google-chrome', args: ['--use-gl=angle', '--use-angle=swiftshader', '--enable-unsafe-swiftshader', '--ignore-gpu-blocklist']});
 const p = await b.newPage({viewport: {width: 1280, height: 720}});
 const errs = []; p.on('console', (m) => m.type() === 'error' && errs.push(m.text())); p.on('pageerror', (e) => errs.push(String(e)));
+// PH145: the game must make zero external requests
+p.on('request', (q) => { if (!/^(file|data|blob):/.test(q.url())) errs.push(`external request: ${q.url()}`); });
 const shot = (n) => p.screenshot({path: `${out}/${n}.png`});
 const ev = (f, a) => p.evaluate(f, a);
 await p.goto(new URL('../dist/elsewhere.html', import.meta.url).href);

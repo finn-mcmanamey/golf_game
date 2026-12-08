@@ -32,6 +32,9 @@ export const ITEMS = {
   bandage:    {name: 'Bandage', base: 180},
   tonic:      {name: 'Willowbark tonic', base: 350},
   oilskin:    {name: 'Oilskin cape', base: 1600},
+  leanto:     {name: 'Lean-to kit', base: 500},
+  rations:    {name: 'Trail rations', base: 400, food: 50},
+  stove:      {name: 'Ember stove', base: 2600},
 } as const;
 export type ItemId = keyof typeof ITEMS;
 type ItemDef = {name: string; base: number; food?: number; water?: number; heat?: number; wear?: boolean; unsellable?: boolean};
@@ -59,7 +62,7 @@ type Account = 'player' | 'market' | 'rail' | 'town' | 'pscrip' | 'deep' | 'etow
 export interface Tx {t: number; from: Account; to: Account; amt: number; memo: string}
 
 export interface State {
-  v: 1; seed: number; minute: number;
+  v: 1; sv?: number; seed: number; minute: number;
   pid: string; pos: [number, number, number]; yaw: number;
   needs: {food: number; water: number; warmth: number; rest: number; strain: number};
   ill: number; wearing: boolean; carrying: boolean;
@@ -85,7 +88,9 @@ export interface State {
   away: Partial<Record<WorldId, State['drops']>>;
   lastOdds: {east: {world: WorldId; p: number}; north: {world: WorldId; p: number}} | null;
   wear: Record<string, number>;      // PH079 building condition
-  impact: Record<string, number>;    // PRICE_IMPACT per market good, recovering daily
+  impact: Record<string, number>;
+  chronicle: string[];               // PH119: why the town changed, in order
+  rumour: {good: ItemId; day: number} | null; // PH117: talk of tomorrow's shortage    // PRICE_IMPACT per market good, recovering daily
   salt: number;                     // NIGHT_SALT (F-002, user decision 2026-12-08): part of every midnight roll away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
@@ -121,7 +126,7 @@ export function newGame(seed: number, pid: string): State {
   ];
   for (const [id, stock, target] of stocks) market[id] = {stock, target};
   return {
-    v: 1, seed, minute: START_MINUTE, pid, pos: [11, 2, -10], yaw: Math.PI,
+    v: 1, sv: 2, seed, minute: START_MINUTE, pid, pos: [11, 2, -10], yaw: Math.PI,
     needs: {food: 70, water: 65, warmth: 85, rest: 75, strain: 0},
     ill: 0, wearing: false, carrying: false,
     inv: {bread: 1, water: 1},
@@ -130,7 +135,7 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null, wear: {}, impact: {},
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null, wear: {}, impact: {}, chronicle: [], rumour: null,
   };
 }
 
@@ -225,6 +230,8 @@ export function use(s: State, id: ItemId, ctx: Ctx): string {
   if (id === 'oilskin') { s.cape = !s.cape; return s.cape ? 'You throw on the oilskin. Rain beads off it.' : 'You take off the oilskin.'; }
   if (id === 'bandage' || id === 'tonic') return B.treat(s, id);
   if (id === 'wood') return B.fire(s, ctx);
+  if (id === 'stove') return B.fire(s, ctx, true);
+  if (id === 'leanto') return 'Drop the kit outdoors to pitch it.';
   if (d.wear) { s.wearing = !s.wearing; return s.wearing ? `You button up the wool coat (${Math.round(s.coatCond)}% condition).` : 'You take off the coat.'; }
   if (d.heat) {
     s.needs.warmth = clamp(s.needs.warmth + d.heat); give(s, id, -1);
@@ -244,6 +251,12 @@ function hourly(s: State) {
     const local = ['apple', 'bread', 'water', 'wood', 'stone', 'coat'].includes(k);
     if (local && m.stock < m.target && r > 0.35 && transfer(s, 'market', 'town', Math.round(item(k).base * 0.6), `restock ${k}`)) m.stock++;  }
   freight(s, h);
+  // PH117: each morning talk spreads of tomorrow's shortage. Right 60% of the time; nobody knows which.
+  if (h % 24 === 8) {
+    const truth = SHORTAGE_POOL[Math.floor(hash(s.seed, day(s) + 1, 93, s.salt) * SHORTAGE_POOL.length)]!;
+    const wrong = SHORTAGE_POOL.filter((g) => g !== truth)[Math.floor(hash(s.seed, day(s), 94) * (SHORTAGE_POOL.length - 1))]!;
+    s.rumour = {good: hash(s.seed, day(s), 95) < 0.6 ? truth : wrong, day: day(s) + 1};
+  }
 }
 
 // PH067: what can reach each market depends on tonight's connections. Goods from a field's
@@ -306,6 +319,7 @@ export function onLoad(s: State): boolean {
   s.salt++; s.journal.push({i: s.conv, pre: 0, post: 0, salt: s.salt}); if (s.journal.length > 7) s.journal.shift();
   return true;
 }
+export function chronicle(s: State, line: string) { s.chronicle.push(`Day ${day(s) + 1}: ${line}`); if (s.chronicle.length > 120) s.chronicle.shift(); }
 export const checksum = (s: State) => strHash(JSON.stringify({...s, journal: []}));
 export function converge(s: State, playerZone: ZoneId | null = null, fault?: (step: string) => void): boolean {
   const index = day(s);
@@ -349,6 +363,9 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   // one valley good runs short each day: a readable reason for prices to move (GX05)
   const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93, s.salt) * SHORTAGE_POOL.length)]!;
   s.shortage = short; s.market[short]!.stock = Math.min(s.market[short]!.stock, 1);
+  if (!s.tunnel) chronicle(s, 'The West Cut tunnel failed at midnight. Emberline is cut off by rail.');
+  chronicle(s, `${item(short).name} ran short at Cedar Market.${s.rumour?.day === index ? (s.rumour.good === short ? ' The rumour was right.' : ` The rumour said ${item(s.rumour.good).name}; it was wrong.`) : ''}`);
+  Soc.settleRumour(s, short);
   s.history.push(`Day ${index + 1}: East Fields became ${WORLDS[next.east].place}; North Hollow became ${WORLDS[next.north].place}.`);
   fault('history');
 }
@@ -360,9 +377,15 @@ export const EMBERFOLK = PASSENGERS.slice(60, 66).map((p) => p.id);
 
 export function rescue(s: State, pid: string): string {
   if (!s.stranded[pid]) return '';
+  const zone = s.stranded[pid]!;
   delete s.stranded[pid]; s.rescued.push(pid); Soc.witness(s, 'rescue', pid);
   const p = PASSENGERS.find((x) => x.id === pid)!;
-  return `${p.name} sets off for Greyhaven. ${transfer(s, 'town', 'player', 400, `reward ${pid}`) ? 'Their family sends ₥4.00 to thank you.' : ''}`;
+  // PH112: people stranded together who know each other travel home together
+  const kin = Object.keys(s.stranded).filter((q) => s.stranded[q] === zone && (p.relationships.includes(q) || PASSENGERS.find((x) => x.id === q)!.relationships.includes(pid)));
+  for (const q of kin) { delete s.stranded[q]; s.rescued.push(q); Soc.witness(s, 'rescue', q); }
+  chronicle(s, `${p.name}${kin.length ? ` and ${kin.map((q) => PASSENGERS.find((x) => x.id === q)!.name).join(', ')}` : ''} came home from ${ZONES[zone].name}.`);
+  const with_ = kin.length ? ` ${kin.map((q) => PASSENGERS.find((x) => x.id === q)!.name).join(' and ')} ${kin.length > 1 ? 'come' : 'comes'} too: they were together.` : '';
+  return `${p.name} sets off for Greyhaven.${with_} ${transfer(s, 'town', 'player', 400, `reward ${pid}`) ? 'Their family sends ₥4.00 to thank you.' : ''}`;
 }
 
 export const ready = (s: State, id: string) => (s.cooldowns[id] ?? 0) <= s.minute;
@@ -567,7 +590,7 @@ export function buyTip(s: State, free: boolean): string {
 }
 
 // --- carrying, storage and dropped items (PH035, PH037) ---------------------------------
-const WEIGHT: Partial<Record<ItemId, number>> = {wood: 3, stone: 4, coat: 1.5, salvage: 5, ember: 2, thermal: 3, lattice: 2, water: 1, bread: 0.5, apple: 0.2, berries: 0.2, resin: 1, lamp: 1, oil: 0.5, rawwater: 1, fish: 0.6, cookedfish: 0.5, bandage: 0.1, tonic: 0.3, oilskin: 1.2};
+const WEIGHT: Partial<Record<ItemId, number>> = {wood: 3, stone: 4, coat: 1.5, salvage: 5, ember: 2, thermal: 3, lattice: 2, water: 1, bread: 0.5, apple: 0.2, berries: 0.2, resin: 1, lamp: 1, oil: 0.5, rawwater: 1, fish: 0.6, cookedfish: 0.5, bandage: 0.1, tonic: 0.3, oilskin: 1.2, leanto: 6, rations: 0.6, stove: 5};
 export const CAPACITY = 25;
 export const load = (s: State) => Object.entries(s.inv).reduce((a, [id, n]) => a + (WEIGHT[id as ItemId] ?? 0.5) * (n ?? 0), 0) + (s.carrying ? 12 : 0);
 export const overloaded = (s: State) => load(s) > CAPACITY;

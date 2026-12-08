@@ -74,17 +74,18 @@ export function consume(s: State, id: ItemId): string {
 }
 
 // --- fire (PH043, PH044, PH047): warms, dries, cooks and boils; can spread in dry forest ------
-export function fire(s: State, ctx: Ctx): string {
-  if (raining(s.seed, s.minute) && !ctx.indoors && !ctx.underground) return 'Too wet to light a fire out here.';
-  give(s, 'wood', -1);
-  s.needs.warmth = clamp(s.needs.warmth + 25); s.wet = clamp(s.wet - 60);
-  const cooked = Math.min(3, s.inv.fish ?? 0), boiled = Math.min(3, s.inv.rawwater ?? 0);
+export function fire(s: State, ctx: Ctx, stove = false): string {
+  if (stove && !s.inv.ember) return 'The stove burns ember ore. You have none.';
+  if (!stove && raining(s.seed, s.minute) && !ctx.indoors && !ctx.underground) return 'Too wet to light a fire out here.';
+  give(s, stove ? 'ember' : 'wood', -1);
+  s.needs.warmth = clamp(s.needs.warmth + (stove ? 40 : 25)); s.wet = clamp(s.wet - 60);
+  const cap = stove ? 6 : 3, cooked = Math.min(cap, s.inv.fish ?? 0), boiled = Math.min(cap, s.inv.rawwater ?? 0);
   if (cooked) { give(s, 'fish', -cooked); give(s, 'cookedfish', cooked); }
   if (boiled) { give(s, 'rawwater', -boiled); give(s, 'water', boiled); }
-  const out = ['You build a small fire, warm your hands and dry out.'];
+  const out = [stove ? 'The ember stove glows red. You warm through and dry out.' : 'You build a small fire, warm your hands and dry out.'];
   if (cooked) out.push(`You cook ${cooked} trout.`);
   if (boiled) out.push(`You boil ${boiled} flask${boiled > 1 ? 's' : ''} of river water. Safe now.`);
-  if (ctx.world === 'overgrowth' && !ctx.indoors && roll(s, 51) < 0.3) {
+  if (!stove && ctx.world === 'overgrowth' && !ctx.indoors && roll(s, 51) < 0.3) {
     const douse: ItemId | null = s.inv.water ? 'water' : s.inv.rawwater ? 'rawwater' : null;
     if (douse) { give(s, douse, -1); out.push('Sparks catch the dry moss. You douse it with a flask.'); }
     else { hurt(s, 'burn', 30); out.push('Sparks catch the dry moss and flare up your sleeve. You are burned.'); }

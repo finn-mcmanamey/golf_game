@@ -5,6 +5,8 @@ import {Fauna} from './fauna';
 import * as B from './survival';
 import * as Soc from './society';
 import * as At from './atlas';
+import * as Cr from './craft';
+import * as Sv from './saves';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y, riverX} from './world';
 import {People, passenger} from './npc';
@@ -44,7 +46,7 @@ const RAIL_G = height(0, -10);
 const ACTIONS = {forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', crouch: 'KeyC', interact: 'KeyE',
   wait: 'KeyZ', inventory: 'KeyI', journal: 'KeyJ', map: 'KeyM', lamp: 'KeyL', camera: 'KeyV', pace: 'KeyT'};
 type Action = keyof typeof ACTIONS;
-const settings = {fov: 80, sens: 1, invertY: false, keys: {...ACTIONS} as Record<Action, string>};
+const settings = {fov: 80, sens: 1, invertY: false, calm: false, keys: {...ACTIONS} as Record<Action, string>};
 try { Object.assign(settings, JSON.parse(localStorage.getItem('elsewhere.settings') ?? '{}')); settings.keys = {...ACTIONS, ...settings.keys}; } catch { /* defaults */ }
 const saveSettings = () => { try { localStorage.setItem('elsewhere.settings', JSON.stringify(settings)); } catch { /* sandboxed */ } };
 const down = (a: Action) => keys.has(settings.keys[a]);
@@ -92,7 +94,11 @@ function save(manual = false) {
   // saves close from 23:30 until the Reveal ends at 00:30, so midnight can't be watched and reloaded
   if (S.saveLocked(s.minute)) { if (manual) log('Saves are closed from 23:30 until 00:30. The night is already in motion.'); return; }
   checkpoint = snapshot();
-  try { localStorage.setItem(SAVE, checkpoint); } catch { /* sandboxed viewer: in-memory checkpoint only */ }
+  try {
+    const prev = localStorage.getItem(SAVE);
+    if (prev && Sv.parse(prev).ok) localStorage.setItem(SAVE + '.backup', prev);   // keep the last good save
+    localStorage.setItem(SAVE, checkpoint);
+  } catch { /* sandboxed viewer: in-memory checkpoint only */ }
   if (manual) log('Game saved.');
 }
 /** Older saves lack newer fields: fill them from a fresh game. */
@@ -102,9 +108,10 @@ function upgrade(d: State): State {
   return d;
 }
 function load(json: string) {
-  const d = JSON.parse(json) as State;
-  if (d.v !== 1 || typeof d.minute !== 'number') throw new Error('Not an ELSEWHERE save');
-  const st = upgrade(d);
+  const r = Sv.parse(json);
+  if (!r.ok) throw new Error(`This save can't be loaded: ${r.reason}. Your current game is untouched.`);
+  if (r.note) log(r.note);
+  const st = r.state;
   if (S.onLoad(st)) log('Tonight is not written yet. The odds are the same; the roll is new.');
   start(st);
 }
@@ -174,7 +181,7 @@ function ctxNow(): S.Ctx {
   const [x, , z] = s.pos, zn = zoneAt(x, z), rc = S.railcar(s.minute);
   return {
     zone: riding === 'railcar' && rc.leg === 5 ? 'east' : zn?.zone ?? null, underground: x > 500,
-    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z),
+    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z) || Cr.sheltered(s, x, z),
     wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: down('run') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
@@ -287,6 +294,7 @@ function interact() {
   else if (k === 'trader') traderPanel();
   else if (k === 'note') readNote(t.id);
   else if (k === 'bed') sleep();
+  else if (k === 'bench') benchPanel();
   else if (k === 'door') { s.flags[t.id] = !s.flags[t.id]; blip(s.flags[t.id] ? 300 : 220, 0.2, 'square'); }
   else if (k === 'drop') log(S.pickUp(s, t.id));
   else if (k === 'stash') stashPanel();
@@ -472,6 +480,9 @@ function traderPanel() {
     <table><tr><th>Wants</th><th>Pays</th><th>vs</th><th>You</th><th></th></tr>${rows}</table>
     <p><button data-a="tbuy">Buy ${S.item(tr.sells).name} · ${S.money(Math.round(S.item(tr.sells).base * 0.55 / 5) * 5)}</button></p>`);
 }
+function benchPanel() {
+  openPanel(`<h2>Workbench · Rowan Lodging</h2><table>${Cr.RECIPES.map((r) => `<tr><td><b>${S.item(r.id).name}</b><br><span class="dim">${r.why}</span></td><td>${Object.entries(r.parts).map(([k, n]) => `${n} ${S.item(k as ItemId).name} (${s.inv[k as ItemId] ?? 0})`).join('<br>')}<br><span class="dim">${r.minutes} min</span></td><td><button data-a="make" data-i="${r.id}" ${Cr.canMake(s, r) ? '' : 'disabled'}>Make</button></td></tr>`).join('')}</table>`);
+}
 function riverPanel() {
   const spate = B.inSpate(s);
   openPanel(`<h2>The river</h2><p class="dim">${spate ? 'In spate after the rain: brown and fast. Wait for it to drop.' : 'River water can make you ill hours later. Boil it at a fire (use firewood) to make it safe.'}</p>
@@ -494,6 +505,8 @@ function journalPanel() {
     <h3>People you know</h3><p>${known.map((p) => `${p.name} (${p.occupation}) · ${s.met.includes(p.id) ? 'found' : s.lost.includes(p.id) ? 'lost elsewhere' : s.stranded[p.id] ? `stranded in ${S.ZONES[s.stranded[p.id]!].name}` : 'whereabouts unknown'}`).join('<br>') || 'Nobody aboard knew you.'}</p>
     <p><b>Found:</b> ${names(s.rescued)}<br><b>Lost elsewhere:</b> ${names(s.lost)}</p>
     <h3>Standing in town</h3><p>Reputation ${Soc.reputation(s)} · Trust you most: ${names(Soc.residents(s).filter((p) => Soc.trust(s, p) >= 20).sort((a, b) => Soc.trust(s, b) - Soc.trust(s, a)).slice(0, 6))}</p>
+    <h3>Town chronicle</h3><p class="dim">${s.chronicle.slice(-8).reverse().join('<br>') || 'Nothing has happened yet.'}</p>
+    ${s.rumour ? `<p><b>Talk in town:</b> ${S.item(s.rumour.good).name} will run short tomorrow. Maybe.</p>` : ''}
     <h3>Convergence record</h3><p>${s.history.slice().reverse().join('<br>') || 'No Convergence witnessed yet.'}</p>
     <p class="dim">The game saves at every change of beat. This is a good place to stop.</p>`);
 }
@@ -506,7 +519,8 @@ function settingsPanel() {
   openPanel(`<h2>Settings</h2>
     <p>Field of view <button data-a="fov" data-i="-5">−</button> <b>${settings.fov}°</b> <button data-a="fov" data-i="5">+</button>
     · Mouse <button data-a="sens" data-i="-0.1">−</button> <b>${settings.sens.toFixed(1)}×</b> <button data-a="sens" data-i="0.1">+</button>
-    · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button></p>
+    · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button>
+    · <button data-a="calm">${settings.calm ? 'Reduced motion: on' : 'Reduced motion: off'}</button></p>
     <h3>Controls</h3><table>${rows}</table><p><button data-a="resetkeys">Reset controls</button> <button data-a="resume">Back to game</button></p>`);
 }
 function pausePanel() {
@@ -532,6 +546,7 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
   else if (a === 'tip') { const m = S.buyTip(s, s.rescued.includes(b.dataset.i!)); log(m); closePanel(); if (/pencil/.test(m)) { coin(); drawBoard(); } }
   else if (a === 'chat') { closePanel(); s.flags[`chat:${b.dataset.i}`] = true; talk(b.dataset.i!); }
+  else if (a === 'make') { const r = Cr.RECIPES.find((x) => x.id === id)!; if (Cr.canMake(s, r)) { closePanel(); run(r.minutes); } log(Cr.make(s, id)); }
   else if (a === 'rdrink') { log(B.drinkRiver(s, perk(/doctor|nurse|paramedic|medic/))); s.flags.fed = true; riverPanel(); }
   else if (a === 'rfill') { log(B.fillFlask(s)); riverPanel(); }
   else if (a === 'rfish') { closePanel(); run(30); log(B.fish(s)); }
@@ -543,6 +558,7 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'resetkeys') { settings.keys = {...ACTIONS}; saveSettings(); settingsPanel(); }
   else if (a === 'fov') { settings.fov = Math.max(60, Math.min(110, settings.fov + Number(b.dataset.i))); camera.fov = settings.fov; camera.updateProjectionMatrix(); saveSettings(); settingsPanel(); }
   else if (a === 'sens') { settings.sens = Math.max(0.25, Math.min(4, +(settings.sens + Number(b.dataset.i)).toFixed(2))); saveSettings(); settingsPanel(); }
+  else if (a === 'calm') { settings.calm = !settings.calm; saveSettings(); settingsPanel(); }
   else if (a === 'invert') { settings.invertY = !settings.invertY; saveSettings(); settingsPanel(); }
   else if (a === 'stashin' || a === 'stashout') { S.stashMove(s, id, a === 'stashin'); stashPanel(); }
   else if (a === 'drop') { log(S.drop(s, id, s.pos)); invPanel(); }
@@ -557,7 +573,7 @@ $('panel').addEventListener('click', (e) => {
 function handle(ev: S.SimEvent[]) {
   for (const e of ev) {
     if (e === 'convergence') {
-      flash = 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
+      flash = settings.calm ? 0.25 : 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
       const ridingService = riding === 'railcar';
       if (ridingService) s.rides++;
       banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
@@ -627,7 +643,7 @@ function frame() {
     handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
   const m = s.minute % 1440;
-  shiftFx = m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0;
+  shiftFx = (m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0) * (settings.calm ? 0.3 : 1); // PH146 reduced motion
   flash = Math.max(0, flash - real * 0.5);
   $('flash').style.opacity = String(flash);
   const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + (riding ? 1.25 : crouching ? 1.05 : EYE), z);
@@ -721,7 +737,13 @@ $('choices').addEventListener('click', (e) => {
     log('Click to look around. WASD to move. Step off through the open door.');
   }
   else if (b.dataset.a === 'all') { showAll = !showAll; startScreen(); }
-  else if (b.dataset.a === 'continue') load(storedSave()!);
+  else if (b.dataset.a === 'continue') {
+    try { load(storedSave()!); }
+    catch (e) {   // PH144: a damaged save falls back to the last good one, never to nothing
+      let bk: string | null = null; try { bk = localStorage.getItem(SAVE + '.backup'); } catch { /* ignore */ }
+      if (bk && Sv.parse(bk).ok) { load(bk); log('Your latest save was damaged, so the previous good save was loaded.'); } else { b.textContent = String(e).replace(/^Error: /, ''); }
+    }
+  }
   else if (b.dataset.a === 'import') importSave();
 });
 startScreen();
