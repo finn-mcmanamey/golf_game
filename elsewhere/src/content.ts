@@ -79,7 +79,7 @@ export const nextGoal = (s: State) => goals(s).short.find((g) => !g.done)?.text 
 export type Target = {x: number; z: number} | {npc: string} | {nearestNpc: true} | null;
 export interface Objective {id: string; text: string; hint: string; target: Target; step?: number}
 
-const CRATES = {x: 70, z: -20}, SHED = {x: 84, z: 12}, KIOSK = {x: -24, z: -4}, BOARD = {x: 0, z: 8}, DOOR = {x: 11, z: -8.4}, BED = {x: -23, z: 41};
+const MARKET = {x: 35, z: 22}, PUMP = {x: 6, z: 30}, CRATES = {x: 70, z: -20}, SHED = {x: 84, z: 12}, KIOSK = {x: -24, z: -4}, BOARD = {x: 0, z: 8}, DOOR = {x: 11, z: -8.4}, BED = {x: -23, z: 41};
 
 export function objective(s: State): Objective {
   const f = s.flags, carrying = s.carrying;
@@ -106,6 +106,8 @@ export function objective(s: State): Objective {
   if (stranded) return {id: `find:${stranded}`, text: `Bring ${S.PASSENGERS.find((p) => p.id === stranded)!.name} home from ${S.ZONES[s.stranded[stranded]!].name}`, hint: 'Stranded passengers are lost at the next midnight.', target: {npc: stranded}};
   const e = s.errands.find((x) => (s.inv[x.want] ?? 0) >= x.n);
   if (e) return {id: `errand:${e.npc}`, text: `Take ${e.n} ${S.item(e.want).name} to ${S.PASSENGERS.find((p) => p.id === e.npc)!.name}`, hint: 'Press E on them to hand it over.', target: {npc: e.npc}};
+  if (s.injury && !s.injury.treated && s.injury.sev > 20) return {id: 'dress', text: `Dress your ${s.injury.kind}`, hint: s.inv.bandage ? 'Open your pack (I) and use a bandage.' : 'Cedar Market sells bandages. Untreated wounds heal slowly and can turn.', target: s.inv.bandage ? null : MARKET};
+  if (s.ill) return {id: 'recover', text: 'Recover from your illness', hint: 'Drink clean water (the pump) so it does not get worse, and rest. A willowbark tonic from Cedar Market cuts it short.', target: PUMP};
   if (s.needs.rest < 25) return {id: 'sleep', text: 'Get some sleep at Rowan Lodging', hint: 'Your bed is inside the lodging on the street.', target: BED};
   if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:52 or stand in a field.', target: BOARD};
   if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};

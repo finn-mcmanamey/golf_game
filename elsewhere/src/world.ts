@@ -66,6 +66,9 @@ export class World {
   readonly targets: THREE.Object3D[] = [];
   readonly zoneBoxes: Record<ZoneId, Box[]> = {east: [], north: []};
   readonly zoneIndoor: Record<ZoneId, Rect[]> = {east: [], north: []};
+  private river!: THREE.Mesh;
+  /** The river rises with recent rain (PH047 flood): drawn from sim state, never written back. */
+  setFlood(level: number) { this.river.position.y = WATER_Y + level * 0.35; }
   readonly zoneWater: Record<ZoneId, number | null> = {east: null, north: null};
   private zoneGroups: Record<ZoneId, THREE.Group> = {east: new THREE.Group(), north: new THREE.Group()};
   private built: Record<ZoneId, string> = {east: '', north: ''};
@@ -158,10 +161,10 @@ export class World {
     this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95}));
     this.terrain.receiveShadow = true;
     this.scene.add(this.terrain);
-    const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 470).rotateX(-Math.PI / 2), mat(0x3d5a63, {roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85}));
+    const water = this.river = new THREE.Mesh(new THREE.PlaneGeometry(90, 470).rotateX(-Math.PI / 2), mat(0x3d5a63, {roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85}));
     water.position.set(-120, WATER_Y, 0); this.scene.add(water);
     (water.material as THREE.MeshStandardMaterial).color.setRGB(...waterColor(1.6, [0.35, 0.32, 0.24])); // PH020
-    this.tag(water, {kind: 'river', id: 'river', label: 'Drink river water'});
+    this.tag(water, {kind: 'river', id: 'river', label: 'River: drink, fill a flask or fish'});
   }
 
   private paintTerrain(zones: Record<ZoneId, WorldId>) {

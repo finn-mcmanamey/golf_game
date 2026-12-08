@@ -9,6 +9,7 @@ per GD-08 a milestone cannot be formally accepted until one runs.
 | M1 Onboarding | GD-06, QG-02, QG-03, QG-14 | Implemented | 6-step prologue, objective tracker, waypoint, compass, map (M), tutorial cards |
 | M2 Greybox loop | GX01–GX05 | Implemented | Familiar + Emberline (The Beneath); beats and wait; deterministic midnight; forecast odds; Midnight Service; trader; shortage; stranding with 3 recovery routes; featured passengers |
 | M3 Movement and objects | PH031–PH040 | Implemented (greybox) | Remappable keys, FOV/sensitivity/invert (saved apart from games), crouch, hinged doors with real collision, 25 kg carry limit, lodging chest, drop and pick up persisting in saves, coat wear and mending, oil lamp with fuel. PH039 rigid-body props deferred |
+| M4 Survival | PH041–PH050 | Implemented (greybox) | 12:1 clock tested; river water and raw trout cause illness hours later, boiling and cooking at a fire make them safe; food freshness with a cooler chest; wetness, wind, seasons, oilskin cape, work ability scaling wages; sleep quality; sprains, cuts, burns, bandages, tonic, illness that worsens when dehydrated; river in spate, ice slips, forest fire, hard landings, all shown in the HUD; wildlife with routines and a logistic population, never aggressive; collapse restores the exact checkpoint and names the cause; scripted 24-hour solo run. GATE-05 human playtest NOT RUN |
 | — | GX06 / PT-GX | NOT RUN — requires human playtesters | |
 
 Automated checks: `npm test` (deterministic sim tests), `node scripts/smoke.mjs` (headless browser run).

@@ -1,8 +1,10 @@
 // ELSEWHERE: glue between simulation, world, people, input and UI.
 import * as THREE from 'three';
 import * as S from './sim';
+import {Fauna} from './fauna';
+import * as B from './survival';
 import {State, ItemId, ZoneId} from './sim';
-import {World, height, zoneAt, Tag, WATER_Y} from './world';
+import {World, height, zoneAt, Tag, WATER_Y, riverX} from './world';
 import {People, passenger} from './npc';
 import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, adapted, objective} from './content';
 import {updateGuide, drawMap} from './guide';
@@ -26,7 +28,7 @@ const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.
 addEventListener('resize', resize); resize();
 
 // --- session state ---------------------------------------------------------------
-let s: State, world: World, people: People, checkpoint = '';
+let s: State, world: World, people: People, fauna: Fauna, checkpoint = '';
 let paused = true, sleeping = false, third = false, shiftFx = 0, flash = 0, lastHud = -1, lastBoard = -1, lastBeat = '';
 const vel = new THREE.Vector3(), keys = new Set<string>();
 let pitch = 0, onGround = false, crouching = false;
@@ -49,7 +51,8 @@ let rebinding: Action | null = null;
 const keyName = (code: string) => code.replace(/^Key|^Digit/, '').replace('Left', ' L').replace('Right', ' R');
 
 const perk = (re: RegExp) => re.test(passenger(s.pid).occupation);
-const crateWage = () => (perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180);
+/** Hauling pays less when you are cold, soaked, hurt or ill (PH044 occupational ability). */
+const crateWage = () => Math.round((perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180) * B.ability(s) / 5) * 5;
 
 // --- log & UI ---------------------------------------------------------------------
 function log(msg: string) {
@@ -72,10 +75,11 @@ function hud() {
   const place = s.pos[0] > 500 ? 'Emberline · The Beneath' : here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
   const toMid = 1440 - (s.minute % 1440);
   $('clock').textContent = `${S.clock(s.minute)} · ${beatAt(s.minute)[1]}${s.pace !== 5 ? `  ⏩${s.pace}×` : ''}`;
-  $('place').textContent = `${place} · ${S.envTemp(s, ctxNow())}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''}`;
+  $('place').textContent = `${place} · ${S.envTemp(s, ctxNow())}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''} · ${B.seasonName(s)}`;
   $('money').textContent = S.money(s.accounts.player) + (s.accounts.pscrip ? ` · ${S.scrip(s.accounts.pscrip)}` : '');
   $('needs').innerHTML = bar('Food', s.needs.food) + bar('Water', s.needs.water) + bar('Warmth', s.needs.warmth) + bar('Rest', s.needs.rest);
-  $('cond').textContent = S.conditions(s).join(' · ');
+  const c = ctxNow(), nearRiver = Math.abs(s.pos[0] - riverX(s.pos[2])) < 25;
+  $('cond').textContent = [...S.conditions(s), ...B.hazards(s, c, nearRiver).filter((h) => !h.startsWith('soaked'))].join(' · ');
   $('conv').textContent = `Convergence in ${Math.floor(toMid / 60)}h ${String(Math.floor(toMid % 60)).padStart(2, '0')}m`;
   $('conv').classList.toggle('soon', toMid < 150);
 }
@@ -175,7 +179,7 @@ function movePlayer(dt: number) {
   if (keys.has('ArrowLeft')) s.yaw += dt * 2.2; if (keys.has('ArrowRight')) s.yaw -= dt * 2.2;
   const tired = s.needs.rest < 10 ? 0.65 : 1;
   crouching = down('crouch');
-  const speed = (crouching ? 2 : down('run') ? 7.5 : 4.3) * tired * (c.wading ? 0.55 : 1) * (s.carrying ? 0.8 : 1) * (S.overloaded(s) ? 0.6 : 1);
+  const speed = (crouching ? 2 : down('run') ? 7.5 : 4.3) * tired * (c.wading ? 0.55 : 1) * (s.carrying ? 0.8 : 1) * (S.overloaded(s) ? 0.6 : 1) * B.gait(s);
   const want = new THREE.Vector3(r, 0, -f).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw).multiplyScalar(speed);
   const k = 1 - Math.exp(-dt * (onGround ? 18 : 3));
   vel.x += (want.x - vel.x) * k; vel.z += (want.z - vel.z) * k;
@@ -185,7 +189,7 @@ function movePlayer(dt: number) {
   if (p.x < 500) { p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z)); }
   p.y += vel.y * dt;
   const g = groundAt(p.x, p.z, p.y);
-  if (p.y <= g) { p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
+  if (p.y <= g) { const m = !riding && B.fall(s, -vel.y); if (m) { log(m); blip(140, 0.3, 'square'); } p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
   s.pos = [p.x, p.y, p.z];
   if (!s.flags.offTrain && !(Math.abs(p.z + 10) < 1.6 && Math.abs(p.x) < 45)) { s.flags.offTrain = true; banner('Greyhaven Central', 'The line beyond the West Cut is gone. Nobody knows why.'); }
 }
@@ -265,13 +269,9 @@ function interact() {
   else if (k === 'node') {
     const zone = t.id.startsWith('zone:') ? (t.id.split(':')[1] as ZoneId) : null, n = zone && s.crossed === zone ? 2 : 1;
     S.give(s, t.tag.res as ItemId, n); S.cool(s, t.id, zone ? 1e9 : 240); s.needs.rest = Math.max(0, s.needs.rest - 2);
-    log(`+${n} ${S.item(t.tag.res as ItemId).name}${n > 1 ? ' (you crossed with this land: double yield)' : ''}`);
+    log(`+${n} ${S.item(t.tag.res as ItemId).name}${n > 1 ? ' (you crossed with this land: double yield)' : ''}${B.edges(s, t.tag.res as ItemId)}`);
   }
-  else if (k === 'river') {
-    s.needs.water = Math.min(100, s.needs.water + 25); s.flags.fed = true;
-    if (S.hash(s.seed, Math.floor(s.minute)) < 0.4 && !perk(/doctor|nurse|paramedic|medic/)) { s.ill = 360; log('You drink. Your stomach turns: the river was not clean.'); }
-    else log('You drink from the river. Cold, and a little silty.');
-  }
+  else if (k === 'river') riverPanel();
   else if (k === 'pump') { s.needs.water = Math.min(100, s.needs.water + 35); s.flags.fed = true; if ((s.inv.water ?? 0) < 3) S.give(s, 'water', 1); log('Clean pump water. You fill a flask.'); }
   else if (k === 'market') marketPanel();
   else if (k === 'kiosk') kioskPanel();
@@ -435,8 +435,14 @@ function traderPanel() {
     <table><tr><th>Wants</th><th>Pays</th><th>vs</th><th>You</th><th></th></tr>${rows}</table>
     <p><button data-a="tbuy">Buy ${S.item(tr.sells).name} · ${S.money(Math.round(S.item(tr.sells).base * 0.55 / 5) * 5)}</button></p>`);
 }
+function riverPanel() {
+  const spate = B.inSpate(s);
+  openPanel(`<h2>The river</h2><p class="dim">${spate ? 'In spate after the rain: brown and fast. Wait for it to drop.' : 'River water can make you ill hours later. Boil it at a fire (use firewood) to make it safe.'}</p>
+    <p><button data-a="rdrink" ${spate ? 'disabled' : ''}>Drink</button> <button data-a="rfill" ${spate ? 'disabled' : ''}>Fill a flask</button> <button data-a="rfish" ${spate ? 'disabled' : ''}>Fish for 30 minutes</button></p>
+    <p class="dim">Fish bite best at dawn and dusk. Raw trout is risky: cook it at a fire. Food spoils over days; your chest at Rowan Lodging keeps it longer.</p>`);
+}
 function invPanel() {
-  const rows = (Object.entries(s.inv) as [ItemId, number][]).map(([id, n]) => `<tr><td>${S.item(id).name}${id === 'coat' ? ` (${Math.round(s.coatCond)}%${s.wearing ? ', worn' : ''})` : id === 'lamp' ? ` (fuel ${Math.round(s.lampFuel)}%${s.lampOn ? ', lit' : ''})` : ''}</td><td>${n}</td><td><button data-a="use" data-i="${id}">Use</button> <button data-a="drop" data-i="${id}">Drop</button></td></tr>`).join('');
+  const rows = (Object.entries(s.inv) as [ItemId, number][]).map(([id, n]) => `<tr><td>${S.item(id).name}${id === 'coat' ? ` (${Math.round(s.coatCond)}%${s.wearing ? ', worn' : ''})` : id === 'lamp' ? ` (fuel ${Math.round(s.lampFuel)}%${s.lampOn ? ', lit' : ''})` : id === 'oilskin' && s.cape ? ' (worn)' : B.SHELF_H[id] ? ` (${Math.round(B.freshness(s, id) * 100)}% fresh)` : ''}</td><td>${n}</td><td><button data-a="use" data-i="${id}">Use</button> <button data-a="drop" data-i="${id}">Drop</button></td></tr>`).join('');
   const p = passenger(s.pid);
   openPanel(`<h2>${p.name}, ${p.age}</h2><p>${p.occupation} · ${p.temperament}. Keepsake: ${p.carriedItem}.</p>
     <p class="dim">Carrying ${S.load(s).toFixed(1)} / ${S.CAPACITY} kg${S.overloaded(s) ? ' · overloaded, you move slowly' : ''}. Leave things in the chest at Rowan Lodging.</p>
@@ -486,6 +492,9 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'ex' || a === 'exb') { log(S.exchange(s, Number(b.dataset.i), a === 'ex')); exchangePanel(); }
   else if (a === 'tsell') { say(S.sellToTrader(s, id)); traderPanel(); }
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
+  else if (a === 'rdrink') { log(B.drinkRiver(s, perk(/doctor|nurse|paramedic|medic/))); s.flags.fed = true; riverPanel(); }
+  else if (a === 'rfill') { log(B.fillFlask(s)); riverPanel(); }
+  else if (a === 'rfish') { closePanel(); run(30); log(B.fish(s)); }
   else if (a === 'use') { const m = S.use(s, id, ctxNow()); if (/have the/.test(m)) s.flags.fed = true; log(m); invPanel(); }
   else if (a === 'pace') { s.pace = Number(b.dataset.i); pausePanel(); }
   else if (a === 'save') save(true);
@@ -517,11 +526,14 @@ function handle(ev: S.SimEvent[]) {
       const tr = S.trader(s); if (tr) log(`Lantern light in ${S.ZONES[tr.zone].name}: a trader from ${S.WORLDS[tr.world].name} has arrived, until midnight.`);
       if (s.lost.length) log(`${s.lost.length} passenger(s) are now lost elsewhere.`);
       if (!s.needs.strain) save();
-    } else if (e === 'collapse') {
-      log('You collapse. You come to at your last checkpoint.');
+    } else if (e === 'slip') { log('Your feet go from under you on the ice. A sprain. Walk, don\'t run, on the snowfield.'); blip(140, 0.3, 'square'); }
+    else if (e === 'sick') { log('Cramps and fever: something you ate or drank has made you ill. Drink clean water, rest, or take a tonic.'); blip(180, 0.6, 'triangle'); }
+    else if (e === 'collapse') {
+      // PH049: restore the exact last checkpoint (taken when you were safe) and say what killed you
+      const why = B.cause(s);
       start(upgrade(JSON.parse(checkpoint || JSON.stringify(S.newGame(s.seed, s.pid))) as State));
-      for (const k of ['food', 'water', 'warmth', 'rest'] as const) s.needs[k] = Math.max(s.needs[k], 30);
-      s.needs.strain = 0;
+      openPanel(`<h2>You collapsed</h2><p>Cause: <b>${why}</b>.</p><p>You are back at your last checkpoint, ${S.clock(s.minute)}. Nothing since then happened.</p>
+        <p class="dim">Clean water from the pump or a boiled flask, food before it spoils, a dry coat and a bed indoors keep you alive.</p><p><button data-a="resume">Carry on</button></p>`);
       return ev;
     }
   }
@@ -587,7 +599,7 @@ function frame() {
   world.syncDoors(s); world.syncDrops(s.drops);
   world.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
-  people.update(s);
+  people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';
@@ -610,7 +622,7 @@ function start(state: State) {
   s = state;
   if (!world || world.seed !== s.seed) {
     world?.scene.clear();
-    world = new World(s.seed); world.scene.add(body, camera); people = new People(world);
+    world = new World(s.seed); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene);
   }
   world.setZones(s.zones, s.history.length);
   vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];
