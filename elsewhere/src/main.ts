@@ -93,6 +93,8 @@ const snapshot = () => JSON.stringify(s);
 function save(manual = false) {
   // saves close from 23:30 until the Reveal ends at 00:30, so midnight can't be watched and reloaded
   if (S.saveLocked(s.minute)) { if (manual) log('Saves are closed from 23:30 until 00:30. The night is already in motion.'); return; }
+  // autosaves only capture safe moments, so a collapse never restores you into a death spiral (PH049, PH148)
+  if (!manual && (['food', 'water', 'warmth'] as const).some((k) => s.needs[k] < 25)) return;
   checkpoint = snapshot();
   try {
     const prev = localStorage.getItem(SAVE);
@@ -278,6 +280,10 @@ function interact() {
   if (riding) { if (veh(riding).at) alight(); return; }
   const t = lookTarget();
   if (!t || !label(t)) return;
+  perform(t);
+}
+/** Act on a world target. Split from interact so the headless play bot can drive it (PH148). */
+function perform(t: {tag: Tag; id: string}) {
   const k = t.tag.kind;
   blip(520 + Math.random() * 200, 0.15);
   if (k === 'tree') { const n = perk(/farm|garden|cook|baker|chef|orchard/) ? 3 : 2; S.give(s, 'apple', n); S.cool(s, t.id, 360); log(`You pick ${n} apples.`); }
@@ -381,9 +387,12 @@ function sleep() {
   if (s.needs.rest > 85) { log('You are not tired enough to sleep. Press Z to wait instead.'); return; }
   save(); sleeping = true;
   let slept = 0, ev: S.SimEvent[] = [];
-  while (slept < 540 && s.needs.rest < 99 && !ev.includes('collapse')) { ev = handle(S.tick(s, 10, ctxNow())); slept += 10; }
+  // the body wakes you before hunger, thirst or cold can kill you in your sleep (found by the PH148 play bot)
+  const urgent = () => (['food', 'water', 'warmth'] as const).find((k) => s.needs[k] < 8);
+  while (slept < 540 && s.needs.rest < 99 && !urgent() && !ev.includes('collapse')) { ev = handle(S.tick(s, 10, ctxNow())); slept += 10; }
   sleeping = false;
-  if (!ev.includes('collapse')) log(`You sleep ${Math.round(slept / 60)} hours. ${S.clock(s.minute)}.`);
+  const why = urgent();
+  if (!ev.includes('collapse')) log(`You sleep ${Math.round(slept / 60)} hours. ${S.clock(s.minute)}.${why ? ` You wake ${({food: 'starving', water: 'parched', warmth: 'shivering'} as const)[why]}: see to it first.` : ''}`);
 }
 /** Skip to the next beat boundary (Gap C). Never skips past midnight. */
 function wait() {
@@ -748,4 +757,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, S, start, handle, ctxNow, interact, wait, run, board}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, S, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
