@@ -12,9 +12,9 @@ await p.click('.card'); await p.waitForTimeout(1500); await shot('1-carriage');
 // station hall, looking at the board
 await ev(() => { const E = __elsewhere; E.s.pos = [0, 1, 6]; E.s.yaw = Math.PI; }); await p.waitForTimeout(1500); await shot('2-board');
 // board the railcar at Greyhaven at 23:30, wait for departure, cross midnight
-await ev(() => { const E = __elsewhere; E.s.minute = 1410; E.s.pos = [62, 1, -6]; E.board(); E.wait(); });
+await ev(() => { const E = __elsewhere; E.s.minute = 1380; E.s.pos = [62, 1, -6]; E.board(); E.wait(); });
 await p.waitForTimeout(1200); await shot('3-riding');
-await ev(() => { const E = __elsewhere; E.run(16); });
+await ev(() => { const E = __elsewhere; E.run(60); });
 await p.waitForTimeout(1500); await shot('4-arrived');
 console.log(await ev(() => { const s = __elsewhere.s; return JSON.stringify({pos: s.pos.map(Math.round), rides: s.rides, crossed: s.crossed, zones: s.zones, trader: __elsewhere.S.trader(s), stranded: s.stranded}); }));
 await ev(() => { const E = __elsewhere, t = E.S.trader(E.s); E.s.pos = [t.x, 0, t.z + 6]; E.s.yaw = 0; E.s.minute = 1440 + 9 * 60; });

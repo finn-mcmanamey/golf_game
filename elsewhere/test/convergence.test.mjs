@@ -165,3 +165,23 @@ test('F-003 boards: public odds are noisy, sum to 100 and refresh; a tip shows t
   const odds = S.trueOdds({...s, zones: {east: 'still', north: 'drowned'}}).east;
   for (const r of odds) assert.ok(Math.abs(n[r.world] / 20 - r.p) < 5, `${r.world} ${n[r.world] / 20} vs ${r.p}`);
 });
+
+test('F-006: the West Cut never fails two nights running, and the board says so', () => {
+  for (let seed = 1; seed <= 40; seed++) {
+    const s = S.newGame(seed, 'P030'); let prev = true;
+    for (let d = 0; d < 12; d++) {
+      toMidnight(s);
+      if (!s.tunnel) assert.equal(S.tunnelForecast(s), 100);
+      S.tick(s, 2, ctx());
+      assert.ok(prev || s.tunnel, `seed ${seed} day ${d}`); prev = s.tunnel;
+    }
+  }
+});
+
+test('F-005: every sale says why it paid what it did; spoiled goods sell at 25%', () => {
+  const s = S.newGame(2, 'P030'); S.give(s, 'apple', 2);
+  s.market.apple.stock = 2; assert.match(S.sell(s, 'apple'), /because of .*holds only/);
+  const fresh = S.sellPrice(s, 'apple'); s.fresh.apple = 0.1;
+  const m = S.sell(s, 'apple'); assert.match(m, /spoiled/);
+  assert.ok(Number(m.match(/₥([\d.]+)/)[1]) * 100 <= Math.round(fresh * 0.25 / 5) * 5 + 5);
+});

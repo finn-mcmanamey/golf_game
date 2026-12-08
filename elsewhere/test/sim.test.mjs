@@ -40,11 +40,11 @@ test('starvation leads to collapse', () => {
   const s = S.newGame(5, 'P030'); s.needs.food = 0; s.needs.water = 0;
   assert.ok(S.tick(s, 1440, ctx).includes('collapse'));
 });
-test('the Midnight Service is under way at 00:00 and arrives at the halt', () => {
-  assert.equal(S.railcar(1439).at, null);
-  assert.equal(S.railcar(1440).at, null);
-  assert.equal(S.railcar(1440 + 20).at, 'E');
-  assert.equal(S.railcar(1430).at, 'G');
+test('the Midnight Service leaves at 23:20 and stands at the halt, inside East Fields, at 00:00 (F-004)', () => {
+  assert.equal(S.railcar(1399).at, 'G');
+  assert.equal(S.railcar(1405).at, null);
+  assert.equal(S.railcar(1439).at, 'E'); assert.equal(S.railcar(1440).at, 'E');
+  assert.ok(S.STOPS.E > S.ZONES.east.minX && S.STOPS.E < S.ZONES.east.maxX);
 });
 test('forecast gives probabilities, and errands and traders conserve money', () => {
   const s = S.newGame(9, 'P045'), total = S.totalMoney(s);

@@ -585,6 +585,7 @@ export class World {
       const n = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), glow(0xff5a1f, 0.9)); n.position.set(700 + i * 9, 0.5, -60 + (i % 2) * 8); this.scene.add(n);
       this.nodes.push(this.tag(n, {kind: 'node', id: `eember${i}`, label: 'Chip ember ore', res: 'ember'}));
     }
+    this.tag(this.box(660, 0, 34, 2.2, 1.2, 1.4, 0x3a2a22), {kind: 'slag', id: 'slag', label: 'Work a slag shift (ember scrip)'});
     this.tag(this.box(585, 0, -40, 1.4, 0.6, 1.4, mat(0x2f5f74, {roughness: 0.2})), {kind: 'seep', id: 'seep', label: 'Drink clean groundwater'});
     this.tag(this.box(745, 0, 65, 6, 16, 6, 0x4a4038), {kind: 'lift', id: 'lift', label: 'Ride the Vertical Freight Lift'});
     const lf = sign('VERTICAL FREIGHT LIFT', 4, '#3a1d16'); lf.position.set(745, 3, 61.9); lf.rotation.y = Math.PI; this.scene.add(lf);

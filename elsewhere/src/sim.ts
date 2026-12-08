@@ -166,6 +166,15 @@ export function price(s: State, id: ItemId) {
   const scarcity = Math.min(3, Math.max(0.5, (m.target / Math.max(m.stock, 0.5)) ** 0.6));
   return Math.max(5, Math.round((item(id).base * scarcity) / 5) * 5);
 }
+/** Traceable prices (F-005, GD-02 rule 5): say why a sale paid what it did. */
+function why(s: State, id: ItemId, rotten: boolean) {
+  const m = s.market[id]!, k = price(s, id) / item(id).base, out: string[] = [];
+  if (s.shortage === id) out.push('a shortage');
+  if (k > 1.15) out.push(`the market holds only ${m.stock} against ${m.target} wanted`);
+  else if (k < 0.85) out.push(`the market is glutted (${m.stock} on hand)`);
+  if (rotten) out.push('it had spoiled (25%)');
+  return out.length ? `, because of ${out.join(' and ')}` : '';
+}
 export const sellPrice = (s: State, id: ItemId) => Math.round(price(s, id) * 0.75 / 5) * 5;
 
 export function buy(s: State, id: ItemId): string {
@@ -180,10 +189,10 @@ export function sell(s: State, id: ItemId): string {
   const m = s.market[id];
   if (!m || item(id).unsellable) return `The market won't buy ${item(id).name}.`;
   if (!s.inv[id]) return `You have no ${item(id).name}.`;
-  const p = sellPrice(s, id);
+  const rotten = B.spoiled(s, id), p = Math.max(5, Math.round(sellPrice(s, id) * (rotten ? 0.25 : 1) / 5) * 5);
   if (!transfer(s, 'market', 'player', p, `sell ${id}`)) return 'The market till is empty.';
   m.stock++; give(s, id, -1); unequip(s, id);
-  return `Sold ${item(id).name} for ${money(p)}.`;
+  return `Sold ${item(id).name} for ${money(p)}${why(s, id, rotten)}.`;
 }
 export const give = (s: State, id: ItemId, n: number, fresh = 1) => {
   B.blendFresh(s, id, s.inv[id] ?? 0, n, fresh);
@@ -320,7 +329,8 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   s.zones = next; s.crossed = playerZone;
   R.arriveDrops(s); Soc.onConverge(s); fault('zones');
   // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
-  s.tunnel = index <= 1 || hash(s.seed, index, 91, s.salt) < TUNNEL_ODDS;
+  // after a failure the engineers shore it up, so nobody is cut off two nights running by luck (F-006)
+  s.tunnel = index <= 1 || !s.tunnel || hash(s.seed, index, 91, s.salt) < TUNNEL_ODDS;
   // one valley good runs short each day: a readable reason for prices to move (GX05)
   const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93, s.salt) * SHORTAGE_POOL.length)]!;
   s.shortage = short; s.market[short]!.stock = Math.min(s.market[short]!.stock, 1);
@@ -395,7 +405,7 @@ export const lastNight = (s: State) => s.lastOdds;
 export const STOPS = {G: 62, E: 176} as const;
 export const LEGS: [number, 'G' | 'E', 'G' | 'E', string][] = [
   [390, 'E', 'G', 'Morning shuttle'], [420, 'G', 'E', 'Field shuttle'], [1050, 'E', 'G', 'Evening shuttle'],
-  [1080, 'G', 'E', 'Field shuttle'], [1380, 'E', 'G', 'Midnight Service (empty run)'], [1432, 'G', 'E', 'Midnight Service'],
+  [1080, 'G', 'E', 'Field shuttle'], [1336, 'E', 'G', 'Midnight Service (empty run)'], [1400, 'G', 'E', 'Midnight Service'],
 ];
 export const LEG_MIN = 14;
 /** Railcar x and state at a minute of the day: deterministic, so it needs no saved state. */
@@ -525,11 +535,14 @@ export function shuttle(minute: number): {x: number | null; at: 'W' | 'B' | null
 export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t, f]) => f === from && t >= minute % 1440) ?? WLEGS.find(([, f]) => f === from)!)[0];
 /** The tunnel's odds: 70% (always holds the first night). Public boards add noise; tips show the truth. */
 export function tunnelForecast(s: State, tipped = !!s.flags[`tip:${day(s)}`]) {
-  if (day(s) + 1 <= 1) return 100;
+  if (day(s) + 1 <= 1 || !s.tunnel) return 100;
   if (tipped) return Math.round(TUNNEL_ODDS * 100);
   const slot = Math.floor((s.minute % 1440) / BOARD_REFRESH);
   return Math.round((TUNNEL_ODDS * 100 + (hash(s.seed, day(s), slot, 95) * 2 - 1) * BOARD_NOISE) / 5) * 5;
 }
+/** Emberline always has local work (F-006 recovery): an hour shovelling slag pays half a valley wage in scrip. */
+export const SLAG_PAY = 120;
+export const slagShift = (s: State) => transfer(s, 'deep', 'pscrip', SLAG_PAY, 'slag shift') ? `You shovel slag for an hour. +${scrip(SLAG_PAY)}` : 'The foreman has no scrip to pay today.';
 /** Buy the true odds from a rail worker for the rest of the day (F-003 tips). */
 export function buyTip(s: State, free: boolean): string {
   const k = `tip:${day(s)}`;

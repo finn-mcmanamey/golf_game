@@ -217,7 +217,9 @@ const railStatus = (v: Vehicle = riding ?? 'railcar') => {
 };
 function rideStep() {
   const v = veh(riding!);
-  if (v.at && s.flags.departed) { alight(); return; }
+  // the Midnight Service keeps its passengers aboard at the halt through the crossing until the Reveal ends (F-004)
+  const m = s.minute % 1440, holding = riding === 'railcar' && (m >= 1400 || m < S.REVEAL_END);
+  if (v.at && s.flags.departed && !holding) { alight(); return; }
   if (!v.at) s.flags.departed = true;
   inTunnel = v.x === null;
   if (v.x !== null) s.pos = [v.x - 2.5, v.y + 0.95, -10];
@@ -290,6 +292,7 @@ function interact() {
   else if (k === 'railcar' || k === 'shuttle') board(k);
   else if (k === 'deep') deepPanel();
   else if (k === 'exchange') exchangePanel();
+  else if (k === 'slag') { run(60); coin(); log(S.slagShift(s)); }
   else if (k === 'seep') { s.needs.water = Math.min(100, s.needs.water + 40); s.flags.fed = true; log('Cold groundwater, filtered through rock. Safe.'); }
   else if (k === 'lift') { const z = liftTarget(); if (!z) log('The cage rises thirty metres and stops at a sealed hatch. No field above is Beneath tonight.'); else { const r = S.ZONES[z]; s.pos = [(r.minX + r.maxX) / 2 + 4, height((r.minX + r.maxX) / 2 + 4, (r.minZ + r.maxZ) / 2) + 1, (r.minZ + r.maxZ) / 2]; log(`The lift grinds upward and opens in ${r.name}.`); } }
   else if (k === 'lift-up') { s.pos = [741, 0.2, 58]; log('The lift drops into the dark and opens in Emberline.'); }
@@ -547,6 +550,8 @@ function handle(ev: S.SimEvent[]) {
       const ridingService = riding === 'railcar';
       if (ridingService) s.rides++;
       banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
+      if (s.lastOdds) log(`East Fields became ${S.WORLDS[s.zones.east].name} (it had ${s.lastOdds.east.p}% on the board); North Hollow became ${S.WORLDS[s.zones.north].name} (${s.lastOdds.north.p}%).`);
+      if (!s.tunnel) log(s.pos[0] > 500 ? 'The West Cut failed (a true 30% chance) and you are in Emberline. Ways home: the service tunnel walk (6 hours), the lift if a field turns Beneath, or wait: the engineers always reopen it by the next night. The slag yard pays scrip meanwhile.' : 'The West Cut failed tonight (a true 30% chance). It always reopens by the next night.');
       if (s.crossed) log(`You crossed with ${S.ZONES[s.crossed].name}${ridingService ? ' aboard the Midnight Service' : ''}. Its harvest is doubled for you today.`);
       else log('You stayed in the valley. The fields changed without you.');
       const tr = S.trader(s); if (tr) log(`Lantern light in ${S.ZONES[tr.zone].name}: a trader from ${S.WORLDS[tr.world].name} has arrived, until midnight.`);
@@ -565,7 +570,7 @@ function handle(ev: S.SimEvent[]) {
     }
   }
   const m = s.minute % 1440;
-  for (const [t, msg] of [[1416, 'Midnight in 24 minutes. The Midnight Service boards now.'], [1434, 'Six minutes. The air is thickening.'], [1438, 'Two minutes. Hold on.']] as const)
+  for (const [t, msg] of [[1380, 'The Midnight Service is boarding at the east end of the platform. Doors close at 23:20.'], [1395, 'A whistle: five minutes until the Midnight Service doors close.'], [1410, 'Saves are closed until 00:30. Wherever you are now is your bet.'], [1434, 'Six minutes. The air is thickening.'], [1438, 'Two minutes. Hold on.']] as const)
     if (m >= t && !s.flags[`warn${t}:${S.day(s)}`]) { s.flags[`warn${t}:${S.day(s)}`] = true; log(msg); blip(330, 0.6, 'triangle'); }
   const beat = beatAt(s.minute);
   if (beat[1] !== lastBeat) {
@@ -588,7 +593,7 @@ function drawBoard() {
   world.drawBoard([
     [`GREYHAVEN CENTRAL      ${S.clock(s.minute).slice(-5)}`, '#ffd27a'],
     [`${S.clock(t).slice(-5)}  ${name.toUpperCase()}  → ${to === 'E' ? 'EAST FIELDS HALT' : 'GREYHAVEN'}`],
-    ['23:52  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
+    ['23:20  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
     [''],
     [tipped() ? 'TONIGHT · TIP: TRUE ODDS' : s.lastOdds && s.minute % 1440 < 720 ? `LAST NIGHT: EAST → ${S.WORLDS[s.lastOdds.east.world].name.replace('The ', '').toUpperCase()} (${s.lastOdds.east.p}%)` : 'TONIGHT · PUBLIC ODDS', '#9fd6ff'],
     [`EAST FIELDS:   ${pct('east')}`, '#cfe8ff'],
