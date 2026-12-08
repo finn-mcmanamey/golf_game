@@ -1,6 +1,9 @@
 // Greyhaven Valley: terrain, town, railway and the two migratory Convergence zones.
 import * as THREE from 'three';
 import {hash, ready, raining, State, WorldId, ZoneId, ZONES, EMBER, BSTOP} from './sim';
+import {lightingAt} from './phases/ph008-lighting';
+import {shadowSettings} from './phases/ph009-shadows';
+import {sky, seededClouds, waterColor} from './phases';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
 export interface Rect {minX: number; maxX: number; minZ: number; maxZ: number}
@@ -78,6 +81,7 @@ export class World {
   readonly boardTex = new THREE.CanvasTexture(this.boardCanvas);
   private noteMeshes: THREE.Mesh[] = [];
   private traderMesh!: THREE.Group;
+  private clouds!: ReturnType<typeof seededClouds>; private shadowTier = -1;
   private sky!: THREE.Mesh; private stars!: THREE.Points; private aurora: THREE.Mesh[] = [];
   readonly sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
   readonly hemi = new THREE.HemisphereLight(0xcfdde8, 0x3d4a2c, 1.1);
@@ -85,6 +89,7 @@ export class World {
   private lampHeads: THREE.Mesh[] = [];
 
   constructor(readonly seed: number) {
+    this.clouds = seededClouds(seed);
     const s = this.scene;
     s.fog = new THREE.FogExp2(0xa9b4b6, 0.008);
     s.background = new THREE.Color(0xa9b4b6);
@@ -155,6 +160,7 @@ export class World {
     this.scene.add(this.terrain);
     const water = new THREE.Mesh(new THREE.PlaneGeometry(90, 470).rotateX(-Math.PI / 2), mat(0x3d5a63, {roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85}));
     water.position.set(-120, WATER_Y, 0); this.scene.add(water);
+    (water.material as THREE.MeshStandardMaterial).color.setRGB(...waterColor(1.6, [0.35, 0.32, 0.24])); // PH020
     this.tag(water, {kind: 'river', id: 'river', label: 'Drink river water'});
   }
 
@@ -427,18 +433,21 @@ export class World {
 
   // --- per-frame ---------------------------------------------------------------
   update(s: State, cam: THREE.Vector3, dt: number, shift: number, railX: number, trader: {x: number; z: number} | null, shuttleX: number | null) {
-    const h = (s.minute % 1440) / 60, ang = ((h - 6) / 24) * Math.PI * 2;
-    const day = Math.max(0, Math.sin(ang)), dusk = Math.max(0, 1 - Math.abs(Math.sin(ang)) * 3);
-    const wet = raining(s.seed, s.minute);
+    const h = (s.minute % 1440) / 60, wet = raining(s.seed, s.minute);
+    // PH008 sun/moon and PH017/PH018 sky drive the light; the game only reads them (drawing only)
+    const cloud = wet ? 0.9 : this.clouds.coverage(s.minute) * 0.6;
+    const L = lightingAt(s.minute, {latitudeDeg: 52, dayOfYear: (120 + Math.floor(s.minute / 1440)) % 365, cloud});
+    const sk = sky({dir: L.sun.dir, illuminanceLux: L.sun.illuminanceLux}, cloud);
+    const day = Math.min(1, Math.max(0, L.sun.dir[1] * 3)), dusk = Math.max(0, 1 - Math.abs(L.sun.dir[1]) * 5);
     const deep = cam.x > EMBER.minX - 20, here = zoneAt(cam.x, cam.z), w: WorldId = deep ? 'beneath' : here ? s.zones[here.zone] : 'familiar', t = deep ? 1 : here?.t ?? 0;
     const pal = PALETTE[w], light = 1 + (pal.light - 1) * t;
-    const fog = new THREE.Color(0x0b1220).lerp(new THREE.Color(0xa9b4b6), day).lerp(new THREE.Color(0xd08a5a), dusk * 0.35);
+    const fog = new THREE.Color(0x0b1220).add(new THREE.Color(...sk.horizon).multiplyScalar(0.9)).lerp(new THREE.Color(0xd08a5a), dusk * 0.25);
     if (wet) fog.lerp(new THREE.Color(0x6d7378), 0.5);
     fog.lerp(new THREE.Color(pal.fog).multiplyScalar(w === 'beneath' ? 1 : 0.25 + day * 0.75), t);
     if (shift > 0) fog.lerp(new THREE.Color().setHSL((performance.now() / 4000) % 1, 0.25, 0.55), shift * 0.6);
     const f = this.scene.fog as THREE.FogExp2;
     f.color.copy(fog); (this.scene.background as THREE.Color).copy(fog);
-    const top = fog.clone().multiplyScalar(0.55).lerp(new THREE.Color(0x2d5d9a), day * 0.6 * (1 - t) * (wet ? 0.2 : 1));
+    const top = fog.clone().multiplyScalar(0.55).lerp(new THREE.Color(0x060a14).add(new THREE.Color(...sk.zenith)), (1 - t) * (wet ? 0.3 : 1));
     const u = (this.sky.material as THREE.ShaderMaterial).uniforms;
     u.horizon!.value.copy(fog); u.top!.value.copy(top);
     this.sky.position.copy(cam); this.stars.position.copy(cam);
@@ -458,11 +467,13 @@ export class World {
     this.traderMesh.visible = !!trader;
     if (trader) this.traderMesh.position.set(trader.x, height(trader.x, trader.z), trader.z);
     f.density = (wet ? 0.014 : 0.0065) + t * (w === 'beneath' ? 0.012 : 0.006) + shift * 0.05;
-    this.sun.position.set(cam.x + Math.cos(ang) * 120, Math.max(8, Math.sin(ang) * 140), cam.z + 50);
+    const key = L[L.key], up = Math.max(0.12, key.dir[1]);
+    this.sun.position.set(cam.x + key.dir[0] * 140, up * 140, cam.z + key.dir[2] * 140);
     this.sun.target.position.copy(cam);
-    this.sun.intensity = (0.15 + 2.4 * day) * (wet ? 0.45 : 1) * light;
-    this.sun.color.setHex(day > 0.25 ? 0xfff1dc : day > 0 ? 0xffb780 : 0x8fa6d8);
-    this.hemi.intensity = (0.25 + 0.9 * day) * light;
+    this.sun.color.setRGB(...key.rgb);
+    this.sun.intensity = (L.key === 'sun' ? Math.min(2.8, key.illuminanceLux / 30000 * 2.8) : 0.12 + Math.min(0.2, key.illuminanceLux * 0.6)) * light;
+    this.hemi.color.setRGB(...L.ambient.rgb);
+    this.hemi.intensity = Math.min(1.1, Math.max(0.12, Math.log10(L.ambient.lux + 1) / 4.3)) * light;
     const night = day < 0.12;
     this.lamps.forEach((l) => (l.intensity = night ? 18 : 0));
     this.lampHeads.forEach((m) => ((m.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 2 : 0));
@@ -491,6 +502,16 @@ export class World {
 
   orchardTree = (i: number) => this.orchard[i]!;
 
+  /** PH009: shadow reach and resolution follow the adaptive quality scalar q (PH029, one preset). */
+  setQuality(q: number) {
+    const st = shadowSettings(q), tier = st.mapSize;
+    if (tier === this.shadowTier) return;
+    this.shadowTier = tier;
+    const half = st.distance / 2, c = this.sun.shadow.camera;
+    Object.assign(c, {left: -half, right: half, top: half, bottom: -half, far: st.distance * 2.5}); c.updateProjectionMatrix();
+    this.sun.shadow.mapSize.set(st.mapSize, st.mapSize); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
+    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
+  }
   /** Doors follow saved state: open doors swing and stop blocking. */
   syncDoors(s: State) {
     for (const [id, d] of this.doors) {

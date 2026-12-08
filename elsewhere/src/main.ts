@@ -6,6 +6,7 @@ import {World, height, zoneAt, Tag, WATER_Y} from './world';
 import {People, passenger} from './npc';
 import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, adapted, objective} from './content';
 import {updateGuide, drawMap} from './guide';
+import {QualityGovernor} from './phases';
 
 const $ = (id: string) => document.getElementById(id)!;
 const SAVE = 'elsewhere.save.v1';
@@ -560,7 +561,7 @@ function drawBoard() {
 }
 
 // --- loop -------------------------------------------------------------------------------
-const clockT = new THREE.Clock();
+const clockT = new THREE.Clock(), governor = new QualityGovernor(33.3);
 function frame() {
   requestAnimationFrame(frame);
   const real = clockT.getDelta(), dt = Math.min(real, 0.05);
@@ -584,6 +585,7 @@ function frame() {
   const sh = S.shuttle(s.minute);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
   world.syncDoors(s); world.syncDrops(s.drops);
+  world.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
   people.update(s);
   updateGuide(s, camera, !!riding, height);
