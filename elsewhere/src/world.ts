@@ -211,6 +211,15 @@ export class World {
     col.needsUpdate = true;
   }
 
+  /** Where grass tufts may grow: valley meadow, not water, rock, track, street, floors or Convergence zones. */
+  grassy = (x: number, z: number) => {
+    if (Math.abs(x) > 228 || Math.abs(z) > 228 || Math.abs(z + 10) < 4.5 || (Math.abs(z - 27) < 4 && Math.abs(x) < 97)) return false;
+    if (z > -9 && z < -1.5 && Math.abs(x) < 100) return false; // platform
+    const y = height(x, z);
+    if (y < WATER_Y + 0.7 || y > 9 || zoneAt(x, z)) return false;
+    return !this.indoor.some((r) => inRect(r, x, z, 1.2));
+  };
+
   // --- railway, train, station ---------------------------------------------------
   private buildRailway() {
     const g = height(0, -10);
