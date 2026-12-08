@@ -14,7 +14,7 @@ const compiled = await build({
   entryPoints: [fileURLToPath(source('src/main.ts'))],
   bundle: true,
   format: 'iife',
-  minify: true,
+  minify: !process.env.DEBUG, // DEBUG=1 keeps names readable for profiling
   legalComments: 'inline',
   target: 'es2022',
   define: {THREE_VERSION: JSON.stringify(pkg.version)},
