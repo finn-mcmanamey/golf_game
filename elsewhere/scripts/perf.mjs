@@ -16,6 +16,9 @@ const views = {
   'hills-morning':  {pos: [124, 1, 30], yaw: -Math.PI / 2, hour: 9},
   'town-night':     {pos: [0, 1, 26], yaw: 0, hour: 23},
   'woods':          {pos: [200, 1, 120], yaw: 0, hour: 14},
+  'emberline':      {pos: [650, 1, 0], yaw: Math.PI / 2, hour: 14},
+  'far-overgrowth': {pos: [-1100, 1, 1160], yaw: Math.PI, hour: 12},
+  'far-unwritten':  {pos: [100, 1, 1160], yaw: Math.PI, hour: 12},
 };
 const measure = (n) => p.evaluate((n) => new Promise((done) => {
   const E = __elsewhere, r = E.renderer, P = E.prof, t = [], calls = [], tris = [];

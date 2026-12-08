@@ -9,11 +9,13 @@ import {figure, animate, Figure} from './art/figure';
 import * as F from './far';
 
 const FAR_CULL = 120; // metres
+const NEW_PER_FRAME = 4; // far-world figures built per frame
 
 export class People {
   readonly meshes = new Map<string, THREE.Group>();
   private figs = new Map<string, Figure>();
   calm = false; // reduced motion: smaller strides
+  private newThisFrame = 0;
   constructor(private world: World) {}
 
   private mesh(pid: string) {
@@ -30,6 +32,7 @@ export class People {
   private farMesh(key: string, seed: number, kind: string, id: string) {
     let g = this.meshes.get(key);
     if (g) return g;
+    if (this.newThisFrame++ >= NEW_PER_FRAME) return null; // arriving in a hub: spread the building over frames
     const f = figure(seed); g = f.group;
     g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.userData.tag = {kind, id, label: ''}; this.world.targets.push(o); } });
     this.world.scene.add(g); this.meshes.set(key, g); this.figs.set(key, f);
@@ -48,17 +51,20 @@ export class People {
     for (const f of F.folk(w)) {
       const {p, inside} = F.folkPos(w, f.i, s.minute), key = `far:${w}:${f.i}`;
       if (inside || Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]) > 90) { const g = this.meshes.get(key); if (g) g.visible = false; continue; }
-      place(key, this.farMesh(key, 1000 + k * 100 + f.i, 'farnpc', `${w}:${f.i}`), p[0], p[1], false);
+      const g = this.farMesh(key, 1000 + k * 100 + f.i, 'farnpc', `${w}:${f.i}`);
+      if (g) place(key, g, p[0], p[1], false);
     }
     Object.entries(s.far.settled).filter(([, sw]) => sw === w).forEach(([pid], i) => {
       const [x, z] = F.settledPos(w, i);
-      place(`settled:${pid}`, this.farMesh(`settled:${pid}`, Number(pid.slice(1)), 'settled', pid), x, z, false);
+      const g = this.farMesh(`settled:${pid}`, Number(pid.slice(1)), 'settled', pid);
+      if (g) place(`settled:${pid}`, g, x, z, false);
     });
   }
 
   active(s: State) { return [...TOWNSFOLK, ...EMBERFOLK].filter((p) => p !== s.pid).concat(s.rescued, Object.keys(s.stranded)); }
 
   update(s: State) {
+    this.newThisFrame = 0;
     const live = new Set(this.active(s));
     const farLive = new Set<string>(); this.updateFar(s, farLive);
     for (const [pid, g] of this.meshes) if (!live.has(pid) && !farLive.has(pid)) g.visible = false;
