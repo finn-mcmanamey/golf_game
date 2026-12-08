@@ -56,4 +56,4 @@ export function tree(kind: TreeKind, seed: number) {
   return mergeGeometries(parts)!;
 }
 /** Weathered boulder, ~1 m radius. */
-export const boulder = (seed: number) => paint(blob(1, seed, 1, 0.3), 0x7b776d, 0.25);
+export const boulder = (seed: number, col = 0x7b776d) => paint(blob(1, seed, 1, 0.3), col, 0.25);

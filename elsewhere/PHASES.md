@@ -24,3 +24,16 @@ Automated checks: `npm test` (deterministic sim tests), `node scripts/smoke.mjs`
 ## GATE-A status (Tier A)
 
 All Tier A logic phases have a greybox implementation with automated tests (84 node tests, a headless smoke run with an offline check and a seam walk, and the play bot). **GATE-A cannot be accepted:** every PT gate (PT-GX, PT-05 to PT-15, PT-A) is NOT RUN because no human playtesters were available, and the graphics phases (PH010–PH030 visuals, PH131–PH142) were deferred to the end by the user's direction.
+## Art pass (procedural, licence-free) — 2026-12-08
+CC0 asset sites are blocked by the environment's network policy, so all art is generated in code (`src/art/`). No image or model files; bundle 709 KB → 729 KB.
+
+| Step | Commit | What |
+|---|---|---|
+| 1 | 5b42ff2 | Canvas textures (tex.ts), surface materials, metre-UV boxes, gable tiled roofs, windows, seeded trees and boulders, grass detail map |
+| 2 | 98da79c | Jointed people with seeded looks and walk cycle (figure.ts); animal bodies per species (beasts.ts) |
+| 3 | 9cc1f80 | Ballast, plank sleepers, arched roofs and bogies |
+| 4 | 732e3d4 | Streaming grass tufts (grass.ts); autosave skips strain and rest<10 (bot-found collapse loop) |
+| 5 | d2e55b7 | Overgrowth giants, Still ice shards, brick ruins, rock caverns |
+| 6 | 08a6f4b | Fences, benches, barrels, lamp cages, plank furniture |
+
+Lighting, fog, sky, shadows and post stay with look.ts (separate thread). Visual PT gate: NOT RUN.
