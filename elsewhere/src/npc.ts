@@ -5,10 +5,11 @@ import {hash, PASSENGERS, State, TOWNSFOLK, EMBERFOLK} from './sim';
 import {npcPos} from './society';
 export {npcPos};
 import {height, World} from './world';
-import {figure, animate, Figure} from './art/figure';
+import {figure, animate, setFar, Figure} from './art/figure';
 import * as F from './far';
 
 const FAR_CULL = 120; // metres
+const NEAR = 25;      // metres; past this a person is drawn as one standing mesh
 const NEW_PER_FRAME = 4; // far-world figures built per frame
 
 export class People {
@@ -46,6 +47,7 @@ export class People {
       const prev = g.position.clone(); g.position.set(x, height(x, z), z); live.add(key);
       if (prev.distanceToSquared(g.position) > 1e-4) g.rotation.y = Math.atan2(x - prev.x, z - prev.z);
       g.visible = !inside && Math.hypot(x - s.pos[0], z - s.pos[2]) < 90;
+      setFar(this.figs.get(key)!, Math.hypot(x - s.pos[0], z - s.pos[2]) > NEAR);
       animate(this.figs.get(key)!, Math.min(0.2, prev.distanceTo(g.position)), t, this.calm);
     };
     for (const f of F.folk(w)) {
@@ -76,6 +78,7 @@ export class People {
       g.visible = !inside && Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]) < FAR_CULL; // beyond this they are a few pixels in fog
       if (!g.visible) continue;
       const f = this.figs.get(pid)!, t = performance.now() / 1000, moved = Math.min(0.2, prev.distanceTo(g.position));
+      setFar(f, Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]) > NEAR);
       animate(f, moved, t, this.calm);
       f.group.children[0]!.position.y = s.stranded[pid] ? Math.abs(Math.sin(t * 3.3)) * 0.15 : 0; // stranded wave for help
     }

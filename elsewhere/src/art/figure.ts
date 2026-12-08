@@ -23,11 +23,19 @@ const mesh = (parts: THREE.BufferGeometry[], parent: THREE.Object3D) => {
 /** Limb hanging from a pivot: segment of length len whose top sits at the pivot, plus its end (hand or boot). */
 const limb = (r: number, len: number, hex: number, end: THREE.BufferGeometry, parent: THREE.Object3D, x: number, y: number) => {
   const pivot = new THREE.Group(); pivot.position.set(x, y, 0); parent.add(pivot);
-  mesh([paint(new THREE.CylinderGeometry(r, r * 0.85, len, 6), hex, -len / 2), end], pivot);
+  const m = mesh([paint(new THREE.CylinderGeometry(r, r * 0.85, len, 6), hex, -len / 2), end], pivot);
+  pivot.userData.rest = m.geometry.clone().translate(x, y, 0); // for the one-mesh distant version
   return pivot;
 };
 
-export interface Figure {group: THREE.Group; legs: THREE.Object3D[]; arms: THREE.Object3D[]; torso: THREE.Object3D; phase: number}
+export interface Figure {group: THREE.Group; legs: THREE.Object3D[]; arms: THREE.Object3D[]; torso: THREE.Object3D; phase: number; far: THREE.Mesh}
+
+/** Past 25 m a person is one mesh in a standing pose (one draw call instead of five); limbs can't be seen moving there. */
+export function setFar(f: Figure, far: boolean) {
+  if (f.far.visible === far) return;
+  f.far.visible = far; f.torso.visible = !far;
+  for (const l of [...f.legs, ...f.arms]) l.visible = !far;
+}
 
 /** Builds person i; stable for a given i. About 1.6–1.9 m tall. */
 export function figure(i: number): Figure {
@@ -50,7 +58,10 @@ export function figure(i: number): Figure {
   else { const hat = hsl(0.08, 0.3, 0.18 + h(i, 12) * 0.15); parts.push(paint(new THREE.CylinderGeometry(0.22, 0.22, 0.02, 10), hat, HEAD + 0.07), paint(new THREE.CylinderGeometry(0.12, 0.14, 0.14, 8), hat, HEAD + 0.14)); }
   if (h(i, 13) < 0.35) parts.push(paint(new THREE.TorusGeometry(0.13, 0.04, 4, 8).rotateX(Math.PI / 2), hsl(h(i, 14), 0.5, 0.4), 1.47)); // scarf
   const torso = mesh(parts, body);
-  return {group: g, legs: L, arms: A, torso, phase: h(i, 15) * 6.28};
+  const limbs = [...L, ...A].map((p) => p.userData.rest as THREE.BufferGeometry);
+  const far = mesh([torso.geometry, ...limbs], body); far.visible = false;
+  limbs.forEach((g) => g.dispose());
+  return {group: g, legs: L, arms: A, torso, phase: h(i, 15) * 6.28, far};
 }
 
 /** Advances the walk cycle by distance moved (m); idles with a slow breath when still. */
