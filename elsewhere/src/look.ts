@@ -5,6 +5,8 @@ import {CSM} from 'three/addons/csm/CSM.js';
 import {EffectComposer, RenderPass, EffectPass, BloomEffect, ToneMappingEffect, ToneMappingMode, BrightnessContrastEffect, HueSaturationEffect, VignetteEffect, SMAAEffect} from 'postprocessing';
 import {N8AOPostPass} from 'n8ao';
 import {shadowSettings} from './phases/ph009-shadows';
+import {LightPool} from './art/lightpool';
+import {SkyEnv} from './art/skyenv';
 
 // --- sky-tinted height fog -------------------------------------------------------------------------------
 /** One shared object: every fogged material and the sky dome hold a reference, so world.ts tints them all at once. */
@@ -63,10 +65,10 @@ export class Look {
   private readonly composer: EffectComposer;
   private readonly ao: N8AOPostPass;
   private readonly pmrem: THREE.PMREMGenerator;
-  private readonly envScene = new THREE.Scene();
   private readonly setUp = new WeakSet<THREE.Material>();
-  private env: THREE.WebGLRenderTarget | null = null;
-  private envAge = Infinity; private envSky = -1; private q = -1; private exposure = 1;
+  private readonly env: SkyEnv;
+  private readonly pool: LightPool; private readonly points: THREE.PointLight[] = []; private readonly camPos = new THREE.Vector3(); private readonly sphere = new THREE.Sphere();
+  private q = -1; private exposure = 1;
 
   constructor(private readonly renderer: THREE.WebGLRenderer, private readonly world: Lit, private readonly camera: THREE.PerspectiveCamera) {
     renderer.toneMapping = THREE.NoToneMapping; // tone mapped once, in post
@@ -75,12 +77,15 @@ export class Look {
     this.csm.fade = true; this.csm.updateFrustums();
     // Fixed cascade count: changing it would recompile every material mid-play (QG-07). Quality moves reach and resolution.
     for (const l of this.csm.lights) l.shadow.normalBias = 0.02;
+    this.pool = new LightPool(world.scene);
     this.pmrem = new THREE.PMREMGenerator(renderer);
-    this.envScene.add(new THREE.Mesh(new THREE.SphereGeometry(10, 32, 16), world.skyMaterial));
+    this.env = new SkyEnv(renderer, world.skyMaterial, this.pmrem);
     const {width: w, height: h} = renderer.getDrawingBufferSize(new THREE.Vector2());
     this.composer = new EffectComposer(renderer, {frameBufferType: THREE.HalfFloatType}); // 8-bit buffers band in the dark
     this.ao = new N8AOPostPass(world.scene, camera, w, h);
-    Object.assign(this.ao.configuration, {aoRadius: 1.5, distanceFalloff: 0.75, intensity: 2.5}); // [G]
+    Object.assign(this.ao.configuration, {aoRadius: 1.5, distanceFalloff: 0.75, intensity: 2.5, halfRes: true}); // [G]
+    // always half resolution: n8ao upsamples with depth, so it looks nearly the same at a quarter of the cost,
+    // and switching it at runtime reallocated its buffers (a visible hitch)
     this.composer.addPass(new RenderPass(world.scene, camera));
     this.composer.addPass(this.ao);
     this.composer.addPass(new EffectPass(camera,
@@ -95,14 +100,15 @@ export class Look {
   /** Quality q (0..1, PH029) sets resolution, shadow reach and map size, and whether screen-space AO runs. */
   setQuality(q: number) {
     if (q === this.q) return;
-    const st = shadowSettings(q), dpr = THREE.MathUtils.lerp(0.6, Math.min(devicePixelRatio, 1.5), q); // [G]
-    if (st.mapSize !== this.csm.lights[0]!.shadow.mapSize.x) for (const l of this.csm.lights) {
-      l.shadow.mapSize.set(st.mapSize, st.mapSize); l.shadow.map?.dispose(); l.shadow.map = null;
+    // Resolution and shadow maps move in three tiers only: each change reallocates GPU buffers, a short freeze.
+    const st = shadowSettings(q), tier = Math.round(2 * q), mapSize = Math.min(st.mapSize, 2048); // 4096² maps cost far more than they show
+    const dpr = [0.6, 0.8, 1][tier]! * Math.min(devicePixelRatio, 1.5); // [G]
+    if (mapSize !== this.csm.lights[0]!.shadow.mapSize.x) for (const l of this.csm.lights) {
+      l.shadow.mapSize.set(mapSize, mapSize); l.shadow.map?.dispose(); l.shadow.map = null;
     }
     this.csm.maxFar = st.distance * 2; this.csm.updateFrustums(); // 120 / 240 / 400 m
     this.ao.enabled = q >= 0.3;
-    this.ao.configuration.halfRes = q < 0.85;
-    this.renderer.setPixelRatio(dpr); this.resize();
+    if (dpr !== this.renderer.getPixelRatio() || this.q < 0) { this.renderer.setPixelRatio(dpr); this.resize(); }
     this.q = q;
   }
 
@@ -114,20 +120,25 @@ export class Look {
   /** Exposure eases toward the target so walking into a dark hall or out into noon adapts over about a second. */
   render(dt: number, exposure: number) {
     const {sun, scene} = this.world;
+    this.camera.getWorldPosition(this.camPos);
     this.setUpNewMaterials();
+    this.pool.update(this.points, this.camPos, dt);
     // The world's sun holds colour, strength and direction; CSM's cascade lights cast and shade with them.
     this.csm.lightDirection.copy(sun.target.position).sub(sun.position).normalize();
     for (const l of this.csm.lights) { l.color.copy(sun.color); l.intensity = sun.intensity; }
     this.csm.update();
-    this.updateEnv(dt);
+    this.updateEnv();
     this.exposure += (exposure - this.exposure) * Math.min(1, dt * 2);
     this.renderer.toneMappingExposure = this.exposure;
     this.composer.render(dt);
   }
 
-  /** CSM must patch every lit material, including ones built later (zones, drops). Unpatched ones would add all cascades. */
+  /** Also gathers the scene's point lights for the pool. CSM must patch every lit material, including ones built later (zones, drops). Unpatched ones would add all cascades. */
   private setUpNewMaterials() {
+    this.points.length = 0;
     this.world.scene.traverseVisible((o) => {
+      if (LightPool.adopt(o)) this.points.push(o as THREE.PointLight);
+      else if ((o as THREE.Mesh).isMesh) this.cullShadow(o as THREE.Mesh);
       const m = (o as THREE.Mesh).material;
       for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
         if (this.setUp.has(mat)) continue;
@@ -138,22 +149,28 @@ export class Look {
   }
 
   /**
-   * Sky ambient from a PMREM of the sky alone. Rebuilt only when the sky has visibly changed, at most every 4 s [G],
-   * because a rebuild is a burst of GPU work. Below q 0.3 the hemisphere light carries all the ambient instead.
+   * Small things far away cast shadows a few pixels wide but cost a draw call in every cascade, so they stop casting
+   * once smaller than about 1/120 of their distance [G]. Only castShadow changes, which needs no shader recompile.
    */
-  private updateEnv(dt: number) {
-    const on = this.q >= 0.3, u = this.world.skyMaterial.uniforms, sky = u.horizon!.value.getHex() ^ (u.top!.value.getHex() << 1);
-    this.envAge += dt;
-    if (on && sky !== this.envSky && this.envAge > 4) {
-      this.env?.dispose();
-      this.env = this.pmrem.fromScene(this.envScene, 0, 0.1, 100, {size: 64});
-      this.envAge = 0; this.envSky = sky;
-    }
-    this.world.scene.environment = on ? this.env?.texture ?? null : null;
-    if (on) this.world.hemi.intensity *= 0.4; // [G] keep some ground bounce; world.update rewrites it each frame
+  private cullShadow(o: THREE.Mesh) {
+    if ((o as THREE.InstancedMesh).isInstancedMesh) return;
+    const cast = o.userData.cast ??= o.castShadow;
+    if (!cast) return;
+    const g = o.geometry;
+    if (!g.boundingSphere) g.computeBoundingSphere();
+    this.sphere.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld);
+    o.castShadow = this.sphere.radius * 120 > this.sphere.center.distanceTo(this.camPos);
+  }
+
+  /** Sky ambient: the environment map follows the sky's colours every frame, at the cost of one small blend. */
+  private updateEnv() {
+    const u = this.world.skyMaterial.uniforms;
+    this.env.update(u.horizon!.value, u.top!.value);
+    this.world.scene.environment = this.env.target.texture;
+    this.world.hemi.intensity *= 0.4; // [G] keep some ground bounce; world.update rewrites it each frame
   }
 
   dispose() {
-    this.csm.remove(); this.csm.dispose(); this.composer.dispose(); this.pmrem.dispose(); this.env?.dispose();
+    this.csm.remove(); this.csm.dispose(); this.composer.dispose(); this.pmrem.dispose(); this.env.dispose();
   }
 }

@@ -8,6 +8,8 @@ import {height, World} from './world';
 import {figure, animate, Figure} from './art/figure';
 import * as F from './far';
 
+const FAR_CULL = 120; // metres
+
 export class People {
   readonly meshes = new Map<string, THREE.Group>();
   private figs = new Map<string, Figure>();
@@ -65,7 +67,8 @@ export class People {
       const onPlatform = p[1] > -8.6 && p[1] < -2 && Math.abs(p[0]) < 46;
       g.position.set(p[0], height(p[0], p[1]) + (onPlatform && p[0] < 500 ? 0.9 : 0), p[1]);
       if (prev.distanceToSquared(g.position) > 1e-4) g.rotation.y = Math.atan2(g.position.x - prev.x, g.position.z - prev.z);
-      g.visible = !inside;
+      g.visible = !inside && Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]) < FAR_CULL; // beyond this they are a few pixels in fog
+      if (!g.visible) continue;
       const f = this.figs.get(pid)!, t = performance.now() / 1000, moved = Math.min(0.2, prev.distanceTo(g.position));
       animate(f, moved, t, this.calm);
       f.group.children[0]!.position.y = s.stranded[pid] ? Math.abs(Math.sin(t * 3.3)) * 0.15 : 0; // stranded wave for help

@@ -702,15 +702,18 @@ function drawBoard() {
 }
 
 // --- loop -------------------------------------------------------------------------------
-const clockT = new THREE.Clock(), governor = new QualityGovernor(33.3);
+const clockT = new THREE.Clock(), governor = new QualityGovernor(25); // aim for 40+ fps; 0.7 × 25 ms still lets 60 Hz frames count as fast
+const prof = {sim: 0, scene: 0, render: 0, n: 0}; // frame-time split, read by scripts/perf.mjs
 function frame() {
   requestAnimationFrame(frame);
   const real = clockT.getDelta(), dt = Math.min(real, 0.05);
   if (!s) return;
+  const t0 = performance.now();
   if (!paused) {
     if (riding) rideStep(); else movePlayer(dt);
     handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
+  const t1 = performance.now();
   const m = s.minute % 1440;
   shiftFx = (m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0) * (settings.calm ? 0.3 : 1); // PH146 reduced motion
   flash = Math.max(0, flash - real * 0.5);
@@ -745,7 +748,9 @@ function frame() {
   if (tick !== lastHud) { lastHud = tick; hud(); }
   const bm = Math.floor(s.minute / 5);
   if (bm !== lastBoard) { lastBoard = bm; drawBoard(); }
+  const t2 = performance.now();
   look!.render(real, world.exposure);
+  prof.sim += t1 - t0; prof.scene += t2 - t1; prof.render += performance.now() - t2; prof.n++;
 }
 
 function start(state: State) {
@@ -818,4 +823,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, get look() { return look; }, get people() { return people; }, renderer, prof, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
