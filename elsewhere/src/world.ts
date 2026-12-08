@@ -300,21 +300,21 @@ export class World {
   private buildTown() {
     // Cedar Market (open front onto the street)
     const my = this.room(35, 16, 14, 10, 0x8f6f52, 's', this.scene, this.boxes, this.indoor, false);
-    this.tag(this.box(35, my, 18.5, 8, 1.1, 1, 0x5b3e2a), {kind: 'market', id: 'market', label: 'Trade at Cedar Market'});
-    for (let i = 0; i < 6; i++) this.box(29 + i * 2.4, my, 12.2, 1.8, 2.2, 0.6, 0x6b4a33);
+    this.tag(this.box(35, my, 18.5, 8, 1.1, 1, surface('planks', 0x7a5a3c)), {kind: 'market', id: 'market', label: 'Trade at Cedar Market'});
+    for (let i = 0; i < 6; i++) this.box(29 + i * 2.4, my, 12.2, 1.8, 2.2, 0.6, surface('planks', 0x8a6446));
     const ms = sign('CEDAR MARKET', 5); ms.position.set(35, my + 3.6, 21.2); this.scene.add(ms);
     // Rowan Lodging: the player's room
     const ly = this.room(-20, 40, 10, 9, 0xb8a989, 'n');
     this.tag(this.box(-23, ly, 42.5, 2.2, 0.55, 1.2, 0xe4ddd0), {kind: 'bed', id: 'bed', label: 'Sleep at Rowan Lodging'});
-    this.tag(this.box(-16.5, ly, 43, 1.8, 0.9, 0.9, 0x6b4a30), {kind: 'bench', id: 'bench', label: 'Workbench: make things'});
-    this.tag(this.box(-16, ly, 43.5, 1.4, 0.8, 0.8, 0x5b3e2a), {kind: 'stash', id: 'stash', label: 'Open your chest'});
+    this.tag(this.box(-16.5, ly, 43, 1.8, 0.9, 0.9, surface('planks', 0x8a6446)), {kind: 'bench', id: 'bench', label: 'Workbench: make things'});
+    this.tag(this.box(-16, ly, 43.5, 1.4, 0.8, 0.8, surface('planks', 0x6b4a30)), {kind: 'stash', id: 'stash', label: 'Open your chest'});
     const ls = sign('ROWAN LODGING', 4); ls.position.set(-20, ly + 3.6, 35.4); ls.rotation.y = Math.PI; this.scene.add(ls);
     // houses
     for (const [x, c] of [[-60, 0xa38c74], [-42, 0x9aa294], [-2, 0xb39b80], [52, 0x8e9aa1], [70, 0xa1866b]] as const) this.room(x, 40, 10, 9, c, 'n');
     // freight yard and shed
     const fy = height(72, -22);
-    for (let i = 0; i < 6; i++) this.box(68 + (i % 3) * 1.3, fy + Math.floor(i / 3) * 1.2, -22, 1.2, 1.2, 1.2, 0x8a6a3e);
-    this.tag(this.box(70, fy, -19.8, 4, 1, 0.6, 0x8a6a3e, false), {kind: 'crate', id: 'crates', label: 'Take a freight crate'});
+    for (let i = 0; i < 6; i++) this.box(68 + (i % 3) * 1.3, fy + Math.floor(i / 3) * 1.2, -22, 1.2, 1.2, 1.2, surface('planks', 0xa8844e));
+    this.tag(this.box(70, fy, -19.8, 4, 1, 0.6, surface('planks', 0xa8844e), false), {kind: 'crate', id: 'crates', label: 'Take a freight crate'});
     const fs = sign('FREIGHT YARD · ₥1.80 PER CRATE', 6); fs.position.set(70, fy + 3.4, -19.5); this.scene.add(fs);
     const sy = this.room(84, 16, 12, 9, 0x6d6e64, 'n');
     this.tag(this.box(84, sy, 13, 3, 1, 1, 0x4f4f47), {kind: 'shed', id: 'shed', label: 'Deliver crate to the freight shed'});
@@ -331,6 +331,36 @@ export class World {
       this.lampHeads.push(this.box(x, y + 4.5, 31.5, 0.5, 0.3, 0.5, glow(0xffd9a0, 0)));
     }
     for (let i = 0; i < 3; i++) { const l = new THREE.PointLight(0xffc98a, 0, 30, 1.6); l.position.set(-50 + i * 50, 4.2, 31); this.lamps.push(l); this.scene.add(l); }
+    this.buildProps();
+  }
+
+  /** Street dressing: front fences with gates, benches, barrels and lamp arms. Visual only, never solid. */
+  private buildProps() {
+    const wood = surface('planks', 0xd8cfc0), dark = surface('planks', 0x6b4a30), iron = mat(0x26292b, {metalness: 0.5, roughness: 0.5});
+    const posts: THREE.Matrix4[] = [], q = new THREE.Quaternion(), one = new THREE.Vector3(1, 1, 1);
+    for (const hx of [-60, -42, -20, -2, 52, 70]) for (let dx = -5.5; dx <= 5.5; dx += 0.5) {
+      if (Math.abs(dx) < 1.3) continue; // gate gap at the door
+      const x = hx + dx, y = height(x, 34.2);
+      posts.push(new THREE.Matrix4().compose(new THREE.Vector3(x, y + 0.45, 34.2), q, one));
+      if (dx % 1 === 0.5 || dx % 1 === -0.5) for (const ry of [0.3, 0.7]) posts.push(new THREE.Matrix4().compose(new THREE.Vector3(x - 0.25, y + ry, 34.18), q, new THREE.Vector3(0.5 / 0.08, 0.08 / 0.9, 1)));
+    }
+    const pk = new THREE.InstancedMesh(boxUV(0.08, 0.9, 0.06), wood, posts.length);
+    posts.forEach((m, i) => pk.setMatrixAt(i, m)); pk.castShadow = true; this.scene.add(pk);
+    for (const bx of [-35, 18, 60]) { // street benches facing the road
+      const y = height(bx, 30);
+      this.box(bx, y + 0.42, 30.2, 1.8, 0.08, 0.45, dark, false);
+      this.box(bx, y + 0.5, 30.45, 1.8, 0.5, 0.06, dark, false);
+      for (const ex of [-0.8, 0.8]) this.box(bx + ex, y, 30.2, 0.08, 0.42, 0.45, iron, false);
+    }
+    const barrel = new THREE.CylinderGeometry(0.34, 0.3, 0.85, 10);
+    for (const [x, z] of [[27, 20.5], [28, 21.2], [43, 20.8], [64, -21], [64.8, -20.2], [88, 20]] as const) {
+      const b = new THREE.Mesh(barrel, surface('planks', 0x7a5232)); b.position.set(x, height(x, z) + 0.42, z); b.castShadow = true; this.scene.add(b);
+    }
+    for (let i = 0; i < 7; i++) { // lamp arms and cages over the existing heads
+      const x = -75 + i * 25, y = height(x, 31.5);
+      this.box(x, y + 4.3, 31.5, 0.08, 0.08, 0.9, iron, false).position.z = 31.85;
+      this.box(x, y + 4.75, 31.5, 0.6, 0.08, 0.6, iron, false);
+    }
   }
 
   private buildCountryside() {
