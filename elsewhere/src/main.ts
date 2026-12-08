@@ -14,6 +14,7 @@ import {People, passenger} from './npc';
 import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, adapted, objective} from './content';
 import {updateGuide, drawMap} from './guide';
 import {QualityGovernor} from './phases';
+import {Look} from './look';
 
 const $ = (id: string) => document.getElementById(id)!;
 const SAVE = 'elsewhere.save.v1';
@@ -21,15 +22,14 @@ const esc = (t: string) => t.replace(/[&<>"]/g, (c) => `&#${c.charCodeAt(0)};`);
 
 // --- renderer ---------------------------------------------------------------
 const canvas = $('scene') as HTMLCanvasElement;
-const gl = canvas.getContext('webgl2');
+const gl = canvas.getContext('webgl2', {antialias: false, stencil: false, depth: false, powerPreference: 'high-performance'}); // post owns AA and depth
 if (!gl) { $('start').innerHTML = '<h1>ELSEWHERE</h1><p>This browser has no WebGL2. Try a recent desktop Chrome, Firefox or Safari.</p>'; throw new Error('no webgl2'); }
-const renderer = new THREE.WebGLRenderer({canvas, context: gl, antialias: true});
+const renderer = new THREE.WebGLRenderer({canvas, context: gl});
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
-renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
-renderer.toneMapping = THREE.ACESFilmicToneMapping;
+let look: Look | undefined; // lighting, shadows and post (look.ts); rebuilt with each world
 const camera = new THREE.PerspectiveCamera(80, 1, 0.08, 1000);
 queueMicrotask(() => { camera.fov = settings.fov; camera.updateProjectionMatrix(); });
-const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
+const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); look?.resize(); };
 addEventListener('resize', resize); resize();
 
 // --- session state ---------------------------------------------------------------
@@ -667,7 +667,7 @@ function frame() {
   const sh = S.shuttle(s.minute);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
   world.syncDoors(s); world.syncDrops(s.drops);
-  world.setQuality(governor.frame(real * 1000));
+  look!.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
   people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
@@ -685,14 +685,14 @@ function frame() {
   if (tick !== lastHud) { lastHud = tick; hud(); }
   const bm = Math.floor(s.minute / 5);
   if (bm !== lastBoard) { lastBoard = bm; drawBoard(); }
-  renderer.render(world.scene, camera);
+  look!.render(real, world.exposure);
 }
 
 function start(state: State) {
   s = state;
   if (!world || world.seed !== s.seed) {
     world?.scene.clear();
-    world = new World(s.seed); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene); grass = new Grass(world.scene, height, world.grassy);
+    world = new World(s.seed); look?.dispose(); look = new Look(renderer, world, camera); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene); grass = new Grass(world.scene, height, world.grassy);
   }
   world.setZones(s.zones, s.history.length);
   vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];
@@ -758,4 +758,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, S, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
