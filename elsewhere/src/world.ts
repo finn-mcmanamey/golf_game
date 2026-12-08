@@ -5,6 +5,10 @@ import {POINTS} from './society';
 import {lightingAt} from './phases/ph008-lighting';
 import {heightFog, bakeGridAo, FOG_STRUCT, FOG_TINT} from './look';
 import {sky, seededClouds, waterColor} from './phases';
+import {surface, flatColour} from './art/materials';
+import {boxUV, gableRoof} from './art/geo';
+import {tree, boulder, TreeKind} from './art/trees';
+import {grass} from './art/tex';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
 export interface Rect {minX: number; maxX: number; minZ: number; maxZ: number}
@@ -115,8 +119,10 @@ export class World {
   // --- helpers -------------------------------------------------------------
   /** Box with base at y; optionally solid. */
   box(x: number, y: number, z: number, w: number, h: number, d: number, m: THREE.Material | number, solid = true, parent: THREE.Object3D = this.scene, list = this.boxes) {
-    const mesh = new THREE.Mesh(BOX, typeof m === 'number' ? mat(m) : m);
-    mesh.scale.set(w, h, d); mesh.position.set(x, y + h / 2, z);
+    const textured = typeof m !== 'number' && 'map' in m && !!m.map; // textured boxes get metre-scaled UVs
+    const mesh = new THREE.Mesh(textured ? boxUV(w, h, d) : BOX, typeof m === 'number' ? mat(m) : m);
+    if (!textured) mesh.scale.set(w, h, d);
+    mesh.position.set(x, y + h / 2, z);
     mesh.castShadow = mesh.receiveShadow = true; parent.add(mesh);
     if (solid) list.push({minX: x - w / 2, maxX: x + w / 2, minZ: z - d / 2, maxZ: z + d / 2, minY: y, maxY: y + h});
     return mesh;
@@ -126,12 +132,13 @@ export class World {
   /** Enterable building: walls with one door gap, floor, roof, indoor rect. */
   room(cx: number, cz: number, w: number, d: number, color: number, door: 'n' | 's' | 'e' | 'w', parent: THREE.Object3D = this.scene, list = this.boxes, indoor = this.indoor, leaf = true) {
     const y = height(cx, cz) - 0.2, h = 3.2, t = 0.3, gap = 1.6;
-    const wall = (x: number, z: number, ww: number, dd: number) => this.box(x, y, z, ww, h, dd, color, true, parent, list);
+    const skin = surface(((cx * 7 + cz * 3) & 3) === 0 ? 'brick' : 'plaster', color); // mostly render, some brick
+    const wall = (x: number, z: number, ww: number, dd: number) => this.box(x, y, z, ww, h, dd, skin, true, parent, list);
     const side = (horizontal: boolean, at: number, hasDoor: boolean) => {
       const len = horizontal ? w : d, c = horizontal ? cx : cz;
       const segs: [number, number][] = hasDoor ? [[c - len / 2, c - gap / 2], [c + gap / 2, c + len / 2]] : [[c - len / 2, c + len / 2]];
       for (const [a, b] of segs) horizontal ? wall((a + b) / 2, at, b - a, t) : wall(at, (a + b) / 2, t, b - a);
-      const lintel = horizontal ? this.box(cx, y + 2.4, at, gap, h - 2.4, t, color, false, parent) : this.box(at, y + 2.4, cz, t, h - 2.4, gap, color, false, parent);
+      const lintel = horizontal ? this.box(cx, y + 2.4, at, gap, h - 2.4, t, skin, false, parent) : this.box(at, y + 2.4, cz, t, h - 2.4, gap, skin, false, parent);
       lintel.visible = hasDoor;
     };
     side(true, cz - d / 2, door === 'n'); side(true, cz + d / 2, door === 's');
@@ -140,19 +147,35 @@ export class World {
       const horizontal = door === 'n' || door === 's', at = {n: cz - d / 2, s: cz + d / 2, w: cx - w / 2, e: cx + w / 2}[door];
       const id = `door:${Math.round(cx)}:${Math.round(cz)}`, pivot = new THREE.Group();
       horizontal ? pivot.position.set(cx - gap / 2, y, at) : pivot.position.set(at, y, cz - gap / 2);
-      const panel = new THREE.Mesh(BOX, mat(0x5a3e2a));
-      panel.scale.set(horizontal ? gap : 0.08, 2.35, horizontal ? 0.08 : gap); panel.position.set(horizontal ? gap / 2 : 0, 1.175, horizontal ? 0 : gap / 2);
+      const panel = new THREE.Mesh(boxUV(horizontal ? gap : 0.08, 2.35, horizontal ? 0.08 : gap), surface('planks', 0x6a4a32)); panel.position.set(horizontal ? gap / 2 : 0, 1.175, horizontal ? 0 : gap / 2);
       panel.castShadow = true; pivot.add(panel); parent.add(pivot);
       const box = horizontal ? {minX: cx - gap / 2, maxX: cx + gap / 2, minZ: at - 0.1, maxZ: at + 0.1, minY: y, maxY: y + 2.4} : {minX: at - 0.1, maxX: at + 0.1, minZ: cz - gap / 2, maxZ: cz + gap / 2, minY: y, maxY: y + 2.4};
       list.push(box); this.doors.set(id, {pivot, box, y});
       this.tag(panel, {kind: 'door', id, label: 'Open the door'});
     }
-    this.box(cx, y, cz, w, 0.25, d, 0x6b5843, false, parent);
-    const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4, 1), mat(0x4a3b35));
-    roof.rotation.y = Math.PI / 4; roof.scale.set((w / 2) * 1.5, 2.2, (d / 2) * 1.5);
-    roof.position.set(cx, y + h + 1.1, cz); roof.castShadow = true; parent.add(roof);
+    this.box(cx, y, cz, w, 0.25, d, surface('planks', 0x8a6e52), false, parent);
+    const roof = new THREE.Mesh(gableRoof(w, d, Math.min(w, d) * 0.32), surface('tiles', 0x7a4a3a, {side: THREE.DoubleSide}));
+    roof.position.set(cx, y + h, cz); roof.castShadow = roof.receiveShadow = true; parent.add(roof);
+    this.windows(cx, cz, w, d, y, door, parent);
     indoor.push({minX: cx - w / 2, maxX: cx + w / 2, minZ: cz - d / 2, maxZ: cz + d / 2});
     return y;
+  }
+
+  /** Glazed windows with frames and sills on each wall without the door. */
+  private windows(cx: number, cz: number, w: number, d: number, y: number, door: string, parent: THREE.Object3D) {
+    const glass = mat(0x2c3a44, {roughness: 0.15, metalness: 0.4}), frame = mat(0xd9d2c1);
+    for (const side of ['n', 's', 'e', 'w'] as const) {
+      if (side === door) continue;
+      const along = side === 'n' || side === 's', len = along ? w : d, n = Math.max(1, Math.floor(len / 4));
+      const off = {n: -d / 2, s: d / 2, w: -w / 2, e: w / 2}[side], out = Math.sign(off) * 0.17;
+      for (let i = 0; i < n; i++) {
+        const u = (i + 0.5) / n * len - len / 2, [x, z] = along ? [cx + u, cz + off + out] : [cx + off + out, cz + u];
+        const [ww, dd] = along ? [1, 0.04] : [0.04, 1];
+        this.box(x, y + 1.2, z, ww + 0.16 * (along ? 1 : 0), 1.26, dd + 0.16 * (along ? 0 : 1), frame, false, parent);
+        this.box(x + (along ? 0 : out * 0.2), y + 1.25, z + (along ? out * 0.2 : 0), ww, 1.16, dd, glass, false, parent);
+        this.box(x + (along ? 0 : out * 0.6), y + 1.12, z + (along ? out * 0.6 : 0), along ? 1.3 : 0.18, 0.08, along ? 0.18 : 1.3, frame, false, parent);
+      }
+    }
   }
 
   // --- terrain ---------------------------------------------------------------
@@ -163,7 +186,8 @@ export class World {
     g.computeVertexNormals();
     this.terrainAo = bakeGridAo(p as THREE.BufferAttribute, 188);
     g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(p.count * 3), 3));
-    this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95}));
+    const detail = grass().clone(); detail.repeat.set(118, 118); // ~4 m tiles over vertex colours
+    this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95, map: detail}));
     this.terrain.receiveShadow = true;
     this.scene.add(this.terrain);
     const water = this.river = new THREE.Mesh(new THREE.PlaneGeometry(90, 470).rotateX(-Math.PI / 2), mat(0x3d5a63, {roughness: 0.15, metalness: 0.2, transparent: true, opacity: 0.85}));
@@ -189,10 +213,22 @@ export class World {
     col.needsUpdate = true;
   }
 
+  /** Where grass tufts may grow: valley meadow, not water, rock, track, street, floors or Convergence zones. */
+  grassy = (x: number, z: number) => {
+    if (Math.abs(x) > 228 || Math.abs(z) > 228 || Math.abs(z + 10) < 4.5 || (Math.abs(z - 27) < 4 && Math.abs(x) < 97)) return false;
+    if (z > -9 && z < -1.5 && Math.abs(x) < 100) return false; // platform
+    const y = height(x, z);
+    if (y < WATER_Y + 0.7 || y > 9 || zoneAt(x, z)) return false;
+    return !this.indoor.some((r) => inRect(r, x, z, 1.2));
+  };
+
   // --- railway, train, station ---------------------------------------------------
   private buildRailway() {
     const g = height(0, -10);
-    const sleepers = new THREE.InstancedMesh(BOX, mat(0x3b2f27), 212);
+    const ballast = new THREE.InstancedMesh(boxUV(8.05, 0.3, 3.6), surface('gravel', 0x8a847a), 53), q0 = new THREE.Quaternion();
+    for (let i = 0; i < 53; i++) ballast.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(-218 + i * 8, height(-218 + i * 8, -10) - 0.12, -10), q0, new THREE.Vector3(1, 1, 1)));
+    ballast.receiveShadow = true; this.scene.add(ballast);
+    const sleepers = new THREE.InstancedMesh(BOX, surface('planks', 0x5b4a3c), 212);
     const m = new THREE.Matrix4();
     for (let i = 0; i < 212; i++) sleepers.setMatrixAt(i, m.compose(new THREE.Vector3(-222 + i * 2, height(-222 + i * 2, -10) + 0.05, -10), new THREE.Quaternion(), new THREE.Vector3(0.3, 0.12, 2.4)));
     sleepers.receiveShadow = true; this.scene.add(sleepers);
@@ -204,7 +240,8 @@ export class World {
     for (let i = 0; i < 4; i++) {
       const cx = -33 + i * 22, grp = new THREE.Group(); this.scene.add(grp);
       const y = g + 0.95, L = 20, body = 0x2f4a5c;
-      this.box(cx, g, -10, L, y - g, 3.2, 0x222426, true, grp);                            // undercarriage/floor
+      this.box(cx, g, -10, L, y - g, 3.2, 0x222426, true, grp).visible = false;              // floor collision
+      this.box(cx, g + 0.62, -10, L, y - g - 0.62, 3.2, 0x222426, false, grp);              // underframe, bogies show below
       const glass = mat(0x9fb7c4, {transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0.3});
       for (const [zz, door] of [[-11.5, false], [-8.5, true]] as const) {
         const segs: [number, number][] = door ? [[cx - L / 2, cx - 0.8], [cx + 0.8, cx + L / 2]] : [[cx - L / 2, cx + L / 2]];
@@ -217,7 +254,7 @@ export class World {
         if (door) this.box(cx, y + 2.1, zz, 1.6, 0.3, 0.15, body, false, grp);
       }
       for (const ex of [cx - L / 2, cx + L / 2]) this.box(ex, y, -10, 0.15, 2.4, 3.2, body, true, grp);
-      this.box(cx, y + 2.4, -10, L, 0.15, 3.3, 0x23353f, false, grp);
+      this.arch(grp, cx, y + 2.4, -10, L, 3.3, 0x23353f); this.bogies(grp, cx, -10, L, g);
       this.box(cx, y + 2.3, -10, L - 1, 0.05, 0.3, glow(0xfff2d0, 0.6), false, grp);
       for (let k = 0; k < 8; k++) {
         const sx = cx - L / 2 + 1.6 + k * 2.3;
@@ -302,29 +339,31 @@ export class World {
     const v = new THREE.Vector3(), q = new THREE.Quaternion(), sc = new THREE.Vector3(), m = new THREE.Matrix4();
     // orchard
     for (let i = 0; i < 6; i++) for (let j = 0; j < 5; j++) this.orchard.push(new THREE.Vector3(-98 + i * 8, 0, 58 + j * 9));
-    const trunks = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.18, 0.25, 2.2), mat(0x4b3626), this.orchard.length);
-    const crowns = new THREE.InstancedMesh(new THREE.IcosahedronGeometry(1.8, 1), mat(0x3e6b2c), this.orchard.length);
+    const crowns = new THREE.InstancedMesh(tree('orchard', 7), flatColour(), this.orchard.length);
     this.apples = new THREE.InstancedMesh(new THREE.SphereGeometry(0.13, 8, 6), mat(0xb3241c, {roughness: 0.5}), this.orchard.length * 4);
     this.orchard.forEach((p, i) => {
       p.y = height(p.x, p.z);
-      trunks.setMatrixAt(i, m.makeTranslation(p.x, p.y + 1.1, p.z));
-      crowns.setMatrixAt(i, m.makeTranslation(p.x, p.y + 2.9, p.z));
+      const s = 0.9 + hash(i, 31) * 0.25;
+      crowns.setMatrixAt(i, m.compose(v.set(p.x, p.y - 0.1, p.z), q.setFromEuler(new THREE.Euler(0, i * 2.4, 0)), sc.set(s, s, s)));
       this.boxes.push({minX: p.x - 0.3, maxX: p.x + 0.3, minZ: p.z - 0.3, maxZ: p.z + 0.3, minY: p.y, maxY: p.y + 4});
     });
-    for (const im of [trunks, crowns]) { im.castShadow = true; this.scene.add(im); }
+    crowns.castShadow = crowns.receiveShadow = true; this.scene.add(crowns);
     this.tag(crowns, {kind: 'tree', id: 'tree', label: 'Pick apples'});
     this.scene.add(this.apples);
     const os = sign('HILLSIDE ORCHARD', 4); os.position.set(-78, height(-78, 52) + 2, 51); os.rotation.y = Math.PI; this.scene.add(os);
     // woods with deadfall to the south
-    const N = 90, wt = new THREE.InstancedMesh(new THREE.CylinderGeometry(0.3, 0.45, 9), mat(0x3a2c22), N);
-    const wc = new THREE.InstancedMesh(new THREE.ConeGeometry(3.2, 9, 7), mat(0x2b4a2a), N);
+    // three seeded variants of each kind, instanced (research §5: silhouette variety over polycount)
+    const N = 90, kinds: TreeKind[] = ['conifer', 'conifer', 'broad'], woods = Array.from({length: 6}, (_, k) =>
+      new THREE.InstancedMesh(tree(kinds[k % 3]!, this.seed * 7 + k), flatColour(), N));
+    const counts = woods.map(() => 0);
     for (let i = 0; i < N; i++) {
       const x = -150 + hash(this.seed, i, 1) * 260, z = 120 + hash(this.seed, i, 2) * 85, y = height(x, z);
-      if (Math.abs(x - riverX(z)) < 10) { wt.setMatrixAt(i, m.makeScale(0, 0, 0)); wc.setMatrixAt(i, m.makeScale(0, 0, 0)); continue; }
-      wt.setMatrixAt(i, m.makeTranslation(x, y + 4.5, z)); wc.setMatrixAt(i, m.makeTranslation(x, y + 10, z));
+      if (Math.abs(x - riverX(z)) < 10) continue;
+      const k = Math.floor(hash(this.seed, i, 3) * woods.length), s = 0.8 + hash(this.seed, i, 4) * 0.45;
+      woods[k]!.setMatrixAt(counts[k]!++, m.compose(v.set(x, y - 0.2, z), q.setFromEuler(new THREE.Euler(0, i * 1.3, 0)), sc.set(s, s, s)));
       this.boxes.push({minX: x - 0.45, maxX: x + 0.45, minZ: z - 0.45, maxZ: z + 0.45, minY: y, maxY: y + 9});
     }
-    for (const im of [wt, wc]) { im.castShadow = true; this.scene.add(im); }
+    woods.forEach((im, k) => { im.count = counts[k]!; im.castShadow = im.receiveShadow = true; this.scene.add(im); });
     for (let i = 0; i < 8; i++) {
       const x = -60 + i * 22 + hash(i, 5) * 8, z = 118 + hash(i, 6) * 30;
       const log = new THREE.Mesh(new THREE.CylinderGeometry(0.25, 0.3, 2.6).rotateZ(Math.PI / 2), mat(0x5a4330));
@@ -332,16 +371,16 @@ export class World {
       this.nodes.push(this.tag(log, {kind: 'node', id: `log${i}`, label: 'Gather firewood', res: 'wood'}));
     }
     // quarry to the north-west
-    const rocks = new THREE.InstancedMesh(new THREE.DodecahedronGeometry(1, 0), mat(0x7b776d), 30);
+    const rocks = new THREE.InstancedMesh(boulder(this.seed), flatColour(), 30);
     for (let i = 0; i < 30; i++) {
       const x = -175 + hash(this.seed, i, 3) * 60, z = -170 + hash(this.seed, i, 4) * 55, s = 1 + hash(i, 9) * 2.5;
       rocks.setMatrixAt(i, m.compose(v.set(x, height(x, z), z), q.setFromEuler(new THREE.Euler(i, i * 2, 0)), sc.set(s, s * 0.8, s)));
       this.boxes.push({minX: x - s * 0.7, maxX: x + s * 0.7, minZ: z - s * 0.7, maxZ: z + s * 0.7, minY: height(x, z) - 1, maxY: height(x, z) + s * 0.7});
     }
-    rocks.castShadow = true; this.scene.add(rocks);
+    rocks.castShadow = rocks.receiveShadow = true; this.scene.add(rocks);
     for (let i = 0; i < 6; i++) {
       const x = -140 + i * 5, z = -112 - (i % 2) * 6;
-      const st = new THREE.Mesh(new THREE.DodecahedronGeometry(0.6, 0), mat(0x9b968b));
+      const st = new THREE.Mesh(boulder(i + 40).scale(0.6, 0.6, 0.6), flatColour({color: 0xc8c4bb}));
       st.position.set(x, height(x, z) + 0.3, z); st.castShadow = true; this.scene.add(st);
       this.nodes.push(this.tag(st, {kind: 'node', id: `stone${i}`, label: 'Break loose stone', res: 'stone'}));
     }
@@ -600,15 +639,31 @@ export class World {
   private buildRailcar(g: number, red: number, kind = 'railcar', label = 'Board the railcar') {
     const grp = new THREE.Group(), L = 14;
     const glass = mat(0xffe6b0, {emissive: 0xffd28a, emissiveIntensity: 0.6, transparent: true, opacity: 0.55});
-    this.box(0, g, 0, L, 0.95, 3, 0x1d1f21, false, grp);
+    this.box(0, g + 0.62, 0, L, 0.33, 3, 0x1d1f21, false, grp);
     for (const z of [-1.5, 1.5]) { this.box(0, g + 0.95, z, L, 0.9, 0.12, red, false, grp); this.box(0, g + 1.85, z, L, 0.75, 0.1, glass, false, grp); }
     for (const x of [-L / 2, L / 2]) { this.box(x, g + 0.95, 0, 0.12, 1.65, 3, red, false, grp); this.box(x * 1.003, g + 1.9, 0, 0.1, 0.6, 1.8, glass, false, grp); }
-    this.box(0, g + 2.6, 0, L + 0.3, 0.25, 3.2, 0xc9c2b4, false, grp);
+    this.arch(grp, 0, g + 2.6, 0, L + 0.3, 3.2, 0xc9c2b4); this.bogies(grp, 0, 0, L, g);
+    for (const z of [-1.56, 1.56]) this.box(0, g + 1.62, z, L, 0.08, 0.04, 0xd8c79a, false, grp); // cream waist stripe
     this.box(L / 2 + 0.1, g + 1.1, 0, 0.1, 0.3, 0.6, glow(0xfff4d0, 3), false, grp);
     const l = new THREE.PointLight(0xffd8a0, 6, 10, 2); l.position.set(0, g + 2.2, 0); grp.add(l);
     for (const m of grp.children) if (m instanceof THREE.Mesh) this.tag(m, {kind, id: kind, label});
     grp.position.set(176, 0, -10); this.scene.add(grp);
     return grp;
+  }
+
+  /** Curved carriage roof: a flattened half-cylinder along x. */
+  private arch(grp: THREE.Object3D, cx: number, y: number, z: number, len: number, wid: number, color: number) {
+    const geo = new THREE.CylinderGeometry(wid / 2, wid / 2, len, 14, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI / 2);
+    const roof = new THREE.Mesh(geo, surface('metal', color, {side: THREE.DoubleSide}));
+    roof.scale.y = 0.28; roof.position.set(cx, y, z); roof.castShadow = true; grp.add(roof);
+  }
+  /** Two bogies with four visible wheels each under a car of length L. */
+  private bogies(grp: THREE.Object3D, cx: number, z0: number, L: number, g: number) {
+    const wheel = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 12).rotateX(Math.PI / 2), dark = surface('metal', 0x2a2826);
+    for (const bx of [cx - L / 2 + 2.4, cx + L / 2 - 2.4]) {
+      this.box(bx, g + 0.25, z0, 2.6, 0.35, 1.7, dark, false, grp);
+      for (const ax of [-0.8, 0.8]) for (const wz of [-0.72, 0.72]) { const w = new THREE.Mesh(wheel, dark); w.position.set(bx + ax, g + 0.42, z0 + wz); grp.add(w); }
+    }
   }
 
   private buildNotes() {

@@ -19,6 +19,8 @@ const report = await p.evaluate(() => {
     if (n.water < 35) act('pump');
     if (n.food < 35) { if (!st.inv.bread && !st.inv.apple) S.buy(st, 'bread'); const f = st.inv.bread ? 'bread' : 'apple'; if (st.inv[f]) S.use(st, f, E.ctxNow()); st.flags.fed = true; }
     if (n.warmth < 30 && !st.wearing) { if (!st.inv.coat) S.buy(st, 'coat'); if (st.inv.coat) S.use(st, 'coat', E.ctxNow()); }
+    // stranded at the east halt and fading: walk the 3 km home along the line, as a player would
+    if (st.pos[0] > 120 && st.pos[0] < 500 && (n.warmth < 15 || n.rest < 10)) { st.pos = [0, st.pos[1], 6]; E.run(30); }
     const id = o.id.split(':')[0];
     if (id === 'offTrain') st.flags.offTrain = true;   // walking is not simulated by the bot
     else if (id === 'talked') act('npc', S.TOWNSFOLK[0]);
@@ -34,7 +36,7 @@ const report = await p.evaluate(() => {
     else if (id === 'points') act('points');
     else if (id === 'stranded-deep') act('deepwalk', 'deepwalk-b');
     else if (id === 'trader' || id === 'cargo' || id === 'emberline') { act('tree', `tree${step}`); }
-    if (st.needs.rest < 20 && st.minute % 1440 > 1260) act('bed');
+    if (st.needs.rest < 20 && (st.minute % 1440 > 1260 || st.needs.rest < 8)) act('bed'); // a player naps when exhausted
     const before = st.minute, nb = JSON.stringify(st.needs); E.run(15); if (s().minute < before) { collapses++; log.push(`COLLAPSE ${S.clock(before)} ${nb} at ${st.pos.map(Math.round)}`); }
   }
   return {day: S.day(s()), rides: s().rides, rescued: s().rescued.length, done: s().done, money: s().accounts.player, collapses, worst: Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 5), log: log.slice(0, 40)};

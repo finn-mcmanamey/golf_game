@@ -2,6 +2,7 @@
 import * as THREE from 'three';
 import * as S from './sim';
 import {Fauna} from './fauna';
+import {Grass} from './art/grass';
 import * as B from './survival';
 import * as Soc from './society';
 import * as At from './atlas';
@@ -32,7 +33,7 @@ const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.
 addEventListener('resize', resize); resize();
 
 // --- session state ---------------------------------------------------------------
-let s: State, world: World, people: People, fauna: Fauna, checkpoint = '';
+let s: State, world: World, people: People, fauna: Fauna, grass: Grass, checkpoint = '';
 let paused = true, sleeping = false, third = false, shiftFx = 0, flash = 0, lastHud = -1, lastBoard = -1, lastBeat = '';
 const vel = new THREE.Vector3(), keys = new Set<string>();
 let pitch = 0, onGround = false, crouching = false;
@@ -94,7 +95,7 @@ function save(manual = false) {
   // saves close from 23:30 until the Reveal ends at 00:30, so midnight can't be watched and reloaded
   if (S.saveLocked(s.minute)) { if (manual) log('Saves are closed from 23:30 until 00:30. The night is already in motion.'); return; }
   // autosaves only capture safe moments, so a collapse never restores you into a death spiral (PH049, PH148)
-  if (!manual && (['food', 'water', 'warmth'] as const).some((k) => s.needs[k] < 25)) return;
+  if (!manual && (s.needs.strain > 0 || s.needs.rest < 10 || (['food', 'water', 'warmth'] as const).some((k) => s.needs[k] < 25))) return; // never checkpoint on the brink
   checkpoint = snapshot();
   try {
     const prev = localStorage.getItem(SAVE);
@@ -668,7 +669,7 @@ function frame() {
   world.syncDoors(s); world.syncDrops(s.drops);
   look!.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
-  people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
+  people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';
@@ -691,7 +692,7 @@ function start(state: State) {
   s = state;
   if (!world || world.seed !== s.seed) {
     world?.scene.clear();
-    world = new World(s.seed); look?.dispose(); look = new Look(renderer, world, camera); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene);
+    world = new World(s.seed); look?.dispose(); look = new Look(renderer, world, camera); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene); grass = new Grass(world.scene, height, world.grassy);
   }
   world.setZones(s.zones, s.history.length);
   vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];
