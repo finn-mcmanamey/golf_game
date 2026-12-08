@@ -26,9 +26,10 @@ test('PH062: exactly one commit per midnight; the outcome is uncertain to townsf
   const after = JSON.stringify(s);
   assert.equal(S.converge(s), false, 'second commit for the same day is refused');
   assert.equal(JSON.stringify(s), after);
-  let wrong = 0;
-  for (let d = 0; d < 20; d++) { const t = S.newGame(d, 'P030'); t.minute = 1440 + 600; const fc = S.forecast(t).east; assert.ok(fc[0].p < 100); if (fc[0].world !== S.assignZones(t.seed, 2, t.zones).east) wrong++; }
-  assert.ok(wrong < 8, `the board favours the truth, but is a wager (${wrong}/20 wrong)`);
+  // T-GD09-BOARD: the board can't leak the outcome. Different salts (different outcomes) show identical odds.
+  const t0 = S.newGame(3, 'P030'); t0.minute = 1440 + 600; const t1 = JSON.parse(JSON.stringify(t0)); t1.salt = 9;
+  assert.deepEqual(S.forecast(t0), S.forecast(t1)); assert.deepEqual(S.trueOdds(t0), S.trueOdds(t1));
+  assert.ok(S.forecast(t0).east.every((r) => r.p < 100));
 });
 
 test('PH063: gateways follow the seeded schedule', () => {
@@ -139,7 +140,28 @@ test('F-002 night salt: same save and salt replay exactly; a pre-lock reload re-
   assert.ok(S.saveLocked(1440 + 23 * 60 + 45) && S.saveLocked(2880 + 10) && !S.saveLocked(2880 + 40));
   // odds unchanged: across many salts each world turns up for East Fields at a similar rate
   const n = {}; for (let k = 0; k < 600; k++) { const w = S.assignZones(31, 2, a.zones, k).east; n[w] = (n[w] ?? 0) + 1; }
-  const counts = Object.values(n); assert.ok(Math.min(...counts) > 600 / counts.length * 0.7, JSON.stringify(n));
+  for (const r of S.trueOdds(a).east) assert.ok(Math.abs((n[r.world] ?? 0) / 6 - r.p) < 8, JSON.stringify(n));
   let differ = 0; for (let k = 1; k <= 20; k++) if (S.assignZones(31, 2, a.zones, k).east !== S.assignZones(31, 2, a.zones, 0).east) differ++;
   assert.ok(differ > 5, 'a new salt gives a genuinely new roll');
+});
+
+test('F-003 boards: public odds are noisy, sum to 100 and refresh; a tip shows the true weights', () => {
+  const s = S.newGame(5, 'P030'); live(s, 10); s.minute = 1440 + 9 * 60;
+  const t = S.trueOdds(s), sum = (rows) => rows.reduce((a, r) => a + r.p, 0);
+  for (const z of ['east', 'north']) { assert.ok(Math.abs(sum(t[z]) - 100) <= 2); }
+  const seen = new Set();
+  for (let h = 0; h < 24; h += 2) {
+    s.minute = 1440 + h * 60; const f = S.forecast(s);
+    for (const z of ['east', 'north']) { assert.equal(sum(f[z]), 100); assert.ok(f[z].every((r) => r.p % 5 === 0)); }
+    seen.add(JSON.stringify(f.east));
+    for (const r of f.east) assert.ok(Math.abs(r.p - t.east.find((x) => x.world === r.world).p) <= 25);
+  }
+  assert.ok(seen.size > 3, 'the board refreshes');
+  const money = s.accounts.player; assert.match(S.buyTip(s, false), /pencil/);
+  assert.equal(s.accounts.player, money - S.TIP_COST);
+  assert.deepEqual(S.forecast(s), S.trueOdds(s));
+  // over many nights, outcomes follow the true weights
+  const n = {}; for (let k = 0; k < 2000; k++) { const w = S.assignZones(77, 3, {east: 'still', north: 'drowned'}, k).east; n[w] = (n[w] ?? 0) + 1; }
+  const odds = S.trueOdds({...s, zones: {east: 'still', north: 'drowned'}}).east;
+  for (const r of odds) assert.ok(Math.abs(n[r.world] / 20 - r.p) < 5, `${r.world} ${n[r.world] / 20} vs ${r.p}`);
 });

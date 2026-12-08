@@ -82,6 +82,7 @@ export interface State {
   // M6: last committed Convergence, its journal, and drops that left with a field
   conv: number; journal: {i: number; pre: number; post: number; salt?: number}[];
   away: Partial<Record<WorldId, State['drops']>>;
+  lastOdds: {east: {world: WorldId; p: number}; north: {world: WorldId; p: number}} | null;
   salt: number;                     // NIGHT_SALT (F-002, user decision 2026-12-08): part of every midnight roll away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
@@ -126,18 +127,26 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0,
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null,
   };
 }
 
 // --- Convergence: deterministic from seed + event index + prior state, unknown in advance to inhabitants
+/** Authored destination weights per field (F-002). The prior world is excluded and the rest renormalised. */
+export const ZONE_WEIGHTS: Record<ZoneId, Partial<Record<WorldId, number>>> = {
+  east:  {overgrowth: 40, drowned: 25, unwritten: 20, still: 10, beneath: 5},
+  north: {still: 35, beneath: 30, unwritten: 15, overgrowth: 10, drowned: 10},
+};
+const options = (z: ZoneId, exclude: WorldId[]) => OTHER_WORLDS.filter((w) => !exclude.includes(w)).map((w) => [w, ZONE_WEIGHTS[z][w] ?? 0] as const);
+function weighted(opts: readonly (readonly [WorldId, number])[], r: number): WorldId {
+  const sum = opts.reduce((a, [, w]) => a + w, 0);
+  let x = r * sum;
+  for (const [w, k] of opts) if ((x -= k) < 0) return w;
+  return opts.at(-1)![0];
+}
 export function assignZones(seed: number, index: number, prev: Record<ZoneId, WorldId>, night = 0): Record<ZoneId, WorldId> {
-  const pick = (zone: number, exclude: WorldId[]) => {
-    const opts = OTHER_WORLDS.filter((w) => !exclude.includes(w));
-    return opts[Math.floor(hash(seed, index, zone, night) * opts.length)]!;
-  };
-  const east = pick(1, [prev.east]);
-  return {east, north: pick(2, [east, prev.north])};
+  const east = weighted(options('east', [prev.east]), hash(seed, index, 1, night));
+  return {east, north: weighted(options('north', [east, prev.north]), hash(seed, index, 2, night))};
 }
 
 // --- money & market: atomic, integer minor units, conserved ------------------
@@ -290,7 +299,9 @@ export function converge(s: State, playerZone: ZoneId | null = null, fault?: (st
   return true;
 }
 function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step: string) => void) {
-  const next = assignZones(s.seed, index, s.zones, s.salt);
+  const next = assignZones(s.seed, index, s.zones, s.salt), odds = trueOdds(s);
+  const had = (z: ZoneId) => ({world: next[z], p: odds[z].find((r) => r.world === next[z])?.p ?? 0});
+  s.lastOdds = {east: had('east'), north: had('north')};
   for (const k of Object.keys(s.cooldowns)) if (k.startsWith('zone:')) delete s.cooldowns[k];
   R.departDrops(s); fault('drops-out');
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
@@ -353,17 +364,32 @@ export const me = (s: State) => PASSENGERS.find((p) => p.id === s.pid)!;
 export const knows = (s: State, pid: string) =>
   me(s).relationships.includes(pid) || PASSENGERS.find((p) => p.id === pid)!.relationships.includes(s.pid);
 
-// --- forecast: probabilities, never certainties (GD-02 rule 4) ---------------------
-export function forecast(s: State): Record<ZoneId, {world: WorldId; p: number}[]> {
-  const next = assignZones(s.seed, day(s) + 1, s.zones, s.salt), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
+// --- forecast (F-003): true weights are knowable, the outcome never is (T-GD09-BOARD) ---------------
+/** The true odds of tonight's destinations, from the weights alone. North depends on where East goes. */
+export function trueOdds(s: State): Record<ZoneId, {world: WorldId; p: number}[]> {
+  const pct = (opts: readonly (readonly [WorldId, number])[]) => { const sum = opts.reduce((a, [, w]) => a + w, 0); return new Map(opts.map(([w, k]) => [w, k / sum])); };
+  const east = pct(options('east', [s.zones.east])), north = new Map<WorldId, number>();
+  for (const [e, pe] of east) for (const [w, pn] of pct(options('north', [e, s.zones.north]))) north.set(w, (north.get(w) ?? 0) + pe * pn);
+  const rows = (m: Map<WorldId, number>) => [...m].map(([world, p]) => ({world, p: Math.round(p * 100)})).sort((a, b) => b.p - a.p);
+  return {east: rows(east), north: rows(north)};
+}
+export const BOARD_NOISE = 15, BOARD_REFRESH = 120, TIP_COST = 250;
+/** What the public board shows: true odds plus ±15 noise, rounded to 5%, summing to 100, redrawn every 2 hours. */
+export function forecast(s: State, tipped = !!s.flags[`tip:${day(s)}`]): Record<ZoneId, {world: WorldId; p: number}[]> {
+  const t = trueOdds(s);
+  if (tipped) return t;
+  const slot = Math.floor((s.minute % 1440) / BOARD_REFRESH), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
   (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
-    const opts = OTHER_WORLDS.filter((w) => w !== s.zones[z]);
-    const raw = opts.map((w, i) => (w === next[z] ? 1.6 : 0.4 + hash(s.seed, day(s), zi, i, 5) * 1.2));
+    const raw = t[z].map((r, i) => Math.max(5, r.p + (hash(s.seed, day(s), slot, zi, i, 5) * 2 - 1) * BOARD_NOISE));
     const sum = raw.reduce((a, b) => a + b, 0);
-    out[z] = opts.map((w, i) => ({world: w, p: Math.round((raw[i]! / sum) * 100)})).sort((a, b) => b.p - a.p);
+    const rows = t[z].map((r, i) => ({world: r.world, p: Math.round((raw[i]! / sum) * 20) * 5}));
+    rows.sort((a, b) => b.p - a.p); rows[0]!.p += 100 - rows.reduce((a, r) => a + r.p, 0);
+    out[z] = rows;
   });
   return out;
 }
+/** Results of last night with the odds they had (F-003 post-commit column). */
+export const lastNight = (s: State) => s.lastOdds;
 
 // --- the Midnight Service railcar: Greyhaven (G) <-> East Fields Halt (E) ------------
 export const STOPS = {G: 62, E: 176} as const;
@@ -497,9 +523,19 @@ export function shuttle(minute: number): {x: number | null; at: 'W' | 'B' | null
   return {x: last[1] === 'W' ? BSTOP : WSTOP, at: last[1] === 'W' ? 'B' : 'W', leg: -1};
 }
 export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t, f]) => f === from && t >= minute % 1440) ?? WLEGS.find(([, f]) => f === from)!)[0];
-export function tunnelForecast(s: State) {
-  const truth = day(s) + 1 <= 1 || hash(s.seed, day(s) + 1, 91, s.salt) < TUNNEL_ODDS;
-  return Math.round(100 * Math.min(0.95, Math.max(0.2, TUNNEL_ODDS + (truth ? 0.12 : -0.18) + (hash(s.seed, day(s), 95) - 0.5) * 0.2)));
+/** The tunnel's odds: 70% (always holds the first night). Public boards add noise; tips show the truth. */
+export function tunnelForecast(s: State, tipped = !!s.flags[`tip:${day(s)}`]) {
+  if (day(s) + 1 <= 1) return 100;
+  if (tipped) return Math.round(TUNNEL_ODDS * 100);
+  const slot = Math.floor((s.minute % 1440) / BOARD_REFRESH);
+  return Math.round((TUNNEL_ODDS * 100 + (hash(s.seed, day(s), slot, 95) * 2 - 1) * BOARD_NOISE) / 5) * 5;
+}
+/** Buy the true odds from a rail worker for the rest of the day (F-003 tips). */
+export function buyTip(s: State, free: boolean): string {
+  const k = `tip:${day(s)}`;
+  if (s.flags[k]) return 'You already have the signal office\'s figures for tonight.';
+  if (!free && !transfer(s, 'player', 'town', TIP_COST, 'tip')) return `A tip costs ${money(TIP_COST)}.`;
+  s.flags[k] = true; return 'They pencil the signal office\'s true figures on your timetable. The board will show them until midnight.';
 }
 
 // --- carrying, storage and dropped items (PH035, PH037) ---------------------------------

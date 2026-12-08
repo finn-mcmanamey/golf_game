@@ -329,6 +329,8 @@ function talk(pid: string) {
   }
   // a shared apple teaches that needs can be met through people (Fix A)
   if (!s.flags.shared && S.day(s) === 0) { s.flags.shared = true; S.give(s, 'apple', 1); log(`${p.name}: "You look done in. Here, take an apple. I'm ${first}, by the way."`); return; }
+  if (RAIL_JOB.test(p.occupation) && !tipped() && !s.flags[`chat:${pid}`] && S.hourOf(s) < 23.5) { tipPanel(pid); return; }
+  delete s.flags[`chat:${pid}`];
   const gift = Soc.share(s, pid);
   if (gift) { log(`${first}: ${gift}`); return; }
   const e = s.errands.find((x) => x.npc === pid);
@@ -425,14 +427,23 @@ function kioskPanel() {
     <p><button data-a="kbuy" data-i="water">Tea in a flask · ${S.money(S.price(s, 'water'))}</button> <button data-a="kbuy" data-i="bread">Bun · ${S.money(S.price(s, 'bread'))}</button></p>
     <p class="dim">Your purse: ${S.money(s.accounts.player)}. Use food from your pockets with I.</p>`);
 }
+const tipped = () => !!s.flags[`tip:${S.day(s)}`];
+const RAIL_JOB = /rail|signal|conductor|dispatch/;
+function tipPanel(pid: string) {
+  const p = passenger(pid), free = s.rescued.includes(pid);
+  openPanel(`<h2>${esc(p.name)} · ${esc(p.occupation)}</h2><p>"I see the signal office's sheets before they reach the board. Real odds, mind, not answers."</p>
+    <p><button data-a="tip" data-i="${pid}">${free ? 'Ask for a tip (free, for an old friend)' : `Buy a tip (${S.money(S.TIP_COST)})`}</button> <button data-a="chat" data-i="${pid}">Just chat</button></p>`);
+}
 function boardPanel() {
   s.flags.board = true;
   const fc = S.forecast(s), tr = S.trader(s);
   const row = (z: ZoneId) => `<tr><td>${S.ZONES[z].name}<br><span class="dim">now ${S.WORLDS[s.zones[z]].name}</span></td><td>${fc[z].slice(0, 3).map((f) => `${S.WORLDS[f.world].name} <b>${f.p}%</b>`).join('<br>')}</td></tr>`;
   const legs = S.LEGS.map(([t, a, b, n]) => `<tr><td>${S.clock(t).slice(-5)}</td><td>${n}</td><td>${a === 'G' ? 'Greyhaven' : 'East Fields Halt'} → ${b === 'G' ? 'Greyhaven' : 'East Fields Halt'}</td></tr>`).join('');
   openPanel(`<h2>Departures · Greyhaven Central</h2>
-    <h3>Tonight's Convergence forecast</h3><p class="dim">Probabilities from Meridian's instruments. Not promises.</p>
-    <table>${row('east')}${row('north')}<tr><td>West Cut tunnel to Emberline<br><span class="dim">now ${s.tunnel ? 'open' : 'closed'}</span></td><td>holds tonight <b>${S.tunnelForecast(s)}%</b></td></tr></table>
+    <h3>Tonight's Convergence forecast · ${tipped() ? 'Tip: the signal office\'s true figures' : 'Public odds, refreshed every 2 hours'}</h3>
+    <p class="dim">${tipped() ? 'These are the real odds. The outcome is still a roll.' : `Public odds wobble by up to ${S.BOARD_NOISE} points. A rail worker will sell you the true figures for ${S.money(S.TIP_COST)}.`}</p>
+    <table>${row('east')}${row('north')}<tr><td>West Cut tunnel to Emberline<br><span class="dim">now ${s.tunnel ? 'open' : 'closed'}</span></td><td>${S.tunnelForecast(s) >= 100 ? 'Scheduled to hold' : `holds tonight <b>${S.tunnelForecast(s)}%</b>`}</td></tr></table>
+    ${s.lastOdds ? `<p><b>Last night:</b> East Fields went to ${S.WORLDS[s.lastOdds.east.world].name} (it had ${s.lastOdds.east.p}%), North Hollow to ${S.WORLDS[s.lastOdds.north.world].name} (${s.lastOdds.north.p}%).</p>` : ''}
     ${s.shortage ? `<p><b>Shortage:</b> ${S.item(s.shortage).name} is scarce at Cedar Market today. Prices are high.</p>` : ''}
     <p>West Cut shuttle to Emberline from the west platform: 08:00, 13:00, 20:00. Back from Emberline: 10:00, 15:00, 22:00. The tunnel may not hold at midnight.</p>
     <h3>Railcar timetable · fare ${S.money(S.FARE)}</h3><table>${legs}</table>
@@ -505,6 +516,8 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'ex' || a === 'exb') { log(S.exchange(s, Number(b.dataset.i), a === 'ex')); exchangePanel(); }
   else if (a === 'tsell') { say(S.sellToTrader(s, id)); traderPanel(); }
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
+  else if (a === 'tip') { const m = S.buyTip(s, s.rescued.includes(b.dataset.i!)); log(m); closePanel(); if (/pencil/.test(m)) { coin(); drawBoard(); } }
+  else if (a === 'chat') { closePanel(); s.flags[`chat:${b.dataset.i}`] = true; talk(b.dataset.i!); }
   else if (a === 'rdrink') { log(B.drinkRiver(s, perk(/doctor|nurse|paramedic|medic/))); s.flags.fed = true; riverPanel(); }
   else if (a === 'rfill') { log(B.fillFlask(s)); riverPanel(); }
   else if (a === 'rfish') { closePanel(); run(30); log(B.fish(s)); }
@@ -577,11 +590,11 @@ function drawBoard() {
     [`${S.clock(t).slice(-5)}  ${name.toUpperCase()}  → ${to === 'E' ? 'EAST FIELDS HALT' : 'GREYHAVEN'}`],
     ['23:52  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
     [''],
-    ['TONIGHT\'S CONVERGENCE (FORECAST)', '#9fd6ff'],
+    [tipped() ? 'TONIGHT · TIP: TRUE ODDS' : s.lastOdds && s.minute % 1440 < 720 ? `LAST NIGHT: EAST → ${S.WORLDS[s.lastOdds.east.world].name.replace('The ', '').toUpperCase()} (${s.lastOdds.east.p}%)` : 'TONIGHT · PUBLIC ODDS', '#9fd6ff'],
     [`EAST FIELDS:   ${pct('east')}`, '#cfe8ff'],
     [`NORTH HOLLOW:  ${pct('north')}`, '#cfe8ff'],
     [''],
-    [`WEST CUT TO EMBERLINE: ${s.tunnel ? 'RUNNING' : 'SUSPENDED'} · HOLDS TONIGHT ${S.tunnelForecast(s)}%`, s.tunnel ? '#9fe39a' : '#ff8a6a'],
+    [`WEST CUT TO EMBERLINE: ${s.tunnel ? 'RUNNING' : 'SUSPENDED'} · ${S.tunnelForecast(s) >= 100 ? 'SCHEDULED' : `HOLDS TONIGHT ${S.tunnelForecast(s)}%`}`, s.tunnel ? '#9fe39a' : '#ff8a6a'],
     [Soc.pointsFault(s) ? 'YARD POINTS JAMMED · REPAIR PAYS ₥3.00' : '', '#ff8a6a'],
     [tr ? `TRADER IN ${S.ZONES[tr.zone].name.toUpperCase()} UNTIL MIDNIGHT` : s.shortage ? `SHORTAGE AT CEDAR MARKET: ${S.item(s.shortage).name.toUpperCase()}` : '', tr ? '#ff9ad5' : '#ffd27a'],
   ]);
