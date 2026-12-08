@@ -72,6 +72,8 @@ export class World {
   private nodes: THREE.Mesh[] = [];
   private rain: THREE.LineSegments;
   railcar!: THREE.Group; shuttle!: THREE.Group;
+  readonly doors = new Map<string, {pivot: THREE.Group; box: Box; y: number}>();
+  private dropMeshes = new Map<string, THREE.Mesh>();
   readonly boardCanvas = document.createElement('canvas');
   readonly boardTex = new THREE.CanvasTexture(this.boardCanvas);
   private noteMeshes: THREE.Mesh[] = [];
@@ -110,7 +112,7 @@ export class World {
   tag<T extends THREE.Object3D>(o: T, t: Tag) { o.userData.tag = t; this.targets.push(o); return o; }
 
   /** Enterable building: walls with one door gap, floor, roof, indoor rect. */
-  room(cx: number, cz: number, w: number, d: number, color: number, door: 'n' | 's' | 'e' | 'w', parent: THREE.Object3D = this.scene, list = this.boxes, indoor = this.indoor) {
+  room(cx: number, cz: number, w: number, d: number, color: number, door: 'n' | 's' | 'e' | 'w', parent: THREE.Object3D = this.scene, list = this.boxes, indoor = this.indoor, leaf = true) {
     const y = height(cx, cz) - 0.2, h = 3.2, t = 0.3, gap = 1.6;
     const wall = (x: number, z: number, ww: number, dd: number) => this.box(x, y, z, ww, h, dd, color, true, parent, list);
     const side = (horizontal: boolean, at: number, hasDoor: boolean) => {
@@ -122,6 +124,17 @@ export class World {
     };
     side(true, cz - d / 2, door === 'n'); side(true, cz + d / 2, door === 's');
     side(false, cx - w / 2, door === 'w'); side(false, cx + w / 2, door === 'e');
+    if (leaf) { // a hinged door that really blocks the gap when closed (PH034)
+      const horizontal = door === 'n' || door === 's', at = {n: cz - d / 2, s: cz + d / 2, w: cx - w / 2, e: cx + w / 2}[door];
+      const id = `door:${Math.round(cx)}:${Math.round(cz)}`, pivot = new THREE.Group();
+      horizontal ? pivot.position.set(cx - gap / 2, y, at) : pivot.position.set(at, y, cz - gap / 2);
+      const panel = new THREE.Mesh(BOX, mat(0x5a3e2a));
+      panel.scale.set(horizontal ? gap : 0.08, 2.35, horizontal ? 0.08 : gap); panel.position.set(horizontal ? gap / 2 : 0, 1.175, horizontal ? 0 : gap / 2);
+      panel.castShadow = true; pivot.add(panel); parent.add(pivot);
+      const box = horizontal ? {minX: cx - gap / 2, maxX: cx + gap / 2, minZ: at - 0.1, maxZ: at + 0.1, minY: y, maxY: y + 2.4} : {minX: at - 0.1, maxX: at + 0.1, minZ: cz - gap / 2, maxZ: cz + gap / 2, minY: y, maxY: y + 2.4};
+      list.push(box); this.doors.set(id, {pivot, box, y});
+      this.tag(panel, {kind: 'door', id, label: 'Open the door'});
+    }
     this.box(cx, y, cz, w, 0.25, d, 0x6b5843, false, parent);
     const roof = new THREE.Mesh(new THREE.ConeGeometry(1, 1, 4, 1), mat(0x4a3b35));
     roof.rotation.y = Math.PI / 4; roof.scale.set((w / 2) * 1.5, 2.2, (d / 2) * 1.5);
@@ -236,13 +249,14 @@ export class World {
   // --- town --------------------------------------------------------------------
   private buildTown() {
     // Cedar Market (open front onto the street)
-    const my = this.room(35, 16, 14, 10, 0x8f6f52, 's');
+    const my = this.room(35, 16, 14, 10, 0x8f6f52, 's', this.scene, this.boxes, this.indoor, false);
     this.tag(this.box(35, my, 18.5, 8, 1.1, 1, 0x5b3e2a), {kind: 'market', id: 'market', label: 'Trade at Cedar Market'});
     for (let i = 0; i < 6; i++) this.box(29 + i * 2.4, my, 12.2, 1.8, 2.2, 0.6, 0x6b4a33);
     const ms = sign('CEDAR MARKET', 5); ms.position.set(35, my + 3.6, 21.2); this.scene.add(ms);
     // Rowan Lodging: the player's room
     const ly = this.room(-20, 40, 10, 9, 0xb8a989, 'n');
     this.tag(this.box(-23, ly, 42.5, 2.2, 0.55, 1.2, 0xe4ddd0), {kind: 'bed', id: 'bed', label: 'Sleep at Rowan Lodging'});
+    this.tag(this.box(-16, ly, 43.5, 1.4, 0.8, 0.8, 0x5b3e2a), {kind: 'stash', id: 'stash', label: 'Open your chest'});
     const ls = sign('ROWAN LODGING', 4); ls.position.set(-20, ly + 3.6, 35.4); ls.rotation.y = Math.PI; this.scene.add(ls);
     // houses
     for (const [x, c] of [[-60, 0xa38c74], [-42, 0x9aa294], [-2, 0xb39b80], [52, 0x8e9aa1], [70, 0xa1866b]] as const) this.room(x, 40, 10, 9, c, 'n');
@@ -476,6 +490,24 @@ export class World {
   }
 
   orchardTree = (i: number) => this.orchard[i]!;
+
+  /** Doors follow saved state: open doors swing and stop blocking. */
+  syncDoors(s: State) {
+    for (const [id, d] of this.doors) {
+      const open = !!s.flags[id], target = open ? -Math.PI / 2 : 0;
+      d.pivot.rotation.y += (target - d.pivot.rotation.y) * 0.25;
+      d.box.minY = open ? 1e6 : d.y; d.box.maxY = open ? 1e6 + 1 : d.y + 2.4;
+    }
+  }
+  /** Items the player dropped stay where they fell (PH037). */
+  syncDrops(drops: {id: string; x: number; y: number; z: number}[]) {
+    const live = new Set(drops.map((d) => d.id));
+    for (const [id, m] of this.dropMeshes) if (!live.has(id)) { this.scene.remove(m); this.targets.splice(this.targets.indexOf(m), 1); this.dropMeshes.delete(id); }
+    for (const d of drops) if (!this.dropMeshes.has(d.id)) {
+      const m = new THREE.Mesh(new THREE.DodecahedronGeometry(0.28, 0), mat(0xb59a63)); m.position.set(d.x, d.y + 0.25, d.z); m.castShadow = true;
+      this.scene.add(m); this.dropMeshes.set(d.id, this.tag(m, {kind: 'drop', id: d.id, label: 'Pick up'}));
+    }
+  }
 
   /** Emberline: an underground station town. Floor at y=0, reached only by the West Cut line or on foot. */
   private buildEmberline() {

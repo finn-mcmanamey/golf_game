@@ -15,6 +15,8 @@ export const ITEMS = {
   wood:    {name: 'Firewood', base: 80, heat: 25},
   stone:   {name: 'Quarry stone', base: 110},
   coat:    {name: 'Wool coat', base: 2400, wear: true},
+  lamp:    {name: 'Oil lamp', base: 900, wear: true},
+  oil:     {name: 'Lamp oil', base: 120},
   resin:   {name: 'Overgrowth resin', base: 900},
   thermal: {name: 'Thermal cell', base: 1400, heat: 50},
   salvage: {name: 'Drowned salvage', base: 700},
@@ -59,7 +61,9 @@ export interface State {
   ledger: Tx[];
   stranded: Record<string, ZoneId>; rescued: string[]; lost: string[];
   crossed: ZoneId | null; // zone the player rode through the last Convergence: double yield there
-  tunnel: boolean; shortage: ItemId | null; deepMarket: Partial<Record<ItemId, {stock: number; target: number}>>;
+  tunnel: boolean; shortage: ItemId | null;
+  stash: Partial<Record<ItemId, number>>; drops: {id: string; item: ItemId; n: number; x: number; y: number; z: number}[];
+  coatCond: number; lampOn: boolean; lampFuel: number; deepMarket: Partial<Record<ItemId, {stock: number; target: number}>>;
   pace: number;                     // game minutes per real second multiplier (1 = canon)
   flags: Record<string, boolean>;   // prologue and first-time events
   errands: Errand[]; done: number;  // townsfolk requests
@@ -92,7 +96,7 @@ export function newGame(seed: number, pid: string): State {
   const market: State['market'] = {};
   const stocks: [ItemId, number, number][] = [
     ['apple', 30, 40], ['bread', 20, 24], ['water', 30, 30], ['wood', 14, 20], ['stone', 8, 16],
-    ['coat', 3, 4], ['berries', 0, 8], ['resin', 0, 6], ['thermal', 1, 5], ['salvage', 0, 8], ['lattice', 0, 4], ['ember', 0, 6],
+    ['coat', 3, 4], ['lamp', 2, 3], ['oil', 10, 12], ['berries', 0, 8], ['resin', 0, 6], ['thermal', 1, 5], ['salvage', 0, 8], ['lattice', 0, 4], ['ember', 0, 6],
   ];
   for (const [id, stock, target] of stocks) market[id] = {stock, target};
   return {
@@ -103,7 +107,7 @@ export function newGame(seed: number, pid: string): State {
     accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000, pscrip: 0, deep: 50000, etown: 300000},
     market, zones: {east: 'familiar', north: 'familiar'}, history: [], cooldowns: {}, ledger: [],
     stranded: {}, rescued: [], lost: [], crossed: null,
-    tunnel: true, shortage: null, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
+    tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
   };
 }
@@ -163,7 +167,9 @@ const clamp = (v: number) => Math.min(100, Math.max(0, v));
 export function use(s: State, id: ItemId, ctx: {indoors: boolean}): string {
   const d = item(id);
   if (!s.inv[id]) return '';
-  if (d.wear) { s.wearing = !s.wearing; return s.wearing ? 'You button up the wool coat.' : 'You take off the coat.'; }
+  if (id === 'lamp') { if (!s.lampFuel) return 'The lamp is dry. Use lamp oil.'; s.lampOn = !s.lampOn; return s.lampOn ? 'You light the lamp.' : 'You put out the lamp.'; }
+  if (id === 'oil') { if (!s.inv.lamp) return 'You have no lamp to fill.'; s.lampFuel = Math.min(100, s.lampFuel + 50); give(s, 'oil', -1); return 'You fill the lamp.'; }
+  if (d.wear) { s.wearing = !s.wearing; return s.wearing ? `You button up the wool coat (${Math.round(s.coatCond)}% condition).` : 'You take off the coat.'; }
   if (d.heat) {
     if (id === 'wood' && raining(s.seed, s.minute) && !ctx.indoors) return 'Too wet to light a fire out here.';
     s.needs.warmth = clamp(s.needs.warmth + d.heat); give(s, id, -1);
@@ -206,7 +212,9 @@ export function tick(s: State, dtMin: number, ctx: Ctx): SimEvent[] {
     dtMin -= step;
     const f = step / 60, n = s.needs;
     const wet = (ctx.wading || raining(s.seed, s.minute)) && !ctx.indoors && !ctx.underground;
-    const eff = envTemp(s, ctx) + (s.wearing ? 10 : 0) - (wet ? 5 : 0);
+    const eff = envTemp(s, ctx) + (s.wearing ? 10 * s.coatCond / 100 : 0) - (wet ? 5 : 0);
+    if (s.wearing) s.coatCond = Math.max(0, s.coatCond - f * (wet ? 2 : 0.3));          // wear (PH036)
+    if (s.lampOn) { s.lampFuel = Math.max(0, s.lampFuel - f * 8); if (!s.lampFuel) s.lampOn = false; }
     n.food = clamp(n.food - f * 4 * (s.ill > 0 ? 2 : 1) * (ctx.sleeping ? 0.5 : 1));
     n.water = clamp(n.water - f * (6 + (ctx.sprinting ? 3 : 0) + (eff > 28 ? 6 : 0)) * (ctx.sleeping ? 0.5 : 1));
     n.rest = clamp(n.rest + f * (ctx.sleeping ? 14 : -(4.5 + (ctx.sprinting ? 6 : 0) + (s.carrying ? 3 : 0))));
@@ -272,6 +280,8 @@ export const conditions = (s: State) => {
   if (n.warmth < 25) out.push(n.warmth ? 'chilled' : 'hypothermic');
   if (n.rest < 20) out.push(n.rest ? 'tired' : 'exhausted');
   if (s.ill > 0) out.push('stomach upset');
+  if (overloaded(s)) out.push(`overloaded ${Math.round(load(s))}/${CAPACITY} kg`);
+  if (s.wearing && s.coatCond < 30) out.push('coat worn through');
   if (n.strain > 0) out.push(`strain ${Math.round(n.strain)}%`);
   return out;
 };
@@ -427,4 +437,38 @@ export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t,
 export function tunnelForecast(s: State) {
   const truth = day(s) + 1 <= 1 || hash(s.seed, day(s) + 1, 91) < TUNNEL_ODDS;
   return Math.round(100 * Math.min(0.95, Math.max(0.2, TUNNEL_ODDS + (truth ? 0.12 : -0.18) + (hash(s.seed, day(s), 95) - 0.5) * 0.2)));
+}
+
+// --- carrying, storage and dropped items (PH035, PH037) ---------------------------------
+const WEIGHT: Partial<Record<ItemId, number>> = {wood: 3, stone: 4, coat: 1.5, salvage: 5, ember: 2, thermal: 3, lattice: 2, water: 1, bread: 0.5, apple: 0.2, berries: 0.2, resin: 1, lamp: 1, oil: 0.5};
+export const CAPACITY = 25;
+export const load = (s: State) => Object.entries(s.inv).reduce((a, [id, n]) => a + (WEIGHT[id as ItemId] ?? 0.5) * (n ?? 0), 0) + (s.carrying ? 12 : 0);
+export const overloaded = (s: State) => load(s) > CAPACITY;
+export function stashMove(s: State, id: ItemId, toStash: boolean) {
+  const from = toStash ? s.inv : s.stash, to = toStash ? s.stash : s.inv;
+  if (!from[id]) return;
+  from[id]!--; if (!from[id]) delete from[id];
+  to[id] = (to[id] ?? 0) + 1;
+  if (id === 'coat' && !s.inv.coat) s.wearing = false;
+  if (id === 'lamp' && !s.inv.lamp) s.lampOn = false;
+}
+export function drop(s: State, id: ItemId, at: [number, number, number]) {
+  if (!s.inv[id]) return '';
+  give(s, id, -1);
+  if (id === 'coat' && !s.inv.coat) s.wearing = false;
+  if (id === 'lamp' && !s.inv.lamp) s.lampOn = false;
+  s.drops.push({id: `drop:${s.minute.toFixed(3)}:${s.drops.length}`, item: id, n: 1, x: at[0], y: at[1], z: at[2]});
+  return `You put down the ${item(id).name.toLowerCase()}.`;
+}
+export function pickUp(s: State, dropId: string) {
+  const d = s.drops.find((x) => x.id === dropId);
+  if (!d) return '';
+  s.drops = s.drops.filter((x) => x !== d); give(s, d.item, d.n);
+  return `Picked up ${item(d.item).name}.`;
+}
+export const REPAIR = 300;
+export function repairCoat(s: State) {
+  if (!s.inv.coat || s.coatCond >= 99) return 'Your coat needs no mending.';
+  if (!transfer(s, 'player', 'town', REPAIR, 'coat repair')) return `Mending costs ${money(REPAIR)}.`;
+  s.coatCond = 100; return `The tailor mends your coat for ${money(REPAIR)}.`;
 }

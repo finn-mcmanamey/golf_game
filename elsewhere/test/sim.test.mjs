@@ -72,3 +72,11 @@ test('Emberline: exchange and deep trade conserve each currency, shuttle runs th
 test('the tunnel always holds on the first night (no early loss)', () => {
   for (let seed = 0; seed < 30; seed++) { const s = S.newGame(seed, 'P045'); s.minute = 1439; S.tick(s, 2, {...ctx}); assert.equal(s.tunnel, true); }
 });
+test('storage, drops and weight (PH035/PH037)', () => {
+  const s = S.newGame(4, 'P045'); S.give(s, 'stone', 7);
+  assert.ok(S.overloaded(s));
+  S.stashMove(s, 'stone', true); S.stashMove(s, 'stone', true);
+  assert.equal(s.stash.stone, 2); assert.ok(!S.overloaded(s));
+  S.drop(s, 'stone', [1, 0, 1]); assert.equal(s.drops.length, 1);
+  S.pickUp(s, s.drops[0].id); assert.equal(s.inv.stone, 5); assert.equal(s.drops.length, 0);
+});

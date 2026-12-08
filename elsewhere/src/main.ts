@@ -20,6 +20,7 @@ renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 renderer.shadowMap.enabled = true; renderer.shadowMap.type = THREE.PCFSoftShadowMap;
 renderer.toneMapping = THREE.ACESFilmicToneMapping;
 const camera = new THREE.PerspectiveCamera(80, 1, 0.08, 1000);
+queueMicrotask(() => { camera.fov = settings.fov; camera.updateProjectionMatrix(); });
 const resize = () => { renderer.setSize(innerWidth, innerHeight, false); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); };
 addEventListener('resize', resize); resize();
 
@@ -27,11 +28,24 @@ addEventListener('resize', resize); resize();
 let s: State, world: World, people: People, checkpoint = '';
 let paused = true, sleeping = false, third = false, shiftFx = 0, flash = 0, lastHud = -1, lastBoard = -1, lastBeat = '';
 const vel = new THREE.Vector3(), keys = new Set<string>();
-let pitch = 0, onGround = false;
+let pitch = 0, onGround = false, crouching = false;
 const body = new THREE.Mesh(new THREE.CylinderGeometry(0.3, 0.3, 1.7, 12), new THREE.MeshStandardMaterial({color: 0x7a5a3a}));
 const crate = new THREE.Mesh(new THREE.BoxGeometry(0.6, 0.5, 0.6), new THREE.MeshStandardMaterial({color: 0x8a6a3e}));
 crate.position.set(0.25, -0.45, -0.7); camera.add(crate);
+const lamp = new THREE.PointLight(0xffc98a, 0, 18, 1.6); lamp.position.set(0.3, -0.2, -0.3); camera.add(lamp);
 const RAIL_G = height(0, -10);
+
+// --- settings and remappable controls (PH031, QG-13): kept apart from saves --------------------
+const ACTIONS = {forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', crouch: 'KeyC', interact: 'KeyE',
+  wait: 'KeyZ', inventory: 'KeyI', journal: 'KeyJ', map: 'KeyM', lamp: 'KeyL', camera: 'KeyV', pace: 'KeyT'};
+type Action = keyof typeof ACTIONS;
+const settings = {fov: 80, sens: 1, invertY: false, keys: {...ACTIONS} as Record<Action, string>};
+try { Object.assign(settings, JSON.parse(localStorage.getItem('elsewhere.settings') ?? '{}')); settings.keys = {...ACTIONS, ...settings.keys}; } catch { /* defaults */ }
+const saveSettings = () => { try { localStorage.setItem('elsewhere.settings', JSON.stringify(settings)); } catch { /* sandboxed */ } };
+const down = (a: Action) => keys.has(settings.keys[a]);
+const is = (e: KeyboardEvent, a: Action) => e.code === settings.keys[a];
+let rebinding: Action | null = null;
+const keyName = (code: string) => code.replace(/^Key|^Digit/, '').replace('Left', ' L').replace('Right', ' R');
 
 const perk = (re: RegExp) => re.test(passenger(s.pid).occupation);
 const crateWage = () => (perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180);
@@ -150,20 +164,21 @@ function ctxNow(): S.Ctx {
   return {
     zone: riding === 'railcar' && rc.leg === 5 ? 'east' : zn?.zone ?? null, underground: x > 500,
     world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z),
-    wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: keys.has('ShiftLeft') && vel.lengthSq() > 9 && !sleeping, sleeping,
+    wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: down('run') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
 function movePlayer(dt: number) {
   const p = new THREE.Vector3(...s.pos), c = ctxNow();
-  const f = (keys.has('KeyW') || keys.has('ArrowUp') ? 1 : 0) - (keys.has('KeyS') || keys.has('ArrowDown') ? 1 : 0);
-  const r = (keys.has('KeyD') ? 1 : 0) - (keys.has('KeyA') ? 1 : 0);
+  const f = (down('forward') || keys.has('ArrowUp') ? 1 : 0) - (down('back') || keys.has('ArrowDown') ? 1 : 0);
+  const r = (down('right') ? 1 : 0) - (down('left') ? 1 : 0);
   if (keys.has('ArrowLeft')) s.yaw += dt * 2.2; if (keys.has('ArrowRight')) s.yaw -= dt * 2.2;
   const tired = s.needs.rest < 10 ? 0.65 : 1;
-  const speed = (keys.has('ShiftLeft') ? 7.5 : 4.3) * tired * (c.wading ? 0.55 : 1) * (s.carrying ? 0.8 : 1);
+  crouching = down('crouch');
+  const speed = (crouching ? 2 : down('run') ? 7.5 : 4.3) * tired * (c.wading ? 0.55 : 1) * (s.carrying ? 0.8 : 1) * (S.overloaded(s) ? 0.6 : 1);
   const want = new THREE.Vector3(r, 0, -f).normalize().applyAxisAngle(new THREE.Vector3(0, 1, 0), s.yaw).multiplyScalar(speed);
   const k = 1 - Math.exp(-dt * (onGround ? 18 : 3));
   vel.x += (want.x - vel.x) * k; vel.z += (want.z - vel.z) * k;
-  if (keys.has('Space') && onGround) { vel.y = 5; onGround = false; }
+  if (down('jump') && onGround && !crouching) { vel.y = 5; onGround = false; }
   vel.y -= 18 * dt;
   p.x += vel.x * dt; p.z += vel.z * dt; collide(p);
   if (p.x < 500) { p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z)); }
@@ -230,6 +245,8 @@ function label(t: {tag: Tag; id: string}) {
   const k = t.tag.kind;
   if (k === 'npc') return s.stranded[t.id] ? `Guide ${passenger(t.id).name} home` : `Talk to ${passenger(t.id).name}${S.knows(s, t.id) ? ' (you know them)' : ''}`;
   if ((k === 'tree' || k === 'node') && !S.ready(s, t.id)) return '';
+  if (k === 'door') return s.flags[t.id] ? 'Close the door' : 'Open the door';
+  if (k === 'drop') { const d = s.drops.find((x) => x.id === t.id); return d ? `Pick up ${S.item(d.item).name}` : ''; }
   if (k === 'crate' && s.carrying) return '';
   if (k === 'shed' && !s.carrying) return '';
   if (k === 'railcar' || k === 'shuttle') return veh(k).at ? `${t.tag.label} (${S.money(S.FARE)}) · ${railStatus(k)}` : '';
@@ -261,6 +278,9 @@ function interact() {
   else if (k === 'trader') traderPanel();
   else if (k === 'note') readNote(t.id);
   else if (k === 'bed') sleep();
+  else if (k === 'door') { s.flags[t.id] = !s.flags[t.id]; blip(s.flags[t.id] ? 300 : 220, 0.2, 'square'); }
+  else if (k === 'drop') log(S.pickUp(s, t.id));
+  else if (k === 'stash') stashPanel();
   else if (k === 'railcar' || k === 'shuttle') board(k);
   else if (k === 'deep') deepPanel();
   else if (k === 'exchange') exchangePanel();
@@ -365,7 +385,12 @@ function marketPanel() {
       <td><button data-a="buy" data-i="${id}" ${m.stock ? '' : 'disabled'}>Buy</button> <button data-a="sell" data-i="${id}" ${have && !d.unsellable ? '' : 'disabled'}>Sell</button></td></tr>`;
   }).join('');
   openPanel(`<h2>Cedar Market</h2><p>Your purse: <b>${S.money(s.accounts.player)}</b> · prices follow stock</p>
-    <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>`);
+    <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>
+    <p>${s.inv.coat ? `Tailor: <button data-a="repair">Mend coat (${Math.round(s.coatCond)}%) · ${S.money(S.REPAIR)}</button>` : ''}</p>`);
+}
+function stashPanel() {
+  const ids = [...new Set([...Object.keys(s.inv), ...Object.keys(s.stash)])] as ItemId[];
+  openPanel(`<h2>Your chest at Rowan Lodging</h2><p class="dim">Carrying ${S.load(s).toFixed(1)} / ${S.CAPACITY} kg</p><table><tr><th>Item</th><th>Carried</th><th>In chest</th><th></th></tr>${ids.map((id) => `<tr><td>${S.item(id).name}</td><td>${s.inv[id] ?? 0}</td><td>${s.stash[id] ?? 0}</td><td><button data-a="stashin" data-i="${id}" ${s.inv[id] ? '' : 'disabled'}>Store</button> <button data-a="stashout" data-i="${id}" ${s.stash[id] ? '' : 'disabled'}>Take</button></td></tr>`).join('')}</table>`);
 }
 function deepPanel() {
   const rows = (Object.keys(s.deepMarket) as ItemId[]).map((id) => {
@@ -410,9 +435,10 @@ function traderPanel() {
     <p><button data-a="tbuy">Buy ${S.item(tr.sells).name} · ${S.money(Math.round(S.item(tr.sells).base * 0.55 / 5) * 5)}</button></p>`);
 }
 function invPanel() {
-  const rows = (Object.entries(s.inv) as [ItemId, number][]).map(([id, n]) => `<tr><td>${S.item(id).name}${id === 'coat' && s.wearing ? ' (worn)' : ''}</td><td>${n}</td><td><button data-a="use" data-i="${id}">Use</button></td></tr>`).join('');
+  const rows = (Object.entries(s.inv) as [ItemId, number][]).map(([id, n]) => `<tr><td>${S.item(id).name}${id === 'coat' ? ` (${Math.round(s.coatCond)}%${s.wearing ? ', worn' : ''})` : id === 'lamp' ? ` (fuel ${Math.round(s.lampFuel)}%${s.lampOn ? ', lit' : ''})` : ''}</td><td>${n}</td><td><button data-a="use" data-i="${id}">Use</button> <button data-a="drop" data-i="${id}">Drop</button></td></tr>`).join('');
   const p = passenger(s.pid);
   openPanel(`<h2>${p.name}, ${p.age}</h2><p>${p.occupation} · ${p.temperament}. Keepsake: ${p.carriedItem}.</p>
+    <p class="dim">Carrying ${S.load(s).toFixed(1)} / ${S.CAPACITY} kg${S.overloaded(s) ? ' · overloaded, you move slowly' : ''}. Leave things in the chest at Rowan Lodging.</p>
     <table>${rows || '<tr><td>Empty pockets.</td></tr>'}</table>${s.carrying ? '<p>Carrying a freight crate.</p>' : ''}`);
 }
 function journalPanel() {
@@ -430,11 +456,19 @@ function mapPanel() {
   openPanel('<h2>Greyhaven Valley</h2><canvas id="map" width="560" height="560"></canvas><p class="dim">Yellow arrow: you. Yellow ring: your objective. Dots in the fields: stranded passengers (gold if you know them). Pink: the trader.</p>');
   drawMap($('map') as HTMLCanvasElement, s, world, objective(s));
 }
+function settingsPanel() {
+  const rows = (Object.keys(ACTIONS) as Action[]).map((a) => `<tr><td>${a}</td><td><button data-a="bind" data-i="${a}">${rebinding === a ? 'press a key…' : keyName(settings.keys[a])}</button></td></tr>`).join('');
+  openPanel(`<h2>Settings</h2>
+    <p>Field of view <button data-a="fov" data-i="-5">−</button> <b>${settings.fov}°</b> <button data-a="fov" data-i="5">+</button>
+    · Mouse <button data-a="sens" data-i="-0.1">−</button> <b>${settings.sens.toFixed(1)}×</b> <button data-a="sens" data-i="0.1">+</button>
+    · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button></p>
+    <h3>Controls</h3><table>${rows}</table><p><button data-a="resetkeys">Reset controls</button> <button data-a="resume">Back to game</button></p>`);
+}
 function pausePanel() {
-  openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="new">New game</button></p>
+  openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="settings">Settings and controls</button> <button data-a="new">New game</button></p>
     <p>Pace: <button data-a="pace" data-i="1">1× canon (2 h day)</button> <button data-a="pace" data-i="5">5× story (24 min day)</button> <button data-a="pace" data-i="20">20× fast</button> · now ${s.pace}×</p>${HELP}`);
 }
-const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>Z</b> wait to next beat · <b>I</b> inventory · <b>J</b> journal · <b>M</b> map · <b>V</b> camera · <b>Esc</b> pause</p>
+const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>C</b> crouch · <b>Z</b> wait to next beat · <b>L</b> lamp · <b>I</b> inventory · <b>J</b> journal · <b>M</b> map · <b>V</b> camera · <b>Esc</b> pause</p>
 <p>Every midnight the <b>Convergence</b> turns East Fields and North Hollow into pieces of other worlds. Read the station board for the odds. Stand in a field, or ride the <b>Midnight Service</b> railcar, to cross with it and double its harvest. Each crossing brings a <b>tonight-only trader</b> who pays well for valley cargo, and strands passengers who must be found before the next midnight.</p>
 <p>Keep fed, watered, warm and rested. Run errands for townsfolk, haul freight, trade at Cedar Market, and read the Meridian notes scattered around the valley.</p>`;
 
@@ -454,6 +488,15 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'use') { const m = S.use(s, id, ctxNow()); if (/have the/.test(m)) s.flags.fed = true; log(m); invPanel(); }
   else if (a === 'pace') { s.pace = Number(b.dataset.i); pausePanel(); }
   else if (a === 'save') save(true);
+  else if (a === 'settings') settingsPanel();
+  else if (a === 'bind') { rebinding = b.dataset.i as Action; settingsPanel(); }
+  else if (a === 'resetkeys') { settings.keys = {...ACTIONS}; saveSettings(); settingsPanel(); }
+  else if (a === 'fov') { settings.fov = Math.max(60, Math.min(110, settings.fov + Number(b.dataset.i))); camera.fov = settings.fov; camera.updateProjectionMatrix(); saveSettings(); settingsPanel(); }
+  else if (a === 'sens') { settings.sens = Math.max(0.25, Math.min(4, +(settings.sens + Number(b.dataset.i)).toFixed(2))); saveSettings(); settingsPanel(); }
+  else if (a === 'invert') { settings.invertY = !settings.invertY; saveSettings(); settingsPanel(); }
+  else if (a === 'stashin' || a === 'stashout') { S.stashMove(s, id, a === 'stashin'); stashPanel(); }
+  else if (a === 'drop') { log(S.drop(s, id, s.pos)); invPanel(); }
+  else if (a === 'repair') { log(S.repairCoat(s)); marketPanel(); }
   else if (a === 'export') exportSave();
   else if (a === 'import') importSave();
   else if (a === 'new') { try { localStorage.removeItem(SAVE); } catch { /* ignore */ } location.reload(); }
@@ -530,7 +573,7 @@ function frame() {
   shiftFx = m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0;
   flash = Math.max(0, flash - real * 0.5);
   $('flash').style.opacity = String(flash);
-  const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + (riding ? 1.25 : EYE), z);
+  const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + (riding ? 1.25 : crouching ? 1.05 : EYE), z);
   camera.rotation.set(pitch, s.yaw, 0, 'YXZ');
   if (third) camera.position.copy(eye).add(new THREE.Vector3(0, 0.6, 3.6).applyEuler(camera.rotation));
   else camera.position.copy(eye);
@@ -540,6 +583,8 @@ function frame() {
   const rc = S.railcar(s.minute), tr = S.trader(s);
   const sh = S.shuttle(s.minute);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
+  world.syncDoors(s); world.syncDrops(s.drops);
+  lamp.intensity = s.lampOn ? 14 : 0;
   people.update(s);
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
@@ -575,15 +620,17 @@ function start(state: State) {
 addEventListener('keydown', (e) => {
   if (!s || $('start').hidden === false) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { $('panel').hidden ? pausePanel() : closePanel(); return; }
-  if (!$('panel').hidden) { if (['KeyI', 'KeyJ', 'KeyM', 'Tab', 'KeyE'].includes(e.code)) { closePanel(); e.preventDefault(); } return; }
+  if (rebinding) { settings.keys[rebinding] = e.code; rebinding = null; saveSettings(); settingsPanel(); e.preventDefault(); return; }
+  if (!$('panel').hidden) { if (is(e, 'inventory') || is(e, 'journal') || is(e, 'map') || is(e, 'interact') || e.code === 'Tab') { closePanel(); e.preventDefault(); } return; }
   keys.add(e.code);
-  if (e.code === 'KeyE') interact();
-  if (e.code === 'KeyZ') wait();
-  if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); invPanel(); }
-  if (e.code === 'KeyJ') journalPanel();
-  if (e.code === 'KeyM') mapPanel();
-  if (e.code === 'KeyV') third = !third;
-  if (e.code === 'KeyT') { s.pace = s.pace === 1 ? 5 : s.pace === 5 ? 20 : 1; log(`Pace ${s.pace}× (canon is 1×).`); }
+  if (is(e, 'interact')) interact();
+  if (is(e, 'wait')) wait();
+  if (is(e, 'inventory') || e.code === 'Tab') { e.preventDefault(); invPanel(); }
+  if (is(e, 'journal')) journalPanel();
+  if (is(e, 'map')) mapPanel();
+  if (is(e, 'camera')) third = !third;
+  if (is(e, 'lamp')) { if (s.inv.lamp) log(S.use(s, 'lamp', ctxNow())); else log('You have no lamp. Cedar Market sells them.'); }
+  if (is(e, 'pace')) { s.pace = s.pace === 1 ? 5 : s.pace === 5 ? 20 : 1; log(`Pace ${s.pace}× (canon is 1×).`); }
   if (e.code === 'Space') e.preventDefault();
 });
 addEventListener('keyup', (e) => keys.delete(e.code));
@@ -591,7 +638,8 @@ addEventListener('blur', () => keys.clear());
 canvas.addEventListener('click', () => { initAudio(); if (!paused) canvas.requestPointerLock?.()?.catch?.(() => {}); });
 addEventListener('mousemove', (e) => {
   if (paused || !(document.pointerLockElement === canvas || e.buttons & 1)) return;
-  s.yaw -= e.movementX * 0.0024; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * 0.0024));
+  const k = 0.0024 * settings.sens;
+  s.yaw -= e.movementX * k; pitch = Math.max(-1.45, Math.min(1.45, pitch - e.movementY * k * (settings.invertY ? -1 : 1)));
 });
 
 // --- start screen: six featured passengers (GD-06), any of 80 on request --------------------
