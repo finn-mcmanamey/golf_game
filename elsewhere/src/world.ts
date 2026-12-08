@@ -10,6 +10,7 @@ import {boxUV, gableRoof} from './art/geo';
 import {tree, boulder, TreeKind} from './art/trees';
 import {grass} from './art/tex';
 import {carrier, ferry, airship, mast} from './art/vehicles';
+import {FarDress} from './art/fardress';
 import {FAR, FAR_IDS, FarId, farAt, farHeight, FAR_WATER, built as farBuilt} from './far';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
@@ -686,6 +687,7 @@ export class World {
       n.position.set(x, height(x, z) + 0.6, z); this.scene.add(n);
       this.nodes.push(this.tag(n, {kind: 'node', id: `far:${w}:${i}`, label: `Gather ${res}`, res}));
     }
+    const dress = new FarDress(w); this.scene.add(dress.group); this.farDress.set(w, dress);
     // the land itself
     const solid = (x: number, z: number, r: number, h: number) => this.boxes.push({minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, minY: height(x, z) - 1, maxY: height(x, z) + h});
     if (w === 'overgrowth') {
@@ -701,6 +703,11 @@ export class World {
       for (let i = 0; i < 40; i++) { const [x, z] = out(i, 52, 145), h = 8 + rnd(i, 3) * 22, y = height(x, z);
         this.box(x, y - 0.5, z, 4, h, 4, surface('plaster', 0x9a9b98)); this.box(x, y + 2 + rnd(i, 4) * (h - 4), z, 4.1, 0.2, 4.1, glow(0x7fe3ff, rnd(i, 5) < 0.5 ? 1.4 : 0.2), false); }
     }
+  }
+  /** Far-world set dressing: only the world you stand in animates. */
+  private farDress = new Map<FarId, FarDress>();
+  animateFar(here: FarId | null, t: number, dt: number, cam: THREE.Vector3) {
+    for (const [w, d] of this.farDress) if (w === here) d.animate(t, dt, cam); else d.hideMotes();
   }
   /** Show waystations the player has raised. */
   syncFar(s: State) {
