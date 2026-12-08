@@ -58,3 +58,8 @@ Decisions **[DECIDED-BY-CLAUDE]**:
 10. **Firesides [DECIDED-BY-CLAUDE]:** every institution has a free fire (+60 warmth, dries you) and lets travellers sleep there. Without this, the play bot froze to death in Highcold (-20 °C) every time it visited.
 11. **Objectives in far worlds** put the far world's own steps ahead of valley errands, so the tracker never sends you to a valley trader you can't reach.
 9. **Construction:** one waystation per far hub (6 firewood and 4 stone carried from the valley). It gives a roof, a bunk and a place to sleep.
+
+### GATE-15 audit (Tier B), 2026-12-08
+- **Automated:** 96 node tests pass, including 12 T-B-* (population 600, link guarantee, voyages, geography, routines, settling, markets, shifts, research, waystations, save migration, and a 30-day soak with money conservation). The smoke run passes with no external requests. The 5-day play bot passes 4 of 4 runs and makes real voyages, reunions, shifts and return trips.
+- **Not done, so the gate can't be accepted yet:** PT-15 is **NOT RUN** because it needs human playtesters.
+- **Gaps against the full canon:** vehicles run on timetables and you can't drive or fly them yourself. Far residents follow routines instead of using full M5 agents. Far-world art is procedural greybox-plus. The 720-case catalogue is specified but not executed. Aviation means scheduled airships only.
