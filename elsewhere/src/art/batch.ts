@@ -1,14 +1,47 @@
 // Static batching: the world is built from ~1,800 separate boxes, cones and signs, and each one cost a draw call
-// in the main pass and again in every shadow cascade. This merges the ones that never move into one mesh per
-// material and per map cell, so the GPU gets a few hundred calls instead of thousands. Drawing only.
+// in the main pass and again in every shadow cascade. This merges the ones that never move, per map cell, so the
+// GPU gets a few hundred calls instead of thousands. Plain single-colour materials that differ only in colour are
+// merged too: their colour moves into the vertices and they share one vertex-coloured material. Drawing only.
 import * as THREE from 'three';
 import {mergeGeometries} from 'three/addons/utils/BufferGeometryUtils.js';
 
 const CELL = 64; // metres; per-cell merges keep frustum culling useful
-const KEEP = ['position', 'normal', 'uv', 'color'];
+type Std = THREE.MeshStandardMaterial;
 const mergeable = (m: THREE.Material) =>
-  ((m as THREE.MeshStandardMaterial).isMeshStandardMaterial || (m as THREE.MeshLambertMaterial).isMeshLambertMaterial || (m as THREE.MeshBasicMaterial).isMeshBasicMaterial)
+  ((m as Std).isMeshStandardMaterial || (m as THREE.MeshLambertMaterial).isMeshLambertMaterial || (m as THREE.MeshBasicMaterial).isMeshBasicMaterial)
   && !m.transparent && m.depthWrite;
+/** A lit material that is only a colour: no textures, no glow, opaque. Such materials can share one with vertex colours. */
+const plain = (m: THREE.Material): m is Std => {
+  const s = m as Std;
+  return !!s.isMeshStandardMaterial && !(m as THREE.MeshPhysicalMaterial).isMeshPhysicalMaterial && !s.map && !s.normalMap && !s.roughnessMap && !s.metalnessMap && !s.aoMap
+    && !s.emissiveMap && !s.alphaMap && !s.envMap && s.emissive.getHex() === 0 && s.opacity === 1 && !s.alphaTest && !s.transparent;
+};
+const shared = new Map<string, Std>();
+const sharedFor = (m: Std) => {
+  const key = [m.roughness, m.metalness, m.flatShading, m.side, m.envMapIntensity].join();
+  let s = shared.get(key);
+  if (!s) shared.set(key, s = new THREE.MeshStandardMaterial({vertexColors: true, roughness: m.roughness, metalness: m.metalness, flatShading: m.flatShading, side: m.side, envMapIntensity: m.envMapIntensity}));
+  return s;
+};
+
+/** Non-indexed copy in parent space with only the attributes the merged mesh uses; colour baked in when `tint` is given. */
+function prepare(src: THREE.BufferGeometry, matrix: THREE.Matrix4, keepColour: boolean, tint?: THREE.Color) {
+  const g = new THREE.BufferGeometry();
+  for (const k of ['position', 'normal', 'uv']) if (src.attributes[k]) g.setAttribute(k, src.attributes[k]!);
+  if (keepColour && src.attributes.color) g.setAttribute('color', src.attributes.color);
+  if (src.index) g.setIndex(src.index);
+  const flat = g.index ? g.toNonIndexed() : g.clone(); // one layout for all, so any two can merge
+  flat.applyMatrix4(matrix);
+  if (tint) {
+    const n = flat.attributes.position!.count, own = flat.attributes.color, c = new Float32Array(n * 3);
+    for (let i = 0; i < n; i++) {
+      c[i * 3] = tint.r * (own ? own.getX(i) : 1); c[i * 3 + 1] = tint.g * (own ? own.getY(i) : 1); c[i * 3 + 2] = tint.b * (own ? own.getZ(i) : 1);
+    }
+    flat.setAttribute('color', new THREE.BufferAttribute(c, 3));
+    flat.deleteAttribute('uv'); // untextured: uvs would only stop it merging with shapes that have none
+  }
+  return flat;
+}
 
 /**
  * Merges the plain, visible meshes directly under `parent`, except ones in `skip` (they move or change).
@@ -23,25 +56,23 @@ export function batchStatic(parent: THREE.Object3D, skip: ReadonlySet<THREE.Obje
   for (const o of parent.children) {
     const mesh = o as THREE.Mesh;
     if (!mesh.isMesh || (mesh as THREE.InstancedMesh).isInstancedMesh || !mesh.visible || mesh.children.length || (mesh.userData.tag && !targets) || skip.has(mesh)) continue;
-    if (Array.isArray(mesh.material) || !mergeable(mesh.material) || mesh.geometry.morphAttributes.position) continue;
+    const mat = mesh.material;
+    if (Array.isArray(mat) || !mergeable(mat) || mesh.geometry.morphAttributes.position) continue;
     m.multiplyMatrices(toLocal, mesh.matrixWorld);
     if (m.determinant() <= 0) continue; // mirrored: merging would flip its faces
-    const src = mesh.geometry, g = new THREE.BufferGeometry();
-    for (const k of KEEP) if (src.attributes[k]) g.setAttribute(k, src.attributes[k]!);
-    if (src.index) g.setIndex(src.index);
-    const flat = g.index ? g.toNonIndexed() : g.clone(); // one layout for all, so any two can merge
-    flat.applyMatrix4(m);
+    const isPlain = plain(mat), out = isPlain ? sharedFor(mat) : mat;
+    const flat = prepare(mesh.geometry, m, mat.vertexColors, isPlain ? mat.color : undefined);
     p.setFromMatrixPosition(m);
-    const sig = KEEP.filter((k) => flat.attributes[k]).join();
-    const key = `${JSON.stringify(mesh.userData.tag ?? '')}|${mesh.material.uuid}|${sig}|${mesh.castShadow}|${mesh.receiveShadow}|${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
+    const sig = Object.keys(flat.attributes).sort().join();
+    const key = `${JSON.stringify(mesh.userData.tag ?? '')}|${out.uuid}|${sig}|${mesh.castShadow}|${mesh.receiveShadow}|${Math.floor(p.x / CELL)},${Math.floor(p.z / CELL)}`;
     let gr = groups.get(key);
-    if (!gr) groups.set(key, gr = {mat: mesh.material, cast: mesh.castShadow, receive: mesh.receiveShadow, geos: [], meshes: []});
+    if (!gr) groups.set(key, gr = {mat: out, cast: mesh.castShadow, receive: mesh.receiveShadow, geos: [], meshes: []});
     gr.geos.push(flat); gr.meshes.push(mesh);
   }
   let before = 0, after = 0;
   for (const gr of groups.values()) {
-    if (gr.meshes.length < 2) continue;
-    const merged = mergeGeometries(gr.geos);
+    // a lone plain mesh still moves to the shared material: fewer materials means fewer state changes
+    const merged = gr.geos.length > 1 || gr.mat !== gr.meshes[0]!.material ? mergeGeometries(gr.geos) : null;
     gr.geos.forEach((g) => g.dispose());
     if (!merged) continue;
     const out = new THREE.Mesh(merged, gr.mat);
