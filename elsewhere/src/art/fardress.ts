@@ -20,7 +20,7 @@ function scatter(geo: THREE.BufferGeometry, m: THREE.Material, at: Place[], shad
 }
 
 export class FarDress {
-  readonly group = new THREE.Group();
+  readonly group = Object.assign(new THREE.Group(), {userData: {noBatch: true}}); // animated parts: keep out of static batching
   private spin: THREE.Object3D[] = [];
   private bob: {o: THREE.Object3D; y: number; k: number}[] = [];
   private motes?: THREE.Points;
@@ -98,10 +98,11 @@ export class FarDress {
     // stilt walkways, buoys bobbing, half-sunk hulls, reeds, and a lighthouse
     const reeds = ring(220, 40, 150, 10, 0.6, 1.3).map((p) => ({...p, y: Math.max(p.y, FAR_WATER - 0.4)}));
     this.group.add(scatter(new THREE.ConeGeometry(0.06, 2.2, 3).translate(0, 1.1, 0), std(0x9c9a5a), reeds));
-    const buoys = ring(14, 40, 120, 20).filter((p) => p.y < FAR_WATER);
+    const buoys = ring(14, 40, 120, 20).filter((p) => p.y < FAR_WATER), bobbing = new THREE.Group(); // nested: static-mesh batching must not freeze them
+    this.group.add(bobbing);
     for (const p of buoys) {
       const b = new THREE.Mesh(new THREE.ConeGeometry(0.4, 1.2, 8), std(p.s > 0.5 ? 0xc84a3a : 0xe0b84a)); b.position.set(p.x, FAR_WATER, p.z);
-      this.group.add(b); this.bob.push({o: b, y: FAR_WATER + 0.3, k: p.r});
+      bobbing.add(b); this.bob.push({o: b, y: FAR_WATER + 0.3, k: p.r});
     }
     const hull = new THREE.CylinderGeometry(1.4, 1.4, 7, 10, 1, true, 0, Math.PI).rotateZ(Math.PI / 2);
     this.group.add(scatter(hull, std(0x4a3a2c, {side: THREE.DoubleSide}), ring(8, 60, 130, 30, 0.8, 1.3).map((p) => ({...p, y: FAR_WATER + 0.3}))));
