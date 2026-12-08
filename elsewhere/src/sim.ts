@@ -2,6 +2,7 @@
 import roster from './passengers_80.json';
 import * as B from './survival';
 import * as Soc from './society';
+import * as R from './realm';
 
 export interface Passenger {
   id: string; name: string; age: number; occupation: string; temperament: string;
@@ -77,7 +78,9 @@ export interface State {
   errands: Errand[]; done: number;  // townsfolk requests
   notes: string[]; visited: WorldId[]; rides: number; traded: number; met: string[];
   // M4 survival: wetness, cape, injury, scheduled illnesses, food freshness by stack
-  agents: Record<string, Soc.Agent>;   // M5: resident needs, packs, memories and trust
+  agents: Record<string, Soc.Agent>;
+  // M6: last committed Convergence, its journal, and drops that left with a field
+  conv: number; journal: {i: number; pre: number; post: number}[]; away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
 }
@@ -121,7 +124,7 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {},
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {},
   };
 }
 
@@ -204,8 +207,22 @@ function hourly(s: State) {
     const food = 'food' in ITEMS[k] || k === 'water';
     if (m.stock > 0 && r < (food ? 0.7 : 0.15) && transfer(s, 'town', 'market', price(s, k), `town buys ${k}`)) m.stock--;
     const local = ['apple', 'bread', 'water', 'wood', 'stone', 'coat'].includes(k);
-    if (local && m.stock < m.target && r > 0.35 && transfer(s, 'market', 'town', Math.round(item(k).base * 0.6), `restock ${k}`)) m.stock++;
-  }
+    if (local && m.stock < m.target && r > 0.35 && transfer(s, 'market', 'town', Math.round(item(k).base * 0.6), `restock ${k}`)) m.stock++;  }
+  freight(s, h);
+}
+
+// PH067: what can reach each market depends on tonight's connections. Goods from a field's
+// world reach Cedar Market only while it sits there; the West Cut carries food down and ember up.
+function freight(s: State, h: number) {
+  const restock = (mk: State['market'], id: ItemId, from: Account, to: Account, p: number, salt: number) => {
+    const m = mk[id];
+    if (m && m.stock < m.target && hash(s.seed, h, salt) < p && transfer(s, from, to, Math.round(item(id).base * 0.5), `freight ${id}`)) m.stock++;
+  };
+  (['east', 'north'] as ZoneId[]).forEach((z, i) => { const r = WORLDS[s.zones[z]].resource; if (r) restock(s.market, r, 'market', 'town', 0.3, 601 + i); });
+  for (const [id, salt] of [['ember', 611], ['thermal', 612], ['stone', 613], ['water', 614]] as const) restock(s.deepMarket, id, 'deep', 'etown', 0.4, salt);
+  if (!s.tunnel) return;
+  restock(s.market, 'ember', 'market', 'town', 0.3, 621);
+  for (const [id, salt] of [['apple', 622], ['bread', 623], ['wood', 624]] as const) restock(s.deepMarket, id, 'deep', 'etown', 0.35, salt);
 }
 
 // --- tick ------------------------------------------------------------------
@@ -236,21 +253,37 @@ export function tick(s: State, dtMin: number, ctx: Ctx): SimEvent[] {
     const before = s.minute;
     s.minute += step;
     if (Math.floor(s.minute / 60) > Math.floor(before / 60)) { hourly(s); B.hourlyBody(s); Soc.hourAgents(s); Soc.expireErrands(s); events.push('hour'); }
-    if (Math.floor(s.minute / 1440) > Math.floor(before / 1440)) { converge(s, ctx.zone); events.push('convergence'); }
+    if (Math.floor(s.minute / 1440) > Math.floor(before / 1440) && converge(s, ctx.zone)) events.push('convergence');
     if (n.strain >= 100) { events.push('collapse'); break; }
   }
   return events;
 }
 
-// Midnight Convergence as one atomic commit: assign, clear zone node cooldowns, record history.
-// Passengers left unfound are carried off; new ones are stranded in the arriving land.
-export function converge(s: State, playerZone: ZoneId | null = null) {
+// Midnight Convergence as one atomic, idempotent commit (PH062, PH068, PH069). Each step may be
+// interrupted (the fault hook exists for tests): any failure rolls the whole state back to the pre-image.
+export const checksum = (s: State) => strHash(JSON.stringify({...s, journal: []}));
+export function converge(s: State, playerZone: ZoneId | null = null, fault?: (step: string) => void): boolean {
   const index = day(s);
+  if (s.conv >= index) return false;                 // already committed: replay is a no-op
+  const pre = JSON.stringify(s), sum = checksum(s);
+  try {
+    commit(s, index, playerZone, fault ?? (() => {}));
+  } catch (e) {
+    for (const k of Object.keys(s)) delete (s as unknown as Record<string, unknown>)[k];
+    Object.assign(s, JSON.parse(pre));
+    throw e;
+  }
+  s.conv = index;
+  s.journal.push({i: index, pre: sum, post: checksum(s)}); if (s.journal.length > 7) s.journal.shift();
+  return true;
+}
+function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step: string) => void) {
   const next = assignZones(s.seed, index, s.zones);
   for (const k of Object.keys(s.cooldowns)) if (k.startsWith('zone:')) delete s.cooldowns[k];
+  R.departDrops(s); fault('drops-out');
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
   s.traded = 0;
-  s.stranded = {};
+  s.stranded = {}; fault('lost');
   const free = PASSENGERS.filter((p) => p.id !== s.pid && !s.rescued.includes(p.id) && !s.lost.includes(p.id) && !TOWNSFOLK.includes(p.id) && !EMBERFOLK.includes(p.id));
   (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
     for (let k = 0; k < 2 && free.length; k++) {
@@ -260,13 +293,16 @@ export function converge(s: State, playerZone: ZoneId | null = null) {
       s.stranded[free.splice(at, 1)[0]!.id] = z;
     }
   });
+  fault('stranded');
   s.zones = next; s.crossed = playerZone;
+  R.arriveDrops(s); Soc.onConverge(s); fault('zones');
   // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
   s.tunnel = index <= 1 || hash(s.seed, index, 91) < TUNNEL_ODDS;
   // one valley good runs short each day: a readable reason for prices to move (GX05)
   const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93) * SHORTAGE_POOL.length)]!;
   s.shortage = short; s.market[short]!.stock = Math.min(s.market[short]!.stock, 1);
   s.history.push(`Day ${index + 1}: East Fields became ${WORLDS[next.east].place}; North Hollow became ${WORLDS[next.north].place}.`);
+  fault('history');
 }
 
 /** Passengers who walked off the train into Greyhaven at 16:37. */

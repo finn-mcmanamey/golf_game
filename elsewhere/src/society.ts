@@ -1,17 +1,17 @@
 // M5 people (PH051–PH060): named agents with needs, motives, inventories, memories and trust.
 // Pure and deterministic. Agents decide hourly; positions stay a function of (agent state, minute).
-import {hash, give, item, transfer, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, day, hourOf, type State, type ItemId} from './sim';
+import {hash, give, item, transfer, forecast, railcar, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, WORLDS, day, hourOf, type State, type ItemId, type ZoneId} from './sim';
 
 export type P = [number, number];
-export type Act = 'sleep' | 'eat' | 'drink' | 'market' | 'work' | 'gather' | 'socialise';
+export type Act = 'sleep' | 'eat' | 'drink' | 'market' | 'work' | 'gather' | 'socialise' | 'ride' | 'watch';
 export type What = 'errand' | 'rescue' | 'haul' | 'repair' | 'gift' | 'broken';
 export interface Episode {what: What; when: number; where: P; to: string | null; seen: boolean}
-export interface Agent {needs: {food: number; water: number; rest: number}; inv: Partial<Record<ItemId, number>>; act: Act; prev: Act; since: number; mem: Episode[]; trust: number}
+export interface Agent {away?: ZoneId | null; needs: {food: number; water: number; rest: number}; inv: Partial<Record<ItemId, number>>; act: Act; prev: Act; since: number; mem: Episode[]; trust: number}
 
 // --- places ------------------------------------------------------------------------------
 export const HOMES: P[] = [[-60, 40], [-42, 40], [-2, 40], [52, 40], [70, 40], [-20, 39]];
 const WORK: P[] = [[72, -16], [35, 25], [0, 6], [-30, 27], [20, 28], [-138, -116]];
-const PLACE: Record<Exclude<Act, 'sleep' | 'work'>, P> = {eat: [9, 30], drink: [6, 31], market: [35, 22], gather: [-80, 70], socialise: [9, 30]};
+const PLACE: Record<Exclude<Act, 'sleep' | 'work'>, P> = {eat: [9, 30], drink: [6, 31], market: [35, 22], gather: [-80, 70], socialise: [9, 30], ride: [60, -7], watch: [122, 0]}; // watch: just outside East Fields (minX 130)
 const EMBER_SPOTS: P[] = [[690, 24], [630, 2], [605, 44], [720, -50], [650, -20], [585, -36]];
 export const home = (i: number) => HOMES[i % HOMES.length]!;
 export function spot(pid: string, act: Act): P {
@@ -37,13 +37,14 @@ export function tier(s: State, pid: string): 'active' | 'remote' {
 }
 
 // --- PH052/PH053: agent state and the utility decision ------------------------------------------
-const MOTIVE = {social: /sociable|affable|cheerful|outspoken|diplomatic|warm|friendly/, work: /ambitious|dedicated|decisive|driven|diligent|authoritative/, alone: /solitary|private|shy|careful|reserved|independent/};
+const MOTIVE = {risk: /risk|curious|ambitious|adventur|bold|brave|restless|confident/, social: /sociable|affable|cheerful|outspoken|diplomatic|warm|friendly/, work: /ambitious|dedicated|decisive|driven|diligent|authoritative/, alone: /solitary|private|shy|careful|reserved|independent/};
 export function motives(pid: string) {
   const p = PASSENGERS.find((x) => x.id === pid)!, t = p.temperament, i = Number(pid.slice(1));
   return {
     social: 0.3 + (MOTIVE.social.test(t) ? 0.4 : 0) + hash(i, 501) * 0.2,
     work: 0.4 + (MOTIVE.work.test(t) ? 0.35 : 0) + hash(i, 502) * 0.2,
     gather: 0.2 + (MOTIVE.alone.test(t) ? 0.35 : 0) + hash(i, 503) * 0.2,
+    risk: (MOTIVE.risk.test(t) ? 0.6 : 0.1) + hash(i, 504) * 0.3,
   };
 }
 export function agent(s: State, pid: string): Agent {
@@ -60,8 +61,15 @@ export function decide(s: State, pid: string, a: Agent): Act {
   const lean = (k: number) => hash(Number(pid.slice(1)), Math.floor(h), k) * 0.35;
   const mk = EMBERFOLK.includes(pid) ? s.deepMarket : s.market, stocked = SHOP.some((k) => (mk[k]?.stock ?? 0) > 0);
   const hunger = has(a) ? 0 : (100 - n.food) / 100 * 1.3;
+  // PH066: in the evening people read the board. The bold ride the Midnight Service toward a
+  // promising world; the curious watch from the field edge; everyone else stays out of it.
+  const late = h >= 22 && h < 24 && !EMBERFOLK.includes(pid), odds = late ? forecast(s).east[0]! : null;
+  // odds against an even 1-in-5 spread: a clear favourite on the board is worth the ride
+  const prize = odds && odds.world !== 'still' && odds.world !== 'beneath' ? odds.p / 20 : 0;
   const u: Record<Act, number> = {
-    sleep: (100 - n.rest) / 100 * 1.4 + (night ? 1.2 : 0),
+    ride: late && n.food > 30 ? m.risk * prize * 1.6 : 0,
+    watch: late ? m.risk * 0.6 + m.social * 0.3 : 0,
+    sleep: (100 - n.rest) / 100 * 1.4 + (h < 6 ? 1.2 : night ? 0.5 : 0),
     eat: has(a) ? (100 - n.food) / 100 * 1.6 : 0,
     drink: (100 - n.water) / 100 * 1.7,
     market: stocked && dayTime ? hunger + 0.1 : 0,
@@ -76,7 +84,10 @@ export function decide(s: State, pid: string, a: Agent): Act {
 export function hourAgents(s: State): {eaten: number; bought: number; picked: number} {
   const r = {eaten: 0, bought: 0, picked: 0};
   for (const pid of residents(s)) {
-    const a = agent(s, pid), act = decide(s, pid, a);
+    const a = agent(s, pid);
+    if (a.away) { if (hourOf(s) >= 7 && hourOf(s) < 8) comeHome(s, a); continue; }
+    if (a.act === 'ride' && hourOf(s) < 1) continue;   // aboard: the Convergence takes them at 00:00
+    const act = decide(s, pid, a);
     if (act !== a.act) { a.prev = a.act; a.act = act; a.since = s.minute; }
     a.needs.food = Math.max(0, a.needs.food - 2.5); a.needs.water = Math.max(0, a.needs.water - 4);
     a.needs.rest = Math.min(100, Math.max(0, a.needs.rest + (act === 'sleep' ? 12 : -4)));
@@ -87,6 +98,8 @@ export function hourAgents(s: State): {eaten: number; bought: number; picked: nu
       const deep = EMBERFOLK.includes(pid), mk = deep ? s.deepMarket : s.market;
       const f = SHOP.find((k) => (mk[k]?.stock ?? 0) > 0);
       if (f && transfer(s, deep ? 'etown' : 'town', deep ? 'deep' : 'market', item(f).base, `${pid} buys ${f}`)) { mk[f]!.stock--; a.inv[f] = (a.inv[f] ?? 0) + 1; r.bought++; }
+      // goods brought back from another world go on sale (PH067: travellers move supply)
+      for (const g of Object.keys(a.inv) as ItemId[]) if (!FOOD.includes(g) && mk[g] && transfer(s, deep ? 'deep' : 'market', deep ? 'etown' : 'town', Math.round(item(g).base * 0.5), `${pid} sells ${g}`)) { mk[g]!.stock += a.inv[g]!; delete a.inv[g]; }
     }
     // the orchard in the valley, cave fungus (sold as berries) in Emberline
     if (act === 'gather' && hash(s.seed, Math.floor(s.minute / 60), Number(pid.slice(1)), 505) < 0.6) {
@@ -97,6 +110,21 @@ export function hourAgents(s: State): {eaten: number; bought: number; picked: nu
   }
   return r;
 }
+
+/** At midnight, riders are carried with the railcar into East Fields and camp there till morning. */
+export function onConverge(s: State) {
+  for (const pid of residents(s)) {
+    const a = s.agents[pid];
+    if (a?.act === 'ride') { a.away = 'east'; a.since = s.minute; }
+  }
+}
+/** Riders walk home on the morning shuttle with what the new world gave them, to sell at market. */
+function comeHome(s: State, a: Agent) {
+  const r = WORLDS[s.zones[a.away!]].resource;
+  if (r) a.inv[r] = (a.inv[r] ?? 0) + 1;
+  a.away = null; a.prev = 'ride'; a.act = 'market'; a.since = s.minute;
+}
+export const travellers = (s: State) => residents(s).filter((p) => ['ride', 'watch'].includes(s.agents[p]?.act ?? '') || s.agents[p]?.away);
 
 // --- PH056/PH057: memory and trust ---------------------------------------------------------------
 const GAIN: Record<What, [number, number]> = {errand: [12, 4], rescue: [25, 8], haul: [0, 3], repair: [10, 6], gift: [8, 2], broken: [-15, -3]};
@@ -152,7 +180,8 @@ export function remark(s: State, pid: string): string | null {
 }
 export const doing = (s: State, pid: string) => {
   const act = s.agents[pid]?.act ?? 'work';
-  return ({sleep: 'turning in', eat: 'having a bite', drink: 'fetching water', market: 'off to the market', work: 'at work', gather: 'picking apples', socialise: 'catching up with folk'} as const)[act];
+  if (s.agents[pid]?.away) return 'camped out in East Fields after riding the Midnight Service';
+  return ({sleep: 'turning in', eat: 'having a bite', drink: 'fetching water', market: 'off to the market', work: 'at work', gather: 'picking apples', socialise: 'catching up with folk', ride: 'riding the Midnight Service tonight, the board looks good', watch: 'going to watch the fields change'} as const)[act];
 };
 
 // --- the yard points: a rail job that people see you do (PH058 oracle) ---------------------------
@@ -189,6 +218,8 @@ export function npcPos(s: State, pid: string): {p: P; inside: boolean} {
   const wander = (c: P, k = 1): P => [c[0] + Math.sin(m / 40 + i) * 3 * k, c[1] + Math.cos(m / 55 + i) * 3 * k];
   if (!EMBERFOLK.includes(pid) && m < 1035) return {p: along([[-11 + (i % 4) * 4, -8], [0, -3], [0, 1], [0, 14], wander(spot(pid, 'work'))], Math.max(0, (m - 997) / 38)), inside: false};
   const a = s.agents[pid], h = hourOf(s);
+  if (a?.away) { const r = ZONES[a.away]; return {p: wander([r.minX + 14 + (i % 4) * 3, (i % 5) * 3 - 6]), inside: false}; }
+  if (a?.act === 'ride') { const x = railcar(m).x; return {p: [x - 3 + (i % 4) * 2, -7], inside: false}; }
   const act: Act = a?.act ?? (h >= 7 && h < 19 ? 'work' : 'sleep'), prev = a?.prev ?? act, since = a?.since ?? 0;
   // curious onlookers drift to the edge of East Fields to watch the changed land
   const at = (x: Act): P => (x === 'socialise' && day(s) >= 1 && hash(s.seed, i, day(s)) < 0.25 ? [ZONES.east.minX - 8, (i % 7) * 6 - 18] : spot(pid, x));

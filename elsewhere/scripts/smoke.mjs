@@ -22,5 +22,15 @@ await p.waitForTimeout(2000); await shot('5-trader');
 await ev(() => { const E = __elsewhere; E.s.minute = 1440 + 22.5 * 60; E.s.pos = [0, 0, 26]; E.s.yaw = 0; });
 await p.waitForTimeout(2000); await shot('6-aurora');
 await p.keyboard.press('KeyJ'); await p.waitForTimeout(300); await shot('7-journal');
+// PH064: walk across the East Fields seam: no teleport, no jump in height
+await p.keyboard.press('Escape');
+await ev(() => { const E = __elsewhere; E.s.minute = 1440 + 10 * 60; E.s.pos = [124, E.s.pos[1], 30]; E.s.yaw = -Math.PI / 2; });
+await p.waitForTimeout(500);
+const ys = []; await p.keyboard.down('KeyW');
+for (let i = 0; i < 80; i++) { await p.waitForTimeout(100); ys.push(await ev(() => __elsewhere.s.pos.slice())); }
+await p.keyboard.up('KeyW');
+const jump = Math.max(...ys.slice(1).map((q, i) => Math.hypot(q[0] - ys[i][0], q[1] - ys[i][1], q[2] - ys[i][2])));
+console.log('seam walk', ys[0].map(Math.round), '->', ys.at(-1).map(Math.round), 'largest step', jump.toFixed(2));
+if (!(ys.at(-1)[0] > 132) || jump > 3) errs.push('seam walk failed');
 console.log('errors', errs);
 await b.close();
