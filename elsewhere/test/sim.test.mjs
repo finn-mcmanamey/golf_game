@@ -1,0 +1,42 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {build} from 'esbuild';
+import {writeFileSync} from 'node:fs';
+const out = '/tmp/sim.bundle.mjs';
+const r = await build({entryPoints: ['src/sim.ts'], bundle: true, format: 'esm', write: false});
+writeFileSync(out, r.outputFiles[0].text);
+const S = await import(out);
+const ctx = {zone: null, indoors: false, world: 'familiar', wading: false, sprinting: false, sleeping: false};
+
+test('convergence is deterministic and never repeats a zone', () => {
+  const a = S.newGame(42, 'P020'), b = S.newGame(42, 'P020');
+  for (let d = 0; d < 5; d++) { for (const x of [a, b]) x.needs = {food: 100, water: 100, warmth: 100, rest: 100, strain: 0}; S.tick(a, 1440, ctx); S.tick(b, 1440, ctx); }
+  assert.deepEqual(a.zones, b.zones); assert.deepEqual(a.history, b.history);
+  assert.notEqual(a.zones.east, a.zones.north);
+});
+test('money is conserved across days of trade', () => {
+  const s = S.newGame(7, 'P030'), total = S.totalMoney(s);
+  s.needs.strain = -1e9;
+  for (let i = 0; i < 20; i++) { S.buy(s, 'bread'); S.sell(s, 'apple'); S.give(s, 'resin', 1); S.sell(s, 'resin'); S.tick(s, 180, ctx); s.needs.strain = 0; }
+  assert.equal(S.totalMoney(s), total);
+  assert.ok(Object.values(s.market).every((m) => m.stock >= 0));
+});
+test('cannot sell what you do not have, or buy beyond stock', () => {
+  const s = S.newGame(1, 'P030');
+  assert.match(S.sell(s, 'lattice'), /no/);
+  s.market.coat.stock = 0; assert.match(S.buy(s, 'coat'), /no Wool coat/);
+});
+test('unfound passengers are lost at the next midnight', () => {
+  const s = S.newGame(3, 'P030');
+  const keep = () => (s.needs = {food: 100, water: 100, warmth: 100, rest: 100, strain: 0});
+  const run = (m) => { for (let i = 0; i < m; i += 60) { keep(); S.tick(s, Math.min(60, m - i), ctx); } };
+  run(1440 - s.minute % 1440 + 1);
+  const first = Object.keys(s.stranded); assert.equal(first.length, 4);
+  S.rescue(s, first[0]); run(1440);
+  assert.deepEqual(s.rescued, [first[0]]); assert.deepEqual(s.lost.sort(), first.slice(1).sort());
+  assert.equal(Object.keys(s.stranded).length, 4);
+});
+test('starvation leads to collapse', () => {
+  const s = S.newGame(5, 'P030'); s.needs.food = 0; s.needs.water = 0;
+  assert.ok(S.tick(s, 1440, ctx).includes('collapse'));
+});
