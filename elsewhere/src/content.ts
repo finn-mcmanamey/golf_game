@@ -73,3 +73,39 @@ export function goals(s: State): {short: Goal[]; medium: Goal[]; long: Goal[]} {
   };
 }
 export const nextGoal = (s: State) => goals(s).short.find((g) => !g.done)?.text ?? goals(s).medium.find((g) => !g.done)?.text ?? '';
+
+// --- objectives: always one clear next step, with a place to go (onboarding) ---------------
+export type Target = {x: number; z: number} | {npc: string} | {nearestNpc: true} | null;
+export interface Objective {id: string; text: string; hint: string; target: Target; step?: number}
+
+const CRATES = {x: 70, z: -20}, SHED = {x: 84, z: 12}, KIOSK = {x: -24, z: -4}, BOARD = {x: 0, z: 8}, DOOR = {x: 11, z: -8.4}, BED = {x: -23, z: 41};
+
+export function objective(s: State): Objective {
+  const f = s.flags, carrying = s.carrying;
+  const prologue: Objective[] = [
+    {id: 'offTrain', text: 'Step off the train', hint: 'WASD to move, mouse to look (click first). The open door is beside you.', target: DOOR},
+    {id: 'talked', text: 'Talk to a fellow passenger', hint: 'Walk up to someone and press E.', target: {nearestNpc: true}},
+    {id: 'fed', text: 'Get something to eat or drink', hint: 'The kiosk on the platform sells tea and buns. Or press I to eat what you carry.', target: KIOSK},
+    {id: 'board', text: 'Read the departure board', hint: "It's in the station hall. It forecasts tonight's Convergence.", target: BOARD},
+    {id: 'earned', text: carrying ? 'Deliver the crate to the freight shed' : 'Earn some money hauling freight', hint: 'Take a crate from the yard (E), carry it to the shed: ₥1.80 each. Selling at Cedar Market works too.', target: carrying ? SHED : CRATES},
+  ];
+  const n = prologue.findIndex((o) => !f[o.id]);
+  if (!s.history.length) {
+    if (n >= 0) return {...prologue[n]!, step: n + 1};
+    const rc = S.railcar(s.minute);
+    return {id: 'position', step: 6, text: 'Be aboard the 23:52 Midnight Service, or stand in East Fields at midnight',
+      hint: 'The red railcar stops at the east end of the platform (₥2.00). Board it, then press Z to wait for departure.', target: {x: rc.x, z: -7}};
+  }
+  const known = Object.keys(s.stranded).find((p) => S.knows(s, p));
+  if (known) return {id: `find:${known}`, text: `Find ${S.PASSENGERS.find((p) => p.id === known)!.name} in ${S.ZONES[s.stranded[known]!].name}`, hint: 'Someone you know was caught by the Convergence. Reach them and press E before midnight.', target: {npc: known}};
+  const tr = S.trader(s);
+  if (tr && s.traded < S.TRADER_CAP && Object.keys(tr.wants).some((k) => tr.wants[k as S.ItemId] && s.inv[k as S.ItemId])) return {id: 'trader', text: `Sell your cargo to the trader in ${S.ZONES[tr.zone].name}`, hint: 'The trader pays far more than Cedar Market, until midnight.', target: tr};
+  const stranded = Object.keys(s.stranded)[0];
+  if (stranded) return {id: `find:${stranded}`, text: `Bring ${S.PASSENGERS.find((p) => p.id === stranded)!.name} home from ${S.ZONES[s.stranded[stranded]!].name}`, hint: 'Stranded passengers are lost at the next midnight.', target: {npc: stranded}};
+  const e = s.errands.find((x) => (s.inv[x.want] ?? 0) >= x.n);
+  if (e) return {id: `errand:${e.npc}`, text: `Take ${e.n} ${S.item(e.want).name} to ${S.PASSENGERS.find((p) => p.id === e.npc)!.name}`, hint: 'Press E on them to hand it over.', target: {npc: e.npc}};
+  if (s.needs.rest < 25) return {id: 'sleep', text: 'Get some sleep at Rowan Lodging', hint: 'Your bed is inside the lodging on the street.', target: BED};
+  if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:52 or stand in a field.', target: BOARD};
+  if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};
+  return {id: 'work', text: carrying ? 'Deliver the crate to the freight shed' : 'Earn money: haul freight or run errands', hint: 'Talk to townsfolk for errands.', target: carrying ? SHED : CRATES};
+}

@@ -17,21 +17,29 @@ button:hover:not(:disabled){background:#2c4741}button:disabled{opacity:.35;curso
 #start .tag{color:#c9d7b0;font-style:italic;margin-bottom:22px}
 #choices{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:10px;max-width:900px;margin:auto}
 .card{text-align:left;padding:12px}.card span{color:#e6c98a}.card small{color:#a8b5ad}
-#choices p{grid-column:1/-1}
+#choices p{grid-column:1/-1}.intro{max-width:620px;margin:0 auto 16px;text-align:left;color:#d6dccf}
 #hud{position:fixed;left:14px;bottom:14px;width:270px;padding:10px 12px;background:#0b1413c0;border:1px solid #3c5650;border-radius:6px;font-size:13px;pointer-events:none}
 #clock{font:600 17px Georgia,serif}#place{color:#b9c9bd}#money{color:#f0cf86;font-weight:600}
 .need{position:relative;height:15px;margin:3px 0;background:#ffffff14;border-radius:3px;overflow:hidden}
 .need i{position:absolute;inset:0 auto 0 0;background:#7fa36b;opacity:.75}.need.low i{background:#c4553f}
 .need span{position:relative;z-index:1;padding-left:5px;font-size:11px}
 #cond{color:#e7a37a;min-height:1em}#conv{color:#a9c0d6}#conv.soon{color:#ffb26b;font-weight:600}
-#next{position:fixed;right:14px;top:12px;max-width:min(420px,40vw);padding:7px 11px;background:#0b1413c0;border:1px solid #3c5650;border-radius:6px;font-size:14px;color:#e8dcb0;pointer-events:none}#next:empty{display:none}
+#next{position:fixed;right:14px;top:12px;width:min(360px,38vw);padding:9px 12px;background:#0b1413d0;border:1px solid #c9a94f;border-left-width:4px;border-radius:6px;pointer-events:none}#next:empty{display:none}
+#next small{display:block;color:#c9a94f;font-size:12px;letter-spacing:.04em}#next b{display:block;font-size:16px;color:#f3ead0;font-weight:600}#next span{color:#ffcf5a;font-size:13px}
+#tip{position:fixed;left:50%;bottom:64px;transform:translateX(-50%);max-width:min(560px,90vw);padding:10px 16px;background:#0b1413e6;border:1px solid #c9a94f;border-radius:8px;font-size:16px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}#tip.show{opacity:1}
+#marker{position:fixed;transform:translate(-50%,-50%);pointer-events:none;text-align:center;color:#ffcf5a;text-shadow:0 1px 3px #000;font:600 13px system-ui}
+#marker i{display:block;width:16px;height:16px;margin:0 auto 2px;background:#ffcf5a;border:2px solid #000;transform:rotate(45deg);animation:pulse 1.4s infinite}
+#marker.edge i{border-radius:0 50% 50% 50%;transform:rotate(calc(var(--rot,0rad) + 45deg))}
+@keyframes pulse{50%{box-shadow:0 0 0 6px #ffcf5a44}}
+#compass{position:fixed;left:50%;top:8px;transform:translateX(-50%);width:420px;height:30px;background:linear-gradient(90deg,transparent,#0b1413b0 20%,#0b1413b0 80%,transparent);pointer-events:none}
+#map{width:100%;max-width:560px;display:block;margin:auto;border-radius:6px}
 #beat{position:fixed;left:50%;top:22%;transform:translateX(-50%);text-align:center;opacity:0;pointer-events:none;text-shadow:0 2px 12px #000}
 #beat b{display:block;font:500 clamp(30px,5vw,54px) Georgia,serif;letter-spacing:.06em}#beat span{font-size:18px;color:#dfe7d6}
 #beat.show{animation:beat 5s ease forwards}@keyframes beat{0%{opacity:0;margin-top:10px}12%,70%{opacity:1;margin-top:0}100%{opacity:0}}
 .cols{display:grid;grid-template-columns:repeat(auto-fit,minmax(190px,1fr));gap:12px}.cols ul{padding-left:18px;margin:4px 0}
 li.done{color:#7f9a86;text-decoration:line-through}.dim{color:#9fb0a6}blockquote{font:17px/1.5 Georgia,serif;margin:12px 0;padding-left:14px;border-left:3px solid #c9b27a}
 @media (prefers-reduced-motion:reduce){#beat.show{animation-duration:.01s;opacity:1}}
-#log{position:fixed;left:14px;top:12px;max-width:min(560px,80vw);font-size:14px;pointer-events:none}
+#log{position:fixed;left:14px;top:46px;max-width:min(560px,80vw);font-size:14px;pointer-events:none}
 #log div{background:#0b1413b0;padding:5px 9px;margin-bottom:4px;border-radius:4px;animation:f 9s forwards}
 @keyframes f{0%,80%{opacity:1}100%{opacity:0}}
 #prompt{position:fixed;left:50%;top:58%;transform:translateX(-50%);font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
@@ -45,13 +53,14 @@ details{position:fixed;right:10px;bottom:8px;font-size:11px;color:#8a9a93;max-wi
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div><div id="beat"></div><div id="next"></div>
+<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div><div id="beat"></div><div id="next"></div><div id="tip"></div><div id="marker" hidden><i></i><span></span></div><canvas id="compass" width="420" height="30"></canvas>
 <div id="hud" hidden><div id="clock"></div><div id="place"></div><div id="money"></div><div id="needs"></div><div id="cond"></div><div id="conv"></div></div>
 <div id="panel" hidden></div>
 <section id="start">
   <h1>ELSEWHERE</h1>
   <div class="tag">The world is not where you left it.</div>
   <p>The 16:37 into Greyhaven Central has stopped and will not go on. At midnight the land will change. Choose who you are.</p>
+  <ul class="intro"><li>Follow the <b>gold objective</b> at the top right and the gold marker in the world.</li><li>Survive the evening, earn a little, and read the forecast board.</li><li>At midnight, be where you want to wake up: the land changes and people get stranded.</li></ul>
   <div id="choices"></div>
 </section>
 <details><summary>Licences</summary><pre>__LICENSE__</pre></details>

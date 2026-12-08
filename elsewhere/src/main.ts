@@ -4,7 +4,8 @@ import * as S from './sim';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y} from './world';
 import {People, passenger} from './npc';
-import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, nextGoal, adapted} from './content';
+import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, adapted, objective} from './content';
+import {updateGuide, drawMap} from './guide';
 
 const $ = (id: string) => document.getElementById(id)!;
 const SAVE = 'elsewhere.save.v1';
@@ -62,7 +63,6 @@ function hud() {
   $('cond').textContent = S.conditions(s).join(' · ');
   $('conv').textContent = `Convergence in ${Math.floor(toMid / 60)}h ${String(Math.floor(toMid % 60)).padStart(2, '0')}m`;
   $('conv').classList.toggle('soon', toMid < 150);
-  $('next').textContent = riding ? `Riding the railcar · ${railStatus()}` : nextGoal(s) ? `Next: ${nextGoal(s)}` : '';
 }
 
 // --- persistence --------------------------------------------------------------------
@@ -251,7 +251,7 @@ function interact() {
   else if (k === 'bed') sleep();
   else if (k === 'railcar') board();
   else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
-  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); log(`Crate delivered. +${S.money(crateWage())}`); } }
+  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'npc') talk(t.id);
 }
 
@@ -277,7 +277,7 @@ function talk(pid: string) {
   const e = s.errands.find((x) => x.npc === pid);
   if (e) {
     const r = S.completeErrand(s, e);
-    if (r) { coin(); log(`${first}: "You found them! Thank you." ${r}`); }
+    if (r) { coin(); s.flags.earned = true; log(`${first}: "You found them! Thank you." ${r}`); }
     else log(`${first}: "Still need ${e.n} ${S.item(e.want).name}, if you come across them."`);
     return;
   }
@@ -382,18 +382,22 @@ function journalPanel() {
     <h3>Convergence record</h3><p>${s.history.slice().reverse().join('<br>') || 'No Convergence witnessed yet.'}</p>
     <p class="dim">The game saves at every change of beat. This is a good place to stop.</p>`);
 }
+function mapPanel() {
+  openPanel('<h2>Greyhaven Valley</h2><canvas id="map" width="560" height="560"></canvas><p class="dim">Yellow arrow: you. Yellow ring: your objective. Dots in the fields: stranded passengers (gold if you know them). Pink: the trader.</p>');
+  drawMap($('map') as HTMLCanvasElement, s, world, objective(s));
+}
 function pausePanel() {
   openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="new">New game</button></p>
     <p>Pace: <button data-a="pace" data-i="1">1× canon (2 h day)</button> <button data-a="pace" data-i="5">5× story (24 min day)</button> <button data-a="pace" data-i="20">20× fast</button> · now ${s.pace}×</p>${HELP}`);
 }
-const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>Z</b> wait to next beat · <b>I</b> inventory · <b>J</b> journal · <b>V</b> camera · <b>Esc</b> pause</p>
+const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag) · <b>WASD</b> move · <b>Shift</b> run · <b>Space</b> jump · <b>E</b> interact · <b>Z</b> wait to next beat · <b>I</b> inventory · <b>J</b> journal · <b>M</b> map · <b>V</b> camera · <b>Esc</b> pause</p>
 <p>Every midnight the <b>Convergence</b> turns East Fields and North Hollow into pieces of other worlds. Read the station board for the odds. Stand in a field, or ride the <b>Midnight Service</b> railcar, to cross with it and double its harvest. Each crossing brings a <b>tonight-only trader</b> who pays well for valley cargo, and strands passengers who must be found before the next midnight.</p>
 <p>Keep fed, watered, warm and rested. Run errands for townsfolk, haul freight, trade at Cedar Market, and read the Meridian notes scattered around the valley.</p>`;
 
 $('panel').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b) return;
   const a = b.dataset.a, id = b.dataset.i as ItemId;
-  const say = (m: string) => { log(m); if (/Bought|Sold|pays/.test(m)) coin(); };
+  const say = (m: string) => { log(m); if (/Bought|Sold|pays/.test(m)) coin(); if (/Sold|pays/.test(m)) s.flags.earned = true; };
   if (a === 'close' || a === 'resume') closePanel();
   else if (a === 'buy') { say(S.buy(s, id)); marketPanel(); }
   else if (a === 'sell') { say(S.sell(s, id)); marketPanel(); }
@@ -487,6 +491,7 @@ function frame() {
   const rc = S.railcar(s.minute), tr = S.trader(s);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr);
   people.update(s);
+  updateGuide(s, camera, riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (rc.at ? 'E · Step off   Z · Wait for departure' : '') : l ? `E · ${l}` : '';
   if (audio) {
@@ -519,12 +524,13 @@ function start(state: State) {
 addEventListener('keydown', (e) => {
   if (!s || $('start').hidden === false) return;
   if (e.code === 'Escape' || e.code === 'KeyP') { $('panel').hidden ? pausePanel() : closePanel(); return; }
-  if (!$('panel').hidden) { if (['KeyI', 'KeyJ', 'Tab', 'KeyE'].includes(e.code)) { closePanel(); e.preventDefault(); } return; }
+  if (!$('panel').hidden) { if (['KeyI', 'KeyJ', 'KeyM', 'Tab', 'KeyE'].includes(e.code)) { closePanel(); e.preventDefault(); } return; }
   keys.add(e.code);
   if (e.code === 'KeyE') interact();
   if (e.code === 'KeyZ') wait();
   if (e.code === 'KeyI' || e.code === 'Tab') { e.preventDefault(); invPanel(); }
   if (e.code === 'KeyJ') journalPanel();
+  if (e.code === 'KeyM') mapPanel();
   if (e.code === 'KeyV') third = !third;
   if (e.code === 'KeyT') { s.pace = s.pace === 1 ? 5 : s.pace === 5 ? 20 : 1; log(`Pace ${s.pace}× (canon is 1×).`); }
   if (e.code === 'Space') e.preventDefault();
