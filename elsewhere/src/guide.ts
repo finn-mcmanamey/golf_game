@@ -5,7 +5,7 @@ import {State} from './sim';
 import {objective, Objective, Target} from './content';
 import {npcPos} from './npc';
 import {World, PALETTE, riverX} from './world';
-import {TOWNSFOLK} from './sim';
+import {TOWNSFOLK, EMBERFOLK} from './sim';
 
 const $ = (id: string) => document.getElementById(id)!;
 let shownTip = '', tipUntil = 0, lastHtml = '';
@@ -16,7 +16,7 @@ export function resolve(s: State, t: Target): {x: number; z: number} | null {
   if ('npc' in t) { const p = npcPos(s, t.npc); return p.inside ? null : {x: p.p[0], z: p.p[1]}; }
   if ('nearestNpc' in t) {
     let best: {x: number; z: number} | null = null, d = Infinity;
-    for (const pid of TOWNSFOLK) {
+    for (const pid of [...TOWNSFOLK, ...EMBERFOLK]) {
       if (pid === s.pid) continue;
       const {p, inside} = npcPos(s, pid), dd = Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]);
       if (!inside && dd < d) { d = dd; best = {x: p[0], z: p[1]}; }
@@ -94,7 +94,7 @@ export function drawMap(c: HTMLCanvasElement, s: State, world: World, o: Objecti
   for (const pid of Object.keys(s.stranded)) { const p = npcPos(s, pid).p; dot(g, X(p[0]), Z(p[1]), S.knows(s, pid) ? '#ffd65a' : '#f2f2f2', 4); }
   g.font = '600 12px system-ui'; g.fillStyle = '#fff'; g.textAlign = 'center';
   const labels: [string, number, number][] = [['Greyhaven Central', 0, 4], ['Cedar Market', 35, 12], ['Rowan Lodging', -20, 50], ['Freight yard', 72, -26], ['Orchard', -76, 104], ['Woods', -20, 165], ['North Quarry', -150, -180],
-    ['River', -132, -60], [`East Fields · ${S.WORLDS[s.zones.east].name}`, 176, 66], [`North Hollow · ${S.WORLDS[s.zones.north].name}`, 0, -125], ['West Cut tunnel', -200, -18], ['East Fields Halt', 178, 6]];
+    ['River', -132, -60], [`East Fields · ${S.WORLDS[s.zones.east].name}`, 176, 66], [`North Hollow · ${S.WORLDS[s.zones.north].name}`, 0, -125], ['West Cut tunnel → Emberline', -170, -18], ['East Fields Halt', 178, 6]];
   for (const [t, x, z] of labels) { g.fillStyle = '#000a'; g.fillText(t, X(x) + 1, Z(z) + 1); g.fillStyle = '#fff'; g.fillText(t, X(x), Z(z)); }
   const at = resolve(s, o.target);
   if (at) { g.strokeStyle = '#ffcf5a'; g.lineWidth = 3; g.beginPath(); g.arc(X(at.x), Z(at.z), 9, 0, Math.PI * 2); g.stroke(); }

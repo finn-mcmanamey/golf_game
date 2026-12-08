@@ -1,6 +1,6 @@
 // Greyhaven Valley: terrain, town, railway and the two migratory Convergence zones.
 import * as THREE from 'three';
-import {hash, ready, raining, State, WorldId, ZoneId, ZONES} from './sim';
+import {hash, ready, raining, State, WorldId, ZoneId, ZONES, EMBER, BSTOP} from './sim';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
 export interface Rect {minX: number; maxX: number; minZ: number; maxZ: number}
@@ -11,6 +11,7 @@ const smooth = (a: number, b: number, x: number) => { const t = Math.min(1, Math
 export const riverX = (z: number) => -120 - 10 * Math.sin(z * 0.02);
 
 export function height(x: number, z: number) {
+  if (x > 500) return 0; // Emberline cavern floor (The Beneath)
   let h = 2.4 * Math.sin(x * 0.021 + 1) * Math.cos(z * 0.017) + 1.1 * Math.sin((x + z) * 0.045);
   h *= 0.06 + 0.94 * smooth(70, 120, Math.hypot(x, z * 1.2));
   h += Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - 205) ** 2 * 0.03;
@@ -34,7 +35,7 @@ export const PALETTE: Record<WorldId, {fog: number; ground: number; light: numbe
   still:      {fog: 0xdfe7ee, ground: 0xe8eef3, light: 1.15},
   drowned:    {fog: 0x7f9198, ground: 0x585a48, light: 0.8},
   unwritten:  {fog: 0x9ea6ba, ground: 0x84878b, light: 0.9},
-  beneath:    {fog: 0x2b1712, ground: 0x2c2422, light: 0.18},
+  beneath:    {fog: 0x2b1712, ground: 0x2c2422, light: 0.32},
 };
 
 const mats = new Map<string, THREE.Material>();
@@ -70,7 +71,7 @@ export class World {
   private orchard: THREE.Vector3[] = [];
   private nodes: THREE.Mesh[] = [];
   private rain: THREE.LineSegments;
-  railcar!: THREE.Group;
+  railcar!: THREE.Group; shuttle!: THREE.Group;
   readonly boardCanvas = document.createElement('canvas');
   readonly boardTex = new THREE.CanvasTexture(this.boardCanvas);
   private noteMeshes: THREE.Mesh[] = [];
@@ -201,15 +202,19 @@ export class World {
       this.indoor.push({minX: cx - L / 2, maxX: cx + L / 2, minZ: -11.6, maxZ: -8.4});
     }
     // platform with steps down to the station hall
-    this.box(17, g, -5.2, 126, 0.9, 6.4, 0x8b8780);
-    this.box(17, g + 0.9, -8.25, 126, 0.02, 0.3, mat(0xd8c23c), false);
+    this.box(-10, g, -5.2, 180, 0.9, 6.4, 0x8b8780);
+    this.box(-10, g + 0.9, -8.25, 180, 0.02, 0.3, mat(0xd8c23c), false);
+    const ws = sign('WEST CUT LINE · EMBERLINE', 5); ws.position.set(-80, g + 3, -2.2); ws.rotation.y = Math.PI; this.scene.add(ws);
+    this.box(-80, g + 0.9, -2.3, 0.15, 2.2, 0.15, 0x26292b, false);
     // East Fields Halt: the far end of the line, inside the migrating field
     this.box(178, g, -5.2, 26, 0.9, 6.4, 0x8b8780);
     this.box(178, g + 0.9, -8.25, 26, 0.02, 0.3, mat(0xd8c23c), false);
     this.box(178, g, -1.4, 6, 0.45, 1.4, 0x8b8780);
     const hs = sign('EAST FIELDS HALT', 4); hs.position.set(178, g + 3, -2.2); hs.rotation.y = Math.PI; this.scene.add(hs);
     this.box(178, g + 0.9, -2.3, 0.15, 2.2, 0.15, 0x26292b, false);
-    this.railcar = this.buildRailcar(g);
+    this.railcar = this.buildRailcar(g, 0x7d2a22);
+    this.shuttle = this.buildRailcar(g, 0x24506e, 'shuttle', 'Board the West Cut shuttle');
+    this.buildEmberline();
     // the station's departure board: the Convergence interface
     this.boardCanvas.width = 1024; this.boardCanvas.height = 576;
     const board = new THREE.Mesh(new THREE.PlaneGeometry(6.4, 3.6), new THREE.MeshBasicMaterial({map: this.boardTex}));
@@ -387,6 +392,8 @@ export class World {
       for (let i = 0; i < 6; i++) { const [x, z, y] = at(i + 70); add(new THREE.CylinderGeometry(0.4, 1, 0.8, 8), glow(0xff4a1a, 1.5), x, y + 0.3, z); }
       const l = new THREE.PointLight(0xff6a2a, 40, 60, 1.5); l.position.set((r.minX + r.maxX) / 2, cy - 4, (r.minZ + r.maxZ) / 2); grp.add(l);
       for (let i = 0; i < 6; i++) node(i, new THREE.DodecahedronGeometry(0.45), 0xff5a1f, 'ember', 'Chip ember ore');
+      const lx = (r.minX + r.maxX) / 2, lz = (r.minZ + r.maxZ) / 2;
+      this.tag(box(lx, height(lx, lz), lz, 3, 4, 3, 0x4a4038), {kind: 'lift-up', id: 'lift-up', label: 'Ride the freight lift down to Emberline'});
     }
     // translucent seam where realities meet, and one note left by whoever was here before
     if (w !== 'familiar') {
@@ -405,11 +412,11 @@ export class World {
   }
 
   // --- per-frame ---------------------------------------------------------------
-  update(s: State, cam: THREE.Vector3, dt: number, shift: number, railX: number, trader: {x: number; z: number} | null) {
+  update(s: State, cam: THREE.Vector3, dt: number, shift: number, railX: number, trader: {x: number; z: number} | null, shuttleX: number | null) {
     const h = (s.minute % 1440) / 60, ang = ((h - 6) / 24) * Math.PI * 2;
     const day = Math.max(0, Math.sin(ang)), dusk = Math.max(0, 1 - Math.abs(Math.sin(ang)) * 3);
     const wet = raining(s.seed, s.minute);
-    const here = zoneAt(cam.x, cam.z), w = here ? s.zones[here.zone] : 'familiar', t = here?.t ?? 0;
+    const deep = cam.x > EMBER.minX - 20, here = zoneAt(cam.x, cam.z), w: WorldId = deep ? 'beneath' : here ? s.zones[here.zone] : 'familiar', t = deep ? 1 : here?.t ?? 0;
     const pal = PALETTE[w], light = 1 + (pal.light - 1) * t;
     const fog = new THREE.Color(0x0b1220).lerp(new THREE.Color(0xa9b4b6), day).lerp(new THREE.Color(0xd08a5a), dusk * 0.35);
     if (wet) fog.lerp(new THREE.Color(0x6d7378), 0.5);
@@ -431,6 +438,8 @@ export class World {
       a.position.x = cam.x; a.position.z = cam.z - 160 - i * 25;
     });
     this.railcar.position.x = railX;
+    this.shuttle.visible = shuttleX !== null;
+    if (shuttleX !== null) this.shuttle.position.set(shuttleX, shuttleX > 500 ? -height(0, -10) : 0, -10);
     for (const n of this.noteMeshes) n.visible = !s.notes.includes((n.userData.tag as Tag).id);
     this.traderMesh.visible = !!trader;
     if (trader) this.traderMesh.position.set(trader.x, height(trader.x, trader.z), trader.z);
@@ -452,7 +461,7 @@ export class World {
     this.apples.instanceMatrix.needsUpdate = true;
     for (const n of this.nodes) { n.visible = ready(s, (n.userData.tag as Tag).id); n.rotation.y += dt * 0.5; }
     // rain streaks around the camera
-    this.rain.visible = wet && !(here && s.zones[here.zone] === 'beneath' && t > 0.5);
+    this.rain.visible = wet && w !== 'beneath';
     if (this.rain.visible) {
       const p = this.rain.geometry.attributes.position as THREE.BufferAttribute, a = p.array as Float32Array;
       for (let i = 0; i < a.length; i += 6) {
@@ -468,8 +477,60 @@ export class World {
 
   orchardTree = (i: number) => this.orchard[i]!;
 
-  private buildRailcar(g: number) {
-    const grp = new THREE.Group(), red = 0x7d2a22, L = 14;
+  /** Emberline: an underground station town. Floor at y=0, reached only by the West Cut line or on foot. */
+  private buildEmberline() {
+    const {minX, maxX, minZ, maxZ} = EMBER, cx = (minX + maxX) / 2, cz = (minZ + maxZ) / 2, W = maxX - minX, D = maxZ - minZ;
+    const rock = 0x3a2f2a, dark = 0x241c19;
+    this.box(cx, -2, cz, W, 2, D, 0x2c2422);                              // floor
+    this.box(cx, 18, cz, W + 4, 3, D + 4, dark, false);                    // ceiling
+    for (const [x, z, w, d] of [[cx, minZ, W, 2], [cx, maxZ, W, 2], [maxX, cz, 2, D]] as const) this.box(x, 0, z, w, 18, d, rock);
+    this.box(minX, 0, (minZ - 14) / 2, 2, 18, -14 - minZ, rock); this.box(minX, 0, (maxZ - 6) / 2, 2, 18, maxZ + 6, rock);
+    this.box(minX - 1.2, 0, -10, 0.4, 6, 8, 0x050505);             // tunnel mouth back to the valley
+    for (const dz of [-0.72, 0.72]) this.box(615, 0.1, -10 + dz, 110, 0.14, 0.08, mat(0x8a8d90, {metalness: 0.8, roughness: 0.4}), false);
+    this.box(BSTOP, 0, -5.2, 50, 0.9, 6.4, 0x6f6a62);
+    this.box(BSTOP, 0, -1.4, 6, 0.45, 1.4, 0x6f6a62);
+    const st = sign('EMBERLINE STATION', 5, '#3a1d16'); st.position.set(BSTOP, 4, -2.1); st.rotation.y = Math.PI; this.scene.add(st);
+    const st2 = sign('EMBERLINE STATION', 5, '#3a1d16'); st2.position.set(BSTOP, 4, -2.0); this.scene.add(st2);
+    // stalactites and columns
+    for (let i = 0; i < 60; i++) {
+      const x = minX + 8 + hash(i, 41) * (W - 16), z = minZ + 8 + hash(i, 42) * (D - 16), h = 2 + hash(i, 43) * 7;
+      if (Math.abs(z + 8) < 10) continue;
+      const m = new THREE.Mesh(new THREE.ConeGeometry(0.5 + hash(i, 44), h, 6).rotateX(Math.PI), mat(rock)); m.position.set(x, 18 - h / 2, z); this.scene.add(m);
+    }
+    for (let i = 0; i < 10; i++) {
+      const x = minX + 15 + hash(i, 45) * (W - 30), z = (i % 2 ? 1 : -1) * (25 + hash(i, 46) * 50);
+      this.box(x, 0, z, 3, 18, 3, rock);
+    }
+    // vents light the cavern red
+    for (const [x, z] of [[610, 45], [700, -45], [735, 40]] as const) {
+      this.box(x, 0, z, 1.6, 0.5, 1.6, glow(0xff4a1a, 1.6), false);
+      const l = new THREE.PointLight(0xff6a2a, 60, 70, 1.6); l.position.set(x, 6, z); this.scene.add(l);
+    }
+    const l2 = new THREE.PointLight(0xffd2a0, 40, 50, 1.6); l2.position.set(BSTOP, 6, 0); this.scene.add(l2);
+    // Deep Quarry Market, exchange desk, greenhouse, seep, lift and the old service tunnel
+    this.tag(this.box(690, 0, 18, 7, 1.1, 1.4, 0x5b3e2a), {kind: 'deep', id: 'deep', label: 'Trade at Deep Quarry Market (ember scrip)'});
+    const dm = sign('DEEP QUARRY MARKET', 5, '#3a1d16'); dm.position.set(690, 3.2, 17.2); dm.rotation.y = Math.PI; this.scene.add(dm);
+    this.tag(this.box(625, 0, 6, 2.4, 1.2, 1, 0x34404a), {kind: 'exchange', id: 'exchange', label: 'Exchange marks and ember scrip'});
+    this.box(605, 0, 50, 22, 0.3, 14, glow(0x3d6b2e, 0.25), false);
+    const gh = sign('RED VENT GREENHOUSES', 5, '#3a1d16'); gh.position.set(605, 3, 42.5); gh.rotation.y = Math.PI; this.scene.add(gh);
+    for (let i = 0; i < 4; i++) {
+      const n = new THREE.Mesh(new THREE.IcosahedronGeometry(0.55, 0), glow(0x9c2f6e, 0.7)); n.position.set(598 + i * 5, 0.6, 52); this.scene.add(n);
+      this.nodes.push(this.tag(n, {kind: 'node', id: `eberry${i}`, label: 'Pick cave berries', res: 'berries'}));
+    }
+    for (let i = 0; i < 4; i++) {
+      const n = new THREE.Mesh(new THREE.DodecahedronGeometry(0.45), glow(0xff5a1f, 0.9)); n.position.set(700 + i * 9, 0.5, -60 + (i % 2) * 8); this.scene.add(n);
+      this.nodes.push(this.tag(n, {kind: 'node', id: `eember${i}`, label: 'Chip ember ore', res: 'ember'}));
+    }
+    this.tag(this.box(585, 0, -40, 1.4, 0.6, 1.4, mat(0x2f5f74, {roughness: 0.2})), {kind: 'seep', id: 'seep', label: 'Drink clean groundwater'});
+    this.tag(this.box(745, 0, 65, 6, 16, 6, 0x4a4038), {kind: 'lift', id: 'lift', label: 'Ride the Vertical Freight Lift'});
+    const lf = sign('VERTICAL FREIGHT LIFT', 4, '#3a1d16'); lf.position.set(745, 3, 61.9); lf.rotation.y = Math.PI; this.scene.add(lf);
+    this.tag(this.box(563, 0, 40, 1, 3, 3, 0x1a1412), {kind: 'deepwalk', id: 'deepwalk-b', label: 'Walk the old service tunnel to the valley (6 hours)'});
+    this.tag(this.box(-209, height(-209, 6), 6, 1, 3, 3, 0x1a1412), {kind: 'deepwalk', id: 'deepwalk-v', label: 'Walk the old service tunnel to Emberline (6 hours)'});
+    this.indoor.push({minX: 700, maxX: 740, minZ: -80, maxZ: -60});
+  }
+
+  private buildRailcar(g: number, red: number, kind = 'railcar', label = 'Board the railcar') {
+    const grp = new THREE.Group(), L = 14;
     const glass = mat(0xffe6b0, {emissive: 0xffd28a, emissiveIntensity: 0.6, transparent: true, opacity: 0.55});
     this.box(0, g, 0, L, 0.95, 3, 0x1d1f21, false, grp);
     for (const z of [-1.5, 1.5]) { this.box(0, g + 0.95, z, L, 0.9, 0.12, red, false, grp); this.box(0, g + 1.85, z, L, 0.75, 0.1, glass, false, grp); }
@@ -477,7 +538,7 @@ export class World {
     this.box(0, g + 2.6, 0, L + 0.3, 0.25, 3.2, 0xc9c2b4, false, grp);
     this.box(L / 2 + 0.1, g + 1.1, 0, 0.1, 0.3, 0.6, glow(0xfff4d0, 3), false, grp);
     const l = new THREE.PointLight(0xffd8a0, 6, 10, 2); l.position.set(0, g + 2.2, 0); grp.add(l);
-    for (const m of grp.children) if (m instanceof THREE.Mesh) this.tag(m, {kind: 'railcar', id: 'railcar', label: 'Board the railcar'});
+    for (const m of grp.children) if (m instanceof THREE.Mesh) this.tag(m, {kind, id: kind, label});
     grp.position.set(176, 0, -10); this.scene.add(grp);
     return grp;
   }

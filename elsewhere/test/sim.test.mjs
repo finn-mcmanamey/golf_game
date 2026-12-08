@@ -60,3 +60,15 @@ test('the first midnight strands someone the player knows', () => {
   const s = S.newGame(11, 'P002'); s.minute = 1439; S.tick(s, 2, {...ctx});
   assert.ok(Object.keys(s.stranded).some((p) => S.knows(s, p)));
 });
+test('Emberline: exchange and deep trade conserve each currency, shuttle runs through the tunnel', () => {
+  const s = S.newGame(21, 'P045'), marks = () => s.accounts.player + s.accounts.market + s.accounts.rail + s.accounts.town, scrip = () => s.accounts.pscrip + s.accounts.deep + s.accounts.etown;
+  const m0 = marks(), c0 = scrip();
+  S.exchange(s, 1000, true); S.give(s, 'apple', 3); S.deepSell(s, 'apple'); S.deepBuy(s, 'ember'); S.exchange(s, 200, false);
+  assert.equal(marks(), m0); assert.equal(scrip(), c0); assert.ok(s.accounts.pscrip > 0);
+  assert.equal(S.shuttle(480 + 10).x, null);                   // in the tunnel, between worlds
+  assert.equal(S.shuttle(480 + 16).at, 'B');
+  assert.equal(S.shuttle(479).at, 'W');
+});
+test('the tunnel always holds on the first night (no early loss)', () => {
+  for (let seed = 0; seed < 30; seed++) { const s = S.newGame(seed, 'P045'); s.minute = 1439; S.tick(s, 2, {...ctx}); assert.equal(s.tunnel, true); }
+});

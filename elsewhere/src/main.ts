@@ -54,11 +54,11 @@ const bar = (label: string, v: number) => `<div class="need${v < 20 ? ' low' : '
 function hud() {
   const here = zoneAt(s.pos[0], s.pos[2]);
   const w = here && here.t > 0.3 ? s.zones[here.zone] : 'familiar';
-  const place = here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
+  const place = s.pos[0] > 500 ? 'Emberline · The Beneath' : here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
   const toMid = 1440 - (s.minute % 1440);
   $('clock').textContent = `${S.clock(s.minute)} · ${beatAt(s.minute)[1]}${s.pace !== 5 ? `  ⏩${s.pace}×` : ''}`;
   $('place').textContent = `${place} · ${S.envTemp(s, ctxNow())}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''}`;
-  $('money').textContent = S.money(s.accounts.player);
+  $('money').textContent = S.money(s.accounts.player) + (s.accounts.pscrip ? ` · ${S.scrip(s.accounts.pscrip)}` : '');
   $('needs').innerHTML = bar('Food', s.needs.food) + bar('Water', s.needs.water) + bar('Warmth', s.needs.warmth) + bar('Rest', s.needs.rest);
   $('cond').textContent = S.conditions(s).join(' · ');
   $('conv').textContent = `Convergence in ${Math.floor(toMid / 60)}h ${String(Math.floor(toMid % 60)).padStart(2, '0')}m`;
@@ -148,8 +148,8 @@ function waterLevel(x: number, z: number) {
 function ctxNow(): S.Ctx {
   const [x, , z] = s.pos, zn = zoneAt(x, z), rc = S.railcar(s.minute);
   return {
-    zone: riding && rc.leg === 5 ? 'east' : zn?.zone ?? null,
-    world: zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: riding || world.isIndoors(x, z),
+    zone: riding === 'railcar' && rc.leg === 5 ? 'east' : zn?.zone ?? null, underground: x > 500,
+    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z),
     wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: keys.has('ShiftLeft') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
@@ -166,7 +166,7 @@ function movePlayer(dt: number) {
   if (keys.has('Space') && onGround) { vel.y = 5; onGround = false; }
   vel.y -= 18 * dt;
   p.x += vel.x * dt; p.z += vel.z * dt; collide(p);
-  p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z));
+  if (p.x < 500) { p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z)); }
   p.y += vel.y * dt;
   const g = groundAt(p.x, p.z, p.y);
   if (p.y <= g) { p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
@@ -174,32 +174,42 @@ function movePlayer(dt: number) {
   if (!s.flags.offTrain && !(Math.abs(p.z + 10) < 1.6 && Math.abs(p.x) < 45)) { s.flags.offTrain = true; banner('Greyhaven Central', 'The line beyond the West Cut is gone. Nobody knows why.'); }
 }
 
-// --- railcar ---------------------------------------------------------------------------
-let riding = false;
-const railStatus = () => {
-  const rc = S.railcar(s.minute);
-  if (rc.at) { const [t, , to, name] = S.nextDeparture(s.minute, rc.at); return `at ${rc.at === 'G' ? 'Greyhaven' : 'East Fields Halt'} · next: ${name} to ${to === 'G' ? 'Greyhaven' : 'East Fields'} at ${S.clock(t).slice(-5)}`; }
-  return `${S.LEGS[rc.leg]![3]} under way`;
+// --- vehicles: the Midnight Service railcar and the West Cut shuttle -------------------------
+type Vehicle = 'railcar' | 'shuttle';
+let riding: Vehicle | null = null, inTunnel = false;
+const STOP_NAME: Record<string, string> = {G: 'Greyhaven', E: 'East Fields Halt', W: 'Greyhaven west platform', B: 'Emberline'};
+function veh(v: Vehicle): {x: number | null; at: string | null; y: number; next: number | null; name: string} {
+  if (v === 'railcar') {
+    const r = S.railcar(s.minute), leg = r.at ? S.nextDeparture(s.minute, r.at as 'G' | 'E') : null;
+    return {x: r.x, at: r.at, y: RAIL_G, next: leg ? leg[0] : null, name: leg ? `${leg[3]} to ${STOP_NAME[leg[2]]}` : S.LEGS[r.leg]![3]};
+  }
+  const sh = S.shuttle(s.minute), from = sh.at as 'W' | 'B' | null;
+  return {x: sh.x, at: sh.at, y: sh.x !== null && sh.x > 500 ? 0 : RAIL_G, next: from ? S.nextShuttle(s.minute, from) : null, name: from ? `West Cut shuttle to ${from === 'W' ? 'Emberline' : 'Greyhaven'}` : 'West Cut shuttle'};
+}
+const railStatus = (v: Vehicle = riding ?? 'railcar') => {
+  const r = veh(v);
+  return r.at ? `at ${STOP_NAME[r.at]} · next: ${r.name} at ${S.clock(r.next!).slice(-5)}` : `${r.name} under way`;
 };
 function rideStep() {
-  const rc = S.railcar(s.minute);
-  if (rc.at && (s.flags.departed ?? false)) { alight(); return; }
-  if (!rc.at) s.flags.departed = true;
-  s.pos = [rc.x - 2.5, RAIL_G + 0.95, -10];
+  const v = veh(riding!);
+  if (v.at && s.flags.departed) { alight(); return; }
+  if (!v.at) s.flags.departed = true;
+  inTunnel = v.x === null;
+  if (v.x !== null) s.pos = [v.x - 2.5, v.y + 0.95, -10];
 }
 function alight() {
-  const rc = S.railcar(s.minute);
-  riding = false; s.flags.riding = false; s.flags.departed = false;
-  s.pos = [rc.x, RAIL_G + 0.9, -5.5]; s.yaw = Math.PI; vel.set(0, 0, 0);
-  log(rc.at === 'E' ? 'You step down at East Fields Halt.' : 'You step down at Greyhaven Central.');
+  const v = veh(riding!);
+  riding = null; inTunnel = false; s.flags.riding = false; s.flags.rideShuttle = false; s.flags.departed = false;
+  s.pos = [v.x ?? s.pos[0], v.y + 0.9, -5.5]; s.yaw = Math.PI; vel.set(0, 0, 0);
+  log(`You step down at ${STOP_NAME[v.at ?? 'G']}.`);
 }
-function board() {
-  const rc = S.railcar(s.minute);
-  if (!rc.at) return;
+function board(kind: Vehicle = 'railcar') {
+  const v = veh(kind);
+  if (!v.at) return;
+  if (kind === 'shuttle' && !s.tunnel) { log('The West Cut shuttle is suspended: the tunnel did not hold at midnight.'); return; }
   if (!S.buyFare(s)) { log(`The fare is ${S.money(S.FARE)}. You can't afford it.`); return; }
-  riding = true; s.flags.riding = true; s.flags.departed = false; coin();
-  const [t, , , name] = S.nextDeparture(s.minute, rc.at);
-  log(`Fare paid. You take a window seat. ${name} departs ${S.clock(t).slice(-5)}. Press Z to wait, E to step off.`);
+  riding = kind; s.flags.riding = kind === 'railcar'; s.flags.rideShuttle = kind === 'shuttle'; s.flags.departed = false; coin();
+  log(`Fare paid. You take a window seat. ${v.name} departs ${S.clock(v.next!).slice(-5)}. Press Z to wait, E to step off.`);
 }
 
 // --- interaction ------------------------------------------------------------------------------
@@ -222,11 +232,13 @@ function label(t: {tag: Tag; id: string}) {
   if ((k === 'tree' || k === 'node') && !S.ready(s, t.id)) return '';
   if (k === 'crate' && s.carrying) return '';
   if (k === 'shed' && !s.carrying) return '';
-  if (k === 'railcar') return S.railcar(s.minute).at ? `Board the railcar (${S.money(S.FARE)}) · ${railStatus()}` : '';
+  if (k === 'railcar' || k === 'shuttle') return veh(k).at ? `${t.tag.label} (${S.money(S.FARE)}) · ${railStatus(k)}` : '';
+  if (k === 'lift') return liftTarget() ? `Ride the lift up to ${S.ZONES[liftTarget()!].name}` : 'Vertical Freight Lift (sealed tonight)';
+  if (k === 'lift-up') return 'Ride the freight lift down to Emberline';
   return t.tag.label;
 }
 function interact() {
-  if (riding) { if (S.railcar(s.minute).at) alight(); return; }
+  if (riding) { if (veh(riding).at) alight(); return; }
   const t = lookTarget();
   if (!t || !label(t)) return;
   const k = t.tag.kind;
@@ -249,10 +261,26 @@ function interact() {
   else if (k === 'trader') traderPanel();
   else if (k === 'note') readNote(t.id);
   else if (k === 'bed') sleep();
-  else if (k === 'railcar') board();
+  else if (k === 'railcar' || k === 'shuttle') board(k);
+  else if (k === 'deep') deepPanel();
+  else if (k === 'exchange') exchangePanel();
+  else if (k === 'seep') { s.needs.water = Math.min(100, s.needs.water + 40); s.flags.fed = true; log('Cold groundwater, filtered through rock. Safe.'); }
+  else if (k === 'lift') { const z = liftTarget(); if (!z) log('The cage rises thirty metres and stops at a sealed hatch. No field above is Beneath tonight.'); else { const r = S.ZONES[z]; s.pos = [(r.minX + r.maxX) / 2 + 4, height((r.minX + r.maxX) / 2 + 4, (r.minZ + r.maxZ) / 2) + 1, (r.minZ + r.maxZ) / 2]; log(`The lift grinds upward and opens in ${r.name}.`); } }
+  else if (k === 'lift-up') { s.pos = [741, 0.2, 58]; log('The lift drops into the dark and opens in Emberline.'); }
+  else if (k === 'deepwalk') deepWalk(t.id === 'deepwalk-b');
   else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
   else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'npc') talk(t.id);
+}
+
+const liftTarget = () => (['east', 'north'] as ZoneId[]).find((z) => s.zones[z] === 'beneath') ?? null;
+/** Always-available recovery route between the valley and Emberline: slow and draining (GD-03). */
+function deepWalk(out: boolean) {
+  log('You set off through the old service tunnel, lamp in hand.');
+  run(360);
+  s.needs.water = Math.max(0, s.needs.water - 15); s.needs.rest = Math.max(0, s.needs.rest - 20);
+  s.pos = out ? [-205, height(-205, 8) + 0.5, 8] : [570, 0.2, 40]; s.yaw = out ? -Math.PI / 2 : Math.PI / 2;
+  log(out ? 'Six hours later you climb out beside the West Cut tunnel, filthy and parched.' : 'Six hours later the tunnel opens into a red-lit cavern: Emberline.');
 }
 
 function readNote(id: string) {
@@ -315,9 +343,8 @@ function wait() {
   const m = s.minute % 1440;
   const target = m >= 1410 ? 1439 : BEATS.map(([t]) => t).find((t) => t > m) ?? 1439;
   if (target <= m + 1) return;
-  if (riding && S.railcar(s.minute).at) {
-    const [t] = S.nextDeparture(s.minute, S.railcar(s.minute).at!);
-    const until = (t - m + 1440) % 1440;
+  if (riding && veh(riding).at) {
+    const until = (veh(riding).next! - m + 1440) % 1440;
     run(Math.min(until, (target - m + 1440) % 1440) + 0.5); log(`You wait. ${S.clock(s.minute).slice(-5)}.`); return;
   }
   run((target - m + 1440) % 1440); log(`You wait until ${S.clock(s.minute).slice(-5)}.`);
@@ -340,6 +367,21 @@ function marketPanel() {
   openPanel(`<h2>Cedar Market</h2><p>Your purse: <b>${S.money(s.accounts.player)}</b> · prices follow stock</p>
     <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>`);
 }
+function deepPanel() {
+  const rows = (Object.keys(s.deepMarket) as ItemId[]).map((id) => {
+    const m = s.deepMarket[id]!, have = s.inv[id] ?? 0;
+    return `<tr><td>${S.item(id).name}</td><td>${m.stock}</td><td>${S.scrip(S.deepPrice(s, id))}</td><td>${S.scrip(S.deepSellPrice(s, id))}</td><td>${have}</td>
+      <td><button data-a="dbuy" data-i="${id}" ${m.stock ? '' : 'disabled'}>Buy</button> <button data-a="dsell" data-i="${id}" ${have ? '' : 'disabled'}>Sell</button></td></tr>`;
+  }).join('');
+  openPanel(`<h2>Deep Quarry Market</h2><p>Prices in ember scrip (§). Your scrip: <b>${S.scrip(s.accounts.pscrip)}</b>. Food and firewood are precious down here; ore and stone are cheap.</p>
+    <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>`);
+}
+function exchangePanel() {
+  const r = S.scripRate(s);
+  openPanel(`<h2>Exchange desk</h2><p>Today: ₥1.00 = ${S.scrip(Math.round(100 * r))}. The rate shifts every day.</p>
+    <p>You hold ${S.money(s.accounts.player)} and ${S.scrip(s.accounts.pscrip)}.</p>
+    <p><button data-a="ex" data-i="500">₥5 → scrip</button> <button data-a="ex" data-i="2000">₥20 → scrip</button> <button data-a="exb" data-i="500">§5 → marks</button> <button data-a="exb" data-i="2000">§20 → marks</button></p>`);
+}
 function kioskPanel() {
   openPanel(`<h2>Platform kiosk</h2><p>"Tea's hot, buns are yesterday's. Same price as the market."</p>
     <p><button data-a="kbuy" data-i="water">Tea in a flask · ${S.money(S.price(s, 'water'))}</button> <button data-a="kbuy" data-i="bread">Bun · ${S.money(S.price(s, 'bread'))}</button></p>
@@ -352,7 +394,9 @@ function boardPanel() {
   const legs = S.LEGS.map(([t, a, b, n]) => `<tr><td>${S.clock(t).slice(-5)}</td><td>${n}</td><td>${a === 'G' ? 'Greyhaven' : 'East Fields Halt'} → ${b === 'G' ? 'Greyhaven' : 'East Fields Halt'}</td></tr>`).join('');
   openPanel(`<h2>Departures · Greyhaven Central</h2>
     <h3>Tonight's Convergence forecast</h3><p class="dim">Probabilities from Meridian's instruments. Not promises.</p>
-    <table>${row('east')}${row('north')}</table>
+    <table>${row('east')}${row('north')}<tr><td>West Cut tunnel to Emberline<br><span class="dim">now ${s.tunnel ? 'open' : 'closed'}</span></td><td>holds tonight <b>${S.tunnelForecast(s)}%</b></td></tr></table>
+    ${s.shortage ? `<p><b>Shortage:</b> ${S.item(s.shortage).name} is scarce at Cedar Market today. Prices are high.</p>` : ''}
+    <p>West Cut shuttle to Emberline from the west platform: 08:00, 13:00, 20:00. Back from Emberline: 10:00, 15:00, 22:00. The tunnel may not hold at midnight.</p>
     <h3>Railcar timetable · fare ${S.money(S.FARE)}</h3><table>${legs}</table>
     <p>The <b>Midnight Service</b> crosses during the Convergence. Riders arrive in whatever East Fields becomes, and its harvest is doubled for them.</p>
     ${tr ? `<h3>Notice</h3><p>A trader from ${S.WORLDS[tr.world].name} has set up in ${S.ZONES[tr.zone].name} until midnight. Wanted: ${Object.keys(tr.wants).filter((k) => tr.wants[k as ItemId]).map((k) => S.item(k as ItemId).name).join(', ')}.</p>` : ''}`);
@@ -402,6 +446,9 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'buy') { say(S.buy(s, id)); marketPanel(); }
   else if (a === 'sell') { say(S.sell(s, id)); marketPanel(); }
   else if (a === 'kbuy') { say(S.buy(s, id)); kioskPanel(); }
+  else if (a === 'dbuy') { say(S.deepBuy(s, id)); deepPanel(); }
+  else if (a === 'dsell') { say(S.deepSell(s, id)); deepPanel(); }
+  else if (a === 'ex' || a === 'exb') { log(S.exchange(s, Number(b.dataset.i), a === 'ex')); exchangePanel(); }
   else if (a === 'tsell') { say(S.sellToTrader(s, id)); traderPanel(); }
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
   else if (a === 'use') { const m = S.use(s, id, ctxNow()); if (/have the/.test(m)) s.flags.fed = true; log(m); invPanel(); }
@@ -418,7 +465,7 @@ function handle(ev: S.SimEvent[]) {
   for (const e of ev) {
     if (e === 'convergence') {
       flash = 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
-      const ridingService = riding;
+      const ridingService = riding === 'railcar';
       if (ridingService) s.rides++;
       banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
       if (s.crossed) log(`You crossed with ${S.ZONES[s.crossed].name}${ridingService ? ' aboard the Midnight Service' : ''}. Its harvest is doubled for you today.`);
@@ -443,6 +490,7 @@ function handle(ev: S.SimEvent[]) {
     lastBeat = beat[1];
     if (!s.needs.strain && !sleeping) save();
   }
+  if (s.pos[0] > 500 && !s.flags.emberline) { s.flags.emberline = true; banner('Emberline', 'The Beneath. Heat, red light and the smell of stone.'); }
   const zn = zoneAt(s.pos[0], s.pos[2]);
   if (zn && zn.t > 0.5 && s.zones[zn.zone] !== 'familiar' && !s.visited.includes(s.zones[zn.zone])) {
     s.visited.push(s.zones[zn.zone]); banner(S.WORLDS[s.zones[zn.zone]].name, `You stand in ${S.WORLDS[s.zones[zn.zone]].place}.`);
@@ -463,7 +511,8 @@ function drawBoard() {
     [`EAST FIELDS:   ${pct('east')}`, '#cfe8ff'],
     [`NORTH HOLLOW:  ${pct('north')}`, '#cfe8ff'],
     [''],
-    [tr ? `TRADER IN ${S.ZONES[tr.zone].name.toUpperCase()} UNTIL MIDNIGHT` : 'WEST CUT TUNNEL: NO SERVICE', tr ? '#ff9ad5' : '#ff8a6a'],
+    [`WEST CUT TO EMBERLINE: ${s.tunnel ? 'RUNNING' : 'SUSPENDED'} · HOLDS TONIGHT ${S.tunnelForecast(s)}%`, s.tunnel ? '#9fe39a' : '#ff8a6a'],
+    [tr ? `TRADER IN ${S.ZONES[tr.zone].name.toUpperCase()} UNTIL MIDNIGHT` : s.shortage ? `SHORTAGE AT CEDAR MARKET: ${S.item(s.shortage).name.toUpperCase()}` : '', tr ? '#ff9ad5' : '#ffd27a'],
   ]);
 }
 
@@ -489,17 +538,19 @@ function frame() {
   body.visible = third; body.position.set(x, y + 0.85, z);
   crate.visible = s.carrying && !third;
   const rc = S.railcar(s.minute), tr = S.trader(s);
-  world.update(s, camera.position, dt, shiftFx, rc.x, tr);
+  const sh = S.shuttle(s.minute);
+  world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
   people.update(s);
-  updateGuide(s, camera, riding, height);
+  updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
-  $('prompt').textContent = riding ? (rc.at ? 'E · Step off   Z · Wait for departure' : '') : l ? `E · ${l}` : '';
+  $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';
+  $('fade').style.opacity = inTunnel ? '0.92' : '0';
   if (audio) {
     const c = ctxNow(), out = c.indoors ? 0.2 : 1;
     audio.wind.gain.value = 0.05 * out + shiftFx * 0.25;
     audio.rain.gain.value = S.raining(s.seed, s.minute) ? 0.05 * out : 0;
     audio.drone.gain.value = shiftFx * 0.12;
-    audio.rail.gain.value = riding && !rc.at ? 0.35 : !rc.at ? Math.max(0, 0.25 - Math.abs(rc.x - x) / 200) : 0;
+    audio.rail.gain.value = riding && !veh(riding).at ? 0.35 : !rc.at ? Math.max(0, 0.25 - Math.abs(rc.x - x) / 200) : 0;
   }
   const tick = Math.floor(performance.now() / 250);
   if (tick !== lastHud) { lastHud = tick; hud(); }
@@ -515,7 +566,7 @@ function start(state: State) {
     world = new World(s.seed); world.scene.add(body, camera); people = new People(world);
   }
   world.setZones(s.zones, s.history.length);
-  vel.set(0, 0, 0); riding = !!s.flags.riding; lastBeat = beatAt(s.minute)[1];
+  vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];
   $('start').hidden = true; $('hud').hidden = false; closePanel();
   save();
 }

@@ -1,0 +1,13 @@
+# Phase log
+
+What this build implements against the v2.1 pack roadmap. Graphics and art phases are deferred to the end by the
+user's decision (2026-12-08). Every human playtest gate is recorded as **NOT RUN — requires human playtesters**;
+per GD-08 a milestone cannot be formally accepted until one runs.
+
+| Milestone | Phases | Status | Evidence |
+|---|---|---|---|
+| M1 Onboarding | GD-06, QG-02, QG-03, QG-14 | Implemented | 6-step prologue, objective tracker, waypoint, compass, map (M), tutorial cards |
+| M2 Greybox loop | GX01–GX05 | Implemented | Familiar + Emberline (The Beneath); beats and wait; deterministic midnight; forecast odds; Midnight Service; trader; shortage; stranding with 3 recovery routes; featured passengers |
+| — | GX06 / PT-GX | NOT RUN — requires human playtesters | |
+
+Automated checks: `npm test` (deterministic sim tests), `node scripts/smoke.mjs` (headless browser run).

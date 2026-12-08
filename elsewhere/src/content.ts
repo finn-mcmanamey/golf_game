@@ -63,6 +63,7 @@ export function goals(s: State): {short: Goal[]; medium: Goal[]; long: Goal[]} {
       {text: 'Ride the Midnight Service across a Convergence', done: s.rides > 0},
       {text: `Set foot in three other worlds (${s.visited.length}/3)`, done: s.visited.length >= 3},
       {text: `Complete five errands (${Math.min(s.done, 5)}/5)`, done: s.done >= 5},
+      {text: 'Reach Emberline, in The Beneath', done: !!s.flags.emberline},
     ],
     long: [
       ambition,
@@ -96,6 +97,7 @@ export function objective(s: State): Objective {
     return {id: 'position', step: 6, text: 'Be aboard the 23:52 Midnight Service, or stand in East Fields at midnight',
       hint: 'The red railcar stops at the east end of the platform (₥2.00). Board it, then press Z to wait for departure.', target: {x: rc.x, z: -7}};
   }
+  if (s.pos[0] > 500 && !s.tunnel) return {id: 'stranded-deep', text: 'Get out of Emberline: the tunnel failed', hint: 'Wait for the tunnel to hold again, take the freight lift if a field turns Beneath, or walk the old service tunnel (6 hours).', target: {x: 563, z: 40}};
   const known = Object.keys(s.stranded).find((p) => S.knows(s, p));
   if (known) return {id: `find:${known}`, text: `Find ${S.PASSENGERS.find((p) => p.id === known)!.name} in ${S.ZONES[s.stranded[known]!].name}`, hint: 'Someone you know was caught by the Convergence. Reach them and press E before midnight.', target: {npc: known}};
   const tr = S.trader(s);
@@ -107,5 +109,6 @@ export function objective(s: State): Objective {
   if (s.needs.rest < 25) return {id: 'sleep', text: 'Get some sleep at Rowan Lodging', hint: 'Your bed is inside the lodging on the street.', target: BED};
   if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:52 or stand in a field.', target: BOARD};
   if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};
+  if (!s.flags.emberline && s.tunnel && S.day(s) >= 1) return {id: 'emberline', text: 'Ride the West Cut shuttle to Emberline', hint: 'From the west end of the platform. Emberline pays well for food and firewood.', target: {x: S.WSTOP, z: -6}};
   return {id: 'work', text: carrying ? 'Deliver the crate to the freight shed' : 'Earn money: haul freight or run errands', hint: 'Talk to townsfolk for errands.', target: carrying ? SHED : CRATES};
 }

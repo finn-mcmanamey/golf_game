@@ -42,7 +42,8 @@ export const ZONES = {
 } as const;
 export type ZoneId = keyof typeof ZONES;
 
-type Account = 'player' | 'market' | 'rail' | 'town';
+// marks: player, market, rail, town · ember scrip (The Beneath): pscrip, deep, etown
+type Account = 'player' | 'market' | 'rail' | 'town' | 'pscrip' | 'deep' | 'etown';
 export interface Tx {t: number; from: Account; to: Account; amt: number; memo: string}
 
 export interface State {
@@ -58,6 +59,7 @@ export interface State {
   ledger: Tx[];
   stranded: Record<string, ZoneId>; rescued: string[]; lost: string[];
   crossed: ZoneId | null; // zone the player rode through the last Convergence: double yield there
+  tunnel: boolean; shortage: ItemId | null; deepMarket: Partial<Record<ItemId, {stock: number; target: number}>>;
   pace: number;                     // game minutes per real second multiplier (1 = canon)
   flags: Record<string, boolean>;   // prologue and first-time events
   errands: Errand[]; done: number;  // townsfolk requests
@@ -98,9 +100,10 @@ export function newGame(seed: number, pid: string): State {
     needs: {food: 70, water: 65, warmth: 85, rest: 75, strain: 0},
     ill: 0, wearing: false, carrying: false,
     inv: {bread: 1, water: 1},
-    accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000},
+    accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000, pscrip: 0, deep: 50000, etown: 300000},
     market, zones: {east: 'familiar', north: 'familiar'}, history: [], cooldowns: {}, ledger: [],
     stranded: {}, rescued: [], lost: [], crossed: null,
+    tunnel: true, shortage: null, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
   };
 }
@@ -186,7 +189,7 @@ function hourly(s: State) {
 }
 
 // --- tick ------------------------------------------------------------------
-export interface Ctx {zone: ZoneId | null; indoors: boolean; world: WorldId; wading: boolean; sprinting: boolean; sleeping: boolean}
+export interface Ctx {zone: ZoneId | null; indoors: boolean; underground?: boolean; world: WorldId; wading: boolean; sprinting: boolean; sleeping: boolean}
 export type SimEvent = 'hour' | 'convergence' | 'collapse';
 
 export function envTemp(s: State, ctx: Ctx) {
@@ -202,7 +205,7 @@ export function tick(s: State, dtMin: number, ctx: Ctx): SimEvent[] {
     const step = Math.min(dtMin, 1);
     dtMin -= step;
     const f = step / 60, n = s.needs;
-    const wet = (ctx.wading || raining(s.seed, s.minute)) && !ctx.indoors;
+    const wet = (ctx.wading || raining(s.seed, s.minute)) && !ctx.indoors && !ctx.underground;
     const eff = envTemp(s, ctx) + (s.wearing ? 10 : 0) - (wet ? 5 : 0);
     n.food = clamp(n.food - f * 4 * (s.ill > 0 ? 2 : 1) * (ctx.sleeping ? 0.5 : 1));
     n.water = clamp(n.water - f * (6 + (ctx.sprinting ? 3 : 0) + (eff > 28 ? 6 : 0)) * (ctx.sleeping ? 0.5 : 1));
@@ -229,7 +232,7 @@ export function converge(s: State, playerZone: ZoneId | null = null) {
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
   s.traded = 0;
   s.stranded = {};
-  const free = PASSENGERS.filter((p) => p.id !== s.pid && !s.rescued.includes(p.id) && !s.lost.includes(p.id) && !TOWNSFOLK.includes(p.id));
+  const free = PASSENGERS.filter((p) => p.id !== s.pid && !s.rescued.includes(p.id) && !s.lost.includes(p.id) && !TOWNSFOLK.includes(p.id) && !EMBERFOLK.includes(p.id));
   (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
     for (let k = 0; k < 2 && free.length; k++) {
       // the first midnight always strands someone the player knows, so the search is personal
@@ -239,11 +242,18 @@ export function converge(s: State, playerZone: ZoneId | null = null) {
     }
   });
   s.zones = next; s.crossed = playerZone;
+  // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
+  s.tunnel = index <= 1 || hash(s.seed, index, 91) < TUNNEL_ODDS;
+  // one valley good runs short each day: a readable reason for prices to move (GX05)
+  const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93) * SHORTAGE_POOL.length)]!;
+  s.shortage = short; s.market[short]!.stock = Math.min(s.market[short]!.stock, 1);
   s.history.push(`Day ${index + 1}: East Fields became ${WORLDS[next.east].place}; North Hollow became ${WORLDS[next.north].place}.`);
 }
 
 /** Passengers who walked off the train into Greyhaven at 16:37. */
 export const TOWNSFOLK = PASSENGERS.slice(1, 15).map((p) => p.id);
+/** Passengers who rode the West Cut line before midnight and now live in Emberline. */
+export const EMBERFOLK = PASSENGERS.slice(60, 66).map((p) => p.id);
 
 export function rescue(s: State, pid: string): string {
   if (!s.stranded[pid]) return '';
@@ -349,4 +359,72 @@ export function completeErrand(s: State, e: Errand): string {
   if (!transfer(s, 'town', 'player', e.reward, `errand ${e.npc}`)) return 'They cannot pay right now.';
   give(s, e.want, -e.n); s.errands = s.errands.filter((x) => x !== e); s.done++;
   return `Errand done: +${money(e.reward)}.`;
+}
+
+// --- The Beneath: Emberline, a second persistent world reached through the West Cut tunnel ----
+export const TUNNEL_ODDS = 0.7;
+const SHORTAGE_POOL: ItemId[] = ['bread', 'apple', 'wood', 'stone', 'water'];
+const DEEP_STOCK: [ItemId, number][] = [['ember', 12], ['thermal', 8], ['water', 20], ['berries', 0], ['apple', 0], ['bread', 2], ['wood', 0], ['stone', 30], ['coat', 2]];
+/** How valuable each good is underground, relative to its valley base price. */
+const DEEP_FACTOR: Partial<Record<ItemId, number>> = {ember: 0.35, thermal: 0.45, water: 0.5, stone: 0.4, apple: 3.2, berries: 3, bread: 2.6, wood: 4, coat: 1.3};
+export const EMBER = {minX: 560, maxX: 760, minZ: -90, maxZ: 90} as const;
+export const inEmber = (x: number, z: number) => x > EMBER.minX && x < EMBER.maxX && z > EMBER.minZ && z < EMBER.maxZ;
+/** Scrip per mark: drifts each day so exchanging is a small bet too. */
+export const scripRate = (s: State) => 0.8 + hash(s.seed, day(s), 97) * 0.6;
+export const scrip = (m: number) => `§${(m / 100).toFixed(2)}`;
+
+export function deepPrice(s: State, id: ItemId) {
+  const m = s.deepMarket[id]!, scarcity = Math.min(3, Math.max(0.5, (m.target / Math.max(m.stock, 0.5)) ** 0.6));
+  return Math.max(5, Math.round((item(id).base * (DEEP_FACTOR[id] ?? 1) * scarcity) / 5) * 5);
+}
+export const deepSellPrice = (s: State, id: ItemId) => Math.round(deepPrice(s, id) * 0.8 / 5) * 5;
+export function deepBuy(s: State, id: ItemId): string {
+  const m = s.deepMarket[id];
+  if (!m || m.stock < 1) return `Deep Quarry Market has no ${item(id).name}.`;
+  const p = deepPrice(s, id);
+  if (!transfer(s, 'pscrip', 'deep', p, `deep buy ${id}`)) return `You need ${scrip(p)} in ember scrip. Exchange marks at the desk.`;
+  m.stock--; give(s, id, 1); return `Bought ${item(id).name} for ${scrip(p)}.`;
+}
+export function deepSell(s: State, id: ItemId): string {
+  const m = s.deepMarket[id];
+  if (!m) return "Deep Quarry Market won't buy that.";
+  if (!s.inv[id]) return `You have no ${item(id).name}.`;
+  const p = deepSellPrice(s, id);
+  if (!transfer(s, 'deep', 'pscrip', p, `deep sell ${id}`)) return 'The deep till is empty.';
+  m.stock++; give(s, id, -1); if (id === 'coat' && !s.inv.coat) s.wearing = false;
+  return `Sold ${item(id).name} for ${scrip(p)}.`;
+}
+/** Exchange is two same-currency transfers, so each currency stays conserved. */
+export function exchange(s: State, marks: number, toScrip: boolean): string {
+  const r = scripRate(s), other = Math.round(toScrip ? marks * r : marks / r);
+  if (toScrip) {
+    if (s.accounts.player < marks || s.accounts.etown < other) return 'Not enough to exchange.';
+    transfer(s, 'player', 'town', marks, 'exchange out'); transfer(s, 'etown', 'pscrip', other, 'exchange in');
+    return `Exchanged ${money(marks)} for ${scrip(other)}.`;
+  }
+  if (s.accounts.pscrip < marks || s.accounts.town < other) return 'Not enough to exchange.';
+  transfer(s, 'pscrip', 'etown', marks, 'exchange out'); transfer(s, 'town', 'player', other, 'exchange in');
+  return `Exchanged ${scrip(marks)} for ${money(other)}.`;
+}
+
+// West Cut shuttle: Greyhaven west platform (W) <-> Emberline (B). Runs only while the tunnel holds.
+export const WSTOP = -80, TUNNEL_X = -214, BSTOP = 640, WLEG = 16;
+export const WLEGS: [number, 'W' | 'B'][] = [[480, 'W'], [600, 'B'], [780, 'W'], [900, 'B'], [1200, 'W'], [1320, 'B']];
+/** Where the shuttle is. In the tunnel it is between worlds and drawn nowhere. */
+export function shuttle(minute: number): {x: number | null; at: 'W' | 'B' | null; leg: number} {
+  const m = minute % 1440;
+  for (let i = 0; i < WLEGS.length; i++) {
+    const [t, from] = WLEGS[i]!, k = (m - t) / WLEG;
+    if (k < 0 || k >= 1) continue;
+    const toB = from === 'W', p = toB ? k : 1 - k;  // p: 0 at Greyhaven, 1 at Emberline
+    const x = p < 0.45 ? WSTOP + (TUNNEL_X - WSTOP) * (p / 0.45) : p > 0.7 ? BSTOP - 60 + 60 * ((p - 0.7) / 0.3) : null;
+    return {x, at: null, leg: i};
+  }
+  const last = [...WLEGS].reverse().find(([t]) => t + WLEG <= m) ?? WLEGS[WLEGS.length - 1]!;
+  return {x: last[1] === 'W' ? BSTOP : WSTOP, at: last[1] === 'W' ? 'B' : 'W', leg: -1};
+}
+export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t, f]) => f === from && t >= minute % 1440) ?? WLEGS.find(([, f]) => f === from)!)[0];
+export function tunnelForecast(s: State) {
+  const truth = day(s) + 1 <= 1 || hash(s.seed, day(s) + 1, 91) < TUNNEL_ODDS;
+  return Math.round(100 * Math.min(0.95, Math.max(0.2, TUNNEL_ODDS + (truth ? 0.12 : -0.18) + (hash(s.seed, day(s), 95) - 0.5) * 0.2)));
 }

@@ -44,7 +44,7 @@ li.done{color:#7f9a86;text-decoration:line-through}.dim{color:#9fb0a6}blockquote
 @keyframes f{0%,80%{opacity:1}100%{opacity:0}}
 #prompt{position:fixed;left:50%;top:58%;transform:translateX(-50%);font-weight:600;text-shadow:0 1px 3px #000;pointer-events:none}
 #cross{position:fixed;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fffa;pointer-events:none}
-#flash{position:fixed;inset:0;background:#f4f1ff;opacity:0;pointer-events:none}
+#flash{position:fixed;inset:0;background:#f4f1ff;opacity:0;pointer-events:none}#fade{position:fixed;inset:0;background:#050403;opacity:0;transition:opacity .8s;pointer-events:none}
 #panel{position:fixed;left:50%;top:50%;transform:translate(-50%,-50%);width:min(720px,94vw);max-height:86vh;overflow:auto;background:#0f1c1aee;border:1px solid #5f7d73;border-radius:8px;padding:16px 20px}
 #panel .x{float:right}table{width:100%;border-collapse:collapse;font-size:13px}td,th{padding:4px 6px;border-bottom:1px solid #ffffff12;text-align:left}
 .mono{font:12px ui-monospace,monospace;color:#b7c6bd}.help{color:#d3dccf}
@@ -53,7 +53,7 @@ details{position:fixed;right:10px;bottom:8px;font-size:11px;color:#8a9a93;max-wi
 </head>
 <body>
 <canvas id="scene"></canvas>
-<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div><div id="beat"></div><div id="next"></div><div id="tip"></div><div id="marker" hidden><i></i><span></span></div><canvas id="compass" width="420" height="30"></canvas>
+<div id="cross"></div><div id="prompt"></div><div id="log"></div><div id="flash"></div><div id="fade"></div><div id="beat"></div><div id="next"></div><div id="tip"></div><div id="marker" hidden><i></i><span></span></div><canvas id="compass" width="420" height="30"></canvas>
 <div id="hud" hidden><div id="clock"></div><div id="place"></div><div id="money"></div><div id="needs"></div><div id="cond"></div><div id="conv"></div></div>
 <div id="panel" hidden></div>
 <section id="start">
