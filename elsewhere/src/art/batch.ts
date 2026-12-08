@@ -16,6 +16,7 @@ const mergeable = (m: THREE.Material) =>
  * and the merged mesh takes their place in `targets`. Shared geometries are left alone; the originals are only detached.
  */
 export function batchStatic(parent: THREE.Object3D, skip: ReadonlySet<THREE.Object3D> = new Set(), targets?: THREE.Object3D[]) {
+  if (parent.userData.noBatch) return {before: 0, after: 0}; // the group animates its own parts
   parent.updateMatrixWorld(true);
   const toLocal = new THREE.Matrix4().copy(parent.matrixWorld).invert(), m = new THREE.Matrix4(), p = new THREE.Vector3();
   const groups = new Map<string, {mat: THREE.Material; cast: boolean; receive: boolean; geos: THREE.BufferGeometry[]; meshes: THREE.Mesh[]}>();

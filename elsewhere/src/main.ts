@@ -16,6 +16,8 @@ import {NOTES, ZONE_NOTE, BEATS, beatAt, goals, adapted, objective} from './cont
 import {updateGuide, drawMap} from './guide';
 import {QualityGovernor} from './phases';
 import {Look} from './look';
+import {Sound, Surface} from './sound';
+import {Drive, DriveView} from './drive';
 
 const $ = (id: string) => document.getElementById(id)!;
 const SAVE = 'elsewhere.save.v1';
@@ -71,7 +73,7 @@ function banner(title: string, sub: string) {
   $('beat').innerHTML = `<b>${esc(title)}</b><span>${esc(sub)}</span>`;
   $('beat').classList.remove('show'); void $('beat').offsetWidth; $('beat').classList.add('show');
 }
-function openPanel(html: string) { $('panel').innerHTML = `<button class="x" data-a="close">✕</button>${html}`; $('panel').hidden = false; paused = true; document.exitPointerLock?.(); }
+function openPanel(html: string) { $('panel').innerHTML = `<button class="x" data-a="close">✕</button>${html}`; $('panel').hidden = false; paused = true; document.exitPointerLock?.(); audio?.open(); }
 function closePanel() { $('panel').hidden = true; paused = false; }
 const bar = (label: string, v: number) => `<div class="need${v < 20 ? ' low' : ''}"><span>${label}</span><i style="width:${v}%"></i></div>`;
 
@@ -133,30 +135,22 @@ function importSave() {
   i.click();
 }
 
-// --- audio ------------------------------------------------------------------------
-let audio: {ctx: AudioContext; wind: GainNode; rain: GainNode; drone: GainNode; rail: GainNode} | null = null;
-function initAudio() {
-  if (audio) return;
-  const ctx = new AudioContext(), len = ctx.sampleRate * 2, buf = ctx.createBuffer(1, len, ctx.sampleRate), d = buf.getChannelData(0);
-  for (let i = 0; i < len; i++) d[i] = Math.random() * 2 - 1;
-  const chain = (type: BiquadFilterType, f: number) => {
-    const src = ctx.createBufferSource(); src.buffer = buf; src.loop = true;
-    const flt = ctx.createBiquadFilter(); flt.type = type; flt.frequency.value = f;
-    const g = ctx.createGain(); g.gain.value = 0; src.connect(flt).connect(g).connect(ctx.destination); src.start(); return g;
-  };
-  const drone = ctx.createGain(); drone.gain.value = 0; drone.connect(ctx.destination);
-  for (const f of [41, 61.7, 82.4]) { const o = ctx.createOscillator(); o.frequency.value = f; o.type = 'sawtooth'; const lp = ctx.createBiquadFilter(); lp.frequency.value = 180; o.connect(lp).connect(drone); o.start(); }
-  audio = {ctx, wind: chain('lowpass', 420), rain: chain('highpass', 2500), drone, rail: chain('bandpass', 140)};
+// --- audio: all procedural (sound.ts), started on the first click ----------------------------
+let audio: Sound | null = null;
+function initAudio() { if (audio) audio.resume(); else try { audio = new Sound(); } catch { /* no WebAudio: play silent */ } }
+/** Old call sites ask for a tone by pitch; they keep working through the new engine. */
+function blip(f = 660, len = 0.25, type: OscillatorType = 'sine') { audio?.tone(f * (0.95 + Math.random() * 0.1), len, 0.08, type); }
+const coin = () => audio?.coin();
+const chime = () => audio?.chime();
+let stepDist = 0;
+/** What the ground under your feet sounds like. */
+function surfaceAt(c: S.Ctx): Surface {
+  if (c.wading) return 'water';
+  if (c.world === 'still') return 'snow';
+  if (c.world === 'beneath' || c.world === 'unwritten') return 'stone';
+  if (c.indoors || Math.abs(s.pos[2] + 10) < 6) return 'wood';
+  return c.world === 'drowned' ? 'water' : 'grass';
 }
-function blip(f = 660, len = 0.25, type: OscillatorType = 'sine') {
-  if (!audio) return;
-  const o = audio.ctx.createOscillator(), g = audio.ctx.createGain(), t = audio.ctx.currentTime;
-  o.type = type; o.frequency.setValueAtTime(f * (0.95 + Math.random() * 0.1), t);
-  g.gain.setValueAtTime(0.08, t); g.gain.exponentialRampToValueAtTime(0.001, t + len);
-  o.connect(g).connect(audio.ctx.destination); o.start(); o.stop(t + len + 0.05);
-}
-const coin = () => { blip(880, 0.12, 'triangle'); setTimeout(() => blip(1320, 0.18, 'triangle'), 90); };
-const chime = () => [523, 659, 784].forEach((f, i) => setTimeout(() => blip(f, 0.5), i * 120));
 
 // --- player physics ---------------------------------------------------------------------
 const R = 0.35, STEP = 0.55, EYE = 1.62;
@@ -213,6 +207,8 @@ function movePlayer(dt: number) {
   p.y += vel.y * dt;
   const g = groundAt(p.x, p.z, p.y);
   if (p.y <= g) { const m = !riding && B.fall(s, -vel.y); if (m) { log(m); blip(140, 0.3, 'square'); } p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
+  // footsteps: one every stride, louder when running
+  if (onGround) { stepDist += Math.hypot(p.x - s.pos[0], p.z - s.pos[2]); if (stepDist > (down('run') ? 1.5 : 1.1)) { stepDist = 0; audio?.step(surfaceAt(c), down('run')); } }
   s.pos = [p.x, p.y, p.z];
   if (!s.flags.offTrain && !(Math.abs(p.z + 10) < 1.6 && Math.abs(p.x) < 45)) { s.flags.offTrain = true; banner('Greyhaven Central', 'The line beyond the West Cut is gone. Nobody knows why.'); }
 }
@@ -238,7 +234,7 @@ function rideStep() {
   // the Midnight Service keeps its passengers aboard at the halt through the crossing until the Reveal ends (F-004)
   const m = s.minute % 1440, holding = riding === 'railcar' && (m >= 1400 || m < S.REVEAL_END);
   if (v.at && s.flags.departed && !holding) { alight(); return; }
-  if (!v.at) s.flags.departed = true;
+  if (!v.at) { if (!s.flags.departed) audio?.whistle(); s.flags.departed = true; }
   inTunnel = v.x === null;
   if (v.x !== null) s.pos = [v.x - 2.5, v.y + 0.95, -10];
 }
@@ -255,6 +251,30 @@ function board(kind: Vehicle = 'railcar') {
   if (!S.buyFare(s)) { log(`The fare is ${S.money(S.FARE)}. You can't afford it.`); return; }
   riding = kind; s.flags.riding = kind === 'railcar'; s.flags.rideShuttle = kind === 'shuttle'; s.flags.departed = false; coin();
   log(`Fare paid. You take a window seat. ${v.name} departs ${S.clock(v.next!).slice(-5)}. Press Z to wait, E to step off.`);
+}
+
+// --- at the helm of a far-world vehicle (drive.ts) ---------------------------------------------
+let drive: Drive | null = null, driveView: DriveView | null = null;
+function driveStep(dt: number) {
+  const v = s.far.voyage!, d = F.FAR[v.w];
+  if (!drive || drive.w !== v.w || drive.home !== v.home) {
+    drive?.dispose(); drive = new Drive(world.scene, v.w, v.home);
+    if (d.mode === 'boat') audio?.horn(98); else if (d.mode === 'air') audio?.horn(147); else audio?.horn(196);
+  }
+  const sched = Math.max(0, Math.min(1, 1 - (v.arrive - s.minute) / d.minutes));
+  const c = {
+    throttle: (down('forward') || keys.has('ArrowUp') ? 1 : 0) - (down('back') || keys.has('ArrowDown') ? 1 : 0),
+    steer: (down('right') || keys.has('ArrowRight') ? 1 : 0) - (down('left') || keys.has('ArrowLeft') ? 1 : 0),
+    climb: (down('jump') ? 1 : 0) - (down('crouch') ? 1 : 0),
+  };
+  driveView = drive.step(c, dt, sched, () => audio?.thud());
+  s.pos = [driveView.pos.x, driveView.pos.y, driveView.pos.z]; s.yaw = driveView.yaw + Math.PI; pitch = 0;
+  if (driveView.done && v.arrive > s.minute) { log(F.pilotBonus(s, v.w, drive.hits, v.arrive - s.minute)); v.arrive = s.minute; }
+}
+function drivePrompt() {
+  const v = s.far.voyage!, d = F.FAR[v.w], ahead = drive && driveView ? Math.round((drive.progress - (1 - (v.arrive - s.minute) / d.minutes)) * d.minutes) : 0;
+  const keysHelp = `W/S throttle · A/D steer${d.mode === 'air' ? ' · Space/C climb' : ''} · Z let the crew drive`;
+  return `${d.vehicle} to ${v.home ? 'Greyhaven' : d.hub} · ${ahead > 0 ? `${ahead} min ahead of the timetable` : `due ${S.clock(v.arrive).slice(-5)}`}${drive?.hits ? ` · ${drive.hits} knock${drive.hits > 1 ? 's' : ''}` : ''} · ${keysHelp}`;
 }
 
 // --- interaction ------------------------------------------------------------------------------
@@ -591,6 +611,7 @@ const HELP = `<h3>How to play</h3><p class="help"><b>Click</b> to look (or drag)
 
 $('panel').addEventListener('click', (e) => {
   const b = (e.target as HTMLElement).closest('button'); if (!b) return;
+  audio?.click();
   const a = b.dataset.a, id = b.dataset.i as ItemId;
   const say = (m: string) => { log(m); if (/Bought|Sold|pays/.test(m)) coin(); if (/Sold|pays/.test(m)) s.flags.earned = true; };
   if (a === 'close' || a === 'resume') closePanel();
@@ -642,7 +663,7 @@ function handle(ev: S.SimEvent[]) {
   for (const e of ev) {
     if (e === 'convergence') { const fw = F.farAt(s.pos[0], s.pos[2]); if (fw && !F.linked(s, fw)) log(`${S.WORLDS[fw].name} is no longer linked to the valley. You are here until it links again: at most ${F.GUARANTEE} nights. The ${F.FAR[fw].institution} has shifts, and the hub sells food.`); }
     if (e === 'convergence') {
-      flash = settings.calm ? 0.25 : 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
+      flash = settings.calm ? 0.25 : 1; world.setZones(s.zones, s.history.length); audio?.convergence();
       const ridingService = riding === 'railcar';
       if (ridingService) s.rides++;
       banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
@@ -710,7 +731,7 @@ function frame() {
   if (!s) return;
   const t0 = performance.now();
   if (!paused) {
-    if (riding) rideStep(); else movePlayer(dt);
+    if (s.far.voyage) driveStep(dt); else if (riding) rideStep(); else movePlayer(dt);
     handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
   const t1 = performance.now();
@@ -722,6 +743,8 @@ function frame() {
   camera.rotation.set(pitch, s.yaw, 0, 'YXZ');
   if (third) camera.position.copy(eye).add(new THREE.Vector3(0, 0.6, 3.6).applyEuler(camera.rotation));
   else camera.position.copy(eye);
+  if (!s.far.voyage && drive) { drive.dispose(); drive = null; driveView = null; }
+  if (driveView) { camera.position.copy(driveView.cam); camera.lookAt(driveView.target); }
   if (shiftFx > 0.6) camera.position.add(new THREE.Vector3((Math.random() - 0.5) * 0.04, (Math.random() - 0.5) * 0.04, 0).multiplyScalar(shiftFx));
   body.visible = third; body.position.set(x, y + 0.85, z);
   crate.visible = s.carrying && !third;
@@ -729,20 +752,23 @@ function frame() {
   const sh = S.shuttle(s.minute);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
   world.syncDoors(s); world.syncDrops(s.drops); world.syncFar(s);
+  world.animateFar(F.farAt(x, z), performance.now() / 1000, real, camera.position);
   look!.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
   people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500 && s.pos[2] < 1000); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';
-  $('fade').style.opacity = inTunnel || s.far.voyage ? '0.92' : '0';
-  if (s.far.voyage) $('prompt').textContent = `Aboard the ${F.FAR[s.far.voyage.w].vehicle} · arriving ${S.clock(s.far.voyage.arrive).slice(-5)} · Z · Wait`;
+  $('fade').style.opacity = inTunnel ? '0.92' : '0';
+  if (s.far.voyage) $('prompt').textContent = drivePrompt();
   if (audio) {
-    const c = ctxNow(), out = c.indoors ? 0.2 : 1;
-    audio.wind.gain.value = 0.05 * out + shiftFx * 0.25;
-    audio.rain.gain.value = S.raining(s.seed, s.minute) ? 0.05 * out : 0;
-    audio.drone.gain.value = shiftFx * 0.12;
-    audio.rail.gain.value = riding && !veh(riding).at ? 0.35 : !rc.at ? Math.max(0, 0.25 - Math.abs(rc.x - x) / 200) : 0;
+    const c = ctxNow(), inValley = x < 500 && z < 235;
+    audio.update({
+      world: c.world, hour: m / 60, indoors: c.indoors && !s.far.voyage, raining: S.raining(s.seed, s.minute), shift: shiftFx,
+      nearWater: inValley ? Math.max(0, 1 - Math.abs(x - riverX(z)) / 40) : 0,
+      rail: riding && !veh(riding).at ? 0.35 : !rc.at ? Math.max(0, 0.25 - Math.abs(rc.x - x) / 200) : 0,
+      engine: drive ? F.FAR[drive.w].mode : null, throttle: driveView?.throttle ?? 0,
+    }, real);
   }
   const tick = Math.floor(performance.now() / 250);
   if (tick !== lastHud) { lastHud = tick; hud(); }
@@ -823,4 +849,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, get look() { return look; }, get people() { return people; }, renderer, prof, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get drive() { return drive; }, get world() { return world; }, get look() { return look; }, get people() { return people; }, renderer, prof, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
