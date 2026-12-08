@@ -723,7 +723,7 @@ function drawBoard() {
 }
 
 // --- loop -------------------------------------------------------------------------------
-const clockT = new THREE.Clock(), governor = new QualityGovernor(25); // aim for 40+ fps; 0.7 × 25 ms still lets 60 Hz frames count as fast
+const clockT = new THREE.Clock(), governor = new QualityGovernor(20, 30, 0.125, 17.5); // hold 50+ fps; 60 Hz frames (16.7 ms) count as fast
 const prof = {sim: 0, scene: 0, render: 0, n: 0}; // frame-time split, read by scripts/perf.mjs
 function frame() {
   requestAnimationFrame(frame);
@@ -784,6 +784,7 @@ function start(state: State) {
   if (!world || world.seed !== s.seed) {
     world?.scene.clear();
     world = new World(s.seed); look?.dispose(); look = new Look(renderer, world, camera); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene); grass = new Grass(world.scene, height, world.grassy);
+    look.precompile();
   }
   world.setZones(s.zones, s.history.length);
   vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];

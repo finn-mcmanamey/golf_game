@@ -63,6 +63,7 @@ interface Lit { scene: THREE.Scene; sun: THREE.DirectionalLight; hemi: THREE.Hem
 export class Look {
   private readonly csm: CSM;
   private readonly composer: EffectComposer;
+  private readonly grade: EffectPass; private readonly smaa: EffectPass;
   private readonly ao: N8AOPostPass;
   private readonly pmrem: THREE.PMREMGenerator;
   private readonly setUp = new WeakSet<THREE.Material>();
@@ -88,13 +89,13 @@ export class Look {
     // and switching it at runtime reallocated its buffers (a visible hitch)
     this.composer.addPass(new RenderPass(world.scene, camera));
     this.composer.addPass(this.ao);
-    this.composer.addPass(new EffectPass(camera,
+    this.composer.addPass(this.grade = new EffectPass(camera,
       new BloomEffect({luminanceThreshold: 1, intensity: 0.15, mipmapBlur: true}), // [G] lamps and glints only
       new ToneMappingEffect({mode: ToneMappingMode.AGX}),
       // AgX is neutral but flat; a light lift stands in for the per-world LUT (report step 6) [G]
       new BrightnessContrastEffect({contrast: 0.1}), new HueSaturationEffect({saturation: 0.15}),
       new VignetteEffect({offset: 0.3, darkness: 0.35}))); // [G]
-    this.composer.addPass(new EffectPass(camera, new SMAAEffect())); // after AO; MSAA doesn't work with N8AO
+    this.composer.addPass(this.smaa = new EffectPass(camera, new SMAAEffect())); // after AO; MSAA doesn't work with N8AO
   }
 
   /** Quality q (0..1, PH029) sets resolution, shadow reach and map size, and whether screen-space AO runs. */
@@ -107,7 +108,10 @@ export class Look {
       l.shadow.mapSize.set(mapSize, mapSize); l.shadow.map?.dispose(); l.shadow.map = null;
     }
     this.csm.maxFar = st.distance * 2; this.csm.updateFrustums(); // 120 / 240 / 400 m
-    this.ao.enabled = q >= 0.3;
+    // AO and SMAA are the two dearest passes after the scene itself (about 20 % and 15 % of a frame), so they
+    // go first when frames run slow. SMAA only changes at a resolution tier, when buffers are rebuilt anyway.
+    this.ao.enabled = q >= 0.5;
+    if (this.smaa.enabled !== (tier === 2)) { this.smaa.enabled = tier === 2; this.grade.renderToScreen = !this.smaa.enabled; }
     if (dpr !== this.renderer.getPixelRatio() || this.q < 0) { this.renderer.setPixelRatio(dpr); this.resize(); }
     this.q = q;
   }
@@ -133,18 +137,29 @@ export class Look {
     this.composer.render(dt);
   }
 
+  /**
+   * Compiles every material in the world now, including hidden ones (the trader, the shuttle, far worlds),
+   * so walking somewhere new never stalls on a shader compile. Uses parallel compile where the browser has it.
+   */
+  precompile() {
+    this.world.scene.traverse((o) => this.setUp1((o as THREE.Mesh).material));
+    this.renderer.compileAsync(this.world.scene, this.camera).catch(() => { /* compiles on first draw instead */ });
+  }
+  private setUp1(m: THREE.Material | THREE.Material[] | undefined) {
+    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+      if (this.setUp.has(mat)) continue;
+      this.setUp.add(mat);
+      if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial || (mat as THREE.MeshLambertMaterial).isMeshLambertMaterial) { this.csm.setupMaterial(mat); mat.needsUpdate = true; }
+    }
+  }
+
   /** Also gathers the scene's point lights for the pool. CSM must patch every lit material, including ones built later (zones, drops). Unpatched ones would add all cascades. */
   private setUpNewMaterials() {
     this.points.length = 0;
     this.world.scene.traverseVisible((o) => {
       if (LightPool.adopt(o)) this.points.push(o as THREE.PointLight);
       else if ((o as THREE.Mesh).isMesh) this.cullShadow(o as THREE.Mesh);
-      const m = (o as THREE.Mesh).material;
-      for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
-        if (this.setUp.has(mat)) continue;
-        this.setUp.add(mat);
-        if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial || (mat as THREE.MeshLambertMaterial).isMeshLambertMaterial) { this.csm.setupMaterial(mat); mat.needsUpdate = true; }
-      }
+      this.setUp1((o as THREE.Mesh).material);
     });
   }
 
@@ -159,7 +174,8 @@ export class Look {
     const g = o.geometry;
     if (!g.boundingSphere) g.computeBoundingSphere();
     this.sphere.copy(g.boundingSphere!).applyMatrix4(o.matrixWorld);
-    o.castShadow = this.sphere.radius * 120 > this.sphere.center.distanceTo(this.camPos);
+    const d = this.sphere.center.distanceTo(this.camPos);
+    o.castShadow = this.sphere.radius * 120 > d && d < (o.userData.shadowFar ?? Infinity);
   }
 
   /** Sky ambient: the environment map follows the sky's colours every frame, at the cost of one small blend. */

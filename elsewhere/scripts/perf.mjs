@@ -50,7 +50,7 @@ result.walk = await p.evaluate(() => new Promise((done) => {
   const f = (now) => {
     const s = E.s; s.pos[0] -= 0.35; s.pos[2] += 0.2; s.yaw += 0.01; // walk west through town
     const dt = now - last; last = now; t.push(dt);
-    const pr = E.renderer.info.programs.length; if (pr !== prog) { events.push(`f${i}: +${pr - prog} shaders (${dt.toFixed(0)} ms)`); prog = pr; }
+    const pr = E.renderer.info.programs.length; if (pr !== prog) { events.push(`f${i}: +${pr - prog} shaders ${E.renderer.info.programs.slice(prog).map((x) => x.name).join('/')} (${dt.toFixed(0)} ms)`); prog = pr; }
     if (E.governor.q !== q) { events.push(`f${i}: q ${q}→${E.governor.q} (${dt.toFixed(0)} ms)`); q = E.governor.q; }
     if (++i < 300) requestAnimationFrame(f);
     else { const s2 = [...t].sort((a, b) => a - b), med = s2[150]; done({median: +med.toFixed(1), p95: +s2[285].toFixed(1), max: +s2[299].toFixed(1), hitches: t.filter((x) => x > med * 3).length, spikes: t.map((x, k) => x > med * 3 ? `f${k}:${x.toFixed(0)}` : '').filter(Boolean).join(' '), events}); }

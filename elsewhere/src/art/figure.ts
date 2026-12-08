@@ -18,7 +18,7 @@ function paint(geo: THREE.BufferGeometry, hex: number, y: number, z = 0) {
   return g;
 }
 const mesh = (parts: THREE.BufferGeometry[], parent: THREE.Object3D) => {
-  const m = new THREE.Mesh(mergeGeometries(parts)!, MAT); m.castShadow = true; parent.add(m); return m;
+  const m = new THREE.Mesh(mergeGeometries(parts)!, MAT); m.castShadow = true; m.userData.shadowFar = 40; parent.add(m); return m; // shadows of people further off are a smudge
 };
 /** Limb hanging from a pivot: segment of length len whose top sits at the pivot, plus its end (hand or boot). */
 const limb = (r: number, len: number, hex: number, end: THREE.BufferGeometry, parent: THREE.Object3D, x: number, y: number) => {

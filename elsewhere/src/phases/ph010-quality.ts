@@ -25,10 +25,11 @@ export class QualityGovernor {
   q = 1; private over = 0; private under = 0;
   /** Fast frames needed before stepping up; doubles each time a step up proves too much, so quality can't see-saw. */
   private upPatience: number; private sinceUp = Infinity;
-  constructor(readonly budgetMs = 33.3, readonly patience = 30, readonly step = 0.125) { this.upPatience = patience * 4; }
+  /** fastMs: frames under this count toward stepping up; keep it above 16.7 ms so a 60 Hz display can earn quality back. */
+  constructor(readonly budgetMs = 33.3, readonly patience = 30, readonly step = 0.125, readonly fastMs = budgetMs * 0.7) { this.upPatience = patience * 4; }
   frame(ms: number): number {
     this.over = ms > this.budgetMs ? this.over + 1 : 0;
-    this.under = ms < this.budgetMs * 0.7 ? this.under + 1 : 0;
+    this.under = ms < this.fastMs ? this.under + 1 : 0;
     this.sinceUp++;
     if (this.over >= this.patience) {
       if (this.sinceUp < this.patience * 20) this.upPatience = Math.min(this.upPatience * 2, this.patience * 64);
