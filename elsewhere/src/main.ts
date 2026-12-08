@@ -88,6 +88,8 @@ function hud() {
 // --- persistence --------------------------------------------------------------------
 const snapshot = () => JSON.stringify(s);
 function save(manual = false) {
+  // saves close from 23:30 until the Reveal ends at 00:30, so midnight can't be watched and reloaded
+  if (S.saveLocked(s.minute)) { if (manual) log('Saves are closed from 23:30 until 00:30. The night is already in motion.'); return; }
   checkpoint = snapshot();
   try { localStorage.setItem(SAVE, checkpoint); } catch { /* sandboxed viewer: in-memory checkpoint only */ }
   if (manual) log('Game saved.');
@@ -101,7 +103,9 @@ function upgrade(d: State): State {
 function load(json: string) {
   const d = JSON.parse(json) as State;
   if (d.v !== 1 || typeof d.minute !== 'number') throw new Error('Not an ELSEWHERE save');
-  start(upgrade(d));
+  const st = upgrade(d);
+  if (S.onLoad(st)) log('Tonight is not written yet. The odds are the same; the roll is new.');
+  start(st);
 }
 const storedSave = () => { try { return localStorage.getItem(SAVE); } catch { return null; } };
 function exportSave() {
@@ -540,7 +544,8 @@ function handle(ev: S.SimEvent[]) {
     else if (e === 'collapse') {
       // PH049: restore the exact last checkpoint (taken when you were safe) and say what killed you
       const why = B.cause(s);
-      start(upgrade(JSON.parse(checkpoint || JSON.stringify(S.newGame(s.seed, s.pid))) as State));
+      const back = upgrade(JSON.parse(checkpoint || JSON.stringify(S.newGame(s.seed, s.pid))) as State);
+      S.onLoad(back); start(back);
       openPanel(`<h2>You collapsed</h2><p>Cause: <b>${why}</b>.</p><p>You are back at your last checkpoint, ${S.clock(s.minute)}. Nothing since then happened.</p>
         <p class="dim">Clean water from the pump or a boiled flask, food before it spoils, a dry coat and a bed indoors keep you alive.</p><p><button data-a="resume">Carry on</button></p>`);
       return ev;

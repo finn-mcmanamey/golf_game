@@ -126,3 +126,20 @@ test('PH070: three cycles of travel: ride across, reach Emberline, come back, me
   assert.equal(S.totalMoney(s), money);
   assert.ok(s.visited.length >= 2);
 });
+
+test('F-002 night salt: same save and salt replay exactly; a pre-lock reload re-rolls at the same odds', () => {
+  const base = S.newGame(31, 'P030'); live(base, 10); base.minute = 1440 + 23 * 60; // day 2, 23:00, before the lock
+  const save = JSON.stringify(base);
+  const a = JSON.parse(save), b = JSON.parse(save);
+  toMidnight(a); S.tick(a, 2, ctx()); toMidnight(b); S.tick(b, 2, ctx());
+  assert.deepEqual(a, b, 'same save + same salt = same night');
+  const loaded = JSON.parse(save); assert.equal(S.onLoad(loaded), true); assert.equal(loaded.salt, 1);
+  assert.equal(loaded.journal.at(-1).salt, 1);
+  const late = JSON.parse(save); late.minute = 1440 + 23 * 60 + 45; assert.equal(S.onLoad(late), false, 'post-lock saves do not re-roll');
+  assert.ok(S.saveLocked(1440 + 23 * 60 + 45) && S.saveLocked(2880 + 10) && !S.saveLocked(2880 + 40));
+  // odds unchanged: across many salts each world turns up for East Fields at a similar rate
+  const n = {}; for (let k = 0; k < 600; k++) { const w = S.assignZones(31, 2, a.zones, k).east; n[w] = (n[w] ?? 0) + 1; }
+  const counts = Object.values(n); assert.ok(Math.min(...counts) > 600 / counts.length * 0.7, JSON.stringify(n));
+  let differ = 0; for (let k = 1; k <= 20; k++) if (S.assignZones(31, 2, a.zones, k).east !== S.assignZones(31, 2, a.zones, 0).east) differ++;
+  assert.ok(differ > 5, 'a new salt gives a genuinely new roll');
+});

@@ -80,7 +80,9 @@ export interface State {
   // M4 survival: wetness, cape, injury, scheduled illnesses, food freshness by stack
   agents: Record<string, Soc.Agent>;
   // M6: last committed Convergence, its journal, and drops that left with a field
-  conv: number; journal: {i: number; pre: number; post: number}[]; away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
+  conv: number; journal: {i: number; pre: number; post: number; salt?: number}[];
+  away: Partial<Record<WorldId, State['drops']>>;
+  salt: number;                     // NIGHT_SALT (F-002, user decision 2026-12-08): part of every midnight roll away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
 }
@@ -124,15 +126,15 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {},
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0,
   };
 }
 
 // --- Convergence: deterministic from seed + event index + prior state, unknown in advance to inhabitants
-export function assignZones(seed: number, index: number, prev: Record<ZoneId, WorldId>): Record<ZoneId, WorldId> {
-  const pick = (salt: number, exclude: WorldId[]) => {
+export function assignZones(seed: number, index: number, prev: Record<ZoneId, WorldId>, night = 0): Record<ZoneId, WorldId> {
+  const pick = (zone: number, exclude: WorldId[]) => {
     const opts = OTHER_WORLDS.filter((w) => !exclude.includes(w));
-    return opts[Math.floor(hash(seed, index, salt) * opts.length)]!;
+    return opts[Math.floor(hash(seed, index, zone, night) * opts.length)]!;
   };
   const east = pick(1, [prev.east]);
   return {east, north: pick(2, [east, prev.north])};
@@ -261,6 +263,16 @@ export function tick(s: State, dtMin: number, ctx: Ctx): SimEvent[] {
 
 // Midnight Convergence as one atomic, idempotent commit (PH062, PH068, PH069). Each step may be
 // interrupted (the fault hook exists for tests): any failure rolls the whole state back to the pre-image.
+// --- night salt (F-002): reloading to dodge a midnight gives a fresh roll at the same odds -------
+export const LOCK_MIN = 23 * 60 + 30;               // LOCK_TIME 23:30: saves close until the Reveal ends
+export const REVEAL_END = 30;                       // 00:30
+export const saveLocked = (minute: number) => minute % 1440 >= LOCK_MIN || minute % 1440 < REVEAL_END;
+/** Call on every load. A save dated after the last commit and at or before tonight's lock advances the salt once. */
+export function onLoad(s: State): boolean {
+  if (day(s) !== s.conv || s.minute % 1440 > LOCK_MIN) return false;
+  s.salt++; s.journal.push({i: s.conv, pre: 0, post: 0, salt: s.salt}); if (s.journal.length > 7) s.journal.shift();
+  return true;
+}
 export const checksum = (s: State) => strHash(JSON.stringify({...s, journal: []}));
 export function converge(s: State, playerZone: ZoneId | null = null, fault?: (step: string) => void): boolean {
   const index = day(s);
@@ -278,7 +290,7 @@ export function converge(s: State, playerZone: ZoneId | null = null, fault?: (st
   return true;
 }
 function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step: string) => void) {
-  const next = assignZones(s.seed, index, s.zones);
+  const next = assignZones(s.seed, index, s.zones, s.salt);
   for (const k of Object.keys(s.cooldowns)) if (k.startsWith('zone:')) delete s.cooldowns[k];
   R.departDrops(s); fault('drops-out');
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
@@ -289,7 +301,7 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
     for (let k = 0; k < 2 && free.length; k++) {
       // the first midnight always strands someone the player knows, so the search is personal
       const known = index === 1 && zi === 0 && k === 0 ? free.findIndex((p) => knows(s, p.id)) : -1;
-      const at = known >= 0 ? known : Math.floor(hash(s.seed, index, zi, k, 77) * free.length);
+      const at = known >= 0 ? known : Math.floor(hash(s.seed, index, zi, k, 77, s.salt) * free.length);
       s.stranded[free.splice(at, 1)[0]!.id] = z;
     }
   });
@@ -297,9 +309,9 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   s.zones = next; s.crossed = playerZone;
   R.arriveDrops(s); Soc.onConverge(s); fault('zones');
   // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
-  s.tunnel = index <= 1 || hash(s.seed, index, 91) < TUNNEL_ODDS;
+  s.tunnel = index <= 1 || hash(s.seed, index, 91, s.salt) < TUNNEL_ODDS;
   // one valley good runs short each day: a readable reason for prices to move (GX05)
-  const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93) * SHORTAGE_POOL.length)]!;
+  const short = SHORTAGE_POOL[Math.floor(hash(s.seed, index, 93, s.salt) * SHORTAGE_POOL.length)]!;
   s.shortage = short; s.market[short]!.stock = Math.min(s.market[short]!.stock, 1);
   s.history.push(`Day ${index + 1}: East Fields became ${WORLDS[next.east].place}; North Hollow became ${WORLDS[next.north].place}.`);
   fault('history');
@@ -343,7 +355,7 @@ export const knows = (s: State, pid: string) =>
 
 // --- forecast: probabilities, never certainties (GD-02 rule 4) ---------------------
 export function forecast(s: State): Record<ZoneId, {world: WorldId; p: number}[]> {
-  const next = assignZones(s.seed, day(s) + 1, s.zones), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
+  const next = assignZones(s.seed, day(s) + 1, s.zones, s.salt), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
   (['east', 'north'] as ZoneId[]).forEach((z, zi) => {
     const opts = OTHER_WORLDS.filter((w) => w !== s.zones[z]);
     const raw = opts.map((w, i) => (w === next[z] ? 1.6 : 0.4 + hash(s.seed, day(s), zi, i, 5) * 1.2));
@@ -486,7 +498,7 @@ export function shuttle(minute: number): {x: number | null; at: 'W' | 'B' | null
 }
 export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t, f]) => f === from && t >= minute % 1440) ?? WLEGS.find(([, f]) => f === from)!)[0];
 export function tunnelForecast(s: State) {
-  const truth = day(s) + 1 <= 1 || hash(s.seed, day(s) + 1, 91) < TUNNEL_ODDS;
+  const truth = day(s) + 1 <= 1 || hash(s.seed, day(s) + 1, 91, s.salt) < TUNNEL_ODDS;
   return Math.round(100 * Math.min(0.95, Math.max(0.2, TUNNEL_ODDS + (truth ? 0.12 : -0.18) + (hash(s.seed, day(s), 95) - 0.5) * 0.2)));
 }
 
