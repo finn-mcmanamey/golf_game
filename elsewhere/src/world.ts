@@ -425,16 +425,21 @@ export class World {
     if (w === 'familiar') {
       for (let i = 0; i < 14; i++) { const [x, z, y] = at(i); add(new THREE.CylinderGeometry(0.7, 0.7, 1.2, 12).rotateZ(Math.PI / 2), mat(0xc7a44f), x, y + 0.7, z, 0.7, 0.7); }
     } else if (w === 'overgrowth') {
-      for (let i = 0; i < 42; i++) {
-        const [x, z, y] = at(i), h = 14 + rnd(i, 3) * 12, tr = 0.8 + rnd(i, 4);
-        add(new THREE.CylinderGeometry(tr * 0.7, tr, h, 9), mat(0x3b2a1e), x, y + h / 2, z, tr, h);
-        add(new THREE.IcosahedronGeometry(5 + rnd(i, 5) * 4, 1), mat(0x1f3f1b), x, y + h, z);
+      const giants = [0, 1, 2].map((k) => tree('broad', this.seed + index * 3 + k)), dark = flatColour({color: 0x7f9a70});
+      for (let i = 0; i < 42; i++) { // the same tree generator at three times the scale: an older, wilder forest
+        const [x, z, y] = at(i), sc = 2.4 + rnd(i, 3) * 1.4;
+        const t = add(giants[i % 3]!, dark, x, y - 0.3, z, 0.4 * sc, 12); t.scale.setScalar(sc); t.rotation.y = rnd(i, 4) * 6.3;
       }
       for (let i = 0; i < 16; i++) { const [x, z, y] = at(i + 50); add(new THREE.SphereGeometry(0.9, 12, 6, 0, Math.PI * 2, 0, Math.PI / 2), glow(0xc9b48a, 0.25), x, y, z); }
       for (let i = 0; i < 5; i++) node(i, new THREE.SphereGeometry(0.35, 10, 8), 0xd18a1f, 'resin', 'Tap amber resin');
       for (let i = 5; i < 10; i++) node(i, new THREE.IcosahedronGeometry(0.6, 0), 0x6a2a6e, 'berries', 'Pick Fold berries');
     } else if (w === 'still') {
-      for (let i = 0; i < 24; i++) { const [x, z, y] = at(i), s = 1 + rnd(i, 3) * 3; add(new THREE.IcosahedronGeometry(s, 0), mat(0xcfe0ec, {roughness: 0.3}), x, y + s * 0.4, z, s * 0.7, s); }
+      const ice = mat(0xcfe6f2, {roughness: 0.15, metalness: 0.1, flatShading: true, transparent: true, opacity: 0.9});
+      for (let i = 0; i < 24; i++) { // clusters of leaning ice shards over snowy boulders
+        const [x, z, y] = at(i), s = 1 + rnd(i, 3) * 3;
+        add(boulder(i, 0xeef3f7), flatColour(), x, y - 0.2 * s, z, s * 0.7, s).scale.set(s, s * 0.6, s);
+        for (let k = 0; k < 3; k++) { const sh = add(new THREE.OctahedronGeometry(0.5, 0).scale(1, 3 + rnd(i, k) * 3, 1), ice, x + (rnd(i, k + 5) - 0.5) * s, y + s * 0.6, z + (rnd(i, k + 7) - 0.5) * s); sh.rotation.set((rnd(i, k + 9) - 0.5) * 0.8, rnd(i, k) * 6, (rnd(i, k + 11) - 0.5) * 0.8); sh.scale.setScalar(s * 0.6); }
+      }
       const [hx, hz] = [(r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2];
       this.room(hx, hz, 7, 6, 0x9c4a32, 'e', grp, this.zoneBoxes[zone], this.zoneIndoor[zone]);
       for (let i = 0; i < 5; i++) node(i, new THREE.BoxGeometry(0.6, 0.8, 0.6), 0xff7a2a, 'thermal', 'Recover a thermal cell');
@@ -443,8 +448,8 @@ export class World {
       this.zoneWater[zone] = y;
       const sea = new THREE.Mesh(new THREE.PlaneGeometry(r.maxX - r.minX, r.maxZ - r.minZ).rotateX(-Math.PI / 2), mat(0x34545c, {roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.8}));
       sea.position.set((r.minX + r.maxX) / 2, y, (r.minZ + r.maxZ) / 2); grp.add(sea);
-      for (let i = 0; i < 20; i++) { const [x, z, gy] = at(i), h = 2 + rnd(i, 3) * 6; box(x, gy - 0.5, z, 1.2, h, 1.2, 0x8c8371); }
-      for (let i = 0; i < 4; i++) { const [x, z, gy] = at(i + 30, 14); box(x, gy - 0.5, z, 8, 3 + rnd(i, 4) * 2, 0.6, 0x7d7465); box(x + 3.7, gy - 0.5, z + 3, 0.6, 2.5, 6, 0x7d7465); }
+      for (let i = 0; i < 20; i++) { const [x, z, gy] = at(i), h = 2 + rnd(i, 3) * 6; box(x, gy - 0.5, z, 1.2, h, 1.2, surface('brick', 0x8c8371)); }
+      for (let i = 0; i < 4; i++) { const [x, z, gy] = at(i + 30, 14); box(x, gy - 0.5, z, 8, 3 + rnd(i, 4) * 2, 0.6, surface('brick', 0x7d7465)); box(x + 3.7, gy - 0.5, z + 3, 0.6, 2.5, 6, surface('plaster', 0x7d7465)); }
       for (let i = 0; i < 6; i++) node(i, new THREE.BoxGeometry(0.9, 0.7, 0.9), 0x9c8b5a, 'salvage', 'Haul up salvage');
     } else if (w === 'unwritten') {
       for (let i = 0; i < 6; i++) for (let j = 0; j < 6; j++) {
@@ -458,8 +463,8 @@ export class World {
     } else {
       const cy = height((r.minX + r.maxX) / 2, (r.minZ + r.maxZ) / 2) + 15;
       box((r.minX + r.maxX) / 2, cy, (r.minZ + r.maxZ) / 2, r.maxX - r.minX + 4, 4, r.maxZ - r.minZ + 4, 0x2a2220, false);
-      for (let i = 0; i < 40; i++) { const [x, z] = at(i, 2), h = 2 + rnd(i, 3) * 7; add(new THREE.ConeGeometry(0.6 + rnd(i, 4), h, 6).rotateX(Math.PI), mat(0x3b302b), x, cy - h / 2, z); }
-      for (let i = 0; i < 10; i++) { const [x, z, y] = at(i + 50); add(new THREE.CylinderGeometry(1.2, 2, cy - y, 7), mat(0x3a2f2a), x, (cy + y) / 2, z, 1.6, cy - y); }
+      for (let i = 0; i < 40; i++) { const [x, z] = at(i, 2), h = 2 + rnd(i, 3) * 7; add(new THREE.ConeGeometry(0.6 + rnd(i, 4), h, 6).rotateX(Math.PI), surface('rock', 0x4b403b), x, cy - h / 2, z); }
+      for (let i = 0; i < 10; i++) { const [x, z, y] = at(i + 50); add(new THREE.CylinderGeometry(1.2, 2, cy - y, 7), surface('rock', 0x4a3f38), x, (cy + y) / 2, z, 1.6, cy - y); }
       for (let i = 0; i < 6; i++) { const [x, z, y] = at(i + 70); add(new THREE.CylinderGeometry(0.4, 1, 0.8, 8), glow(0xff4a1a, 1.5), x, y + 0.3, z); }
       const l = new THREE.PointLight(0xff6a2a, 40, 60, 1.5); l.position.set((r.minX + r.maxX) / 2, cy - 4, (r.minZ + r.maxZ) / 2); grp.add(l);
       for (let i = 0; i < 6; i++) node(i, new THREE.DodecahedronGeometry(0.45), 0xff5a1f, 'ember', 'Chip ember ore');
