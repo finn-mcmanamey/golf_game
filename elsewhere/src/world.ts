@@ -214,7 +214,10 @@ export class World {
   // --- railway, train, station ---------------------------------------------------
   private buildRailway() {
     const g = height(0, -10);
-    const sleepers = new THREE.InstancedMesh(BOX, mat(0x3b2f27), 212);
+    const ballast = new THREE.InstancedMesh(boxUV(8.05, 0.3, 3.6), surface('gravel', 0x8a847a), 53), q0 = new THREE.Quaternion();
+    for (let i = 0; i < 53; i++) ballast.setMatrixAt(i, new THREE.Matrix4().compose(new THREE.Vector3(-218 + i * 8, height(-218 + i * 8, -10) - 0.12, -10), q0, new THREE.Vector3(1, 1, 1)));
+    ballast.receiveShadow = true; this.scene.add(ballast);
+    const sleepers = new THREE.InstancedMesh(BOX, surface('planks', 0x5b4a3c), 212);
     const m = new THREE.Matrix4();
     for (let i = 0; i < 212; i++) sleepers.setMatrixAt(i, m.compose(new THREE.Vector3(-222 + i * 2, height(-222 + i * 2, -10) + 0.05, -10), new THREE.Quaternion(), new THREE.Vector3(0.3, 0.12, 2.4)));
     sleepers.receiveShadow = true; this.scene.add(sleepers);
@@ -226,7 +229,8 @@ export class World {
     for (let i = 0; i < 4; i++) {
       const cx = -33 + i * 22, grp = new THREE.Group(); this.scene.add(grp);
       const y = g + 0.95, L = 20, body = 0x2f4a5c;
-      this.box(cx, g, -10, L, y - g, 3.2, 0x222426, true, grp);                            // undercarriage/floor
+      this.box(cx, g, -10, L, y - g, 3.2, 0x222426, true, grp).visible = false;              // floor collision
+      this.box(cx, g + 0.62, -10, L, y - g - 0.62, 3.2, 0x222426, false, grp);              // underframe, bogies show below
       const glass = mat(0x9fb7c4, {transparent: true, opacity: 0.25, roughness: 0.05, metalness: 0.3});
       for (const [zz, door] of [[-11.5, false], [-8.5, true]] as const) {
         const segs: [number, number][] = door ? [[cx - L / 2, cx - 0.8], [cx + 0.8, cx + L / 2]] : [[cx - L / 2, cx + L / 2]];
@@ -239,7 +243,7 @@ export class World {
         if (door) this.box(cx, y + 2.1, zz, 1.6, 0.3, 0.15, body, false, grp);
       }
       for (const ex of [cx - L / 2, cx + L / 2]) this.box(ex, y, -10, 0.15, 2.4, 3.2, body, true, grp);
-      this.box(cx, y + 2.4, -10, L, 0.15, 3.3, 0x23353f, false, grp);
+      this.arch(grp, cx, y + 2.4, -10, L, 3.3, 0x23353f); this.bogies(grp, cx, -10, L, g);
       this.box(cx, y + 2.3, -10, L - 1, 0.05, 0.3, glow(0xfff2d0, 0.6), false, grp);
       for (let k = 0; k < 8; k++) {
         const sx = cx - L / 2 + 1.6 + k * 2.3;
@@ -626,15 +630,31 @@ export class World {
   private buildRailcar(g: number, red: number, kind = 'railcar', label = 'Board the railcar') {
     const grp = new THREE.Group(), L = 14;
     const glass = mat(0xffe6b0, {emissive: 0xffd28a, emissiveIntensity: 0.6, transparent: true, opacity: 0.55});
-    this.box(0, g, 0, L, 0.95, 3, 0x1d1f21, false, grp);
+    this.box(0, g + 0.62, 0, L, 0.33, 3, 0x1d1f21, false, grp);
     for (const z of [-1.5, 1.5]) { this.box(0, g + 0.95, z, L, 0.9, 0.12, red, false, grp); this.box(0, g + 1.85, z, L, 0.75, 0.1, glass, false, grp); }
     for (const x of [-L / 2, L / 2]) { this.box(x, g + 0.95, 0, 0.12, 1.65, 3, red, false, grp); this.box(x * 1.003, g + 1.9, 0, 0.1, 0.6, 1.8, glass, false, grp); }
-    this.box(0, g + 2.6, 0, L + 0.3, 0.25, 3.2, 0xc9c2b4, false, grp);
+    this.arch(grp, 0, g + 2.6, 0, L + 0.3, 3.2, 0xc9c2b4); this.bogies(grp, 0, 0, L, g);
+    for (const z of [-1.56, 1.56]) this.box(0, g + 1.62, z, L, 0.08, 0.04, 0xd8c79a, false, grp); // cream waist stripe
     this.box(L / 2 + 0.1, g + 1.1, 0, 0.1, 0.3, 0.6, glow(0xfff4d0, 3), false, grp);
     const l = new THREE.PointLight(0xffd8a0, 6, 10, 2); l.position.set(0, g + 2.2, 0); grp.add(l);
     for (const m of grp.children) if (m instanceof THREE.Mesh) this.tag(m, {kind, id: kind, label});
     grp.position.set(176, 0, -10); this.scene.add(grp);
     return grp;
+  }
+
+  /** Curved carriage roof: a flattened half-cylinder along x. */
+  private arch(grp: THREE.Object3D, cx: number, y: number, z: number, len: number, wid: number, color: number) {
+    const geo = new THREE.CylinderGeometry(wid / 2, wid / 2, len, 14, 1, false, -Math.PI / 2, Math.PI).rotateX(-Math.PI / 2).rotateY(Math.PI / 2);
+    const roof = new THREE.Mesh(geo, surface('metal', color, {side: THREE.DoubleSide}));
+    roof.scale.y = 0.28; roof.position.set(cx, y, z); roof.castShadow = true; grp.add(roof);
+  }
+  /** Two bogies with four visible wheels each under a car of length L. */
+  private bogies(grp: THREE.Object3D, cx: number, z0: number, L: number, g: number) {
+    const wheel = new THREE.CylinderGeometry(0.42, 0.42, 0.12, 12).rotateX(Math.PI / 2), dark = surface('metal', 0x2a2826);
+    for (const bx of [cx - L / 2 + 2.4, cx + L / 2 - 2.4]) {
+      this.box(bx, g + 0.25, z0, 2.6, 0.35, 1.7, dark, false, grp);
+      for (const ax of [-0.8, 0.8]) for (const wz of [-0.72, 0.72]) { const w = new THREE.Mesh(wheel, dark); w.position.set(bx + ax, g + 0.42, z0 + wz); grp.add(w); }
+    }
   }
 
   private buildNotes() {
