@@ -4,6 +4,7 @@ import * as S from './sim';
 import {Fauna} from './fauna';
 import * as B from './survival';
 import * as Soc from './society';
+import * as At from './atlas';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y, riverX} from './world';
 import {People, passenger} from './npc';
@@ -53,7 +54,7 @@ const keyName = (code: string) => code.replace(/^Key|^Digit/, '').replace('Left'
 
 const perk = (re: RegExp) => re.test(passenger(s.pid).occupation);
 /** Hauling pays less when you are cold, soaked, hurt or ill (PH044 occupational ability). */
-const crateWage = () => Math.round((perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180) * B.ability(s) / 5) * 5;
+const crateWage = () => Math.round((perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180) * B.ability(s) * S.experience(s) / 5) * 5;
 
 // --- log & UI ---------------------------------------------------------------------
 function log(msg: string) {
@@ -298,7 +299,7 @@ function interact() {
   else if (k === 'lift-up') { s.pos = [741, 0.2, 58]; log('The lift drops into the dark and opens in Emberline.'); }
   else if (k === 'deepwalk') deepWalk(t.id === 'deepwalk-b');
   else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
-  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
+  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; S.worked(s); Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'points') { if (Soc.pointsFault(s)) { run(30); coin(); } log(Soc.repairPoints(s)); }
   else if (k === 'npc') talk(t.id);
 }
@@ -430,6 +431,14 @@ function kioskPanel() {
     <p><button data-a="kbuy" data-i="water">Tea in a flask · ${S.money(S.price(s, 'water'))}</button> <button data-a="kbuy" data-i="bread">Bun · ${S.money(S.price(s, 'bread'))}</button></p>
     <p class="dim">Your purse: ${S.money(s.accounts.player)}. Use food from your pockets with I.</p>`);
 }
+/** PH088: fastest itineraries from where you stand to the places people ask about. */
+function routes() {
+  const from = At.nearest(s.pos[0], s.pos[2]);
+  return (['deepMarket', 'halt', 'quarry', 'lodging'] as At.Node[]).filter((n) => n !== from).map((n) => {
+    const p = At.plan(s, from, n);
+    return `<b>${At.LANDMARKS[n].name}</b>: ${p ? At.describe(p).join(' → ') : 'no route today'}`;
+  }).join('<br>');
+}
 const tipped = () => !!s.flags[`tip:${S.day(s)}`];
 const RAIL_JOB = /rail|signal|conductor|dispatch/;
 function tipPanel(pid: string) {
@@ -449,7 +458,9 @@ function boardPanel() {
     ${s.lastOdds ? `<p><b>Last night:</b> East Fields went to ${S.WORLDS[s.lastOdds.east.world].name} (it had ${s.lastOdds.east.p}%), North Hollow to ${S.WORLDS[s.lastOdds.north.world].name} (${s.lastOdds.north.p}%).</p>` : ''}
     ${s.shortage ? `<p><b>Shortage:</b> ${S.item(s.shortage).name} is scarce at Cedar Market today. Prices are high.</p>` : ''}
     <p>West Cut shuttle to Emberline from the west platform: 08:00, 13:00, 20:00. Back from Emberline: 10:00, 15:00, 22:00. The tunnel may not hold at midnight.</p>
+    <h3>Routes from here</h3><p>${routes()}</p>
     <h3>Railcar timetable · fare ${S.money(S.FARE)}</h3><table>${legs}</table>
+    <p><b>Midnight Service seats:</b> ${Soc.seatsTaken(s)} of ${S.SEATS} taken by townsfolk tonight.</p>
     <p>The <b>Midnight Service</b> crosses during the Convergence. Riders arrive in whatever East Fields becomes, and its harvest is doubled for them.</p>
     ${tr ? `<h3>Notice</h3><p>A trader from ${S.WORLDS[tr.world].name} has set up in ${S.ZONES[tr.zone].name} until midnight. Wanted: ${Object.keys(tr.wants).filter((k) => tr.wants[k as ItemId]).map((k) => S.item(k as ItemId).name).join(', ')}.</p>` : ''}`);
 }

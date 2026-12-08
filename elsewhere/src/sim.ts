@@ -3,6 +3,7 @@ import roster from './passengers_80.json';
 import * as B from './survival';
 import * as Soc from './society';
 import * as R from './realm';
+import * as At from './atlas';
 
 export interface Passenger {
   id: string; name: string; age: number; occupation: string; temperament: string;
@@ -83,6 +84,8 @@ export interface State {
   conv: number; journal: {i: number; pre: number; post: number; salt?: number}[];
   away: Partial<Record<WorldId, State['drops']>>;
   lastOdds: {east: {world: WorldId; p: number}; north: {world: WorldId; p: number}} | null;
+  wear: Record<string, number>;      // PH079 building condition
+  impact: Record<string, number>;    // PRICE_IMPACT per market good, recovering daily
   salt: number;                     // NIGHT_SALT (F-002, user decision 2026-12-08): part of every midnight roll away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
@@ -127,7 +130,7 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null,
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null, wear: {}, impact: {},
   };
 }
 
@@ -173,9 +176,21 @@ function why(s: State, id: ItemId, rotten: boolean) {
   if (k > 1.15) out.push(`the market holds only ${m.stock} against ${m.target} wanted`);
   else if (k < 0.85) out.push(`the market is glutted (${m.stock} on hand)`);
   if (rotten) out.push('it had spoiled (25%)');
+  if (impact(s, id) < 0.99) out.push(`recent sales (−${Math.round((1 - impact(s, id)) * 100)}%)`);
   return out.length ? `, because of ${out.join(' and ')}` : '';
 }
-export const sellPrice = (s: State, id: ItemId) => Math.round(price(s, id) * 0.75 / 5) * 5;
+// Brief §9 economy numbers (user decision: keep the fields, adopt the numbers)
+/** EXPERIENCE_STEP: +5% pay per day worked, capped at +50% (rewards staying). */
+export const experience = (s: State) => 1 + Math.min(0.5, 0.05 * Object.keys(s.flags).filter((k) => k.startsWith('worked:')).length);
+export const worked = (s: State) => { s.flags[`worked:${day(s)}`] = true; };
+export const PRICE_IMPACT = 0.96, PRICE_RECOVERY = 0.25, EXCHANGE_SPREAD = 0.1, SEATS = 12;
+/** Each unit you sell knocks 4% off what that market pays next time; it recovers a quarter of the gap a day. */
+export const impact = (s: State, key: string) => s.impact[key] ?? 1;
+const hit = (s: State, key: string) => { s.impact[key] = impact(s, key) * PRICE_IMPACT; };
+function recover(s: State) {
+  for (const k of Object.keys(s.impact)) { s.impact[k] = s.impact[k]! + (1 - s.impact[k]!) * PRICE_RECOVERY; if (s.impact[k]! > 0.995) delete s.impact[k]; }
+}
+export const sellPrice = (s: State, id: ItemId) => Math.round(price(s, id) * 0.75 * impact(s, id) / 5) * 5;
 
 export function buy(s: State, id: ItemId): string {
   const m = s.market[id];
@@ -191,7 +206,7 @@ export function sell(s: State, id: ItemId): string {
   if (!s.inv[id]) return `You have no ${item(id).name}.`;
   const rotten = B.spoiled(s, id), p = Math.max(5, Math.round(sellPrice(s, id) * (rotten ? 0.25 : 1) / 5) * 5);
   if (!transfer(s, 'market', 'player', p, `sell ${id}`)) return 'The market till is empty.';
-  m.stock++; give(s, id, -1); unequip(s, id);
+  m.stock++; give(s, id, -1); unequip(s, id); hit(s, id);
   return `Sold ${item(id).name} for ${money(p)}${why(s, id, rotten)}.`;
 }
 export const give = (s: State, id: ItemId, n: number, fresh = 1) => {
@@ -327,7 +342,7 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   });
   fault('stranded');
   s.zones = next; s.crossed = playerZone;
-  R.arriveDrops(s); Soc.onConverge(s); fault('zones');
+  R.arriveDrops(s); Soc.onConverge(s); At.weather(s); recover(s); fault('zones');
   // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
   // after a failure the engineers shore it up, so nobody is cut off two nights running by luck (F-006)
   s.tunnel = index <= 1 || !s.tunnel || hash(s.seed, index, 91, s.salt) < TUNNEL_ODDS;
@@ -486,7 +501,7 @@ export function deepPrice(s: State, id: ItemId) {
   const m = s.deepMarket[id]!, scarcity = Math.min(3, Math.max(0.5, (m.target / Math.max(m.stock, 0.5)) ** 0.6));
   return Math.max(5, Math.round((item(id).base * (DEEP_FACTOR[id] ?? 1) * scarcity) / 5) * 5);
 }
-export const deepSellPrice = (s: State, id: ItemId) => Math.round(deepPrice(s, id) * 0.8 / 5) * 5;
+export const deepSellPrice = (s: State, id: ItemId) => Math.round(deepPrice(s, id) * 0.8 * impact(s, `deep:${id}`) / 5) * 5;
 export function deepBuy(s: State, id: ItemId): string {
   const m = s.deepMarket[id];
   if (!m || m.stock < 1) return `Deep Quarry Market has no ${item(id).name}.`;
@@ -500,12 +515,12 @@ export function deepSell(s: State, id: ItemId): string {
   if (!s.inv[id]) return `You have no ${item(id).name}.`;
   const p = deepSellPrice(s, id);
   if (!transfer(s, 'deep', 'pscrip', p, `deep sell ${id}`)) return 'The deep till is empty.';
-  m.stock++; give(s, id, -1); if (id === 'coat' && !s.inv.coat) s.wearing = false;
+  m.stock++; give(s, id, -1); unequip(s, id); hit(s, `deep:${id}`);
   return `Sold ${item(id).name} for ${scrip(p)}.`;
 }
 /** Exchange is two same-currency transfers, so each currency stays conserved. */
 export function exchange(s: State, marks: number, toScrip: boolean): string {
-  const r = scripRate(s), other = Math.round(toScrip ? marks * r : marks / r);
+  const r = scripRate(s), other = Math.round((toScrip ? marks * r : marks / r) * (1 - EXCHANGE_SPREAD)); // 10% spread each way
   if (toScrip) {
     if (s.accounts.player < marks || s.accounts.etown < other) return 'Not enough to exchange.';
     transfer(s, 'player', 'town', marks, 'exchange out'); transfer(s, 'etown', 'pscrip', other, 'exchange in');

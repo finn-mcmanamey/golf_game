@@ -1,6 +1,6 @@
 // M5 people (PH051–PH060): named agents with needs, motives, inventories, memories and trust.
 // Pure and deterministic. Agents decide hourly; positions stay a function of (agent state, minute).
-import {hash, give, item, transfer, forecast, railcar, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, WORLDS, day, hourOf, type State, type ItemId, type ZoneId} from './sim';
+import {hash, give, item, transfer, forecast, SEATS, railcar, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, WORLDS, day, hourOf, type State, type ItemId, type ZoneId} from './sim';
 
 export type P = [number, number];
 export type Act = 'sleep' | 'eat' | 'drink' | 'market' | 'work' | 'gather' | 'socialise' | 'ride' | 'watch';
@@ -67,7 +67,7 @@ export function decide(s: State, pid: string, a: Agent): Act {
   // odds against an even 1-in-5 spread: a clear favourite on the board is worth the ride
   const prize = odds && odds.world !== 'still' && odds.world !== 'beneath' ? odds.p / 20 : 0;
   const u: Record<Act, number> = {
-    ride: late && n.food > 30 ? m.risk * prize * 1.6 : 0,
+    ride: late && n.food > 30 && seatsTaken(s) < SEATS - 1 ? m.risk * prize * 1.6 : 0, // one seat kept for the player
     watch: late ? m.risk * 0.6 + m.social * 0.3 : 0,
     sleep: (100 - n.rest) / 100 * 1.4 + (h < 6 ? 1.2 : night ? 0.5 : 0),
     eat: has(a) ? (100 - n.food) / 100 * 1.6 : 0,
@@ -124,6 +124,8 @@ function comeHome(s: State, a: Agent) {
   if (r) a.inv[r] = (a.inv[r] ?? 0) + 1;
   a.away = null; a.prev = 'ride'; a.act = 'market'; a.since = s.minute;
 }
+/** PH085: the Midnight Service has a fixed number of seats. */
+export const seatsTaken = (s: State) => residents(s).filter((p) => s.agents[p]?.act === 'ride').length;
 export const travellers = (s: State) => residents(s).filter((p) => ['ride', 'watch'].includes(s.agents[p]?.act ?? '') || s.agents[p]?.away);
 
 // --- PH056/PH057: memory and trust ---------------------------------------------------------------
