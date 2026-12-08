@@ -44,6 +44,7 @@ The user asked for Tier B to run unattended, with Claude taking its own recommen
 | Milestone | What | Status |
 |---|---|---|
 | B1 | far.ts: four permanent far regions (Thornwald/Overgrowth, Highcold/Still, Saltmere/Drowned, the Lattice/Unwritten); road carrier, ferry and two airships on a shared timetable; nightly links; 400 far residents on routines (600 people in all); hub markets; institution shifts; Crossing Office research (4 recipes); waystation construction; settled passengers and the registry bounty; save v3 | Implemented, 11 tests (T-B-*) |
+| B2 | Far wildlife (stag, ibex, heron herds in their home regions); departures board lists far links; objectives lead to far worlds and, once there, give far-only next steps (warm up, settled passengers, sell imports, shift, catch the last ride home, sleep by the fire); institution firesides; 5-minute boarding window; play bot extended to 5 days with voyages, reunions and shifts; 30-day Tier B soak test | Implemented, 96 tests, bot PASS 4/4 |
 
 Decisions **[DECIDED-BY-CLAUDE]**:
 1. **Far worlds are separate regions, not bigger fields.** The two migrating fields stay as they are (user decision 1). Each far world also has a fixed 300 m home region (placed at z≈1200 in world space) with a hub town.
@@ -54,4 +55,6 @@ Decisions **[DECIDED-BY-CLAUDE]**:
 6. **Economy:** each hub sells its own good at 0.6× base and pays 1.9× for three valley imports (★). This makes valley-to-far carrying the Tier B trade loop. Far money uses one new `far` account, and money is conserved.
 7. **Institutions:** each hub has one institution (Lodge, Refuge, Exchange, Archive) offering one 2-hour shift per day between 07:00 and 18:00, paid in marks plus a sample. The Crossing Office in Greyhaven runs research and the registry.
 8. **Research:** four researches, one per far good (one also needs ember). Each unlocks a workbench recipe: resin torch, thermal pack, brine-cured trout, and a lattice lens that shows the true Convergence odds.
+10. **Firesides [DECIDED-BY-CLAUDE]:** every institution has a free fire (+60 warmth, dries you) and lets travellers sleep there. Without this, the play bot froze to death in Highcold (-20 °C) every time it visited.
+11. **Objectives in far worlds** put the far world's own steps ahead of valley errands, so the tracker never sends you to a valley trader you can't reach.
 9. **Construction:** one waystation per far hub (6 firewood and 4 stone carried from the valley). It gives a roof, a bunk and a place to sleep.

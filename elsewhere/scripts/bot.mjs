@@ -7,11 +7,13 @@ const errs = []; p.on('pageerror', (e) => errs.push(String(e)));
 await p.goto(new URL('../dist/elsewhere.html', import.meta.url).href);
 await p.waitForTimeout(500); await p.click('.card'); await p.waitForTimeout(800);
 const report = await p.evaluate(() => {
-  const E = __elsewhere, S = E.S, s = () => E.s, seen = {}, log = [];
+  const E = __elsewhere, S = E.S, s = () => E.s, seen = {}, log = [], far = [];
   const act = (kind, id = kind, extra = {}) => { E.perform({tag: {kind, id, label: 'x', ...extra}, id}); E.closePanel(); };
   const npcNear = (pid) => { const q = E.s.agents; return pid; };
+  // walk indoors before sleeping, as a player would: the lodging, or the institution in a far world
+  const bed = () => { const st = s(), w = E.F.farAt(st.pos[0], st.pos[2]); if (!st.far.voyage) st.pos = w ? [E.F.FAR[w].cx - 16, st.pos[1], E.F.FAR[w].cz - 10] : [-21, st.pos[1], 41]; act('bed'); };
   let collapses = 0, last = '', since = 0;
-  for (let step = 0; step < 72 * 4 && S.day(s()) < 3; step++) {
+  for (let step = 0; step < 120 * 4 && S.day(s()) < 5; step++) {
     const st = s(), n = st.needs, o = E.objective(), day0 = S.day(st);
     if (o.id !== last) { log.push(`${S.clock(st.minute)} ${o.text}`); last = o.id; since = st.minute; }
     seen[o.id] = Math.max(seen[o.id] ?? 0, st.minute - since);
@@ -29,19 +31,28 @@ const report = await p.evaluate(() => {
     else if (id === 'earned' || id === 'work') { act('crate', 'crates'); act('shed', 'shed'); }
     else if (id === 'position') { if (st.minute % 1440 >= 1330 && st.minute % 1440 < 1400) { st.pos = [62, st.pos[1], -6]; E.board('railcar'); } }
     else if (id === 'find') act('npc', o.id.split(':')[1]);
+    else if (id === 'settled') act('settled', o.id.split(':')[1]);
     else if (id === 'errand') act('npc', o.id.split(':')[1]);
-    else if (id === 'sleep') act('bed');
+    else if (id === 'sleep') bed();
     else if (id === 'dress') { if (!st.inv.bandage) S.buy(st, 'bandage'); S.use(st, 'bandage', E.ctxNow()); }
     else if (id === 'recover') { act('pump'); }
     else if (id === 'points') act('points');
     else if (id === 'stranded-deep') act('deepwalk', 'deepwalk-b');
     else if (id === 'trader' || id === 'cargo' || id === 'emberline') { act('tree', `tree${step}`); }
-    if (st.needs.rest < 20 && (st.minute % 1440 > 1260 || st.needs.rest < 8)) act('bed'); // a player naps when exhausted
+    // Tier B: board a linked far vehicle, sell imports, work a shift, come home on the last departures
+    else if (id === 'far') { const w = o.id === 'far' ? E.F.FAR_IDS.find((x) => E.F.linked(st, x) && !st.visited.includes(x)) : null; if (w) { const dep = E.F.nextDeparture(st.minute); if (dep !== null) { E.run(dep - st.minute + 0.1); if (!st.inv.bread) S.buy(st, 'bread'); S.buy(st, 'bread'); log.push(E.F.board(st, w, false).slice(0, 60)); E.run(E.F.FAR[w].minutes + 1); far.push(w); } } }
+    else if (id === 'farsleep') bed();
+    else if (id === 'farwork') { E.F.farShift(st, E.F.farAt(st.pos[0], st.pos[2])); E.run(120); }
+    else if (id === 'farexplore') { const w = E.F.farAt(st.pos[0], st.pos[2]); act('node', `far:${w}:${step % 8}`, {res: st.far && E.S.WORLDS[w].resource}); E.run(30); }
+    else if (id === 'farwarm') { E.run(30); E.F.fireside(st, E.F.farAt(st.pos[0], st.pos[2])); }
+    else if (id === 'farsell') { const w = E.F.farAt(st.pos[0], st.pos[2]); for (const k of E.F.FAR[w].imports) while (st.inv[k] > 0) E.F.farSell(st, w, k); E.F.farShift(st, w); E.run(120); }
+    else if (id === 'farhome' || id === 'far-stranded') { const w = E.F.farAt(st.pos[0], st.pos[2]); const dep = E.F.nextDeparture(st.minute); if (w && dep !== null && E.F.linked(st, w)) { E.run(dep - st.minute + 0.1); log.push(E.F.board(st, w, true).slice(0, 60)); E.run(E.F.FAR[w].minutes + 1); } else act('farbed', w); }
+    if (st.needs.rest < 20 && (st.minute % 1440 > 1260 || st.needs.rest < 8)) bed(); // a player naps when exhausted
     const before = st.minute, nb = JSON.stringify(st.needs); E.run(15); if (s().minute < before) { collapses++; log.push(`COLLAPSE ${S.clock(before)} ${nb} at ${st.pos.map(Math.round)}`); }
   }
-  return {day: S.day(s()), rides: s().rides, rescued: s().rescued.length, done: s().done, money: s().accounts.player, collapses, worst: Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 5), log: log.slice(0, 40)};
+  return {far, farFolk: E.F.farFolkCount(), day: S.day(s()), rides: s().rides, rescued: s().rescued.length, done: s().done, money: s().accounts.player, collapses, worst: Object.entries(seen).sort((a, b) => b[1] - a[1]).slice(0, 5), log: log.slice(-45)};
 });
 console.log(JSON.stringify(report, null, 1));
-const stuck = report.worst.filter(([id, m]) => !['position', 'work', 'cargo', 'sleep', 'trader', 'emberline'].includes(id.split(':')[0]) && m > 8 * 60);
-if (stuck.length || errs.length || report.day < 3) { console.log('FAIL', stuck, errs); process.exitCode = 1; } else console.log('PASS');
+const stuck = report.worst.filter(([id, m]) => !['position', 'work', 'cargo', 'sleep', 'trader', 'emberline', 'far-stranded', 'farhome', 'farexplore'].includes(id.split(':')[0]) && m > 8 * 60);
+if (stuck.length || errs.length || report.day < 5) { console.log('FAIL', stuck, errs); process.exitCode = 1; } else console.log('PASS');
 await b.close();

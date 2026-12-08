@@ -2,6 +2,7 @@
 // Positions are pure functions of (seed, animal, minute), so animals persist through any reload.
 // No species is ever aggressive; animals only graze, rest and flee.
 import {hash, ZONES, type WorldId, type ZoneId} from './sim';
+import {FAR, FAR_IDS} from './far';
 
 type P = [number, number];
 type Active = 'dawn-dusk' | 'day' | 'night';
@@ -57,6 +58,8 @@ export function animals(seed: number, minute: number, zones: Record<ZoneId, Worl
     const r = ZONES[z], cx = (r.minX + r.maxX) / 2, cz = (r.minZ + r.maxZ) / 2;
     for (const sp of SPECIES.filter((x) => x.world === zones[z])) place(sp, [cx + 25, cz + 25], [cx - 15, cz - 10], 18, z);
   }
+  // Tier B: each far world's home region keeps its own herds, resting far out and feeding nearer the hub
+  for (const w of FAR_IDS) for (const sp of SPECIES.filter((x) => x.world === w)) place(sp, [FAR[w].cx - 95, FAR[w].cz - 90], [FAR[w].cx + 70, FAR[w].cz - 75], 30, `far-${w}`);
   return out;
 }
 

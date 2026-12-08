@@ -107,8 +107,17 @@ export function objective(s: State): Objective {
   if (s.far.voyage) { const d = F.FAR[s.far.voyage.w]; return {id: 'voyage', text: `Aboard the ${d.vehicle}`, hint: `Arriving ${S.clock(s.far.voyage.arrive).slice(-5)}. Press Z to wait.`, target: null}; }
   const fw = F.farAt(s.pos[0], s.pos[2]);
   if (fw && !F.linked(s, fw)) return {id: 'far-stranded', text: `Wait for ${F.FAR[fw].hub} to link to the valley again`, hint: `At most ${F.GUARANTEE} nights. Work shifts at the ${F.FAR[fw].institution} and buy food at its counter.`, target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 6}};
+  if (fw && s.needs.warmth < 40) return {id: 'farwarm', text: `Warm up at the ${F.FAR[fw].institution}`, hint: `${S.WORLDS[fw].name} is ${S.WORLDS[fw].temp < 0 ? 'bitterly cold' : 'raw'}. Every institution keeps a fire (free), and its counter sells what keeps you alive here.`, target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 6}};
   if (fw) { const pid = Object.keys(s.far.settled).find((p) => s.far.settled[p] === fw && !s.far.reunited.includes(p));
-    if (pid) return {id: `settled:${pid}`, text: `Find ${S.PASSENGERS.find((p) => p.id === pid)!.name} at the ${F.FAR[fw].institution}`, hint: 'Someone from the train has made a life here.', target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 10}}; }
+    if (pid) return {id: `settled:${pid}`, text: `Find ${S.PASSENGERS.find((p) => p.id === pid)!.name} at the ${F.FAR[fw].institution}`, hint: 'Someone from the train has made a life here.', target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 10}};
+    // away from the valley, valley errands wait: these are the far world's own next steps
+    const d = F.FAR[fw], inst = {x: d.cx - 16, z: d.cz - 6}, h = S.hourOf(s);
+    if (s.needs.rest < 25) return {id: 'farsleep', text: `Sleep at the ${d.institution}`, hint: 'Travellers may sleep by its fire. A waystation of your own is better.', target: F.built(s, fw) ? {x: d.cx + 23, z: d.cz + 16} : inst};
+    if (d.imports.some((k) => s.inv[k])) return {id: 'farsell', text: `Sell valley goods at the ${d.institution}`, hint: `${d.hub} pays almost double for ${d.imports.map((k) => S.item(k).name).join(', ')}.`, target: inst};
+    if (F.linked(s, fw) && h >= 17 && h < 21) return {id: 'farhome', text: `Catch the ${d.vehicle} home, or stay the night`, hint: 'Departures 18:30 and 21:00. If you stay and the link closes at midnight, you wait here.', target: {x: d.cx + 6, z: d.cz + 60}};
+    if (h >= 7 && h < 18 && !s.flags[`shift:${fw}:${S.day(s)}`]) return {id: 'farwork', text: `Work a shift at the ${d.institution}`, hint: `Two hours: ${d.shift.what}. Paid in marks and a sample.`, target: inst};
+    return {id: 'farexplore', text: `Gather ${S.item(S.WORLDS[fw].resource!).name} around ${d.hub}`, hint: 'Glowing sites ring the hub. Samples feed research at the Crossing Office back home.', target: inst};
+  }
   if (s.pos[0] > 500 && !s.tunnel) return {id: 'stranded-deep', text: 'Get out of Emberline: the tunnel failed', hint: 'Wait for the tunnel to hold again, take the freight lift if a field turns Beneath, or walk the old service tunnel (6 hours).', target: {x: 563, z: 40}};
   const known = Object.keys(s.stranded).find((p) => S.knows(s, p));
   if (known) return {id: `find:${known}`, text: `Find ${S.PASSENGERS.find((p) => p.id === known)!.name} in ${S.ZONES[s.stranded[known]!].name}`, hint: 'Someone you know was caught by the Convergence. Reach them and press E before midnight.', target: {npc: known}};
@@ -122,6 +131,10 @@ export function objective(s: State): Objective {
   if (s.ill) return {id: 'recover', text: 'Recover from your illness', hint: 'Drink clean water (the pump) so it does not get worse, and rest. A willowbark tonic from Cedar Market cuts it short.', target: PUMP};
   if (s.needs.rest < 25) return {id: 'sleep', text: 'Get some sleep at Rowan Lodging', hint: 'Your bed is inside the lodging on the street.', target: BED};
   if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:20 or stand in a field.', target: BOARD};
+  // Tier B: once settled in, the far worlds are the next horizon
+  const far = F.farAt(s.pos[0], s.pos[2]);
+  const link = F.FAR_IDS.find((w) => F.linked(s, w) && !s.visited.includes(w));
+  if (!far && link && S.day(s) >= 2 && S.hourOf(s) >= 6 && S.hourOf(s) < 20) { const d = F.FAR[link]; return {id: 'far', text: `Take the ${d.vehicle} to ${d.hub}`, hint: `${S.WORLDS[link].name} is linked today. Take ${d.imports.map((k) => S.item(k).name).join(' or ')} to sell. Fare ${S.money(d.fare)}; mind the last departure home at 21:00.`, target: d.terminal}; }
   if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};
   if (!s.flags.emberline && s.tunnel && S.day(s) >= 1) return {id: 'emberline', text: 'Ride the West Cut shuttle to Emberline', hint: 'From the west end of the platform. Emberline pays well for food and firewood.', target: {x: S.WSTOP, z: -6}};
   if (Soc.pointsFault(s) && !carrying) return {id: 'points', text: 'Free the jammed points in the freight yard', hint: 'The red lamp by the track, east of the yard. ₥3.00, and people will notice.', target: Soc.POINTS};

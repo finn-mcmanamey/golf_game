@@ -70,8 +70,9 @@ export const FAR_WATER = 0; // the Drowned sea level
 
 // --- links and voyages --------------------------------------------------------------------------
 export const linked = (s: State, w: FarId) => s.zones.east === w || s.zones.north === w || s.far.forced.includes(w);
+export const BOARDING = 5; // vehicles wait five minutes at the stop
 export const nextDeparture = (minute: number) => {
-  const m = minute % 1440, t = DEPARTURES.find((d) => d >= m);
+  const m = minute % 1440, t = DEPARTURES.find((d) => d >= m - BOARDING);
   return t === undefined ? null : minute - m + t;
 };
 /** Board a vehicle at the valley terminal (home = false) or at the far hub (home = true). */
@@ -229,6 +230,12 @@ export function contribute(s: State, id: string): string {
   s.far.known.push(r.unlocks);
   S.chronicle(s, `The Crossing Office completed ${r.name}.`);
   return `${r.name} complete. New recipe at the workbench: ${S.item(r.unlocks).name}. ${r.why}`;
+}
+
+/** Every institution keeps a fire: free warmth and a chance to dry out, half an hour at a time. */
+export function fireside(s: State, w: FarId): string {
+  s.needs.warmth = Math.min(100, s.needs.warmth + 60); s.wet = 0;
+  return `You thaw out by the fire at the ${FAR[w].institution}. Warm and dry.`;
 }
 
 // --- construction: a waystation at a far hub (shelter, bed and a link-proof stash) --------------

@@ -99,3 +99,19 @@ test('T-B-SAVE: version 2 saves migrate with far fields and a far account', () =
   const s = S.newGame(9, 'P030'); delete s.far; delete s.accounts.far; s.sv = 2;
   const L = Sv.parse(JSON.stringify(s)); assert.ok(L.ok); assert.ok(L.state.far); assert.equal(typeof L.state.accounts.far, 'number');
 });
+test('T-B-SOAK: 30 days of crossings and voyages keep money conserved, people placed and saves valid', () => {
+  const s = S.newGame(11, 'P030'); s.accounts.player = 20000;
+  const total = S.totalMoney(s);
+  for (let d = 0; d < 30; d++) {
+    days(s, 0.5); // to midday
+    const w = F.FAR_IDS.find((x) => F.linked(s, x));
+    if (w && !s.far.voyage) { s.minute = s.minute - (s.minute % 1440) + 750; F.board(s, w, d % 2 === 1); s.minute += F.FAR[w].minutes; const a = F.voyageTick(s); if (a) s.pos = [a.x, 0, a.z]; }
+    if (w) { S.give(s, F.FAR[w].imports[0], 1); F.farSell(s, w, F.FAR[w].imports[0]); F.farShift(s, w); }
+    days(s, 0.5);
+    assert.equal(S.totalMoney(s), total, `money leaked on day ${d}`);
+  }
+  assert.ok(Object.keys(s.far.settled).length > 0, 'a month of midnights settles someone in a far world');
+  assert.ok(Object.keys(s.far.settled).every((pid) => s.lost.includes(pid)));
+  assert.equal(F.FAR_IDS.reduce((n, w) => n + F.folk(w).length, 0) + 80 + 120, 600);
+  const L = Sv.parse(JSON.stringify(s)); assert.ok(L.ok, L.reason);
+});

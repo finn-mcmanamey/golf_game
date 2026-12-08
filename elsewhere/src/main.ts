@@ -350,6 +350,7 @@ function hubPanel(w: F.FarId) {
     <td><button data-a="fbuy" data-w="${w}" data-i="${id}" ${m[id] ? '' : 'disabled'}>Buy</button> <button data-a="fsell" data-w="${w}" data-i="${id}" ${s.inv[id] && !S.item(id).unsellable ? '' : 'disabled'}>Sell</button></td></tr>`).join('');
   openPanel(`<h2>${d.institution} · ${d.hub}</h2><p>Your purse: <b>${S.money(s.accounts.player)}</b> · ★ valley goods they pay well for</p>
     <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>
+    <p><button data-a="fwarm" data-w="${w}">Sit by the fire (30 min, free)</button> <button data-a="fsleep">Sleep by the fire</button></p>
     <p><button data-a="fshift" data-w="${w}">Work a shift: ${d.shift.what} (2 h · ${S.money(d.shift.pay)})</button></p>
     <p>${F.built(s, w) ? 'Your waystation stands at the edge of the square: a bunk and a roof.' : `<button data-a="fbuild" data-w="${w}">Raise a waystation (6 Firewood, 4 Quarry stone)</button>`}</p>`);
 }
@@ -519,6 +520,7 @@ function boardPanel() {
     <h3>Tonight's Convergence forecast · ${tipped() ? 'Tip: the signal office\'s true figures' : 'Public odds, refreshed every 2 hours'}</h3>
     <p class="dim">${tipped() ? 'These are the real odds. The outcome is still a roll.' : `Public odds wobble by up to ${S.BOARD_NOISE} points. A rail worker will sell you the true figures for ${S.money(S.TIP_COST)}.`}</p>
     <table>${row('east')}${row('north')}<tr><td>West Cut tunnel to Emberline<br><span class="dim">now ${s.tunnel ? 'open' : 'closed'}</span></td><td>${S.tunnelForecast(s) >= 100 ? 'Scheduled to hold' : `holds tonight <b>${S.tunnelForecast(s)}%</b>`}</td></tr></table>
+    <h3>Far links today</h3><p>${F.FAR_IDS.map((w) => `${F.FAR[w].vehicle} to ${F.FAR[w].hub}: ${F.linked(s, w) ? '<b>running</b>' : 'not linked'}`).join('<br>')}</p>
     ${s.lastOdds ? `<p><b>Last night:</b> East Fields went to ${S.WORLDS[s.lastOdds.east.world].name} (it had ${s.lastOdds.east.p}%), North Hollow to ${S.WORLDS[s.lastOdds.north.world].name} (${s.lastOdds.north.p}%).</p>` : ''}
     ${s.shortage ? `<p><b>Shortage:</b> ${S.item(s.shortage).name} is scarce at Cedar Market today. Prices are high.</p>` : ''}
     <p>West Cut shuttle to Emberline from the west platform: 08:00, 13:00, 20:00. Back from Emberline: 10:00, 15:00, 22:00. The tunnel may not hold at midnight.</p>
@@ -605,6 +607,8 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'voyage') { closePanel(); log(F.board(s, id as unknown as F.FarId, b.dataset.h === '1')); }
   else if (a === 'voywait') { closePanel(); const dep = F.nextDeparture(s.minute); if (dep !== null) run(dep - s.minute + 0.1); log(F.board(s, id as unknown as F.FarId, b.dataset.h === '1')); }
   else if (a === 'fbuy' || a === 'fsell') { const w = b.dataset.w as F.FarId; say(a === 'fbuy' ? F.farBuy(s, w, id) : F.farSell(s, w, id)); hubPanel(w); }
+  else if (a === 'fsleep') { closePanel(); sleep(); }
+  else if (a === 'fwarm') { const w = b.dataset.w as F.FarId; closePanel(); run(30); log(F.fireside(s, w)); }
   else if (a === 'fshift') { const w = b.dataset.w as F.FarId; const m = F.farShift(s, w); if (/two hours/.test(m)) { closePanel(); run(F.SHIFT_MIN); coin(); } log(m); }
   else if (a === 'fbuild') { const w = b.dataset.w as F.FarId; const m = F.build(s, w); if (/raise/.test(m)) { closePanel(); run(120); world.syncFar(s); } log(m); }
   else if (a === 'research') { log(F.contribute(s, id as unknown as string)); officePanel(); }
@@ -814,4 +818,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
