@@ -1,12 +1,12 @@
 // M5 people (PH051–PH060): named agents with needs, motives, inventories, memories and trust.
 // Pure and deterministic. Agents decide hourly; positions stay a function of (agent state, minute).
-import {hash, give, item, transfer, forecast, railcar, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, WORLDS, day, hourOf, type State, type ItemId, type ZoneId} from './sim';
+import {hash, give, item, transfer, forecast, SEATS, railcar, PASSENGERS, TOWNSFOLK, EMBERFOLK, ZONES, WORLDS, day, hourOf, type State, type ItemId, type ZoneId} from './sim';
 
 export type P = [number, number];
 export type Act = 'sleep' | 'eat' | 'drink' | 'market' | 'work' | 'gather' | 'socialise' | 'ride' | 'watch';
 export type What = 'errand' | 'rescue' | 'haul' | 'repair' | 'gift' | 'broken';
 export interface Episode {what: What; when: number; where: P; to: string | null; seen: boolean}
-export interface Agent {away?: ZoneId | null; needs: {food: number; water: number; rest: number}; inv: Partial<Record<ItemId, number>>; act: Act; prev: Act; since: number; mem: Episode[]; trust: number}
+export interface Agent {away?: ZoneId | null; cred?: number; needs: {food: number; water: number; rest: number}; inv: Partial<Record<ItemId, number>>; act: Act; prev: Act; since: number; mem: Episode[]; trust: number}
 
 // --- places ------------------------------------------------------------------------------
 export const HOMES: P[] = [[-60, 40], [-42, 40], [-2, 40], [52, 40], [70, 40], [-20, 39]];
@@ -67,7 +67,7 @@ export function decide(s: State, pid: string, a: Agent): Act {
   // odds against an even 1-in-5 spread: a clear favourite on the board is worth the ride
   const prize = odds && odds.world !== 'still' && odds.world !== 'beneath' ? odds.p / 20 : 0;
   const u: Record<Act, number> = {
-    ride: late && n.food > 30 ? m.risk * prize * 1.6 : 0,
+    ride: late && n.food > 30 && seatsTaken(s) < SEATS - 1 ? m.risk * prize * 1.6 : 0, // one seat kept for the player
     watch: late ? m.risk * 0.6 + m.social * 0.3 : 0,
     sleep: (100 - n.rest) / 100 * 1.4 + (h < 6 ? 1.2 : night ? 0.5 : 0),
     eat: has(a) ? (100 - n.food) / 100 * 1.6 : 0,
@@ -98,8 +98,11 @@ export function hourAgents(s: State): {eaten: number; bought: number; picked: nu
       const deep = EMBERFOLK.includes(pid), mk = deep ? s.deepMarket : s.market;
       const f = SHOP.find((k) => (mk[k]?.stock ?? 0) > 0);
       if (f && transfer(s, deep ? 'etown' : 'town', deep ? 'deep' : 'market', item(f).base, `${pid} buys ${f}`)) { mk[f]!.stock--; a.inv[f] = (a.inv[f] ?? 0) + 1; r.bought++; }
+      // PH117: people who trust rumours lay in what they hear will run short
+      const g = s.rumour?.good;
+      if (g && !deep && (a.cred ?? 0.6) > 0.5 && (a.inv[g] ?? 0) < 2 && (mk[g]?.stock ?? 0) > 0 && transfer(s, 'town', 'market', item(g).base, `${pid} hoards ${g}`)) { mk[g]!.stock--; a.inv[g] = (a.inv[g] ?? 0) + 1; }
       // goods brought back from another world go on sale (PH067: travellers move supply)
-      for (const g of Object.keys(a.inv) as ItemId[]) if (!FOOD.includes(g) && mk[g] && transfer(s, deep ? 'deep' : 'market', deep ? 'etown' : 'town', Math.round(item(g).base * 0.5), `${pid} sells ${g}`)) { mk[g]!.stock += a.inv[g]!; delete a.inv[g]; }
+      for (const k of Object.keys(a.inv) as ItemId[]) if (!FOOD.includes(k) && k !== s.rumour?.good && k !== 'water' && mk[k] && transfer(s, deep ? 'deep' : 'market', deep ? 'etown' : 'town', Math.round(item(k).base * 0.5), `${pid} sells ${k}`)) { mk[k]!.stock += a.inv[k]!; delete a.inv[k]; }
     }
     // the orchard in the valley, cave fungus (sold as berries) in Emberline
     if (act === 'gather' && hash(s.seed, Math.floor(s.minute / 60), Number(pid.slice(1)), 505) < 0.6) {
@@ -111,6 +114,13 @@ export function hourAgents(s: State): {eaten: number; bought: number; picked: nu
   return r;
 }
 
+/** After midnight, everyone who heard the rumour revises how much they trust talk (PH117). */
+export function settleRumour(s: State, actual: ItemId) {
+  if (!s.rumour) return;
+  const right = s.rumour.good === actual;
+  for (const pid of residents(s)) { const a = agent(s, pid); a.cred = Math.max(0, Math.min(1, (a.cred ?? 0.6) + (right ? 0.1 : -0.2))); }
+  s.rumour = null;
+}
 /** At midnight, riders are carried with the railcar into East Fields and camp there till morning. */
 export function onConverge(s: State) {
   for (const pid of residents(s)) {
@@ -124,6 +134,8 @@ function comeHome(s: State, a: Agent) {
   if (r) a.inv[r] = (a.inv[r] ?? 0) + 1;
   a.away = null; a.prev = 'ride'; a.act = 'market'; a.since = s.minute;
 }
+/** PH085: the Midnight Service has a fixed number of seats. */
+export const seatsTaken = (s: State) => residents(s).filter((p) => s.agents[p]?.act === 'ride').length;
 export const travellers = (s: State) => residents(s).filter((p) => ['ride', 'watch'].includes(s.agents[p]?.act ?? '') || s.agents[p]?.away);
 
 // --- PH056/PH057: memory and trust ---------------------------------------------------------------

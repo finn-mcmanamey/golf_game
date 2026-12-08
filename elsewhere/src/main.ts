@@ -4,6 +4,9 @@ import * as S from './sim';
 import {Fauna} from './fauna';
 import * as B from './survival';
 import * as Soc from './society';
+import * as At from './atlas';
+import * as Cr from './craft';
+import * as Sv from './saves';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y, riverX} from './world';
 import {People, passenger} from './npc';
@@ -43,7 +46,7 @@ const RAIL_G = height(0, -10);
 const ACTIONS = {forward: 'KeyW', back: 'KeyS', left: 'KeyA', right: 'KeyD', run: 'ShiftLeft', jump: 'Space', crouch: 'KeyC', interact: 'KeyE',
   wait: 'KeyZ', inventory: 'KeyI', journal: 'KeyJ', map: 'KeyM', lamp: 'KeyL', camera: 'KeyV', pace: 'KeyT'};
 type Action = keyof typeof ACTIONS;
-const settings = {fov: 80, sens: 1, invertY: false, keys: {...ACTIONS} as Record<Action, string>};
+const settings = {fov: 80, sens: 1, invertY: false, calm: false, keys: {...ACTIONS} as Record<Action, string>};
 try { Object.assign(settings, JSON.parse(localStorage.getItem('elsewhere.settings') ?? '{}')); settings.keys = {...ACTIONS, ...settings.keys}; } catch { /* defaults */ }
 const saveSettings = () => { try { localStorage.setItem('elsewhere.settings', JSON.stringify(settings)); } catch { /* sandboxed */ } };
 const down = (a: Action) => keys.has(settings.keys[a]);
@@ -53,7 +56,7 @@ const keyName = (code: string) => code.replace(/^Key|^Digit/, '').replace('Left'
 
 const perk = (re: RegExp) => re.test(passenger(s.pid).occupation);
 /** Hauling pays less when you are cold, soaked, hurt or ill (PH044 occupational ability). */
-const crateWage = () => Math.round((perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180) * B.ability(s) / 5) * 5;
+const crateWage = () => Math.round((perk(/rail|engineer|porter|driver|mechanic|conductor|guard/) ? 240 : 180) * B.ability(s) * S.experience(s) / 5) * 5;
 
 // --- log & UI ---------------------------------------------------------------------
 function log(msg: string) {
@@ -90,8 +93,14 @@ const snapshot = () => JSON.stringify(s);
 function save(manual = false) {
   // saves close from 23:30 until the Reveal ends at 00:30, so midnight can't be watched and reloaded
   if (S.saveLocked(s.minute)) { if (manual) log('Saves are closed from 23:30 until 00:30. The night is already in motion.'); return; }
+  // autosaves only capture safe moments, so a collapse never restores you into a death spiral (PH049, PH148)
+  if (!manual && (['food', 'water', 'warmth'] as const).some((k) => s.needs[k] < 25)) return;
   checkpoint = snapshot();
-  try { localStorage.setItem(SAVE, checkpoint); } catch { /* sandboxed viewer: in-memory checkpoint only */ }
+  try {
+    const prev = localStorage.getItem(SAVE);
+    if (prev && Sv.parse(prev).ok) localStorage.setItem(SAVE + '.backup', prev);   // keep the last good save
+    localStorage.setItem(SAVE, checkpoint);
+  } catch { /* sandboxed viewer: in-memory checkpoint only */ }
   if (manual) log('Game saved.');
 }
 /** Older saves lack newer fields: fill them from a fresh game. */
@@ -101,9 +110,10 @@ function upgrade(d: State): State {
   return d;
 }
 function load(json: string) {
-  const d = JSON.parse(json) as State;
-  if (d.v !== 1 || typeof d.minute !== 'number') throw new Error('Not an ELSEWHERE save');
-  const st = upgrade(d);
+  const r = Sv.parse(json);
+  if (!r.ok) throw new Error(`This save can't be loaded: ${r.reason}. Your current game is untouched.`);
+  if (r.note) log(r.note);
+  const st = r.state;
   if (S.onLoad(st)) log('Tonight is not written yet. The odds are the same; the roll is new.');
   start(st);
 }
@@ -173,7 +183,7 @@ function ctxNow(): S.Ctx {
   const [x, , z] = s.pos, zn = zoneAt(x, z), rc = S.railcar(s.minute);
   return {
     zone: riding === 'railcar' && rc.leg === 5 ? 'east' : zn?.zone ?? null, underground: x > 500,
-    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z),
+    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z) || Cr.sheltered(s, x, z),
     wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: down('run') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
@@ -217,7 +227,9 @@ const railStatus = (v: Vehicle = riding ?? 'railcar') => {
 };
 function rideStep() {
   const v = veh(riding!);
-  if (v.at && s.flags.departed) { alight(); return; }
+  // the Midnight Service keeps its passengers aboard at the halt through the crossing until the Reveal ends (F-004)
+  const m = s.minute % 1440, holding = riding === 'railcar' && (m >= 1400 || m < S.REVEAL_END);
+  if (v.at && s.flags.departed && !holding) { alight(); return; }
   if (!v.at) s.flags.departed = true;
   inTunnel = v.x === null;
   if (v.x !== null) s.pos = [v.x - 2.5, v.y + 0.95, -10];
@@ -268,6 +280,10 @@ function interact() {
   if (riding) { if (veh(riding).at) alight(); return; }
   const t = lookTarget();
   if (!t || !label(t)) return;
+  perform(t);
+}
+/** Act on a world target. Split from interact so the headless play bot can drive it (PH148). */
+function perform(t: {tag: Tag; id: string}) {
   const k = t.tag.kind;
   blip(520 + Math.random() * 200, 0.15);
   if (k === 'tree') { const n = perk(/farm|garden|cook|baker|chef|orchard/) ? 3 : 2; S.give(s, 'apple', n); S.cool(s, t.id, 360); log(`You pick ${n} apples.`); }
@@ -284,18 +300,20 @@ function interact() {
   else if (k === 'trader') traderPanel();
   else if (k === 'note') readNote(t.id);
   else if (k === 'bed') sleep();
+  else if (k === 'bench') benchPanel();
   else if (k === 'door') { s.flags[t.id] = !s.flags[t.id]; blip(s.flags[t.id] ? 300 : 220, 0.2, 'square'); }
   else if (k === 'drop') log(S.pickUp(s, t.id));
   else if (k === 'stash') stashPanel();
   else if (k === 'railcar' || k === 'shuttle') board(k);
   else if (k === 'deep') deepPanel();
   else if (k === 'exchange') exchangePanel();
+  else if (k === 'slag') { run(60); coin(); log(S.slagShift(s)); }
   else if (k === 'seep') { s.needs.water = Math.min(100, s.needs.water + 40); s.flags.fed = true; log('Cold groundwater, filtered through rock. Safe.'); }
   else if (k === 'lift') { const z = liftTarget(); if (!z) log('The cage rises thirty metres and stops at a sealed hatch. No field above is Beneath tonight.'); else { const r = S.ZONES[z]; s.pos = [(r.minX + r.maxX) / 2 + 4, height((r.minX + r.maxX) / 2 + 4, (r.minZ + r.maxZ) / 2) + 1, (r.minZ + r.maxZ) / 2]; log(`The lift grinds upward and opens in ${r.name}.`); } }
   else if (k === 'lift-up') { s.pos = [741, 0.2, 58]; log('The lift drops into the dark and opens in Emberline.'); }
   else if (k === 'deepwalk') deepWalk(t.id === 'deepwalk-b');
   else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
-  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
+  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; S.worked(s); Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'points') { if (Soc.pointsFault(s)) { run(30); coin(); } log(Soc.repairPoints(s)); }
   else if (k === 'npc') talk(t.id);
 }
@@ -369,9 +387,12 @@ function sleep() {
   if (s.needs.rest > 85) { log('You are not tired enough to sleep. Press Z to wait instead.'); return; }
   save(); sleeping = true;
   let slept = 0, ev: S.SimEvent[] = [];
-  while (slept < 540 && s.needs.rest < 99 && !ev.includes('collapse')) { ev = handle(S.tick(s, 10, ctxNow())); slept += 10; }
+  // the body wakes you before hunger, thirst or cold can kill you in your sleep (found by the PH148 play bot)
+  const urgent = () => (['food', 'water', 'warmth'] as const).find((k) => s.needs[k] < 8);
+  while (slept < 540 && s.needs.rest < 99 && !urgent() && !ev.includes('collapse')) { ev = handle(S.tick(s, 10, ctxNow())); slept += 10; }
   sleeping = false;
-  if (!ev.includes('collapse')) log(`You sleep ${Math.round(slept / 60)} hours. ${S.clock(s.minute)}.`);
+  const why = urgent();
+  if (!ev.includes('collapse')) log(`You sleep ${Math.round(slept / 60)} hours. ${S.clock(s.minute)}.${why ? ` You wake ${({food: 'starving', water: 'parched', warmth: 'shivering'} as const)[why]}: see to it first.` : ''}`);
 }
 /** Skip to the next beat boundary (Gap C). Never skips past midnight. */
 function wait() {
@@ -427,6 +448,14 @@ function kioskPanel() {
     <p><button data-a="kbuy" data-i="water">Tea in a flask · ${S.money(S.price(s, 'water'))}</button> <button data-a="kbuy" data-i="bread">Bun · ${S.money(S.price(s, 'bread'))}</button></p>
     <p class="dim">Your purse: ${S.money(s.accounts.player)}. Use food from your pockets with I.</p>`);
 }
+/** PH088: fastest itineraries from where you stand to the places people ask about. */
+function routes() {
+  const from = At.nearest(s.pos[0], s.pos[2]);
+  return (['deepMarket', 'halt', 'quarry', 'lodging'] as At.Node[]).filter((n) => n !== from).map((n) => {
+    const p = At.plan(s, from, n);
+    return `<b>${At.LANDMARKS[n].name}</b>: ${p ? At.describe(p).join(' → ') : 'no route today'}`;
+  }).join('<br>');
+}
 const tipped = () => !!s.flags[`tip:${S.day(s)}`];
 const RAIL_JOB = /rail|signal|conductor|dispatch/;
 function tipPanel(pid: string) {
@@ -446,7 +475,9 @@ function boardPanel() {
     ${s.lastOdds ? `<p><b>Last night:</b> East Fields went to ${S.WORLDS[s.lastOdds.east.world].name} (it had ${s.lastOdds.east.p}%), North Hollow to ${S.WORLDS[s.lastOdds.north.world].name} (${s.lastOdds.north.p}%).</p>` : ''}
     ${s.shortage ? `<p><b>Shortage:</b> ${S.item(s.shortage).name} is scarce at Cedar Market today. Prices are high.</p>` : ''}
     <p>West Cut shuttle to Emberline from the west platform: 08:00, 13:00, 20:00. Back from Emberline: 10:00, 15:00, 22:00. The tunnel may not hold at midnight.</p>
+    <h3>Routes from here</h3><p>${routes()}</p>
     <h3>Railcar timetable · fare ${S.money(S.FARE)}</h3><table>${legs}</table>
+    <p><b>Midnight Service seats:</b> ${Soc.seatsTaken(s)} of ${S.SEATS} taken by townsfolk tonight.</p>
     <p>The <b>Midnight Service</b> crosses during the Convergence. Riders arrive in whatever East Fields becomes, and its harvest is doubled for them.</p>
     ${tr ? `<h3>Notice</h3><p>A trader from ${S.WORLDS[tr.world].name} has set up in ${S.ZONES[tr.zone].name} until midnight. Wanted: ${Object.keys(tr.wants).filter((k) => tr.wants[k as ItemId]).map((k) => S.item(k as ItemId).name).join(', ')}.</p>` : ''}`);
 }
@@ -457,6 +488,9 @@ function traderPanel() {
   openPanel(`<h2>Trader from ${S.WORLDS[tr.world].name}</h2><p>"Things are scarce where I'm from. I leave at midnight." Bought tonight: ${s.traded}/${S.TRADER_CAP}</p>
     <table><tr><th>Wants</th><th>Pays</th><th>vs</th><th>You</th><th></th></tr>${rows}</table>
     <p><button data-a="tbuy">Buy ${S.item(tr.sells).name} · ${S.money(Math.round(S.item(tr.sells).base * 0.55 / 5) * 5)}</button></p>`);
+}
+function benchPanel() {
+  openPanel(`<h2>Workbench · Rowan Lodging</h2><table>${Cr.RECIPES.map((r) => `<tr><td><b>${S.item(r.id).name}</b><br><span class="dim">${r.why}</span></td><td>${Object.entries(r.parts).map(([k, n]) => `${n} ${S.item(k as ItemId).name} (${s.inv[k as ItemId] ?? 0})`).join('<br>')}<br><span class="dim">${r.minutes} min</span></td><td><button data-a="make" data-i="${r.id}" ${Cr.canMake(s, r) ? '' : 'disabled'}>Make</button></td></tr>`).join('')}</table>`);
 }
 function riverPanel() {
   const spate = B.inSpate(s);
@@ -480,6 +514,8 @@ function journalPanel() {
     <h3>People you know</h3><p>${known.map((p) => `${p.name} (${p.occupation}) · ${s.met.includes(p.id) ? 'found' : s.lost.includes(p.id) ? 'lost elsewhere' : s.stranded[p.id] ? `stranded in ${S.ZONES[s.stranded[p.id]!].name}` : 'whereabouts unknown'}`).join('<br>') || 'Nobody aboard knew you.'}</p>
     <p><b>Found:</b> ${names(s.rescued)}<br><b>Lost elsewhere:</b> ${names(s.lost)}</p>
     <h3>Standing in town</h3><p>Reputation ${Soc.reputation(s)} · Trust you most: ${names(Soc.residents(s).filter((p) => Soc.trust(s, p) >= 20).sort((a, b) => Soc.trust(s, b) - Soc.trust(s, a)).slice(0, 6))}</p>
+    <h3>Town chronicle</h3><p class="dim">${s.chronicle.slice(-8).reverse().join('<br>') || 'Nothing has happened yet.'}</p>
+    ${s.rumour ? `<p><b>Talk in town:</b> ${S.item(s.rumour.good).name} will run short tomorrow. Maybe.</p>` : ''}
     <h3>Convergence record</h3><p>${s.history.slice().reverse().join('<br>') || 'No Convergence witnessed yet.'}</p>
     <p class="dim">The game saves at every change of beat. This is a good place to stop.</p>`);
 }
@@ -492,7 +528,8 @@ function settingsPanel() {
   openPanel(`<h2>Settings</h2>
     <p>Field of view <button data-a="fov" data-i="-5">−</button> <b>${settings.fov}°</b> <button data-a="fov" data-i="5">+</button>
     · Mouse <button data-a="sens" data-i="-0.1">−</button> <b>${settings.sens.toFixed(1)}×</b> <button data-a="sens" data-i="0.1">+</button>
-    · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button></p>
+    · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button>
+    · <button data-a="calm">${settings.calm ? 'Reduced motion: on' : 'Reduced motion: off'}</button></p>
     <h3>Controls</h3><table>${rows}</table><p><button data-a="resetkeys">Reset controls</button> <button data-a="resume">Back to game</button></p>`);
 }
 function pausePanel() {
@@ -518,6 +555,7 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
   else if (a === 'tip') { const m = S.buyTip(s, s.rescued.includes(b.dataset.i!)); log(m); closePanel(); if (/pencil/.test(m)) { coin(); drawBoard(); } }
   else if (a === 'chat') { closePanel(); s.flags[`chat:${b.dataset.i}`] = true; talk(b.dataset.i!); }
+  else if (a === 'make') { const r = Cr.RECIPES.find((x) => x.id === id)!; if (Cr.canMake(s, r)) { closePanel(); run(r.minutes); } log(Cr.make(s, id)); }
   else if (a === 'rdrink') { log(B.drinkRiver(s, perk(/doctor|nurse|paramedic|medic/))); s.flags.fed = true; riverPanel(); }
   else if (a === 'rfill') { log(B.fillFlask(s)); riverPanel(); }
   else if (a === 'rfish') { closePanel(); run(30); log(B.fish(s)); }
@@ -529,6 +567,7 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'resetkeys') { settings.keys = {...ACTIONS}; saveSettings(); settingsPanel(); }
   else if (a === 'fov') { settings.fov = Math.max(60, Math.min(110, settings.fov + Number(b.dataset.i))); camera.fov = settings.fov; camera.updateProjectionMatrix(); saveSettings(); settingsPanel(); }
   else if (a === 'sens') { settings.sens = Math.max(0.25, Math.min(4, +(settings.sens + Number(b.dataset.i)).toFixed(2))); saveSettings(); settingsPanel(); }
+  else if (a === 'calm') { settings.calm = !settings.calm; saveSettings(); settingsPanel(); }
   else if (a === 'invert') { settings.invertY = !settings.invertY; saveSettings(); settingsPanel(); }
   else if (a === 'stashin' || a === 'stashout') { S.stashMove(s, id, a === 'stashin'); stashPanel(); }
   else if (a === 'drop') { log(S.drop(s, id, s.pos)); invPanel(); }
@@ -543,10 +582,12 @@ $('panel').addEventListener('click', (e) => {
 function handle(ev: S.SimEvent[]) {
   for (const e of ev) {
     if (e === 'convergence') {
-      flash = 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
+      flash = settings.calm ? 0.25 : 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
       const ridingService = riding === 'railcar';
       if (ridingService) s.rides++;
       banner('The Convergence', s.history.at(-1)!.replace(/^Day \d+: /, ''));
+      if (s.lastOdds) log(`East Fields became ${S.WORLDS[s.zones.east].name} (it had ${s.lastOdds.east.p}% on the board); North Hollow became ${S.WORLDS[s.zones.north].name} (${s.lastOdds.north.p}%).`);
+      if (!s.tunnel) log(s.pos[0] > 500 ? 'The West Cut failed (a true 30% chance) and you are in Emberline. Ways home: the service tunnel walk (6 hours), the lift if a field turns Beneath, or wait: the engineers always reopen it by the next night. The slag yard pays scrip meanwhile.' : 'The West Cut failed tonight (a true 30% chance). It always reopens by the next night.');
       if (s.crossed) log(`You crossed with ${S.ZONES[s.crossed].name}${ridingService ? ' aboard the Midnight Service' : ''}. Its harvest is doubled for you today.`);
       else log('You stayed in the valley. The fields changed without you.');
       const tr = S.trader(s); if (tr) log(`Lantern light in ${S.ZONES[tr.zone].name}: a trader from ${S.WORLDS[tr.world].name} has arrived, until midnight.`);
@@ -565,7 +606,7 @@ function handle(ev: S.SimEvent[]) {
     }
   }
   const m = s.minute % 1440;
-  for (const [t, msg] of [[1416, 'Midnight in 24 minutes. The Midnight Service boards now.'], [1434, 'Six minutes. The air is thickening.'], [1438, 'Two minutes. Hold on.']] as const)
+  for (const [t, msg] of [[1380, 'The Midnight Service is boarding at the east end of the platform. Doors close at 23:20.'], [1395, 'A whistle: five minutes until the Midnight Service doors close.'], [1410, 'Saves are closed until 00:30. Wherever you are now is your bet.'], [1434, 'Six minutes. The air is thickening.'], [1438, 'Two minutes. Hold on.']] as const)
     if (m >= t && !s.flags[`warn${t}:${S.day(s)}`]) { s.flags[`warn${t}:${S.day(s)}`] = true; log(msg); blip(330, 0.6, 'triangle'); }
   const beat = beatAt(s.minute);
   if (beat[1] !== lastBeat) {
@@ -588,7 +629,7 @@ function drawBoard() {
   world.drawBoard([
     [`GREYHAVEN CENTRAL      ${S.clock(s.minute).slice(-5)}`, '#ffd27a'],
     [`${S.clock(t).slice(-5)}  ${name.toUpperCase()}  → ${to === 'E' ? 'EAST FIELDS HALT' : 'GREYHAVEN'}`],
-    ['23:52  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
+    ['23:20  MIDNIGHT SERVICE → EAST FIELDS (CROSSES 00:00)'],
     [''],
     [tipped() ? 'TONIGHT · TIP: TRUE ODDS' : s.lastOdds && s.minute % 1440 < 720 ? `LAST NIGHT: EAST → ${S.WORLDS[s.lastOdds.east.world].name.replace('The ', '').toUpperCase()} (${s.lastOdds.east.p}%)` : 'TONIGHT · PUBLIC ODDS', '#9fd6ff'],
     [`EAST FIELDS:   ${pct('east')}`, '#cfe8ff'],
@@ -611,7 +652,7 @@ function frame() {
     handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
   const m = s.minute % 1440;
-  shiftFx = m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0;
+  shiftFx = (m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0) * (settings.calm ? 0.3 : 1); // PH146 reduced motion
   flash = Math.max(0, flash - real * 0.5);
   $('flash').style.opacity = String(flash);
   const [x, y, z] = s.pos, eye = new THREE.Vector3(x, y + (riding ? 1.25 : crouching ? 1.05 : EYE), z);
@@ -705,9 +746,15 @@ $('choices').addEventListener('click', (e) => {
     log('Click to look around. WASD to move. Step off through the open door.');
   }
   else if (b.dataset.a === 'all') { showAll = !showAll; startScreen(); }
-  else if (b.dataset.a === 'continue') load(storedSave()!);
+  else if (b.dataset.a === 'continue') {
+    try { load(storedSave()!); }
+    catch (e) {   // PH144: a damaged save falls back to the last good one, never to nothing
+      let bk: string | null = null; try { bk = localStorage.getItem(SAVE + '.backup'); } catch { /* ignore */ }
+      if (bk && Sv.parse(bk).ok) { load(bk); log('Your latest save was damaged, so the previous good save was loaded.'); } else { b.textContent = String(e).replace(/^Error: /, ''); }
+    }
+  }
   else if (b.dataset.a === 'import') importSave();
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, start, handle, ctxNow, interact, wait, run, board}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get world() { return world; }, governor, S, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});

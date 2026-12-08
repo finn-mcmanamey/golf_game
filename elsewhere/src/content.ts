@@ -10,7 +10,7 @@ export const NOTES = [
   'Water board memo: "Do not draw from the river below the viaduct. Whatever comes through at night drains into it."',
   'Freight manifest, torn: "Consignment for EMBERLINE STATION. No such station on any line we run."',
   'Chalk on the tunnel mouth: "WEST CUT CLOSED. The line does not go where it used to. Ask Meridian why."',
-  'Halt notice: "Last service departs 23:52. Passengers ride at their own risk. The halt may not be here in the morning."',
+  'Halt notice: "Last service departs 23:20 and waits here through midnight. Passengers ride at their own risk. The halt may not be here in the morning."',
   'Market ledger margin: "Lattice glass, 3 pieces, paid cash to a woman who said she walked here from a city with no name."',
 ];
 
@@ -29,7 +29,7 @@ export const BEATS: [number, string, string][] = [
   [360, 'Exploit', 'Reach what arrived before it leaves at midnight.'],
   [720, 'Work', 'Errands, freight and trade.'],
   [1140, 'Position', 'Where will you be when the land changes?'],
-  [1410, 'Midnight', 'Commit. The Midnight Service leaves at 23:52.'],
+  [1410, 'Midnight', 'Commit. Saves are closed. The Midnight Service has left.'],
 ];
 export const beatAt = (minute: number) => [...BEATS].reverse().find(([t]) => minute % 1440 >= t)!;
 
@@ -95,7 +95,7 @@ export function objective(s: State): Objective {
   if (!s.history.length) {
     if (n >= 0) return {...prologue[n]!, step: n + 1};
     const rc = S.railcar(s.minute);
-    return {id: 'position', step: 6, text: 'Be aboard the 23:52 Midnight Service, or stand in East Fields at midnight',
+    return {id: 'position', step: 6, text: 'Be aboard the 23:20 Midnight Service, or stand in East Fields at midnight',
       hint: 'The red railcar stops at the east end of the platform (₥2.00). Board it, then press Z to wait for departure.', target: {x: rc.x, z: -7}};
   }
   if (s.pos[0] > 500 && !s.tunnel) return {id: 'stranded-deep', text: 'Get out of Emberline: the tunnel failed', hint: 'Wait for the tunnel to hold again, take the freight lift if a field turns Beneath, or walk the old service tunnel (6 hours).', target: {x: 563, z: 40}};
@@ -110,7 +110,7 @@ export function objective(s: State): Objective {
   if (s.injury && !s.injury.treated && s.injury.sev > 20) return {id: 'dress', text: `Dress your ${s.injury.kind}`, hint: s.inv.bandage ? 'Open your pack (I) and use a bandage.' : 'Cedar Market sells bandages. Untreated wounds heal slowly and can turn.', target: s.inv.bandage ? null : MARKET};
   if (s.ill) return {id: 'recover', text: 'Recover from your illness', hint: 'Drink clean water (the pump) so it does not get worse, and rest. A willowbark tonic from Cedar Market cuts it short.', target: PUMP};
   if (s.needs.rest < 25) return {id: 'sleep', text: 'Get some sleep at Rowan Lodging', hint: 'Your bed is inside the lodging on the street.', target: BED};
-  if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:52 or stand in a field.', target: BOARD};
+  if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:20 or stand in a field.', target: BOARD};
   if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};
   if (!s.flags.emberline && s.tunnel && S.day(s) >= 1) return {id: 'emberline', text: 'Ride the West Cut shuttle to Emberline', hint: 'From the west end of the platform. Emberline pays well for food and firewood.', target: {x: S.WSTOP, z: -6}};
   if (Soc.pointsFault(s) && !carrying) return {id: 'points', text: 'Free the jammed points in the freight yard', hint: 'The red lamp by the track, east of the yard. ₥3.00, and people will notice.', target: Soc.POINTS};
