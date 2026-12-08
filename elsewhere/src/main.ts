@@ -668,7 +668,7 @@ function frame() {
   world.syncDoors(s); world.syncDrops(s.drops);
   world.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
-  people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
+  people.calm = settings.calm; people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';

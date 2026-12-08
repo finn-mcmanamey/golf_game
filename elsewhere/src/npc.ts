@@ -5,24 +5,21 @@ import {hash, PASSENGERS, State, TOWNSFOLK, EMBERFOLK} from './sim';
 import {npcPos} from './society';
 export {npcPos};
 import {height, World} from './world';
+import {figure, animate, Figure} from './art/figure';
 
 export class People {
   readonly meshes = new Map<string, THREE.Group>();
+  private figs = new Map<string, Figure>();
+  calm = false; // reduced motion: smaller strides
   constructor(private world: World) {}
 
   private mesh(pid: string) {
     let g = this.meshes.get(pid);
     if (g) return g;
-    const i = Number(pid.slice(1)), coat = new THREE.Color().setHSL(hash(i, 1), 0.35, 0.3 + hash(i, 2) * 0.25);
-    g = new THREE.Group();
-    const body = new THREE.Mesh(new THREE.CylinderGeometry(0.26, 0.3, 1.25, 10), new THREE.MeshStandardMaterial({color: coat, roughness: 0.9}));
-    body.position.y = 0.8;
-    const head = new THREE.Mesh(new THREE.SphereGeometry(0.17, 12, 10), new THREE.MeshStandardMaterial({color: new THREE.Color().setHSL(0.07, 0.35, 0.35 + hash(i, 3) * 0.35)}));
-    head.position.y = 1.6;
-    const legs = new THREE.Mesh(new THREE.CylinderGeometry(0.22, 0.18, 0.5, 8), new THREE.MeshStandardMaterial({color: 0x2a2a30}));
-    legs.position.y = 0.2;
-    for (const m of [body, head, legs]) { m.castShadow = true; m.userData.tag = {kind: 'npc', id: pid, label: ''}; g.add(m); this.world.targets.push(m); }
-    this.world.scene.add(g); this.meshes.set(pid, g);
+    const f = figure(Number(pid.slice(1)));
+    g = f.group;
+    g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.userData.tag = {kind: 'npc', id: pid, label: ''}; this.world.targets.push(o); } });
+    this.world.scene.add(g); this.meshes.set(pid, g); this.figs.set(pid, f);
     return g;
   }
 
@@ -37,7 +34,9 @@ export class People {
       g.position.set(p[0], height(p[0], p[1]) + (onPlatform && p[0] < 500 ? 0.9 : 0), p[1]);
       if (prev.distanceToSquared(g.position) > 1e-4) g.rotation.y = Math.atan2(g.position.x - prev.x, g.position.z - prev.z);
       g.visible = !inside;
-      g.children[0]!.position.y = 0.8 + (s.stranded[pid] ? Math.abs(Math.sin(performance.now() / 300)) * 0.15 : 0);
+      const f = this.figs.get(pid)!, t = performance.now() / 1000, moved = Math.min(0.2, prev.distanceTo(g.position));
+      animate(f, moved, t, this.calm);
+      f.group.children[0]!.position.y = s.stranded[pid] ? Math.abs(Math.sin(t * 3.3)) * 0.15 : 0; // stranded wave for help
     }
   }
 }
