@@ -84,6 +84,9 @@ export class Look {
     const {width: w, height: h} = renderer.getDrawingBufferSize(new THREE.Vector2());
     this.composer = new EffectComposer(renderer, {frameBufferType: THREE.HalfFloatType}); // 8-bit buffers band in the dark
     this.ao = new N8AOPostPass(world.scene, camera, w, h);
+    // n8ao sees transparent windows and water and turns on its transparency mode, which renders the whole scene
+    // twice more every frame (shadow maps included). The AO difference behind glass isn't worth a third of the frame.
+    this.ao.autoDetectTransparency = false; this.ao.configuration.transparencyAware = false;
     Object.assign(this.ao.configuration, {aoRadius: 1.5, distanceFalloff: 0.75, intensity: 2.5, halfRes: true}); // [G]
     // always half resolution: n8ao upsamples with depth, so it looks nearly the same at a quarter of the cost,
     // and switching it at runtime reallocated its buffers (a visible hitch)
@@ -146,7 +149,8 @@ export class Look {
     this.renderer.compileAsync(this.world.scene, this.camera).catch(() => { /* compiles on first draw instead */ });
   }
   private setUp1(m: THREE.Material | THREE.Material[] | undefined) {
-    for (const mat of Array.isArray(m) ? m : m ? [m] : []) {
+    if (!m || (!Array.isArray(m) && this.setUp.has(m))) return; // the common case, without allocating
+    for (const mat of Array.isArray(m) ? m : [m]) {
       if (this.setUp.has(mat)) continue;
       this.setUp.add(mat);
       if ((mat as THREE.MeshStandardMaterial).isMeshStandardMaterial || (mat as THREE.MeshLambertMaterial).isMeshLambertMaterial) { this.csm.setupMaterial(mat); mat.needsUpdate = true; }
