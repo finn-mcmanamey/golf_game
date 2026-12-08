@@ -3,7 +3,7 @@ import * as THREE from 'three';
 import {hash, ready, raining, State, WorldId, ZoneId, ZONES, EMBER, BSTOP} from './sim';
 import {POINTS} from './society';
 import {lightingAt} from './phases/ph008-lighting';
-import {shadowSettings} from './phases/ph009-shadows';
+import {heightFog, bakeGridAo, FOG_STRUCT, FOG_TINT} from './look';
 import {sky, seededClouds, waterColor} from './phases';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
@@ -88,9 +88,12 @@ export class World {
   readonly boardTex = new THREE.CanvasTexture(this.boardCanvas);
   private noteMeshes: THREE.Mesh[] = [];
   private traderMesh!: THREE.Group;
-  private clouds!: ReturnType<typeof seededClouds>; private shadowTier = -1;
+  private clouds!: ReturnType<typeof seededClouds>; private terrainAo!: Float32Array;
   private sky!: THREE.Mesh; private stars!: THREE.Points; private aurora: THREE.Mesh[] = [];
+  /** Holds the key light's colour, strength and direction; Look's shadow cascades cast with it. Not in the scene. */
   readonly sun = new THREE.DirectionalLight(0xfff1dc, 2.2);
+  /** Tone-mapping exposure target for this frame [G]: nights are lifted so the player can still read the world. */
+  exposure = 1;
   readonly hemi = new THREE.HemisphereLight(0xcfdde8, 0x3d4a2c, 1.1);
   private lamps: THREE.PointLight[] = [];
   private lampHeads: THREE.Mesh[] = [];
@@ -100,10 +103,7 @@ export class World {
     const s = this.scene;
     s.fog = new THREE.FogExp2(0xa9b4b6, 0.008);
     s.background = new THREE.Color(0xa9b4b6);
-    this.sun.castShadow = true;
-    this.sun.shadow.mapSize.set(2048, 2048);
-    Object.assign(this.sun.shadow.camera, {left: -60, right: 60, top: 60, bottom: -60, far: 260});
-    s.add(this.sun, this.sun.target, this.hemi, this.zoneGroups.east, this.zoneGroups.north);
+    s.add(this.hemi, this.zoneGroups.east, this.zoneGroups.north);
     this.buildTerrain(); this.buildRailway(); this.buildTown(); this.buildCountryside();
     const rg = new THREE.BufferGeometry();
     rg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(1800 * 6), 3));
@@ -161,6 +161,7 @@ export class World {
     const p = g.attributes.position!;
     for (let i = 0; i < p.count; i++) p.setY(i, height(p.getX(i), p.getZ(i)));
     g.computeVertexNormals();
+    this.terrainAo = bakeGridAo(p as THREE.BufferAttribute, 188);
     g.setAttribute('color', new THREE.Float32BufferAttribute(new Float32Array(p.count * 3), 3));
     this.terrain = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95}));
     this.terrain.receiveShadow = true;
@@ -182,6 +183,7 @@ export class World {
       const zn = zoneAt(x, z);
       if (zn) { z2.setHex(PALETTE[zones[zn.zone]].ground).offsetHSL(0, 0, n - 0.04); c.copy(base).lerp(z2, smooth(0, 4, zn.t * 12)); }
       else c.copy(base);
+      c.multiplyScalar(this.terrainAo[i]!);
       col.setXYZ(i, c.r, c.g, c.b);
     }
     col.needsUpdate = true;
@@ -456,9 +458,11 @@ export class World {
     if (wet) fog.lerp(new THREE.Color(0x6d7378), 0.5);
     fog.lerp(new THREE.Color(pal.fog).multiplyScalar(w === 'beneath' ? 1 : 0.25 + day * 0.75), t);
     if (shift > 0) fog.lerp(new THREE.Color().setHSL((performance.now() / 4000) % 1, 0.25, 0.55), shift * 0.6);
+    const top = fog.clone().multiplyScalar(0.55).lerp(new THREE.Color(0x060a14).add(new THREE.Color(...sk.zenith)), (1 - t) * (wet ? 0.3 : 1));
+    // These were tuned as screen colours; post now renders in linear light, so convert to keep the same sky.
+    fog.convertSRGBToLinear(); top.convertSRGBToLinear();
     const f = this.scene.fog as THREE.FogExp2;
     f.color.copy(fog); (this.scene.background as THREE.Color).copy(fog);
-    const top = fog.clone().multiplyScalar(0.55).lerp(new THREE.Color(0x060a14).add(new THREE.Color(...sk.zenith)), (1 - t) * (wet ? 0.3 : 1));
     const u = (this.sky.material as THREE.ShaderMaterial).uniforms;
     u.horizon!.value.copy(fog); u.top!.value.copy(top);
     this.sky.position.copy(cam); this.stars.position.copy(cam);
@@ -467,7 +471,7 @@ export class World {
     const glowUp = h >= 21 ? (h - 21) / 3 : h < 0.6 ? 1 - h / 0.6 : 0;
     this.aurora.forEach((a, i) => {
       const mm = a.material as THREE.MeshBasicMaterial;
-      mm.opacity = beneath ? 0 : Math.min(0.75, glowUp * 0.5 + shift * 0.5) * (0.6 + 0.4 * Math.sin(performance.now() / 900 + i));
+      mm.opacity = beneath ? 0 : Math.min(0.75, glowUp * 0.5 + shift * 0.5) * (0.6 + 0.4 * Math.sin(performance.now() / 900 + i)) * 0.5; // [G] 0.5: additive glow reads brighter in linear light
       mm.color.setHSL((0.38 + i * 0.07 + performance.now() / 20000) % 1, 0.8, 0.55);
       a.position.x = cam.x; a.position.z = cam.z - 160 - i * 25;
     });
@@ -477,7 +481,7 @@ export class World {
     for (const n of this.noteMeshes) n.visible = !s.notes.includes((n.userData.tag as Tag).id);
     this.traderMesh.visible = !!trader;
     if (trader) this.traderMesh.position.set(trader.x, height(trader.x, trader.z), trader.z);
-    f.density = (wet ? 0.014 : 0.0065) + t * (w === 'beneath' ? 0.012 : 0.006) + shift * 0.05;
+    f.density = 0.6 * ((wet ? 0.014 : 0.0065) + t * (w === 'beneath' ? 0.012 : 0.006) + shift * 0.05); // [G] 0.6: height fog is linear in distance, not squared
     const key = L[L.key], up = Math.max(0.12, key.dir[1]);
     this.sun.position.set(cam.x + key.dir[0] * 140, up * 140, cam.z + key.dir[2] * 140);
     this.sun.target.position.copy(cam);
@@ -485,6 +489,11 @@ export class World {
     this.sun.intensity = (L.key === 'sun' ? Math.min(2.8, key.illuminanceLux / 30000 * 2.8) : 0.12 + Math.min(0.2, key.illuminanceLux * 0.6)) * light;
     this.hemi.color.setRGB(...L.ambient.rgb);
     this.hemi.intensity = Math.min(1.1, Math.max(0.12, Math.log10(L.ambient.lux + 1) / 4.3)) * light;
+    this.scene.environmentIntensity = light; // [G] the sky's colours already carry day and night
+    this.exposure = THREE.MathUtils.lerp(2, 1.1, day); // [G]
+    // fog: thins with height; glows toward a low sun, never in rain or underground
+    heightFog.sunDir.set(...L.sun.dir);
+    heightFog.glow.setRGB(...L.sun.rgb).multiplyScalar((dusk * 0.5 + day * 0.1) * (wet || w === 'beneath' ? 0 : 1)); // [G]
     const night = day < 0.12;
     this.lamps.forEach((l) => (l.intensity = night ? 18 : 0));
     this.lampHeads.forEach((m) => ((m.material as THREE.MeshStandardMaterial).emissiveIntensity = night ? 2 : 0));
@@ -513,16 +522,7 @@ export class World {
 
   orchardTree = (i: number) => this.orchard[i]!;
 
-  /** PH009: shadow reach and resolution follow the adaptive quality scalar q (PH029, one preset). */
-  setQuality(q: number) {
-    const st = shadowSettings(q), tier = st.mapSize;
-    if (tier === this.shadowTier) return;
-    this.shadowTier = tier;
-    const half = st.distance / 2, c = this.sun.shadow.camera;
-    Object.assign(c, {left: -half, right: half, top: half, bottom: -half, far: st.distance * 2.5}); c.updateProjectionMatrix();
-    this.sun.shadow.mapSize.set(st.mapSize, st.mapSize); this.sun.shadow.map?.dispose(); this.sun.shadow.map = null;
-    this.sun.shadow.bias = -0.0004; this.sun.shadow.normalBias = 0.02;
-  }
+  get skyMaterial() { return this.sky.material as THREE.ShaderMaterial; }
   /** Doors follow saved state: open doors swing and stop blocking. */
   syncDoors(s: State) {
     for (const [id, d] of this.doors) {
@@ -634,9 +634,11 @@ export class World {
   private buildSky() {
     this.sky = new THREE.Mesh(new THREE.SphereGeometry(420, 32, 16), new THREE.ShaderMaterial({
       side: THREE.BackSide, depthWrite: false, fog: false,
-      uniforms: {top: {value: new THREE.Color()}, horizon: {value: new THREE.Color()}},
-      vertexShader: 'varying float h; void main(){ h = normalize(position).y; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
-      fragmentShader: 'uniform vec3 top; uniform vec3 horizon; varying float h; void main(){ gl_FragColor = vec4(mix(horizon, top, smoothstep(0.0, 0.55, h)), 1.0); }',
+      uniforms: {top: {value: new THREE.Color()}, horizon: {value: new THREE.Color()}, heightFog: {value: heightFog}},
+      vertexShader: 'varying vec3 vDir; void main(){ vDir = position; gl_Position = projectionMatrix * modelViewMatrix * vec4(position, 1.0); }',
+      // the horizon uses the same sun-lobe tint as the height fog, so distant hills dissolve into the sky
+      fragmentShader: `uniform vec3 top; uniform vec3 horizon; ${FOG_STRUCT} varying vec3 vDir;
+        void main(){ vec3 fogDir = normalize(vDir), fogColor = horizon; gl_FragColor = vec4(mix(${FOG_TINT}, top, smoothstep(0.0, 0.55, fogDir.y)), 1.0); }`,
     }));
     this.sky.renderOrder = -1;
     const n = 900, pos = new Float32Array(n * 3);
