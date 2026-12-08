@@ -9,6 +9,8 @@ import {surface, flatColour} from './art/materials';
 import {boxUV, gableRoof} from './art/geo';
 import {tree, boulder, TreeKind} from './art/trees';
 import {grass} from './art/tex';
+import {carrier, ferry, airship, mast} from './art/vehicles';
+import {FAR, FAR_IDS, FarId, farAt, farHeight, FAR_WATER, built as farBuilt} from './far';
 
 export interface Box {minX: number; maxX: number; minZ: number; maxZ: number; minY: number; maxY: number}
 export interface Rect {minX: number; maxX: number; minZ: number; maxZ: number}
@@ -20,6 +22,7 @@ export const riverX = (z: number) => -120 - 10 * Math.sin(z * 0.02);
 
 export function height(x: number, z: number) {
   if (x > 500) return 0; // Emberline cavern floor (The Beneath)
+  if (z > 1000) { const w = farAt(x, z); return w ? farHeight(w, x, z) : 60; } // Tier B far regions
   let h = 2.4 * Math.sin(x * 0.021 + 1) * Math.cos(z * 0.017) + 1.1 * Math.sin((x + z) * 0.045);
   h *= 0.06 + 0.94 * smooth(70, 120, Math.hypot(x, z * 1.2));
   h += Math.max(0, Math.max(Math.abs(x), Math.abs(z)) - 205) ** 2 * 0.03;
@@ -113,7 +116,7 @@ export class World {
     rg.setAttribute('position', new THREE.Float32BufferAttribute(new Float32Array(1800 * 6), 3));
     this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({color: 0xbfd0dc, transparent: true, opacity: 0.45}));
     this.rain.frustumCulled = false; s.add(this.rain);
-    this.buildNotes(); this.buildTrader(); this.buildSky();
+    this.buildNotes(); this.buildTrader(); this.buildSky(); this.buildFar();
   }
 
   // --- helpers -------------------------------------------------------------
@@ -527,7 +530,9 @@ export class World {
     const L = lightingAt(s.minute, {latitudeDeg: 52, dayOfYear: (120 + Math.floor(s.minute / 1440)) % 365, cloud});
     const sk = sky({dir: L.sun.dir, illuminanceLux: L.sun.illuminanceLux}, cloud);
     const day = Math.min(1, Math.max(0, L.sun.dir[1] * 3)), dusk = Math.max(0, 1 - Math.abs(L.sun.dir[1]) * 5);
-    const deep = cam.x > EMBER.minX - 20, here = zoneAt(cam.x, cam.z), w: WorldId = deep ? 'beneath' : here ? s.zones[here.zone] : 'familiar', t = deep ? 1 : here?.t ?? 0;
+    const far = farAt(cam.x, cam.z), deep = cam.x > EMBER.minX - 20, here = zoneAt(cam.x, cam.z);
+    const w: WorldId = far ?? (deep ? 'beneath' : here ? s.zones[here.zone] : 'familiar'), t = far || deep ? 1 : here?.t ?? 0;
+    for (const [fw, v] of this.farVehicles) v.forEach((g) => (g.visible = s.far.voyage?.w !== fw));
     const pal = PALETTE[w], light = 1 + (pal.light - 1) * t;
     const fog = new THREE.Color(0x0b1220).add(new THREE.Color(...sk.horizon).multiplyScalar(0.9)).lerp(new THREE.Color(0xd08a5a), dusk * 0.25);
     if (wet) fog.lerp(new THREE.Color(0x6d7378), 0.5);
@@ -607,6 +612,106 @@ export class World {
     }
   }
   /** Items the player dropped stay where they fell (PH037). */
+  // --- Tier B: far worlds and their valley terminals ------------------------------------------------
+  private farVehicles = new Map<FarId, THREE.Group[]>();
+  private farBuiltShown = new Set<FarId>();
+  private vehicle(w: FarId, x: number, y: number, z: number, kind: 'farterm' | 'farhome', rotY = 0) {
+    const d = FAR[w], g = d.mode === 'road' ? carrier() : d.mode === 'boat' ? ferry() : airship(w === 'still' ? 0xb9a27a : 0x8e9aa1);
+    g.position.set(x, y, z); g.rotation.y = rotY; this.scene.add(g);
+    const label = kind === 'farterm' ? `Board the ${d.vehicle} to ${d.hub}` : `Board the ${d.vehicle} to Greyhaven`;
+    g.traverse((o) => { if ((o as THREE.Mesh).isMesh) this.tag(o, {kind, id: w, label}); });
+    this.farVehicles.set(w, [...(this.farVehicles.get(w) ?? []), g]);
+    return g;
+  }
+  private buildFar() {
+    // valley terminals: carrier depot by the orchard, ferry jetty on the river, airship masts on the south rise
+    for (const w of FAR_IDS) {
+      const d = FAR[w], t = d.terminal, y = height(t.x, t.z);
+      if (d.mode === 'boat') {
+        this.box(t.x - 5, WATER_Y + 0.45, t.z, 12, 0.15, 2.4, surface('planks', 0x8a6446), true);
+        for (let i = 0; i < 4; i++) this.box(t.x - 1 - i * 3, WATER_Y - 2, t.z + 1.1, 0.2, 2.5, 0.2, 0x4a3b2c, false);
+        this.vehicle(w, t.x - 9, WATER_Y + 0.2, t.z + 2.8, 'farterm');
+      } else if (d.mode === 'air') {
+        const m = mast(); m.position.set(t.x, y, t.z - 4); this.scene.add(m);
+        this.vehicle(w, t.x, y, t.z + 3, 'farterm');
+      } else this.vehicle(w, t.x, y, t.z, 'farterm', Math.PI / 2);
+      const sg = sign(d.vehicle.toUpperCase(), 4); sg.position.set(t.x, y + 4.2, t.z - 2.5); this.scene.add(sg);
+    }
+    // the Crossing Office: research desk and the registry of the scattered
+    const oy = this.room(-48, 15, 10, 8, 0x8e8a7e, 's');
+    this.tag(this.box(-48, oy, 13, 4, 1.1, 1, surface('planks', 0x6b4a30)), {kind: 'office', id: 'office', label: 'Crossing Office: research desk and registry'});
+    const os = sign('CROSSING OFFICE', 4); os.position.set(-48, oy + 3.6, 19.2); this.scene.add(os);
+    for (const w of FAR_IDS) this.buildFarRegion(w);
+  }
+  private buildFarRegion(w: FarId) {
+    const d = FAR[w], {cx, cz} = d, N = 96, size = 330, c = new THREE.Color();
+    const g = new THREE.PlaneGeometry(size, size, N, N).rotateX(-Math.PI / 2).translate(cx, 0, cz), p = g.attributes.position!;
+    const col = new Float32Array(p.count * 3);
+    for (let i = 0; i < p.count; i++) {
+      const x = p.getX(i), z = p.getZ(i), y = farHeight(w, x, z); p.setY(i, y);
+      c.setHex(d.ground).offsetHSL(0, 0, hash(Math.round(x), Math.round(z)) * 0.08 - 0.04);
+      if (w === 'drowned' && y < -0.2) c.setHex(0x4a4a3a); if (w === 'still' && y > 8) c.setHex(0xf4f7fa);
+      c.toArray(col, i * 3);
+    }
+    g.setAttribute('color', new THREE.BufferAttribute(col, 3)); g.computeVertexNormals();
+    const ground = new THREE.Mesh(g, new THREE.MeshStandardMaterial({vertexColors: true, roughness: 0.95, map: w === 'overgrowth' ? grass() : null}));
+    ground.receiveShadow = true; this.scene.add(ground);
+    if (w === 'drowned') { const sea = new THREE.Mesh(new THREE.PlaneGeometry(size, size).rotateX(-Math.PI / 2), mat(0x34545c, {roughness: 0.1, metalness: 0.3, transparent: true, opacity: 0.82})); sea.position.set(cx, FAR_WATER, cz); this.scene.add(sea); }
+    const rnd = (i: number, k: number) => hash(FAR_IDS.indexOf(w), i, k, 71);
+    const out = (i: number, r0: number, r1: number): [number, number] => { const a = rnd(i, 1) * 6.283, r = r0 + rnd(i, 2) * (r1 - r0); return [cx + Math.cos(a) * r, cz + Math.sin(a) * r]; };
+    // hub: ten homes round a square, doors facing in (residents' routines start at these doors)
+    const homeColor = {overgrowth: 0x6b5a3e, still: 0x9c4a32, drowned: 0x7d7465, unwritten: 0x9a9b98}[w];
+    for (let k = 0; k < 10; k++) {
+      const a = k / 10 * Math.PI * 2, hx = cx + Math.cos(a) * 36, hz = cz + Math.sin(a) * 36;
+      if (Math.hypot(hx - (cx + 6), hz - (cz + 52)) < 14 || Math.hypot(hx - (cx - 16), hz - (cz - 10)) < 14) continue; // keep the quay and institution clear
+      const door = Math.abs(Math.cos(a)) > Math.abs(Math.sin(a)) ? (Math.cos(a) > 0 ? 'w' : 'e') : (Math.sin(a) > 0 ? 'n' : 's');
+      this.room(hx, hz, 7, 6, homeColor, door);
+    }
+    // the institution: market, shifts and the settled passengers' workplace
+    const iy = this.room(cx - 16, cz - 10, 12, 9, homeColor, 's');
+    this.tag(this.box(cx - 16, iy, cz - 7, 5, 1.1, 1, surface('planks', 0x7a5a3c)), {kind: 'farhub', id: w, label: `${d.institution}: trade, work and build`});
+    const sg = sign(d.institution.toUpperCase(), 5); sg.position.set(cx - 16, iy + 3.6, cz - 5.3); this.scene.add(sg);
+    // the quay, landing or mast where the vehicle home waits
+    const ty = height(cx + 6, cz + 60);
+    if (d.mode === 'boat') { this.box(cx + 6, FAR_WATER + 0.3, cz + 52, 3, 0.15, 14, surface('planks', 0x8a6446), true); this.vehicle(w, cx + 9, FAR_WATER, cz + 60, 'farhome', Math.PI / 2); }
+    else if (d.mode === 'air') { const m = mast(); m.position.set(cx + 6, ty, cz + 66); this.scene.add(m); this.vehicle(w, cx + 6, ty, cz + 60, 'farhome'); }
+    else this.vehicle(w, cx + 6, ty, cz + 60, 'farhome', Math.PI / 2);
+    // the waystation plot by the square
+    const px = cx + 20, pz = cz + 14;
+    this.tag(this.box(px, height(px, pz), pz, 0.2, 1.3, 0.2, surface('planks', 0x8a6446), false), {kind: 'farbed', id: w, label: 'Waystation plot: build or sleep'});
+    // resource sites with the world's own good
+    const res = {overgrowth: 'resin', still: 'thermal', drowned: 'salvage', unwritten: 'lattice'}[w], hue = {overgrowth: 0xd18a1f, still: 0xff7a2a, drowned: 0x9c8b5a, unwritten: 0x7fe3ff}[w];
+    for (let i = 0; i < 8; i++) {
+      const [x, z] = out(i + 200, 70, 125), n = new THREE.Mesh(new THREE.IcosahedronGeometry(0.5, 0), glow(hue, 0.8));
+      n.position.set(x, height(x, z) + 0.6, z); this.scene.add(n);
+      this.nodes.push(this.tag(n, {kind: 'node', id: `far:${w}:${i}`, label: `Gather ${res}`, res}));
+    }
+    // the land itself
+    const solid = (x: number, z: number, r: number, h: number) => this.boxes.push({minX: x - r, maxX: x + r, minZ: z - r, maxZ: z + r, minY: height(x, z) - 1, maxY: height(x, z) + h});
+    if (w === 'overgrowth') {
+      const kinds = [0, 1, 2].map((k) => tree(k === 2 ? 'conifer' : 'broad', 900 + k)), m = flatColour({color: 0x8fa880});
+      for (let i = 0; i < 110; i++) { const [x, z] = out(i, 50, 150), sc = 1.8 + rnd(i, 3) * 1.6, t = new THREE.Mesh(kinds[i % 3]!, m); t.position.set(x, height(x, z) - 0.3, z); t.scale.setScalar(sc); t.rotation.y = rnd(i, 4) * 6; t.castShadow = true; this.scene.add(t); solid(x, z, 0.4 * sc, 10); }
+    } else if (w === 'still') {
+      const ice = mat(0xcfe6f2, {roughness: 0.15, flatShading: true, transparent: true, opacity: 0.9});
+      for (let i = 0; i < 60; i++) { const [x, z] = out(i, 48, 150), s2 = 1 + rnd(i, 3) * 3, b = new THREE.Mesh(boulder(i, 0xeef3f7), flatColour()); b.position.set(x, height(x, z) - 0.2 * s2, z); b.scale.set(s2, s2 * 0.6, s2); b.castShadow = true; this.scene.add(b); solid(x, z, s2 * 0.7, s2);
+        if (i % 2) { const sh = new THREE.Mesh(new THREE.OctahedronGeometry(0.5, 0).scale(1, 4, 1), ice); sh.position.set(x, height(x, z) + s2, z); sh.rotation.z = rnd(i, 5) - 0.5; sh.scale.setScalar(s2 * 0.6); this.scene.add(sh); } }
+    } else if (w === 'drowned') {
+      for (let i = 0; i < 45; i++) { const [x, z] = out(i, 50, 150), h = 2 + rnd(i, 3) * 7; this.box(x, height(x, z) - 0.5, z, 1.2 + rnd(i, 4), h, 1.2, surface('brick', 0x8c8371)); }
+    } else {
+      for (let i = 0; i < 40; i++) { const [x, z] = out(i, 52, 145), h = 8 + rnd(i, 3) * 22, y = height(x, z);
+        this.box(x, y - 0.5, z, 4, h, 4, surface('plaster', 0x9a9b98)); this.box(x, y + 2 + rnd(i, 4) * (h - 4), z, 4.1, 0.2, 4.1, glow(0x7fe3ff, rnd(i, 5) < 0.5 ? 1.4 : 0.2), false); }
+    }
+  }
+  /** Show waystations the player has raised. */
+  syncFar(s: State) {
+    for (const w of FAR_IDS) {
+      if (this.farBuiltShown.has(w) || !farBuilt(s, w)) continue;
+      this.farBuiltShown.add(w);
+      const x = FAR[w].cx + 23, z = FAR[w].cz + 16, y = this.room(x, z, 5, 4, 0x8a6e52, 'w');
+      this.tag(this.box(x + 1, y, z, 1, 0.5, 2, 0xe4ddd0), {kind: 'farbed', id: w, label: 'Sleep in your waystation'});
+    }
+  }
+
   syncDrops(drops: {id: string; item?: string; x: number; y: number; z: number}[]) {
     const live = new Set(drops.map((d) => d.id));
     for (const [id, m] of this.dropMeshes) if (!live.has(id)) { this.scene.remove(m); this.targets.splice(this.targets.indexOf(m), 1); this.dropMeshes.delete(id); }

@@ -2,6 +2,7 @@
 import * as S from './sim';
 import * as Soc from './society';
 import {State} from './sim';
+import * as F from './far';
 
 export const NOTES = [
   'Meridian field log, 14 March: "The coupling held for nine seconds. When it let go, the east paddock was wet with salt water."',
@@ -65,11 +66,16 @@ export function goals(s: State): {short: Goal[]; medium: Goal[]; long: Goal[]} {
       {text: `Set foot in three other worlds (${s.visited.length}/3)`, done: s.visited.length >= 3},
       {text: `Complete five errands (${Math.min(s.done, 5)}/5)`, done: s.done >= 5},
       {text: 'Reach Emberline, in The Beneath', done: !!s.flags.emberline},
+      {text: `Travel to a far world by road, boat or air (${F.FAR_IDS.filter((w) => s.visited.includes(w)).length}/4 visited)`, done: F.FAR_IDS.some((w) => s.visited.includes(w))},
+      {text: 'Complete a research at the Crossing Office', done: s.far.known.length > 0},
     ],
     long: [
       ambition,
       {text: `Find the people ${me.name.split(' ')[0]} knows (${known.filter((p) => s.met.includes(p.id)).length}/${known.length})`, done: known.every((p) => s.met.includes(p.id))},
       {text: `Reunite ten passengers (${s.rescued.length}/10)`, done: s.rescued.length >= 10},
+      {text: `Find the passengers who settled in far worlds (${s.far.reunited.length}/${Object.keys(s.far.settled).length})`, done: Object.keys(s.far.settled).length > 0 && s.far.reunited.length >= Object.keys(s.far.settled).length},
+      {text: `Raise a waystation in every far world (${s.far.built.length}/4)`, done: s.far.built.length >= 4},
+      {text: `Complete all four researches (${s.far.known.length}/4)`, done: s.far.known.length >= 4},
       {text: `Read every Meridian note (${s.notes.filter((n) => n.startsWith('note')).length}/${NOTES.length})`, done: s.notes.filter((n) => n.startsWith('note')).length >= NOTES.length},
     ],
   };
@@ -98,6 +104,11 @@ export function objective(s: State): Objective {
     return {id: 'position', step: 6, text: 'Be aboard the 23:20 Midnight Service, or stand in East Fields at midnight',
       hint: 'The red railcar stops at the east end of the platform (₥2.00). Board it, then press Z to wait for departure.', target: {x: rc.x, z: -7}};
   }
+  if (s.far.voyage) { const d = F.FAR[s.far.voyage.w]; return {id: 'voyage', text: `Aboard the ${d.vehicle}`, hint: `Arriving ${S.clock(s.far.voyage.arrive).slice(-5)}. Press Z to wait.`, target: null}; }
+  const fw = F.farAt(s.pos[0], s.pos[2]);
+  if (fw && !F.linked(s, fw)) return {id: 'far-stranded', text: `Wait for ${F.FAR[fw].hub} to link to the valley again`, hint: `At most ${F.GUARANTEE} nights. Work shifts at the ${F.FAR[fw].institution} and buy food at its counter.`, target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 6}};
+  if (fw) { const pid = Object.keys(s.far.settled).find((p) => s.far.settled[p] === fw && !s.far.reunited.includes(p));
+    if (pid) return {id: `settled:${pid}`, text: `Find ${S.PASSENGERS.find((p) => p.id === pid)!.name} at the ${F.FAR[fw].institution}`, hint: 'Someone from the train has made a life here.', target: {x: F.FAR[fw].cx - 16, z: F.FAR[fw].cz - 10}}; }
   if (s.pos[0] > 500 && !s.tunnel) return {id: 'stranded-deep', text: 'Get out of Emberline: the tunnel failed', hint: 'Wait for the tunnel to hold again, take the freight lift if a field turns Beneath, or walk the old service tunnel (6 hours).', target: {x: 563, z: 40}};
   const known = Object.keys(s.stranded).find((p) => S.knows(s, p));
   if (known) return {id: `find:${known}`, text: `Find ${S.PASSENGERS.find((p) => p.id === known)!.name} in ${S.ZONES[s.stranded[known]!].name}`, hint: 'Someone you know was caught by the Convergence. Reach them and press E before midnight.', target: {npc: known}};

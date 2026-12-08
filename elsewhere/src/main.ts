@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as S from './sim';
 import {Fauna} from './fauna';
 import {Grass} from './art/grass';
+import * as F from './far';
 import * as B from './survival';
 import * as Soc from './society';
 import * as At from './atlas';
@@ -77,7 +78,8 @@ const bar = (label: string, v: number) => `<div class="need${v < 20 ? ' low' : '
 function hud() {
   const here = zoneAt(s.pos[0], s.pos[2]);
   const w = here && here.t > 0.3 ? s.zones[here.zone] : 'familiar';
-  const place = s.pos[0] > 500 ? 'Emberline · The Beneath' : here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
+  const fw = F.farAt(s.pos[0], s.pos[2]);
+  const place = fw ? `${F.FAR[fw].hub} · ${S.WORLDS[fw].name}` : s.pos[0] > 500 ? 'Emberline · The Beneath' : here ? `${S.ZONES[here.zone].name} · ${S.WORLDS[w].name}` : 'Greyhaven Valley · The Familiar';
   const toMid = 1440 - (s.minute % 1440);
   $('clock').textContent = `${S.clock(s.minute)} · ${beatAt(s.minute)[1]}${s.pace !== 5 ? `  ⏩${s.pace}×` : ''}`;
   $('place').textContent = `${place} · ${S.envTemp(s, ctxNow())}°C${S.raining(s.seed, s.minute) ? ' · rain' : ''} · ${B.seasonName(s)}`;
@@ -177,6 +179,8 @@ function collide(p: THREE.Vector3) {
   }
 }
 function waterLevel(x: number, z: number) {
+  if (F.farAt(x, z) === 'drowned') return F.FAR_WATER;
+  if (z > 1000) return -Infinity;
   const zn = zoneAt(x, z), zw = zn && world.zoneWater[zn.zone];
   return Math.max(WATER_Y, zw ?? -Infinity);
 }
@@ -184,11 +188,12 @@ function ctxNow(): S.Ctx {
   const [x, , z] = s.pos, zn = zoneAt(x, z), rc = S.railcar(s.minute);
   return {
     zone: riding === 'railcar' && rc.leg === 5 ? 'east' : zn?.zone ?? null, underground: x > 500,
-    world: x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar', indoors: !!riding || world.isIndoors(x, z) || Cr.sheltered(s, x, z),
+    world: F.farAt(x, z) ?? (x > 500 ? 'beneath' : zn && zn.t > 0.3 ? s.zones[zn.zone] : 'familiar'), indoors: !!riding || !!s.far.voyage || world.isIndoors(x, z) || Cr.sheltered(s, x, z),
     wading: !riding && s.pos[1] < waterLevel(x, z) - 0.25, sprinting: down('run') && vel.lengthSq() > 9 && !sleeping, sleeping,
   };
 }
 function movePlayer(dt: number) {
+  if (s.far.voyage) return; // aboard a carrier, ferry or airship: the trip is timed, not driven
   const p = new THREE.Vector3(...s.pos), c = ctxNow();
   const f = (down('forward') || keys.has('ArrowUp') ? 1 : 0) - (down('back') || keys.has('ArrowDown') ? 1 : 0);
   const r = (down('right') ? 1 : 0) - (down('left') ? 1 : 0);
@@ -202,7 +207,9 @@ function movePlayer(dt: number) {
   if (down('jump') && onGround && !crouching) { vel.y = 5; onGround = false; }
   vel.y -= 18 * dt;
   p.x += vel.x * dt; p.z += vel.z * dt; collide(p);
-  if (p.x < 500) { p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z)); }
+  const fw = F.farAt(p.x, p.z);
+  if (fw) [p.x, p.z] = F.clampFar(fw, p.x, p.z);
+  else if (p.x < 500) { p.x = Math.max(-226, Math.min(226, p.x)); p.z = Math.max(-226, Math.min(226, p.z)); }
   p.y += vel.y * dt;
   const g = groundAt(p.x, p.z, p.y);
   if (p.y <= g) { const m = !riding && B.fall(s, -vel.y); if (m) { log(m); blip(140, 0.3, 'square'); } p.y = g; vel.y = 0; onGround = true; } else onGround = p.y - g < 0.05;
@@ -275,6 +282,9 @@ function label(t: {tag: Tag; id: string}) {
   if (k === 'railcar' || k === 'shuttle') return veh(k).at ? `${t.tag.label} (${S.money(S.FARE)}) · ${railStatus(k)}` : '';
   if (k === 'lift') return liftTarget() ? `Ride the lift up to ${S.ZONES[liftTarget()!].name}` : 'Vertical Freight Lift (sealed tonight)';
   if (k === 'lift-up') return 'Ride the freight lift down to Emberline';
+  if (k === 'farterm' || k === 'farhome') { const w = t.id as F.FarId; return `${t.tag.label} · ${F.linked(s, w) ? `next ${S.clock(F.nextDeparture(s.minute) ?? 1830).slice(-5)}` : 'not linked tonight'}`; }
+  if (k === 'farnpc') { const [w, i] = t.id.split(':'); return `Talk to ${F.folk(w as F.FarId)[Number(i)]!.name}`; }
+  if (k === 'settled') return s.far.reunited.includes(t.id) ? `Talk to ${passenger(t.id).name}` : `${passenger(t.id).name}? Someone from the train`;
   return t.tag.label;
 }
 function interact() {
@@ -317,6 +327,39 @@ function perform(t: {tag: Tag; id: string}) {
   else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; S.worked(s); Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
   else if (k === 'points') { if (Soc.pointsFault(s)) { run(30); coin(); } log(Soc.repairPoints(s)); }
   else if (k === 'npc') talk(t.id);
+  else if (k === 'farterm' || k === 'farhome') terminalPanel(t.id as F.FarId, k === 'farhome');
+  else if (k === 'farhub') hubPanel(t.id as F.FarId);
+  else if (k === 'office') officePanel();
+  else if (k === 'farbed') { if (F.built(s, t.id as F.FarId)) sleep(); else hubPanel(t.id as F.FarId); }
+  else if (k === 'farnpc') { const [w, i] = t.id.split(':'); log(F.folkLine(s, F.folk(w as F.FarId)[Number(i)]!)); s.flags.talked = true; }
+  else if (k === 'settled') { const m = F.reunite(s, t.id); log(m || `${passenger(t.id).name}: "${S.me(s).name.split(' ')[0]}. I'm staying. This place needs people."`); if (m) coin(); }
+}
+
+// --- Tier B: far worlds -------------------------------------------------------------------------
+function terminalPanel(w: F.FarId, home: boolean) {
+  const d = F.FAR[w], dep = F.nextDeparture(s.minute);
+  const when = !F.linked(s, w) ? `<b>Not linked tonight.</b> ${S.WORLDS[w].name} links when a field becomes it, and at least every ${F.GUARANTEE} nights.` : dep === null ? 'No more departures today. First at 06:30.' : `Next departure <b>${S.clock(dep).slice(-5)}</b> · ${d.minutes} min · fare ${S.money(d.fare)}`;
+  openPanel(`<h2>${d.vehicle} · ${home ? `${d.hub} to Greyhaven` : `Greyhaven to ${d.hub}`}</h2><p>${when}</p>
+    <p class="dim">Departures ${F.DEPARTURES.map((t) => S.clock(t).slice(-5)).join(' · ')} from both ends. If the link closes at midnight while you are away, you wait there for it to return.</p>
+    <p><button data-a="voyage" data-i="${w}" data-h="${home ? 1 : 0}" ${F.linked(s, w) && dep !== null && dep - s.minute <= 0.5 ? '' : 'disabled'}>Board</button> <button data-a="voywait" data-i="${w}" data-h="${home ? 1 : 0}" ${F.linked(s, w) && dep !== null && dep > s.minute ? '' : 'disabled'}>Wait for it and board</button></p>`);
+}
+function hubPanel(w: F.FarId) {
+  const d = F.FAR[w], m = s.far.mk[w];
+  const goods = [...new Set([...Object.keys(m), ...Object.keys(s.inv)])] as ItemId[];
+  const rows = goods.map((id) => `<tr><td>${S.item(id).name}</td><td>${m[id] ?? 0}</td><td>${m[id] ? S.money(F.farBuyPrice(s, w, id)) : '—'}</td><td>${S.item(id).unsellable ? '—' : S.money(F.farSellPrice(s, w, id))}${d.imports.includes(id) ? ' ★' : ''}</td><td>${s.inv[id] ?? 0}</td>
+    <td><button data-a="fbuy" data-w="${w}" data-i="${id}" ${m[id] ? '' : 'disabled'}>Buy</button> <button data-a="fsell" data-w="${w}" data-i="${id}" ${s.inv[id] && !S.item(id).unsellable ? '' : 'disabled'}>Sell</button></td></tr>`).join('');
+  openPanel(`<h2>${d.institution} · ${d.hub}</h2><p>Your purse: <b>${S.money(s.accounts.player)}</b> · ★ valley goods they pay well for</p>
+    <table><tr><th>Good</th><th>Stock</th><th>Buy</th><th>Sell</th><th>You</th><th></th></tr>${rows}</table>
+    <p><button data-a="fshift" data-w="${w}">Work a shift: ${d.shift.what} (2 h · ${S.money(d.shift.pay)})</button></p>
+    <p>${F.built(s, w) ? 'Your waystation stands at the edge of the square: a bunk and a roof.' : `<button data-a="fbuild" data-w="${w}">Raise a waystation (6 Firewood, 4 Quarry stone)</button>`}</p>`);
+}
+function officePanel() {
+  const rows = F.RESEARCH.map((r) => `<tr><td><b>${r.name}</b><br><span class="dim">${r.why}</span></td><td>${Object.entries(r.needs).map(([k, n]) => `${n} ${S.item(k as ItemId).name} (${s.inv[k as ItemId] ?? 0})`).join('<br>')}</td>
+    <td>${s.far.known.includes(r.unlocks) ? 'Done' : `<button data-a="research" data-i="${r.id}">Hand in samples</button>`}</td></tr>`).join('');
+  const lost = Object.keys(s.far.settled).length;
+  openPanel(`<h2>Crossing Office · Greyhaven</h2><p>Registry: ${s.far.reunited.length} of ${lost} passengers known to have settled in far worlds found. Each one found pays ${S.money(F.REUNION_BOUNTY)}.</p>
+    <p class="dim">Far worlds visited: ${F.FAR_IDS.filter((w) => s.visited.includes(w)).map((w) => F.FAR[w].hub).join(', ') || 'none yet'}. Linked tonight: ${F.FAR_IDS.filter((w) => F.linked(s, w)).map((w) => `${F.FAR[w].hub} (${F.FAR[w].mode})`).join(', ') || 'none'}.</p>
+    <h3>Research desk</h3><table>${rows}</table>`);
 }
 
 const liftTarget = () => (['east', 'north'] as ZoneId[]).find((z) => s.zones[z] === 'beneath') ?? null;
@@ -397,6 +440,7 @@ function sleep() {
 }
 /** Skip to the next beat boundary (Gap C). Never skips past midnight. */
 function wait() {
+  if (s.far.voyage) { run(s.far.voyage.arrive - s.minute + 0.5); return; }
   const m = s.minute % 1440;
   const target = m >= 1410 ? 1439 : BEATS.map(([t]) => t).find((t) => t > m) ?? 1439;
   if (target <= m + 1) return;
@@ -404,6 +448,8 @@ function wait() {
     const until = (veh(riding).next! - m + 1440) % 1440;
     run(Math.min(until, (target - m + 1440) % 1440) + 0.5); log(`You wait. ${S.clock(s.minute).slice(-5)}.`); return;
   }
+  const t = lookTarget(), dep = t && (t.tag.kind === 'farterm' || t.tag.kind === 'farhome') ? F.nextDeparture(s.minute) : null;
+  if (dep !== null && dep > s.minute) { run(dep - s.minute + 0.1); log(`You wait for the ${S.clock(s.minute).slice(-5)} departure.`); return; }
   run((target - m + 1440) % 1440); log(`You wait until ${S.clock(s.minute).slice(-5)}.`);
 }
 function run(minutes: number) {
@@ -556,6 +602,12 @@ $('panel').addEventListener('click', (e) => {
   else if (a === 'tbuy') { say(S.buyFromTrader(s)); traderPanel(); }
   else if (a === 'tip') { const m = S.buyTip(s, s.rescued.includes(b.dataset.i!)); log(m); closePanel(); if (/pencil/.test(m)) { coin(); drawBoard(); } }
   else if (a === 'chat') { closePanel(); s.flags[`chat:${b.dataset.i}`] = true; talk(b.dataset.i!); }
+  else if (a === 'voyage') { closePanel(); log(F.board(s, id as unknown as F.FarId, b.dataset.h === '1')); }
+  else if (a === 'voywait') { closePanel(); const dep = F.nextDeparture(s.minute); if (dep !== null) run(dep - s.minute + 0.1); log(F.board(s, id as unknown as F.FarId, b.dataset.h === '1')); }
+  else if (a === 'fbuy' || a === 'fsell') { const w = b.dataset.w as F.FarId; say(a === 'fbuy' ? F.farBuy(s, w, id) : F.farSell(s, w, id)); hubPanel(w); }
+  else if (a === 'fshift') { const w = b.dataset.w as F.FarId; const m = F.farShift(s, w); if (/two hours/.test(m)) { closePanel(); run(F.SHIFT_MIN); coin(); } log(m); }
+  else if (a === 'fbuild') { const w = b.dataset.w as F.FarId; const m = F.build(s, w); if (/raise/.test(m)) { closePanel(); run(120); world.syncFar(s); } log(m); }
+  else if (a === 'research') { log(F.contribute(s, id as unknown as string)); officePanel(); }
   else if (a === 'make') { const r = Cr.RECIPES.find((x) => x.id === id)!; if (Cr.canMake(s, r)) { closePanel(); run(r.minutes); } log(Cr.make(s, id)); }
   else if (a === 'rdrink') { log(B.drinkRiver(s, perk(/doctor|nurse|paramedic|medic/))); s.flags.fed = true; riverPanel(); }
   else if (a === 'rfill') { log(B.fillFlask(s)); riverPanel(); }
@@ -581,7 +633,10 @@ $('panel').addEventListener('click', (e) => {
 
 // --- events from the simulation ------------------------------------------------------------
 function handle(ev: S.SimEvent[]) {
+  const arrived = F.voyageTick(s);
+  if (arrived) { s.pos = [arrived.x, groundAt(arrived.x, arrived.z, 60) + 0.05, arrived.z]; vel.set(0, 0, 0); log(arrived.msg); banner(F.farAt(arrived.x, arrived.z) ? F.FAR[F.farAt(arrived.x, arrived.z)!].hub : 'Greyhaven', arrived.msg); }
   for (const e of ev) {
+    if (e === 'convergence') { const fw = F.farAt(s.pos[0], s.pos[2]); if (fw && !F.linked(s, fw)) log(`${S.WORLDS[fw].name} is no longer linked to the valley. You are here until it links again: at most ${F.GUARANTEE} nights. The ${F.FAR[fw].institution} has shifts, and the hub sells food.`); }
     if (e === 'convergence') {
       flash = settings.calm ? 0.25 : 1; world.setZones(s.zones, s.history.length); blip(90, 1.5, 'sawtooth');
       const ridingService = riding === 'railcar';
@@ -666,14 +721,15 @@ function frame() {
   const rc = S.railcar(s.minute), tr = S.trader(s);
   const sh = S.shuttle(s.minute);
   world.update(s, camera.position, dt, shiftFx, rc.x, tr, s.tunnel ? sh.x : null);
-  world.syncDoors(s); world.syncDrops(s.drops);
+  world.syncDoors(s); world.syncDrops(s.drops); world.syncFar(s);
   look!.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
-  people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
+  people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500 && s.pos[2] < 1000); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';
-  $('fade').style.opacity = inTunnel ? '0.92' : '0';
+  $('fade').style.opacity = inTunnel || s.far.voyage ? '0.92' : '0';
+  if (s.far.voyage) $('prompt').textContent = `Aboard the ${F.FAR[s.far.voyage.w].vehicle} · arriving ${S.clock(s.far.voyage.arrive).slice(-5)} · Z · Wait`;
   if (audio) {
     const c = ctxNow(), out = c.indoors ? 0.2 : 1;
     audio.wind.gain.value = 0.05 * out + shiftFx * 0.25;

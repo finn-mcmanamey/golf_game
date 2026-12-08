@@ -37,3 +37,21 @@ CC0 asset sites are blocked by the environment's network policy, so all art is g
 | 6 | 08a6f4b | Fences, benches, barrels, lamp cages, plank furniture |
 
 Lighting, fog, sky, shadows and post stay with look.ts (separate thread). Visual PT gate: NOT RUN.
+
+## Tier B (full canon), run overnight 2026-12-08 without questions
+The user asked for Tier B to run unattended, with Claude taking its own recommended option at every choice. Each choice is listed below as **[DECIDED-BY-CLAUDE]** so it can be reviewed and reversed.
+
+| Milestone | What | Status |
+|---|---|---|
+| B1 | far.ts: four permanent far regions (Thornwald/Overgrowth, Highcold/Still, Saltmere/Drowned, the Lattice/Unwritten); road carrier, ferry and two airships on a shared timetable; nightly links; 400 far residents on routines (600 people in all); hub markets; institution shifts; Crossing Office research (4 recipes); waystation construction; settled passengers and the registry bounty; save v3 | Implemented, 11 tests (T-B-*) |
+
+Decisions **[DECIDED-BY-CLAUDE]**:
+1. **Far worlds are separate regions, not bigger fields.** The two migrating fields stay as they are (user decision 1). Each far world also has a fixed 300 m home region (placed at z≈1200 in world space) with a hub town.
+2. **Links follow the Convergence.** A far world is reachable tonight if either field became it, and at least every 3rd night regardless (so nobody is stranded for long by luck, like the F-006 tunnel rule). If the link closes while you're away, you stay until it reopens.
+3. **Transport modes:** road = Thornwald carrier (from the depot by the orchard), boat = Saltmere ferry (river jetty), air = airships Kestrel (Highcold) and Merlin (the Lattice) from masts on the south rise. Trips are timed (50–80 min) and run on one timetable: 06:30, 09:30, 12:30, 15:30, 18:30 and 21:00. Nothing crosses the midnight lock. Fares are ₥3.80–₥9.50.
+4. **600 people:** 80 passengers, 120 Tier A residents and 400 far residents (100 per world). The far residents follow routines (home, work, square) rather than the full M5 utility agents, to keep the cost of each tick flat.
+5. **Scatter (GD-04 rule 2):** a passenger left stranded at midnight in a field that was a far world settles in that world's institution. Finding them pays a ₥15 registry bounty from the Crossing Office.
+6. **Economy:** each hub sells its own good at 0.6× base and pays 1.9× for three valley imports (★). This makes valley-to-far carrying the Tier B trade loop. Far money uses one new `far` account, and money is conserved.
+7. **Institutions:** each hub has one institution (Lodge, Refuge, Exchange, Archive) offering one 2-hour shift per day between 07:00 and 18:00, paid in marks plus a sample. The Crossing Office in Greyhaven runs research and the registry.
+8. **Research:** four researches, one per far good (one also needs ember). Each unlocks a workbench recipe: resin torch, thermal pack, brine-cured trout, and a lattice lens that shows the true Convergence odds.
+9. **Construction:** one waystation per far hub (6 firewood and 4 stone carried from the valley). It gives a roof, a bunk and a place to sleep.

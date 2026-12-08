@@ -2,13 +2,14 @@
 // it is migrated, or rejected with a reason, and the last good save is kept as a backup.
 import {newGame, PASSENGERS, type State} from './sim';
 
-export const SAVE_VERSION = 2;
+export const SAVE_VERSION = 3; // 3: Tier B far worlds (s.far, accounts.far)
 export type Loaded = {ok: true; state: State; note: string} | {ok: false; reason: string};
 
 /** Fill fields that newer versions added, from a fresh game with the same seed and passenger. */
 function migrate(d: Record<string, unknown>): State {
   const base = newGame(d.seed as number, d.pid as string) as unknown as Record<string, unknown>;
   for (const [k, v] of Object.entries(base)) if (!(k in d)) d[k] = v;
+  (d.accounts as Record<string, number>).far ??= (base.accounts as Record<string, number>).far!;
   d.sv = SAVE_VERSION;
   return d as unknown as State;
 }

@@ -4,6 +4,7 @@ import * as B from './survival';
 import * as Soc from './society';
 import * as R from './realm';
 import * as At from './atlas';
+import * as F from './far';
 
 export interface Passenger {
   id: string; name: string; age: number; occupation: string; temperament: string;
@@ -35,6 +36,11 @@ export const ITEMS = {
   leanto:     {name: 'Lean-to kit', base: 500},
   rations:    {name: 'Trail rations', base: 400, food: 50},
   stove:      {name: 'Ember stove', base: 2600},
+  // Tier B research unlocks (far.ts RESEARCH)
+  resintorch:  {name: 'Resin torch', base: 600, heat: 30},
+  thermalpack: {name: 'Thermal pack', base: 1800, heat: 60},
+  curedfish:   {name: 'Brine-cured trout', base: 420, food: 32},
+  lens:        {name: 'Lattice lens', base: 3000},
 } as const;
 export type ItemId = keyof typeof ITEMS;
 type ItemDef = {name: string; base: number; food?: number; water?: number; heat?: number; wear?: boolean; unsellable?: boolean};
@@ -58,7 +64,7 @@ export const ZONES = {
 export type ZoneId = keyof typeof ZONES;
 
 // marks: player, market, rail, town · ember scrip (The Beneath): pscrip, deep, etown
-type Account = 'player' | 'market' | 'rail' | 'town' | 'pscrip' | 'deep' | 'etown';
+type Account = 'player' | 'market' | 'rail' | 'town' | 'pscrip' | 'deep' | 'etown' | 'far';
 export interface Tx {t: number; from: Account; to: Account; amt: number; memo: string}
 
 export interface State {
@@ -94,6 +100,7 @@ export interface State {
   salt: number;                     // NIGHT_SALT (F-002, user decision 2026-12-08): part of every midnight roll away: Partial<Record<WorldId, State['drops']>>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
+  far: F.FarState;                  // Tier B: far worlds, voyages, research, construction
 }
 export interface Errand {npc: string; want: ItemId; n: number; reward: number; at?: number}
 
@@ -126,16 +133,16 @@ export function newGame(seed: number, pid: string): State {
   ];
   for (const [id, stock, target] of stocks) market[id] = {stock, target};
   return {
-    v: 1, sv: 2, seed, minute: START_MINUTE, pid, pos: [11, 2, -10], yaw: Math.PI,
+    v: 1, sv: 3, seed, minute: START_MINUTE, pid, pos: [11, 2, -10], yaw: Math.PI,
     needs: {food: 70, water: 65, warmth: 85, rest: 75, strain: 0},
     ill: 0, wearing: false, carrying: false,
     inv: {bread: 1, water: 1},
-    accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000, pscrip: 0, deep: 50000, etown: 300000},
+    accounts: {player: 1200 + Math.floor(hash(seed, strHash(p.id)) * 2400), market: 60000, rail: 250000, town: 400000, pscrip: 0, deep: 50000, etown: 300000, far: 400000},
     market, zones: {east: 'familiar', north: 'familiar'}, history: [], cooldowns: {}, ledger: [],
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null, wear: {}, impact: {}, chronicle: [], rumour: null,
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {}, conv: 0, journal: [], away: {}, salt: 0, lastOdds: null, wear: {}, impact: {}, chronicle: [], rumour: null, far: F.newFar(),
   };
 }
 
@@ -342,6 +349,7 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   s.lastOdds = {east: had('east'), north: had('north')};
   for (const k of Object.keys(s.cooldowns)) if (k.startsWith('zone:')) delete s.cooldowns[k];
   R.departDrops(s); fault('drops-out');
+  const lostZones = {...s.stranded}, prevZones = {...s.zones};
   for (const pid of Object.keys(s.stranded)) s.lost.push(pid);
   s.traded = 0;
   s.stranded = {}; fault('lost');
@@ -357,6 +365,7 @@ function commit(s: State, index: number, playerZone: ZoneId | null, fault: (step
   fault('stranded');
   s.zones = next; s.crossed = playerZone;
   R.arriveDrops(s); Soc.onConverge(s); At.weather(s); recover(s); fault('zones');
+  F.ensure(s); F.onConverge(s, index, prevZones, lostZones); fault('far');
   // the West Cut tunnel to Emberline holds or fails; the first night it always holds (no early loss, QG-04)
   // after a failure the engineers shore it up, so nobody is cut off two nights running by luck (F-006)
   s.tunnel = index <= 1 || !s.tunnel || hash(s.seed, index, 91, s.salt) < TUNNEL_ODDS;
@@ -423,7 +432,7 @@ export function trueOdds(s: State): Record<ZoneId, {world: WorldId; p: number}[]
 }
 export const BOARD_NOISE = 15, BOARD_REFRESH = 120, TIP_COST = 250;
 /** What the public board shows: true odds plus ±15 noise, rounded to 5%, summing to 100, redrawn every 2 hours. */
-export function forecast(s: State, tipped = !!s.flags[`tip:${day(s)}`]): Record<ZoneId, {world: WorldId; p: number}[]> {
+export function forecast(s: State, tipped = !!s.flags[`tip:${day(s)}`] || !!s.inv.lens): Record<ZoneId, {world: WorldId; p: number}[]> {
   const t = trueOdds(s);
   if (tipped) return t;
   const slot = Math.floor((s.minute % 1440) / BOARD_REFRESH), out = {} as Record<ZoneId, {world: WorldId; p: number}[]>;
@@ -572,7 +581,7 @@ export function shuttle(minute: number): {x: number | null; at: 'W' | 'B' | null
 }
 export const nextShuttle = (minute: number, from: 'W' | 'B') => (WLEGS.find(([t, f]) => f === from && t >= minute % 1440) ?? WLEGS.find(([, f]) => f === from)!)[0];
 /** The tunnel's odds: 70% (always holds the first night). Public boards add noise; tips show the truth. */
-export function tunnelForecast(s: State, tipped = !!s.flags[`tip:${day(s)}`]) {
+export function tunnelForecast(s: State, tipped = !!s.flags[`tip:${day(s)}`] || !!s.inv.lens) {
   if (day(s) + 1 <= 1 || !s.tunnel) return 100;
   if (tipped) return Math.round(TUNNEL_ODDS * 100);
   const slot = Math.floor((s.minute % 1440) / BOARD_REFRESH);

@@ -6,6 +6,7 @@ import {npcPos} from './society';
 export {npcPos};
 import {height, World} from './world';
 import {figure, animate, Figure} from './art/figure';
+import * as F from './far';
 
 export class People {
   readonly meshes = new Map<string, THREE.Group>();
@@ -23,11 +24,42 @@ export class People {
     return g;
   }
 
+  /** A far-world figure: residents (id w:i) and settled passengers (pid), tagged for talk. */
+  private farMesh(key: string, seed: number, kind: string, id: string) {
+    let g = this.meshes.get(key);
+    if (g) return g;
+    const f = figure(seed); g = f.group;
+    g.traverse((o) => { if ((o as THREE.Mesh).isMesh) { o.userData.tag = {kind, id, label: ''}; this.world.targets.push(o); } });
+    this.world.scene.add(g); this.meshes.set(key, g); this.figs.set(key, f);
+    return g;
+  }
+  private updateFar(s: State, live: Set<string>) {
+    const w = F.farAt(s.pos[0], s.pos[2]);
+    if (!w) return;
+    const k = F.FAR_IDS.indexOf(w), t = performance.now() / 1000;
+    const place = (key: string, g: THREE.Group, x: number, z: number, inside: boolean) => {
+      const prev = g.position.clone(); g.position.set(x, height(x, z), z); live.add(key);
+      if (prev.distanceToSquared(g.position) > 1e-4) g.rotation.y = Math.atan2(x - prev.x, z - prev.z);
+      g.visible = !inside && Math.hypot(x - s.pos[0], z - s.pos[2]) < 90;
+      animate(this.figs.get(key)!, Math.min(0.2, prev.distanceTo(g.position)), t, this.calm);
+    };
+    for (const f of F.folk(w)) {
+      const {p, inside} = F.folkPos(w, f.i, s.minute), key = `far:${w}:${f.i}`;
+      if (inside || Math.hypot(p[0] - s.pos[0], p[1] - s.pos[2]) > 90) { const g = this.meshes.get(key); if (g) g.visible = false; continue; }
+      place(key, this.farMesh(key, 1000 + k * 100 + f.i, 'farnpc', `${w}:${f.i}`), p[0], p[1], false);
+    }
+    Object.entries(s.far.settled).filter(([, sw]) => sw === w).forEach(([pid], i) => {
+      const [x, z] = F.settledPos(w, i);
+      place(`settled:${pid}`, this.farMesh(`settled:${pid}`, Number(pid.slice(1)), 'settled', pid), x, z, false);
+    });
+  }
+
   active(s: State) { return [...TOWNSFOLK, ...EMBERFOLK].filter((p) => p !== s.pid).concat(s.rescued, Object.keys(s.stranded)); }
 
   update(s: State) {
     const live = new Set(this.active(s));
-    for (const [pid, g] of this.meshes) if (!live.has(pid)) g.visible = false;
+    const farLive = new Set<string>(); this.updateFar(s, farLive);
+    for (const [pid, g] of this.meshes) if (!live.has(pid) && !farLive.has(pid)) g.visible = false;
     for (const pid of live) {
       const g = this.mesh(pid), {p, inside} = npcPos(s, pid), prev = g.position.clone();
       const onPlatform = p[1] > -8.6 && p[1] < -2 && Math.abs(p[0]) < 46;
