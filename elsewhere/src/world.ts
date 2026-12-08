@@ -1,6 +1,7 @@
 // Greyhaven Valley: terrain, town, railway and the two migratory Convergence zones.
 import * as THREE from 'three';
 import {hash, ready, raining, State, WorldId, ZoneId, ZONES, EMBER, BSTOP} from './sim';
+import {POINTS} from './society';
 import {lightingAt} from './phases/ph008-lighting';
 import {shadowSettings} from './phases/ph009-shadows';
 import {sky, seededClouds, waterColor} from './phases';
@@ -67,6 +68,9 @@ export class World {
   readonly zoneBoxes: Record<ZoneId, Box[]> = {east: [], north: []};
   readonly zoneIndoor: Record<ZoneId, Rect[]> = {east: [], north: []};
   private river!: THREE.Mesh;
+  private pointsLamp!: THREE.Mesh;
+  /** Red while the yard points are jammed, green once fixed. */
+  setPoints(fault: boolean) { const m = this.pointsLamp.material as THREE.MeshStandardMaterial; m.emissive.setHex(fault ? 0xff3b2f : 0x3bff6a); m.color.copy(m.emissive); }
   /** The river rises with recent rain (PH047 flood): drawn from sim state, never written back. */
   setFlood(level: number) { this.river.position.y = WATER_Y + level * 0.35; }
   readonly zoneWater: Record<ZoneId, number | null> = {east: null, north: null};
@@ -276,6 +280,10 @@ export class World {
     const fs = sign('FREIGHT YARD · ₥1.80 PER CRATE', 6); fs.position.set(70, fy + 3.4, -19.5); this.scene.add(fs);
     const sy = this.room(84, 16, 12, 9, 0x6d6e64, 'n');
     this.tag(this.box(84, sy, 13, 3, 1, 1, 0x4f4f47), {kind: 'shed', id: 'shed', label: 'Deliver crate to the freight shed'});
+    // yard points: a lamp shows red when they jam (M5 rail job)
+    const qy = height(POINTS.x, POINTS.z);
+    this.tag(this.box(POINTS.x, qy, POINTS.z, 0.6, 1.2, 0.6, 0x5a5a52), {kind: 'points', id: 'points', label: 'Yard points: check and repair'});
+    this.pointsLamp = this.box(POINTS.x, qy + 1.2, POINTS.z, 0.35, 0.35, 0.35, glow(0xff3b2f, 2), false);
     // pump and street lamps
     const py = height(6, 32);
     this.tag(this.box(6, py, 32, 0.5, 1.4, 0.5, mat(0x35505a, {metalness: 0.6, roughness: 0.4})), {kind: 'pump', id: 'pump', label: 'Drink and fill a flask at the pump'});

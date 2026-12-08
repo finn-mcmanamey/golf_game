@@ -1,6 +1,7 @@
 // Authoritative, deterministic simulation. No rendering here: state in, state out.
 import roster from './passengers_80.json';
 import * as B from './survival';
+import * as Soc from './society';
 
 export interface Passenger {
   id: string; name: string; age: number; occupation: string; temperament: string;
@@ -76,10 +77,11 @@ export interface State {
   errands: Errand[]; done: number;  // townsfolk requests
   notes: string[]; visited: WorldId[]; rides: number; traded: number; met: string[];
   // M4 survival: wetness, cape, injury, scheduled illnesses, food freshness by stack
+  agents: Record<string, Soc.Agent>;   // M5: resident needs, packs, memories and trust
   wet: number; cape: boolean; injury: {kind: B.Injury; sev: number; treated: boolean} | null;
   pending: {at: number; kind: 'gut' | 'infection'; min: number}[]; fresh: Record<string, number>;
 }
-export interface Errand {npc: string; want: ItemId; n: number; reward: number}
+export interface Errand {npc: string; want: ItemId; n: number; reward: number; at?: number}
 
 // --- deterministic hashing --------------------------------------------------
 export const hash = (...n: number[]) => {
@@ -119,7 +121,7 @@ export function newGame(seed: number, pid: string): State {
     stranded: {}, rescued: [], lost: [], crossed: null,
     tunnel: true, shortage: null, stash: {}, drops: [], coatCond: 100, lampOn: false, lampFuel: 60, deepMarket: Object.fromEntries(DEEP_STOCK.map(([id, n]) => [id, {stock: n, target: Math.max(4, n)}])),
     pace: 5, flags: {}, errands: [], done: 0, notes: [], visited: [], rides: 0, traded: 0, met: [],
-    wet: 0, cape: false, injury: null, pending: [], fresh: {},
+    wet: 0, cape: false, injury: null, pending: [], fresh: {}, agents: {},
   };
 }
 
@@ -137,7 +139,7 @@ export function assignZones(seed: number, index: number, prev: Record<ZoneId, Wo
 export const money = (m: number) => `₥${(m / 100).toFixed(2)}`;
 export const totalMoney = (s: State) => Object.values(s.accounts).reduce((a, b) => a + b, 0);
 
-function transfer(s: State, from: Account, to: Account, amt: number, memo: string) {
+export function transfer(s: State, from: Account, to: Account, amt: number, memo: string) {
   if (!Number.isInteger(amt) || amt <= 0 || s.accounts[from] < amt) return false;
   s.accounts[from] -= amt; s.accounts[to] += amt;
   s.ledger.push({t: s.minute, from, to, amt, memo});
@@ -233,7 +235,7 @@ export function tick(s: State, dtMin: number, ctx: Ctx): SimEvent[] {
     n.strain = clamp(n.strain + f * (empty ? 12 * empty : -6));
     const before = s.minute;
     s.minute += step;
-    if (Math.floor(s.minute / 60) > Math.floor(before / 60)) { hourly(s); B.hourlyBody(s); events.push('hour'); }
+    if (Math.floor(s.minute / 60) > Math.floor(before / 60)) { hourly(s); B.hourlyBody(s); Soc.hourAgents(s); Soc.expireErrands(s); events.push('hour'); }
     if (Math.floor(s.minute / 1440) > Math.floor(before / 1440)) { converge(s, ctx.zone); events.push('convergence'); }
     if (n.strain >= 100) { events.push('collapse'); break; }
   }
@@ -274,7 +276,7 @@ export const EMBERFOLK = PASSENGERS.slice(60, 66).map((p) => p.id);
 
 export function rescue(s: State, pid: string): string {
   if (!s.stranded[pid]) return '';
-  delete s.stranded[pid]; s.rescued.push(pid);
+  delete s.stranded[pid]; s.rescued.push(pid); Soc.witness(s, 'rescue', pid);
   const p = PASSENGERS.find((x) => x.id === pid)!;
   return `${p.name} sets off for Greyhaven. ${transfer(s, 'town', 'player', 400, `reward ${pid}`) ? 'Their family sends ₥4.00 to thank you.' : ''}`;
 }
@@ -374,12 +376,13 @@ const ERRAND_ITEMS: [ItemId, number][] = [['apple', 3], ['wood', 2], ['stone', 2
 export function errandFor(s: State, npc: string): Errand {
   const pool = day(s) === 0 ? ERRAND_ITEMS.slice(0, 3) : ERRAND_ITEMS;
   const [want, n] = pool[Math.floor(hash(s.seed, strHash(npc), day(s), 13) * pool.length)]!;
-  return {npc, want, n, reward: Math.round((item(want).base * n * 1.8 + 150) / 5) * 5};
+  return {npc, want, n, reward: Math.round((item(want).base * n * 1.8 + 150) * Soc.rewardScale(s, npc) / 5) * 5, at: s.minute};
 }
 export function completeErrand(s: State, e: Errand): string {
   if ((s.inv[e.want] ?? 0) < e.n) return '';
   if (!transfer(s, 'town', 'player', e.reward, `errand ${e.npc}`)) return 'They cannot pay right now.';
   give(s, e.want, -e.n); s.errands = s.errands.filter((x) => x !== e); s.done++;
+  Soc.witness(s, 'errand', e.npc);
   return `Errand done: +${money(e.reward)}.`;
 }
 

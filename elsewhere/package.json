@@ -6,7 +6,7 @@
   "scripts": {
     "typecheck": "tsc --noEmit",
     "build": "node scripts/build.mjs",
-    "test": "node --test test/sim.test.mjs test/survival.test.mjs test/phases/*.test.mjs",
+    "test": "node --test test/sim.test.mjs test/survival.test.mjs test/people.test.mjs test/phases/*.test.mjs",
     "test:phases": "node --test test/phases/*.test.mjs",
     "smoke": "node scripts/smoke.mjs"
   },

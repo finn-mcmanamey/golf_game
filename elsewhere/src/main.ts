@@ -3,6 +3,7 @@ import * as THREE from 'three';
 import * as S from './sim';
 import {Fauna} from './fauna';
 import * as B from './survival';
+import * as Soc from './society';
 import {State, ItemId, ZoneId} from './sim';
 import {World, height, zoneAt, Tag, WATER_Y, riverX} from './world';
 import {People, passenger} from './npc';
@@ -290,7 +291,8 @@ function interact() {
   else if (k === 'lift-up') { s.pos = [741, 0.2, 58]; log('The lift drops into the dark and opens in Emberline.'); }
   else if (k === 'deepwalk') deepWalk(t.id === 'deepwalk-b');
   else if (k === 'crate') { s.carrying = true; log('You shoulder a crate. Carry it to the freight shed south of the platform.'); }
-  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; log(`Crate delivered. +${S.money(crateWage())}`); } }
+  else if (k === 'shed') { s.carrying = false; if (S.pay(s, crateWage(), 'crate haul')) { coin(); s.flags.earned = true; Soc.witness(s, 'haul', null); log(`Crate delivered. +${S.money(crateWage())}`); } }
+  else if (k === 'points') { if (Soc.pointsFault(s)) { run(30); coin(); } log(Soc.repairPoints(s)); }
   else if (k === 'npc') talk(t.id);
 }
 
@@ -323,6 +325,8 @@ function talk(pid: string) {
   }
   // a shared apple teaches that needs can be met through people (Fix A)
   if (!s.flags.shared && S.day(s) === 0) { s.flags.shared = true; S.give(s, 'apple', 1); log(`${p.name}: "You look done in. Here, take an apple. I'm ${first}, by the way."`); return; }
+  const gift = Soc.share(s, pid);
+  if (gift) { log(`${first}: ${gift}`); return; }
   const e = s.errands.find((x) => x.npc === pid);
   if (e) {
     const r = S.completeErrand(s, e);
@@ -331,6 +335,9 @@ function talk(pid: string) {
     return;
   }
   const key = `errand:${pid}:${S.day(s)}`;
+  const said = Soc.remark(s, pid), heard = `heard:${pid}:${s.agents[pid]?.mem.at(-1)?.when}`;
+  if (said && !s.flags[heard]) { s.flags[heard] = true; log(`${first}: "${said}"`); return; }
+  if (!Soc.willAsk(s, pid)) { log(`${first} looks away. "I'd rather ask someone else."`); return; }
   if (!s.flags[key] && s.errands.length < 3 && S.hash(s.seed, Number(pid.slice(1)), S.day(s)) < 0.75) {
     s.flags[key] = true;
     const ne = S.errandFor(s, pid); s.errands.push(ne);
@@ -340,7 +347,8 @@ function talk(pid: string) {
   const last = s.history.at(-1), i = Number(pid.slice(1)), m = Math.floor(s.minute / 60);
   const tr = S.trader(s), fc = S.forecast(s).east[0]!;
   const lines = [
-    `I'm a ${p.occupation}. Right now I mean to ${p.immediateGoal}.`,
+    `I'm a ${p.occupation}. Right now I'm ${Soc.doing(s, pid)}, but what I really mean to do is ${p.immediateGoal}.`,
+    Soc.pointsFault(s) ? 'The yard points have jammed again. The foreman pays anyone who can free them.' : `Folk here think ${Soc.reputation(s) > 15 ? 'well of you' : Soc.reputation(s) < -10 ? 'you are not to be relied on' : 'you are still a stranger'}.`,
     last ? `${last.replace(/^Day \d+: /, '')}` : 'The Meridian people swore something happens at midnight. Nobody will say what.',
     `The board reckons East Fields will turn to ${S.WORLDS[fc.world].place} tonight. ${fc.p}%, it says. I wouldn't bet the house.`,
     'Stand inside a changing field at midnight, or ride the last railcar, and you cross with it. What grows there after is richer for those who did.',
@@ -456,6 +464,7 @@ function journalPanel() {
     <div class="cols"><div><h3>Today</h3><ul>${li(g.short)}</ul></div><div><h3>This week</h3><ul>${li(g.medium)}</ul></div><div><h3>Always</h3><ul>${li(g.long)}</ul></div></div>
     <h3>People you know</h3><p>${known.map((p) => `${p.name} (${p.occupation}) · ${s.met.includes(p.id) ? 'found' : s.lost.includes(p.id) ? 'lost elsewhere' : s.stranded[p.id] ? `stranded in ${S.ZONES[s.stranded[p.id]!].name}` : 'whereabouts unknown'}`).join('<br>') || 'Nobody aboard knew you.'}</p>
     <p><b>Found:</b> ${names(s.rescued)}<br><b>Lost elsewhere:</b> ${names(s.lost)}</p>
+    <h3>Standing in town</h3><p>Reputation ${Soc.reputation(s)} · Trust you most: ${names(Soc.residents(s).filter((p) => Soc.trust(s, p) >= 20).sort((a, b) => Soc.trust(s, b) - Soc.trust(s, a)).slice(0, 6))}</p>
     <h3>Convergence record</h3><p>${s.history.slice().reverse().join('<br>') || 'No Convergence witnessed yet.'}</p>
     <p class="dim">The game saves at every change of beat. This is a good place to stop.</p>`);
 }
@@ -568,6 +577,7 @@ function drawBoard() {
     [`NORTH HOLLOW:  ${pct('north')}`, '#cfe8ff'],
     [''],
     [`WEST CUT TO EMBERLINE: ${s.tunnel ? 'RUNNING' : 'SUSPENDED'} · HOLDS TONIGHT ${S.tunnelForecast(s)}%`, s.tunnel ? '#9fe39a' : '#ff8a6a'],
+    [Soc.pointsFault(s) ? 'YARD POINTS JAMMED · REPAIR PAYS ₥3.00' : '', '#ff8a6a'],
     [tr ? `TRADER IN ${S.ZONES[tr.zone].name.toUpperCase()} UNTIL MIDNIGHT` : s.shortage ? `SHORTAGE AT CEDAR MARKET: ${S.item(s.shortage).name.toUpperCase()}` : '', tr ? '#ff9ad5' : '#ffd27a'],
   ]);
 }
@@ -599,7 +609,7 @@ function frame() {
   world.syncDoors(s); world.syncDrops(s.drops);
   world.setQuality(governor.frame(real * 1000));
   lamp.intensity = s.lampOn ? 14 : 0;
-  people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute));
+  people.update(s); fauna.update(s); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
   const t = !paused && !riding && lookTarget(), l = t ? label(t) : '';
   $('prompt').textContent = riding ? (veh(riding).at ? `E · Step off   Z · Wait for departure · ${railStatus()}` : '') : l ? `E · ${l}` : '';

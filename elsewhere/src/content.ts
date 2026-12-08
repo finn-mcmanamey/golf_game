@@ -1,5 +1,6 @@
 // Authored text and goal logic. Pure functions of state: no rendering, no input.
 import * as S from './sim';
+import * as Soc from './society';
 import {State} from './sim';
 
 export const NOTES = [
@@ -112,5 +113,6 @@ export function objective(s: State): Objective {
   if (S.hourOf(s) >= 19) return {id: 'position', text: 'Choose where to be at midnight', hint: 'Read the board for the odds, then ride the 23:52 or stand in a field.', target: BOARD};
   if (tr) return {id: 'cargo', text: `Gather cargo the trader wants (${Object.keys(tr.wants).filter((k) => tr.wants[k as S.ItemId]).map((k) => S.item(k as S.ItemId).name).join(', ')})`, hint: 'Pick apples in the orchard, firewood in the woods, stone at the quarry.', target: tr};
   if (!s.flags.emberline && s.tunnel && S.day(s) >= 1) return {id: 'emberline', text: 'Ride the West Cut shuttle to Emberline', hint: 'From the west end of the platform. Emberline pays well for food and firewood.', target: {x: S.WSTOP, z: -6}};
+  if (Soc.pointsFault(s) && !carrying) return {id: 'points', text: 'Free the jammed points in the freight yard', hint: 'The red lamp by the track, east of the yard. ₥3.00, and people will notice.', target: Soc.POINTS};
   return {id: 'work', text: carrying ? 'Deliver the crate to the freight shed' : 'Earn money: haul freight or run errands', hint: 'Talk to townsfolk for errands.', target: carrying ? SHED : CRATES};
 }
