@@ -1084,3 +1084,18 @@
     background-color: rgb(4, 2, 10);
     opacity: 0;
 }
+/* ---- side notes (ch12 B7, B11): no slow-down, right edge, fade after 6 s ----------------------------- */
+.side-note {
+    position: absolute;
+    right: 48px;
+    top: 300px;
+    width: 340px;
+    padding: 14px 18px;
+    background-color: rgba(230, 220, 198, 0.94);
+    border-left-width: 4px;
+    border-left-color: rgb(255, 162, 58);
+    color: rgb(30, 36, 51);
+    font-size: 17px;
+    white-space: normal;
+    border-radius: 3px;
+}

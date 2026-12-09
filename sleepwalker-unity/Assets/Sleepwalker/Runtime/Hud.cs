@@ -194,6 +194,9 @@ namespace Sleepwalker
 
             UpdateCards(dt);
             if (phase == Phase.Night) { ring.Show(D); stirEye.Show(D); }
+            // on the teaching night the Stir eye stays hidden until Rule 5 (B12); other nights it is always there
+            bool eyeOn = D.Script == null || stirShown || Progress.HasSeenRule(5);
+            stirEye.style.opacity = Mathf.MoveTowards(stirEye.resolvedStyle.opacity, eyeOn ? 1 : 0, dt * 1.5f);
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
         }
 
@@ -208,11 +211,44 @@ namespace Sleepwalker
         float lightsOutLeft, cardOpenedAt;
         bool chimeOpen;
 
+        // ch12 §5.4 card timing: shown 0.3 s after its moment, never during a locked forecast or within 1.5 s of an
+        // impact (it waits), the dream at 10% for at most 6 s, keys ignored for 0.4 s, then back to full over 0.5 s
+        const float CardDelay = 0.3f, CardSlow = 0.1f, CardMax = 6f, CardDeaf = 0.4f, CardRamp = 0.5f, ImpactClear = 1.5f;
+        int pendingRule; float pendingAt, rampLeft;
+        Label sideNote; float sideNoteLeft;
+
         void Teach(TeachEvent e)
         {
             if (chimeOpen) return;
             int r = teach.On(e, D.Hour);
             if (r == 0) return;
+            if (r == Teaching.DangerNote) { SideNote("NEW · DANGER", RuleBook.DangerNote); return; }
+            if (r == Teaching.SteerNote) { SideNote("NEW · A REWARD", RuleBook.SteerNote); return; }
+            pendingRule = r; pendingAt = Time.unscaledTime + CardDelay;
+        }
+
+        /// <summary>A note at the right edge that doesn't slow the dream (B7 during a live attack, B11's Steer reward).</summary>
+        void SideNote(string kicker, string text)
+        {
+            if (sideNote == null)
+            {
+                sideNote = new Label { pickingMode = PickingMode.Ignore, enableRichText = true };
+                sideNote.AddToClassList("side-note");
+                root.Q<VisualElement>("hud").Add(sideNote);
+            }
+            sideNote.text = $"<size=12><color=#FFA23A>{kicker}</color></size>\n{Controls.Fill(text)}";
+            sideNote.style.opacity = 1; sideNoteLeft = 6f;
+        }
+
+        /// <summary>True while a blow is locked or less than 1.5 s from landing: a card would hide it.</summary>
+        bool ImpactNear()
+        {
+            var next = D.NextPush();
+            return next is { } n && (n.locked || n.eta < ImpactClear);
+        }
+
+        void OpenCard(int r)
+        {
             var rule = RuleBook.All[r - 1];
             ruleKicker.text = r <= RuleBook.Taught ? $"RULE {r} · NEW" : "NEW · A REWARD";
             ruleHeadline.text = rule.Headline;
@@ -221,14 +257,16 @@ namespace Sleepwalker
             ruleCard.AddToClassList("rule-card--on");
             cardOpenedAt = Time.unscaledTime;
             queue.Clear(); promptLeft = 0; // the card says it; no coaching prompt on top
-            D.SetDreamSpeed(0.25f);    // the dream slows while you read
+            D.SetDreamSpeed(CardSlow);    // the dream slows while you read
+            if (r == 5) stirShown = true; // the Stir eye fades in with its rule (B12)
         }
 
         void CloseRule()
         {
-            teach.Close();
+            bool wasOpen = ruleCard.ClassListContains("rule-card--on");
+            teach.Close(); pendingRule = 0;
             ruleCard.RemoveFromClassList("rule-card--on");
-            if (!chimeOpen) D.SetDreamSpeed(1);
+            if (!chimeOpen && wasOpen) rampLeft = CardRamp; // back to full speed over 0.5 s, not a jolt
         }
 
         static string Ordinal(int n) => n switch { 1 => "ONE", 2 => "TWO", 3 => "THREE", 4 => "FOUR", _ => n.ToString() };
@@ -236,7 +274,7 @@ namespace Sleepwalker
         void ShowChime()
         {
             if (teach.Showing != 0) CloseRule();
-            chimeOpen = true;
+            chimeOpen = true; rampLeft = 0;
             D.SetDreamSpeed(0); // the dream waits under the card
             int struck = D.Hour; // the hour just begun, from 0: the clock struck that many
             int night = NightDirector.NightNumber, hoursLeft = D.Hours - struck;
@@ -246,9 +284,12 @@ namespace Sleepwalker
             Row("Tonight", $"Keep Wren asleep until dawn. <i>{hoursLeft} hour{(hoursLeft == 1 ? "" : "s")} left.</i>");
             var learned = new List<string>();
             foreach (var r in RuleBook.All) if (r.Number <= RuleBook.Taught && Progress.HasSeenRule(r.Number)) learned.Add("✓ " + r.Headline);
+            if (teach.TeachAtChime()) Row("Rule 1", "<b>When you're hit, she moves.</b> One hit shoves her one step, the way the blow was going."); // a quiet hour still teaches it (B8)
             if (learned.Count > 0) Row("You learned", string.Join("   ", learned));
-            Row("Next hour", struck == 1 ? "Two of them. <i>Watch for the white flash: that is your moment to block.</i>"
-                                         : "Three of them, still one at a time. <i>Keep the red in front of you.</i>");
+            bool badHour = !D.House.Body.Equals(House.LoftBed);
+            Row("Next hour", badHour ? "Spend the quiet getting between her and the red."
+                : struck == 1 ? "Two of them. <i>Watch for the white flash: that is your moment.</i>"
+                : "Three of them, still one at a time. <i>Hits close together stir her.</i>");
             Row("Wren", WrenNow());
             chimeKeys.text = $"{Controls.Key(Act.Interact)}  CARRY ON     ·     {Controls.Key(Act.Journal)}  JOURNAL";
             chimeCard.AddToClassList("card--on");
@@ -285,7 +326,31 @@ namespace Sleepwalker
             lightsOut.EnableInClassList("lights-out--on", night && lightsOutLeft > 0 && !chimeOpen);
             if (chimeOpen && night && Controls.Pressed(Act.Interact)) CloseChime();
             bool anyKey = Controls.Pressed(Act.Interact) || Controls.Pressed(Act.Begin) || Controls.Pressed(Act.Swing) || Controls.Pressed(Act.Block);
-            if (teach.Showing != 0 && night && Time.unscaledTime - cardOpenedAt > 1f && (anyKey || Time.unscaledTime - cardOpenedAt > 14f)) CloseRule();
+            bool cardUp = ruleCard.ClassListContains("rule-card--on");
+            if (pendingRule != 0 && !cardUp && night && !chimeOpen && Time.unscaledTime >= pendingAt && !ImpactNear()) { OpenCard(pendingRule); pendingRule = 0; cardUp = true; }
+            if (cardUp && night && Time.unscaledTime - cardOpenedAt > CardDeaf && (anyKey || Time.unscaledTime - cardOpenedAt > CardMax)) CloseRule();
+            if (rampLeft > 0 && !chimeOpen && night)
+            {
+                rampLeft -= dt;
+                D.SetDreamSpeed(Mathf.Lerp(1, CardSlow, Mathf.Clamp01(rampLeft / CardRamp)));
+            }
+            if (sideNote != null && sideNoteLeft > 0) { sideNoteLeft -= dt; sideNote.style.opacity = Mathf.Clamp01(sideNoteLeft / 0.6f); }
+            if (night && D.Script != null) WatchLessons();
+        }
+
+        // hour 2: the player turns a red forecast safe before the lock (B9); hour 3: Stir builds to 30 (B12)
+        Nightmare redFrom; bool stirShown;
+        void WatchLessons()
+        {
+            var next = D.NextPush();
+            if (next is { } n && n.from && !n.locked)
+            {
+                var kind = Forecast.Describe(D.House, n.dir, n.steps, Grid.Fallback(n.from.Travel(D.player.transform.position))).kind;
+                if (kind == Notch.Hazard) redFrom = n.from;
+                else if (redFrom == n.from) { redFrom = null; Teach(TeachEvent.TurnedSafe); }
+            }
+            else if (next == null) redFrom = null;
+            if (D.Stir.Current >= Teaching.StirTeachAt) Teach(TeachEvent.StirRising);
         }
         public static string Mmss(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 

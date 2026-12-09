@@ -136,6 +136,7 @@ file,source,licence,author
 "Assets/Sleepwalker/Scenes/Night.unity","built in code by Editor/NightSceneBuilder.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/BotTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/CameraDefaultsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/ControlsGlyphTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/ControlsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/EndCardTextTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/ForecastHonestyTests.cs","written for Sleepwalker","own work","Sleepwalker project"

@@ -23,6 +23,27 @@ namespace Sleepwalker
 
         /// <summary>True after the last input came from a gamepad; prompts and look speed follow it.</summary>
         public static bool UsingGamepad { get; private set; }
+        /// <summary>The last pad was a PlayStation one: prompts name shapes (CROSS, CIRCLE) instead of letters (pack T02).</summary>
+        public static bool PlayStation { get; private set; }
+
+        /// <summary>A gamepad control's name in the player's pad's own words. Pure, so every glyph is tested.</summary>
+        public static string PadName(string control, bool playStation) => control switch
+        {
+            "buttonSouth" => playStation ? "CROSS" : "A",
+            "buttonEast" => playStation ? "CIRCLE" : "B",
+            "buttonWest" => playStation ? "SQUARE" : "X",
+            "buttonNorth" => playStation ? "TRIANGLE" : "Y",
+            "leftShoulder" => playStation ? "L1" : "LB",
+            "rightShoulder" => playStation ? "R1" : "RB",
+            "leftTrigger" => playStation ? "L2" : "LT",
+            "rightTrigger" => playStation ? "R2" : "RT",
+            "leftStickPress" => playStation ? "L3" : "LS",
+            "rightStickPress" => playStation ? "R3" : "RS",
+            "select" => playStation ? "CREATE" : "VIEW",
+            "start" => playStation ? "OPTIONS" : "MENU",
+            "dpad/up" => "D-PAD UP", "dpad/down" => "D-PAD DOWN", "dpad/left" => "D-PAD LEFT", "dpad/right" => "D-PAD RIGHT",
+            _ => control.ToUpperInvariant(),
+        };
         public static event Action SchemeChanged, BindingsChanged;
 
         public static InputAction Get(Act a) { Ensure(); return acts[a]; }
@@ -81,8 +102,9 @@ namespace Sleepwalker
             {
                 if (change != InputActionChange.ActionPerformed || obj is not InputAction a || a.activeControl == null) return;
                 bool pad = a.activeControl.device is Gamepad;
-                if (pad == UsingGamepad) return;
-                UsingGamepad = pad;
+                bool ps = a.activeControl.device is UnityEngine.InputSystem.DualShock.DualShockGamepad;
+                if (pad == UsingGamepad && (!pad || ps == PlayStation)) return;
+                UsingGamepad = pad; if (pad) PlayStation = ps;
                 SchemeChanged?.Invoke();
             };
         }
@@ -119,6 +141,12 @@ namespace Sleepwalker
             if (a == Act.Look) return UsingGamepad ? "RIGHT STICK" : "MOUSE";
             int i = BindingIndex(a, Group);
             if (i < 0) return "?";
+            if (UsingGamepad) // name pad buttons by the pad in hand, from the (possibly rebound) path
+            {
+                var path = Get(a).bindings[i].effectivePath;
+                int slash = path.IndexOf('/');
+                if (path.StartsWith("<Gamepad>") && slash > 0) return PadName(path.Substring(slash + 1), PlayStation);
+            }
             var s = Get(a).GetBindingDisplayString(i, InputBinding.DisplayStringOptions.DontIncludeInteractions).ToUpperInvariant();
             return s switch { "LEFT BUTTON" => "LMB", "RIGHT BUTTON" => "RMB", "MIDDLE BUTTON" => "MMB", "ESCAPE" => "ESC", _ => s };
         }

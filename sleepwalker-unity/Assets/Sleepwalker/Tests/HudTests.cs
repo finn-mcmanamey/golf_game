@@ -16,7 +16,7 @@ public class HudTests
     [Test] public void RuleBookIsNumberedInOrder()
     {
         for (int i = 0; i < RuleBook.All.Length; i++) Assert.AreEqual(i + 1, RuleBook.All[i].Number);
-        Assert.AreEqual(4, RuleBook.Taught);
+        Assert.AreEqual(5, RuleBook.Taught, "ch12 v1.3: five rules on night 1, Rule 5 is Stir");
         StringAssert.StartsWith("When you're hit, she moves.", RuleBook.All[0].Headline);
     }
 
