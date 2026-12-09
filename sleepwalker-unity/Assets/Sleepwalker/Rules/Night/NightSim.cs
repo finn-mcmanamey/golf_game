@@ -20,6 +20,10 @@ namespace Sleepwalker.Rules
         public int Hours = 3;
         public int HourTicks = 3 * 60 * 60;          // ~3 minutes per dream hour at 60 Hz
         public int DriftPeriodTicks = 1200;
+        /// <summary>Does she sleepwalk tonight? Home 1: off on nights 1-2, on (45 s) on night 3 (N06).</summary>
+        public bool Drift = true;
+        /// <summary>The teach-night guard (ch12 §3, N15): an ending push stops a step short and the third pip can't set.</summary>
+        public bool Guard;
     }
 
     public enum Outcome { None, Dawn, Hazard, Woke, Panic }
@@ -97,6 +101,7 @@ namespace Sleepwalker.Rules
             House = house; Zones = zones; Night = night; Prep = prep; Tune = tune ?? new RulesTune(); RulesVersion = rulesVersion;
             Rng = SwRng.ForNight(runSeed, nightIndex);
             Sleeper = new Sleeper { At = house.Beds[bed] };
+            if (night.Guard) Sleeper.Meter.Limit = global::Sleepwalker.Stir.Pips - 1; // she turns over at two pips instead of waking
         }
 
         /// <summary>Advances one 60 Hz tick. Enemy brains and the dreamer (Theo) plug in at the marked line.</summary>
@@ -145,6 +150,13 @@ namespace Sleepwalker.Rules
                     if (Open(s.At + alt)) next = s.At + alt; else { Bump(s, dir, dryRun, addStir, ref r); break; }
                 }
                 if (!Open(next)) { Bump(s, dir, dryRun, addStir, ref r); break; }
+                if (!dryRun && Night.Guard && House.HazardAt(next) != HazardKind.None)
+                {
+                    // the teach night: she stops a step short of the red (the forecast still shows where it would have gone)
+                    r.End = PushEnd.Caught;
+                    Events.Add(new SimEvent(EventKind.Caught, Tick, s.At, dir, -1));
+                    break;
+                }
                 s.At = next; r.Path.Add(next); steps--;
                 if (!dryRun) Events.Add(new SimEvent(why, Tick, next, dir, r.Path.Count));
                 var hz = House.HazardAt(next);
@@ -201,7 +213,7 @@ namespace Sleepwalker.Rules
         void UpdateDrift()
         {
             var s = Sleeper;
-            if (Outcome != Outcome.None || Prep.Rugs.Contains(s.At)) return;
+            if (Outcome != Outcome.None || !Night.Drift || Prep.Rugs.Contains(s.At)) return;
             s.DriftT++;
             if (s.DriftT == Night.DriftPeriodTicks - Tune.DriftWarnTicks) Events.Add(new SimEvent(EventKind.Stirring, Tick, s.At));
             if (s.DriftT < Night.DriftPeriodTicks) return;

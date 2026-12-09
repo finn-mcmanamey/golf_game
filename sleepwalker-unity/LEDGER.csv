@@ -164,6 +164,7 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/InputFrameTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/LedgerTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/Night1ScriptTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/NightClockTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/NotchTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/PlaytestLogTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/PromptQueueTests.cs","written for Sleepwalker","own work","Sleepwalker project"
