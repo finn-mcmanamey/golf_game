@@ -1,0 +1,351 @@
+/* Sleepwalker HUD. Colours follow Docs/ART_BIBLE.md: night #0E1020, bone #E6DCC6, dream #8FE3FF, danger #FF3B4E, lamp #FFB070. */
+.root {
+    flex-grow: 1;
+    color: rgb(230, 220, 198);
+    -unity-font-style: normal;
+}
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.caps {
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+}
+
+/* ---- Top: objective, dawn dial, danger warning -------------------------------------------- */
+.objective {
+    position: absolute;
+    left: 40px;
+    top: 34px;
+    font-size: 18px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+.objective-sub {
+    font-size: 13px;
+    margin-top: 4px;
+    color: rgba(143, 227, 255, 0.75);
+    letter-spacing: 2px;
+}
+
+.dawn {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.dawn-dial {
+    width: 240px;
+    height: 74px;
+}
+
+.dawn-label {
+    font-size: 16px;
+    margin-top: -4px;
+    color: rgba(230, 220, 198, 0.9);
+}
+
+.danger {
+    position: absolute;
+    top: 132px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    transition-duration: 0.25s;
+}
+
+.danger--on {
+    opacity: 1;
+}
+
+.danger-text {
+    font-size: 22px;
+    color: rgb(255, 59, 78);
+    background-color: rgba(14, 16, 32, 0.7);
+    padding: 6px 18px;
+    border-radius: 3px;
+}
+
+/* ---- Bottom: dream health and lucidity ------------------------------------------------------ */
+.meter {
+    position: absolute;
+    bottom: 40px;
+    width: 300px;
+}
+
+.meter--left {
+    left: 40px;
+}
+
+.meter--right {
+    right: 40px;
+    align-items: flex-end;
+}
+
+.meter-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: rgba(230, 220, 198, 0.8);
+}
+
+.bar {
+    width: 300px;
+    height: 10px;
+    background-color: rgba(14, 16, 32, 0.75);
+    border-width: 1px;
+    border-color: rgba(230, 220, 198, 0.35);
+    border-radius: 2px;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 1px;
+}
+
+.bar-fill--health {
+    background-color: rgb(230, 220, 198);
+}
+
+.bar-fill--low {
+    background-color: rgb(255, 59, 78);
+}
+
+.bar-fill--lucid {
+    background-color: rgb(143, 227, 255);
+}
+
+.lucid-ready {
+    font-size: 15px;
+    margin-top: 8px;
+    color: rgb(143, 227, 255);
+    opacity: 0;
+    transition-duration: 0.3s;
+}
+
+.lucid-ready--on {
+    opacity: 1;
+}
+
+/* ---- Centre: crosshair and coaching prompt --------------------------------------------------- */
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background-color: rgba(230, 220, 198, 0.7);
+}
+
+.prompt {
+    position: absolute;
+    bottom: 120px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    translate: 0 12px;
+    transition-duration: 0.35s;
+}
+
+.prompt--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.prompt-box {
+    max-width: 760px;
+    background-color: rgba(14, 16, 32, 0.78);
+    border-left-width: 3px;
+    border-color: rgb(143, 227, 255);
+    padding: 12px 22px;
+}
+
+.prompt-box--danger {
+    border-color: rgb(255, 59, 78);
+}
+
+.prompt-title {
+    font-size: 15px;
+    color: rgb(143, 227, 255);
+    margin-bottom: 4px;
+}
+
+.prompt-box--danger .prompt-title {
+    color: rgb(255, 59, 78);
+}
+
+.prompt-text {
+    font-size: 18px;
+    white-space: normal;
+    color: rgb(230, 220, 198);
+}
+
+/* ---- Full-screen cards: intro, pause, end ---------------------------------------------------- */
+.card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(14, 16, 32, 0.82);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.card--on {
+    display: flex;
+}
+
+.card-inner {
+    width: 860px;
+    align-items: center;
+}
+
+.title {
+    font-size: 72px;
+    letter-spacing: 18px;
+    color: rgb(230, 220, 198);
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: rgba(143, 227, 255, 0.85);
+    margin-bottom: 36px;
+}
+
+.story {
+    font-size: 21px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+    color: rgba(230, 220, 198, 0.92);
+}
+
+.story--danger {
+    color: rgb(255, 59, 78);
+}
+
+.story--dream {
+    color: rgb(143, 227, 255);
+}
+
+.controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 26px;
+    margin-bottom: 34px;
+}
+
+.key {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 14px;
+}
+
+.key-cap {
+    font-size: 13px;
+    color: rgb(14, 16, 32);
+    background-color: rgb(230, 220, 198);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-right: 8px;
+    -unity-font-style: bold;
+}
+
+.key-text {
+    font-size: 15px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+.begin {
+    font-size: 17px;
+    letter-spacing: 5px;
+    color: rgb(255, 176, 112);
+    -unity-font-style: bold;
+    transition-duration: 0.8s;
+}
+
+.begin--dim {
+    opacity: 0.35;
+}
+
+.verdict {
+    font-size: 46px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(230, 220, 198);
+    margin-bottom: 14px;
+}
+
+.verdict--lost {
+    color: rgb(255, 59, 78);
+}
+
+.verdict--won {
+    color: rgb(255, 176, 112);
+}
+
+.stats {
+    flex-direction: row;
+    justify-content: center;
+    margin: 18px 0 26px 0;
+}
+
+.stat {
+    align-items: center;
+    margin: 0 22px;
+}
+
+.stat-value {
+    font-size: 34px;
+    color: rgb(230, 220, 198);
+    -unity-font-style: bold;
+}
+
+.stat-name {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(230, 220, 198, 0.6);
+}
+
+.tip {
+    font-size: 19px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(143, 227, 255);
+    margin-bottom: 30px;
+    max-width: 760px;
+}
+
+.fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(14, 16, 32);
+    opacity: 1;
+    transition-duration: 0.6s;
+}
+
+.fade--out {
+    opacity: 0;
+}

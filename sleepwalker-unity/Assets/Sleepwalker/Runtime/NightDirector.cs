@@ -1,5 +1,6 @@
-// Runs one night: the clock to dawn, the spawn schedule, the sleepwalk drift, and how it ends.
-// It owns the House rules object; everything else asks it to push the Sleeper.
+// Runs one night: the intro, the clock to dawn, the spawn plan, the sleepwalk drift, pause, and how it ends.
+// It owns the House rules object and the run state; the HUD, camera, effects and sound listen to its cues.
+using System;
 using System.Collections;
 using System.Collections.Generic;
 using UnityEngine;
@@ -8,15 +9,25 @@ using UnityEngine.SceneManagement;
 
 namespace Sleepwalker
 {
+    public enum Phase { Intro, Night, Paused, Over }
+
+    /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, NearHazard, Dawn, Lost }
+
     public class NightDirector : MonoBehaviour
     {
         public static NightDirector I { get; private set; }
+
+        /// <summary>Which night this is. Survives the scene reload on restart, so the gentle first night is only played once.</summary>
+        public static int NightNumber = 1;
+        static bool introSeen;
 
         public Tune tune = new();
         public int seed = 1;
         public DreamPlayer player;
         public SleeperView sleeper;
         public Nightmare billPrefab, wardrobePrefab;
+        public Material rugMaterial, lockedDoorMaterial;
 
         [Header("Day prep (greybox: set here until the day layer exists)")]
         public bool lockKitchenDoor, lockLoungeDoor;
@@ -24,59 +35,105 @@ namespace Sleepwalker
         public bool pillowsAtStairs;
 
         public House House { get; private set; }
+        public Phase Phase { get; private set; }
         public float T { get; private set; }
         public readonly List<Nightmare> Nightmares = new();
         public Rng Rng { get; private set; }
 
-        // Night 2 of the greybox: bill trios with two wardrobes. (t, kind) pairs.
-        readonly Queue<(float t, string kind)> schedule = new();
+        /// <summary>Raised for every gameplay moment worth reacting to.</summary>
+        public event Action<Cue> Cued;
+
+        // run stats, for the end screen
+        public int Kills { get; private set; }
+        public int Parries { get; private set; }
+        public int BlowsTaken { get; private set; }
+        /// <summary>The direction and size of the last shove, for prompts and effects.</summary>
+        public (Tile dir, int steps) LastPush { get; private set; }
+        /// <summary>The closest hazard the Sleeper could reach, and how many steps away.</summary>
+        public (Hazard hazard, int steps)? Nearest { get; private set; }
+
+        readonly Queue<Wave> plan = new();
         float drift;
         int[,] flow; Tile flowFrom = new(-1, -1);
 
         void Awake()
         {
             I = this;
-            Rng = new Rng(seed * 7919);
+            Rng = new Rng(seed * 7919 + NightNumber);
             var prep = new Prep { Pillows = pillowsAtStairs };
             if (lockKitchenDoor) prep.Locked.Add(House.Doors[0]);
             if (lockLoungeDoor) prep.Locked.Add(House.Doors[1]);
             foreach (var r in rugs) prep.Rugs.Add(new Tile(r.x, r.y));
             House = new House(prep, House.LoftBed);
+            House.BodyMoved += OnBodyMoved;
+            Nearest = House.NearestHazard();
             DressPrep(prep);
-            for (float t = 5; t < tune.nightLength - 5; t += 14) schedule.Enqueue((t, "trio"));
-            var list = new List<(float, string)>(schedule) { (10, "wardrobe"), (45, "wardrobe") };
-            list.Sort((a, b) => a.Item1.CompareTo(b.Item1));
-            schedule.Clear(); list.ForEach(schedule.Enqueue);
+            foreach (var w in NightPlan.For(NightNumber, tune.nightLength)) plan.Enqueue(w);
+
+            Phase = Phase.Intro;
+            Time.timeScale = 0;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
+
+        void Start() { if (introSeen) Begin(); } // a restart skips the intro card
+
+        void OnDestroy() { if (I == this) I = null; }
+
+        /// <summary>Leaves the intro card and starts the clock.</summary>
+        public void Begin()
+        {
+            if (Phase != Phase.Intro) return;
+            introSeen = true;
+            Phase = Phase.Night;
+            Time.timeScale = 1;
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            Raise(Cue.Begin);
+        }
+
+        public void Raise(Cue c) => Cued?.Invoke(c);
 
         /// <summary>Shows the day's prep in the dream: locked doors become walls, rugs lie on the floor.</summary>
         void DressPrep(Prep prep)
         {
-            foreach (var d in prep.Locked) Block(PrimitiveType.Cube, d, new Vector3(Grid.Size, 3f, Grid.Size), 1.5f, keepCollider: true);
-            foreach (var r in prep.Rugs) Block(PrimitiveType.Cube, r, new Vector3(Grid.Size * 0.9f, 0.02f, Grid.Size * 0.9f), 0.01f, keepCollider: false);
+            foreach (var d in prep.Locked) Block(d, new Vector3(Grid.Size, 3f, Grid.Size), 1.5f, lockedDoorMaterial, keepCollider: true);
+            foreach (var r in prep.Rugs) Block(r, new Vector3(Grid.Size * 0.9f, 0.02f, Grid.Size * 0.9f), 0.01f, rugMaterial, keepCollider: false);
         }
 
-        static void Block(PrimitiveType type, Tile at, Vector3 size, float y, bool keepCollider)
+        static void Block(Tile at, Vector3 size, float y, Material material, bool keepCollider)
         {
-            var g = GameObject.CreatePrimitive(type);
+            var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
+            g.name = keepCollider ? "LockedDoor" : "Rug";
             g.transform.SetPositionAndRotation(Grid.ToWorld(at, y), Quaternion.identity);
             g.transform.localScale = size;
+            if (material) g.GetComponent<Renderer>().sharedMaterial = material;
             if (!keepCollider) Destroy(g.GetComponent<Collider>());
         }
 
         void Update()
         {
-            if (House.Outcome != Outcome.None)
+            var kb = Keyboard.current;
+            switch (Phase)
             {
-                if (Keyboard.current.rKey.wasPressedThisFrame) { Time.timeScale = 1; SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex); }
-                return;
+                case Phase.Intro:
+                    if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) ||
+                        Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Begin();
+                    return;
+                case Phase.Over:
+                    if (kb != null && kb.rKey.wasPressedThisFrame) Restart();
+                    return;
+                case Phase.Paused:
+                    if (kb != null && kb.escapeKey.wasPressedThisFrame) Resume();
+                    else if (kb != null && kb.rKey.wasPressedThisFrame) Restart();
+                    return;
             }
+            if (kb != null && kb.escapeKey.wasPressedThisFrame) { Pause(); return; }
+
             T += Time.deltaTime;
-            while (schedule.Count > 0 && schedule.Peek().t <= T)
+            while (plan.Count > 0 && plan.Peek().T <= T)
             {
-                var kind = schedule.Dequeue().kind;
-                if (kind == "trio") for (int i = 0; i < 3; i++) Spawn(billPrefab);
-                else Spawn(wardrobePrefab);
+                var w = plan.Dequeue();
+                for (int i = 0; i < w.Count; i++) Spawn(w.Foe == Foe.Lodger ? wardrobePrefab : billPrefab);
+                Raise(w.Foe == Foe.Lodger ? Cue.LodgerArrives : Cue.MiteArrives);
             }
             if (!House.Prep.Rugs.Contains(House.Body)) drift += Time.deltaTime;
             if (drift >= tune.driftPeriod) { drift = 0; House.Drift(); }
@@ -84,14 +141,54 @@ namespace Sleepwalker
             if (House.Outcome != Outcome.None) EndNight();
         }
 
+        public void Pause()
+        {
+            if (Phase != Phase.Night) return;
+            Phase = Phase.Paused; Time.timeScale = 0;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+        }
+
+        public void Resume()
+        {
+            if (Phase != Phase.Paused) return;
+            Phase = Phase.Night; Time.timeScale = 1;
+            Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+        }
+
+        /// <summary>Dreams the night again. After a dawn, the next night is harder.</summary>
+        public void Restart()
+        {
+            if (Phase == Phase.Over && House.Outcome == Outcome.Dawn) NightNumber++;
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         // ---- Pushing the Sleeper -------------------------------------------------------------------
+        void OnBodyMoved(Tile at, string why)
+        {
+            var before = Nearest;
+            Nearest = House.NearestHazard();
+            if (why == "drift") Raise(Cue.Drift);
+            else if (why == "bump") Raise(Cue.Bump);
+            else if (why == "rug") Raise(Cue.Rug);
+            if (Nearest is { steps: <= 2 } n && (before == null || n.steps < before.Value.steps)) Raise(Cue.NearHazard);
+        }
+
         /// <summary>A blow that landed on you shoves the Sleeper the way the blow travelled.</summary>
         public void BlowLanded(Vector3 travel, int push, bool heavy)
         {
-            House.Push(Grid.Dir(travel), push);
+            BlowsTaken++;
+            int before = House.Pushes;
+            var dir = Grid.Dir(travel);
+            House.Push(dir, push);
+            LastPush = (dir, House.Pushes - before);
+            Raise(Cue.Push);
             StartCoroutine(Hitstop(heavy ? tune.hitstopHeavy : tune.hitstopLight));
             if (House.Outcome != Outcome.None) EndNight();
         }
+
+        public void CountParry() => Parries++;
+        public void CountKill() => Kills++;
 
         public void Panic() { House.Finish(Outcome.Panic); EndNight(); }
 
@@ -138,42 +235,41 @@ namespace Sleepwalker
         {
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(seconds);
-            if (House.Outcome == Outcome.None) Time.timeScale = 1;
+            if (Phase == Phase.Night) Time.timeScale = 1;
         }
 
         // ---- Ending ---------------------------------------------------------------------------------
-        string verdict;
+        /// <summary>The headline for how the night ended, e.g. "They fell down the stairs."</summary>
+        public string Verdict { get; private set; }
+        /// <summary>What to try next time, matched to how the night ended.</summary>
+        public string Tip { get; private set; }
 
         void EndNight()
         {
-            if (verdict != null) return;
-            verdict = House.Outcome switch
+            if (Phase == Phase.Over) return;
+            Phase = Phase.Over;
+            (Verdict, Tip) = House.Outcome switch
             {
-                Outcome.Dawn => "Morning. They slept through.",
-                Outcome.Panic => "They woke up screaming.",
+                Outcome.Dawn => ("Morning. They slept through.",
+                    "The next night is longer and crueller. Lodgers come early, and Mites come in threes."),
+                Outcome.Panic => ("They woke up screaming.",
+                    "Your dream health ran out. Hold right mouse to block and halve the damage. Tap it just before a hit lands to parry."),
                 _ => House.HitHazard switch
                 {
-                    Hazard.Stairs => House.Prep.Pillows ? "They tumbled down the stairs onto the pillows." : "They fell down the stairs.",
-                    Hazard.Stove => "They burned a hand on the stove.",
-                    Hazard.Hearth => "They stumbled into the hearth.",
-                    _ => "They woke up on the front lawn.",
+                    Hazard.Stairs => (House.Prep.Pillows ? "They tumbled down the stairs onto the pillows." : "They fell down the stairs.",
+                        "Every blow shoves them the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
+                    Hazard.Stove => ("They burned a hand on the stove.",
+                        "The kitchen is a trap. Spend lucidity (E) to walk them home before the drift reaches it."),
+                    Hazard.Hearth => ("They stumbled into the hearth.",
+                        "Hold Q to peek at the real house: you'll see exactly how close they are to the fire."),
+                    _ => ("They woke up on the front lawn.",
+                        "The front door is far, so this took many shoves. Parry the Lodger: its slam pushes three steps."),
                 },
             };
             Time.timeScale = 0;
-            Cursor.lockState = CursorLockMode.None;
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
             foreach (var n in Nightmares) if (n) n.enabled = false;
-        }
-
-        // Greybox HUD. Replace with UI Toolkit once the layout settles.
-        void OnGUI()
-        {
-            var s = new GUIStyle(GUI.skin.label) { fontSize = 20 };
-            GUI.Label(new Rect(20, 16, 600, 30), $"Dawn in {Mathf.Max(0, tune.nightLength - T):0}s   Dream health {player.Hp:0}   Lucidity {player.Lucidity:0}/{tune.lucidityCost:0}", s);
-            GUI.Label(new Rect(20, 44, 900, 30), "WASD move · mouse look · LMB swing · RMB block (tap just before a hit to parry) · Space dash · hold Q peek · E guide them home", new GUIStyle(s) { fontSize = 14 });
-            if (verdict == null) return;
-            var big = new GUIStyle(s) { fontSize = 40, alignment = TextAnchor.MiddleCenter };
-            GUI.Label(new Rect(0, Screen.height / 2f - 60, Screen.width, 60), verdict, big);
-            GUI.Label(new Rect(0, Screen.height / 2f + 10, Screen.width, 40), $"Their body moved {House.Pushes} tiles. Press R to dream again.", new GUIStyle(big) { fontSize = 20 });
+            Raise(House.Outcome == Outcome.Dawn ? Cue.Dawn : Cue.Lost);
         }
     }
 }

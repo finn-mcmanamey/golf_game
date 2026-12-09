@@ -1,0 +1,18 @@
+# Decisions log
+
+Choices made while you slept (night of 9 Dec 2026). Each took the option I'd recommend. Any of them is easy to change.
+
+| # | Decision | Why | How to change it |
+|---|---|---|---|
+| 1 | Unity 6000.6.12f1 (latest Unity 6), URP, Input System only | The newest Unity 6 release, and the brief asked for URP + Input System | `ProjectSettings/ProjectVersion.txt` |
+| 2 | Wrote an art bible and a `Palette` class before any visual work | Every colour comes from one place, so the whole game stays one style | `Docs/ART_BIBLE.md`, `Runtime/Palette.cs` |
+| 3 | The HUD is UI Toolkit (UXML + USS), and the old `OnGUI` is gone | UI Toolkit is Unity's current runtime UI, styled like a web page and easy to restyle | `Assets/Sleepwalker/UI/Hud.uss` |
+| 4 | The game starts on an intro card and stays frozen until you click or press Space | The player learns the one big idea (hits shove the Sleeper) before anything can hurt them | `NightDirector.Begin()` |
+| 5 | Restarting skips the intro card, and coaching prompts only show once per session | Teaching once is helpful. Teaching on every retry is nagging | `Hud.Once()` |
+| 6 | Night 1 is a gentle teaching night: 1 Mite, 1 Mite, pairs, the Lodger at 44 s, then trios | You said the fight feels nice but nobody knows what to do. The ramp teaches one thing at a time | `Rules/NightPlan.cs` (tested) |
+| 7 | Surviving to dawn moves you to night 2, which uses the old, harder schedule | Gives winning a reward and a reason to play again | `NightDirector.Restart()` |
+| 8 | Hazard tiles glow red in the dream itself and pulse faster when the Sleeper gets close | "Red = danger" should be readable without holding Q | `Runtime/HazardGlow.cs` |
+| 9 | A danger banner appears when the Sleeper is 2 or fewer steps from a hazard | The most important number in the game was hidden | `Hud.Update()` |
+| 10 | The end screen names what happened and gives one matching tip | Every loss should teach the next attempt | `NightDirector.EndNight()` |
+| 11 | Added `DevShot`: the built game can photograph itself from the command line | So I could check every visual change overnight without you. It does nothing unless started with `-shot` | `Runtime/DevShot.cs` |
+| 12 | Commits stay on this PC and aren't pushed | Pushing needs your GitHub sign-in | Run `git push` in the morning |

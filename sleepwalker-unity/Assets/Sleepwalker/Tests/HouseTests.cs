@@ -51,6 +51,29 @@ public class HouseTests
         Assert.AreEqual(new Tile(0, -1), House.Snap(0.2f, -0.8f));
     }
 
+    [Test] public void NearestHazardCountsSteps()
+    {
+        var h = Fresh(new Tile(1, 2));
+        Assert.AreEqual((Hazard.Stairs, 2), h.NearestHazard()); // (2,2) then the stairs at (3,2)
+    }
+
+    [Test] public void FirstNightStartsWithOneMiteAndTeachesBeforeTheLodger()
+    {
+        var waves = NightPlan.For(1, 75);
+        Assert.AreEqual(Foe.Mite, waves[0].Foe);
+        Assert.AreEqual(1, waves[0].Count);
+        var lodger = waves.Find(w => w.Foe == Foe.Lodger);
+        Assert.Greater(lodger.T, 40f, "the Lodger waits until Mites have been learned");
+        Assert.IsTrue(waves.TrueForAll(w => w.T < 75));
+        for (int i = 1; i < waves.Count; i++) Assert.LessOrEqual(waves[i - 1].T, waves[i].T);
+    }
+
+    [Test] public void LaterNightsAreHarder()
+    {
+        int Count(int night) { int n = 0; foreach (var w in NightPlan.For(night, 75)) n += w.Count; return n; }
+        Assert.Greater(Count(2), Count(1));
+    }
+
     [Test] public void SameSeedSameNumbers()
     {
         var a = new Rng(42); var b = new Rng(42);

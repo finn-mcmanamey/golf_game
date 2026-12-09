@@ -1,0 +1,54 @@
+// Takes one screenshot of the built game and quits, for checking the look without a person at the keyboard.
+// Does nothing unless the player is started with -shot. Example:
+//   Sleepwalker.exe -screen-width 1600 -screen-height 900 -screen-fullscreen 0 -shot C:\shots\night.png -shotMode night -shotAt 6 -shotTile 5,3 -shotLook 60,5
+// Modes: intro (the title card), night (playing), peek (holding Q), dawn and lost (the end screens), pause.
+using System;
+using System.Collections;
+using System.Globalization;
+using UnityEngine;
+
+namespace Sleepwalker
+{
+    public class DevShot : MonoBehaviour
+    {
+        IEnumerator Start()
+        {
+            var args = Environment.GetCommandLineArgs();
+            string Arg(string name) { int i = Array.IndexOf(args, name); return i >= 0 && i + 1 < args.Length ? args[i + 1] : null; }
+            string path = Arg("-shot");
+            if (path == null) yield break;
+            string mode = Arg("-shotMode") ?? "night";
+            float at = float.Parse(Arg("-shotAt") ?? "5", CultureInfo.InvariantCulture);
+
+            yield return null;
+            var d = NightDirector.I;
+            if (mode != "intro") d.Begin();
+            if (Arg("-shotTile") is { } tile)
+            {
+                var xy = tile.Split(',');
+                var p = d.player;
+                var cc = p.GetComponent<CharacterController>();
+                cc.enabled = false;
+                p.transform.position = Grid.ToWorld(new Tile(int.Parse(xy[0]), int.Parse(xy[1])), 0.1f);
+                cc.enabled = true;
+            }
+            if (Arg("-shotLook") is { } look)
+            {
+                var yp = look.Split(',');
+                d.player.Face(float.Parse(yp[0], CultureInfo.InvariantCulture), float.Parse(yp[1], CultureInfo.InvariantCulture));
+                d.player.lookSpeed = 0; // hold the framing still
+            }
+
+            yield return new WaitForSecondsRealtime(at);
+            if (mode == "peek") d.player.debugPeek = true;
+            if (mode == "dawn") d.House.Finish(Outcome.Dawn);
+            if (mode == "lost") d.Panic();
+            if (mode == "pause") d.Pause();
+            yield return new WaitForSecondsRealtime(mode is "dawn" or "lost" ? 2f : 0.6f);
+
+            ScreenCapture.CaptureScreenshot(path);
+            yield return new WaitForSecondsRealtime(1f);
+            Application.Quit();
+        }
+    }
+}

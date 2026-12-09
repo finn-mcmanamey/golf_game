@@ -1,0 +1,84 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Hud.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement name="objective" class="objective" picking-mode="Ignore">
+                <ui:Label name="objectiveText" class="caps" text="KEEP THEM AWAY FROM THE RED UNTIL DAWN" />
+                <ui:Label name="nightText" class="objective-sub" text="NIGHT 1" />
+            </ui:VisualElement>
+            <ui:VisualElement name="dawn" class="dawn" picking-mode="Ignore">
+                <ui:VisualElement name="dawnDial" class="dawn-dial" picking-mode="Ignore" />
+                <ui:Label name="dawnText" class="dawn-label caps" text="DAWN IN 1:15" />
+            </ui:VisualElement>
+            <ui:VisualElement name="danger" class="danger" picking-mode="Ignore">
+                <ui:Label name="dangerText" class="danger-text caps" text="2 STEPS FROM THE STAIRS" />
+            </ui:VisualElement>
+            <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+            <ui:VisualElement class="meter meter--left" picking-mode="Ignore">
+                <ui:Label class="meter-label caps" text="DREAM" />
+                <ui:VisualElement class="bar">
+                    <ui:VisualElement name="healthFill" class="bar-fill bar-fill--health" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="meter meter--right" picking-mode="Ignore">
+                <ui:Label class="meter-label caps" text="LUCIDITY" />
+                <ui:VisualElement class="bar">
+                    <ui:VisualElement name="lucidFill" class="bar-fill bar-fill--lucid" />
+                </ui:VisualElement>
+                <ui:Label name="lucidReady" class="lucid-ready caps" text="E  ·  GUIDE THEM ONE STEP HOME" />
+            </ui:VisualElement>
+            <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+                <ui:VisualElement name="promptBox" class="prompt-box">
+                    <ui:Label name="promptTitle" class="prompt-title caps" text="PARRY" />
+                    <ui:Label name="promptText" class="prompt-text" text="" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="intro" class="card">
+            <ui:VisualElement class="card-inner">
+                <ui:Label class="title" text="SLEEPWALKER" />
+                <ui:Label class="subtitle" text="A NIGHT INSIDE SOMEONE ELSE'S DREAM" />
+                <ui:Label class="story" text="Someone you love is sleepwalking through the house. You are inside their dream." />
+                <ui:Label class="story story--dream" text="Every blow that lands on you shoves their real body one step, the way the blow was travelling." />
+                <ui:Label class="story story--danger" text="Red glow marks where they get hurt: the stairs, the stove, the hearth, the front door." />
+                <ui:Label class="story" text="Fight the nightmares. Keep them safe until dawn." />
+                <ui:VisualElement class="controls">
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="WASD" /><ui:Label class="key-text" text="move" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="LMB" /><ui:Label class="key-text" text="swing" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="RMB" /><ui:Label class="key-text" text="block · tap just before a hit to parry" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="SPACE" /><ui:Label class="key-text" text="dash" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="Q" /><ui:Label class="key-text" text="hold to see the real house" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="E" /><ui:Label class="key-text" text="spend lucidity: guide them home" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="beginText" class="begin" text="CLICK OR PRESS SPACE TO FALL ASLEEP" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause" class="card">
+            <ui:VisualElement class="card-inner">
+                <ui:Label class="title" text="PAUSED" />
+                <ui:Label class="subtitle" text="THE HOUSE HOLDS ITS BREATH" />
+                <ui:Label class="begin" text="ESC  RESUME     ·     R  RESTART THE NIGHT" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="end" class="card">
+            <ui:VisualElement class="card-inner">
+                <ui:Label name="endNight" class="subtitle" text="NIGHT 1" />
+                <ui:Label name="verdict" class="verdict" text="They fell down the stairs." />
+                <ui:VisualElement class="stats">
+                    <ui:VisualElement class="stat"><ui:Label name="statTime" class="stat-value" text="0:00" /><ui:Label class="stat-name" text="SURVIVED" /></ui:VisualElement>
+                    <ui:VisualElement class="stat"><ui:Label name="statPushes" class="stat-value" text="0" /><ui:Label class="stat-name" text="STEPS SHOVED" /></ui:VisualElement>
+                    <ui:VisualElement class="stat"><ui:Label name="statKills" class="stat-value" text="0" /><ui:Label class="stat-name" text="NIGHTMARES" /></ui:VisualElement>
+                    <ui:VisualElement class="stat"><ui:Label name="statParries" class="stat-value" text="0" /><ui:Label class="stat-name" text="PARRIES" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="tip" class="tip" text="" />
+                <ui:Label name="againText" class="begin" text="R  ·  DREAM AGAIN" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

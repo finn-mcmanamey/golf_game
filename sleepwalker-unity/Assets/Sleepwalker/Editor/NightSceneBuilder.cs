@@ -6,6 +6,9 @@ using UnityEditor.SceneManagement;
 using UnityEngine;
 using UnityEngine.Rendering;
 using UnityEngine.Rendering.Universal;
+using UnityEngine.UIElements;
+using System.Collections.Generic;
+using System.Linq;
 
 namespace Sleepwalker.EditorTools
 {
@@ -31,8 +34,12 @@ namespace Sleepwalker.EditorTools
             var director = new GameObject("NightDirector").AddComponent<NightDirector>();
             director.player = player;
             director.sleeper = sleeper;
-            director.billPrefab = NightmarePrefab("Bill", "Mite", Nightmare.Kind.Bill, new Vector3(0.5f, 0.05f, 0.35f), new Color(0.85f, 0.82f, 0.7f));
-            director.wardrobePrefab = NightmarePrefab("Wardrobe", "Lodger", Nightmare.Kind.Wardrobe, new Vector3(1.2f, 2.4f, 0.7f), new Color(0.22f, 0.14f, 0.1f));
+            director.billPrefab = NightmarePrefab("Bill", "Mite", Nightmare.Kind.Bill, new Vector3(0.5f, 0.05f, 0.35f), Palette.Bone);
+            director.wardrobePrefab = NightmarePrefab("Wardrobe", "Lodger", Nightmare.Kind.Wardrobe, new Vector3(1.2f, 2.4f, 0.7f), Palette.Wood);
+            director.rugMaterial = Mat("Rug", Palette.Dream * 0.3f, emission: 0.25f);
+            director.lockedDoorMaterial = Mat("LockedDoor", Palette.Wood);
+            director.gameObject.AddComponent<DevShot>();
+            BuildHud();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -59,20 +66,20 @@ namespace Sleepwalker.EditorTools
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
             RenderSettings.fogDensity = 0.07f;
-            RenderSettings.fogColor = new Color(0.03f, 0.04f, 0.08f);
+            RenderSettings.fogColor = Palette.Night;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = new Color(0.05f, 0.06f, 0.1f);
+            RenderSettings.ambientLight = Palette.Moon * 0.09f;
             RenderSettings.skybox = null;
 
             var moon = new GameObject("Moonlight").AddComponent<Light>();
-            moon.type = LightType.Directional; moon.intensity = 0.15f; moon.color = new Color(0.55f, 0.65f, 1f);
+            moon.type = LightType.Directional; moon.intensity = 0.15f; moon.color = Palette.Moon;
             moon.transform.rotation = Quaternion.Euler(50, -30, 0);
 
             // one dim, warm lamp per room: the dream remembers the house's own light
             foreach (var (x, y) in new[] { (3, 2), (11, 2), (4, 7), (11, 7) })
             {
                 var lamp = new GameObject("Lamp").AddComponent<Light>();
-                lamp.type = LightType.Point; lamp.range = 9; lamp.intensity = 2.5f; lamp.color = new Color(1f, 0.7f, 0.45f);
+                lamp.type = LightType.Point; lamp.range = 9; lamp.intensity = 2.5f; lamp.color = Palette.Lamp;
                 lamp.shadows = LightShadows.Soft;
                 lamp.transform.position = Grid.ToWorld(new Tile(x, y), 2.6f);
             }
@@ -131,31 +138,51 @@ namespace Sleepwalker.EditorTools
             var root = new GameObject("DreamHouse").transform;
             float s = Grid.Size, w = House.W * s, h = House.H * s;
             var centre = new Vector3(w / 2, 0, -h / 2);
-            Box("Floor", root, centre + Vector3.down * 0.05f, new Vector3(w, 0.1f, h), Mat("Floor", new Color(0.2f, 0.17f, 0.15f)));
-            Box("Ceiling", root, centre + Vector3.up * (WallHeight + 0.05f), new Vector3(w, 0.1f, h), Mat("Ceiling", new Color(0.08f, 0.08f, 0.1f)));
-            var wall = Mat("Wallpaper", new Color(0.33f, 0.36f, 0.3f));
-            var table = Mat("Table", new Color(0.3f, 0.2f, 0.12f));
-            var furnace = Mat("Furnace", new Color(1f, 0.35f, 0.1f), emission: 2f);
+            Box("Floor", root, centre + Vector3.down * 0.05f, new Vector3(w, 0.1f, h), Mat("Floor", Palette.Floor));
+            Box("Ceiling", root, centre + Vector3.up * (WallHeight + 0.05f), new Vector3(w, 0.1f, h), Mat("Ceiling", Palette.Night * 1.5f));
+            var wall = Mat("Wallpaper", Palette.Wall);
+            var table = Mat("Table", Palette.Wood);
+            var furnace = Mat("Furnace", Palette.Danger, emission: 2f);
+            var glow = Mat("DangerGlow", Palette.Danger * 0.22f, emission: 0.55f);
+            var hazards = new Dictionary<Hazard, List<Renderer>>();
             for (int y = 0; y < House.H; y++)
                 for (int x = 0; x < House.W; x++)
                 {
                     var t = new Tile(x, y);
+                    var hz = House.HazardAt(t);
+                    if (hz != Hazard.None)
+                    {
+                        // the floor itself glows where the Sleeper would get hurt
+                        var slab = Box("Danger " + hz, root, Grid.ToWorld(t, 0.012f), new Vector3(s * 0.96f, 0.02f, s * 0.96f), glow, false);
+                        if (!hazards.TryGetValue(hz, out var list)) hazards[hz] = list = new List<Renderer>();
+                        list.Add(slab.GetComponent<Renderer>());
+                    }
                     switch (House.At(t))
                     {
                         case '#': Box("Wall", root, Grid.ToWorld(t, WallHeight / 2), new Vector3(s, WallHeight, s), wall); break;
                         case 'f': Box("FrontDoor", root, Grid.ToWorld(t, WallHeight / 2), new Vector3(s, WallHeight, s * 0.3f), table); break;
                         case 't': Box("Table", root, Grid.ToWorld(t, 0.4f), new Vector3(s * 0.9f, 0.8f, s * 0.9f), table); break;
-                        case 'k': case 'h': Box("Fire", root, Grid.ToWorld(t, 0.45f), new Vector3(s * 0.9f, 0.9f, s * 0.9f), furnace, false); break;
+                        case 'k': case 'h': hazards[hz].Add(Box("Fire", root, Grid.ToWorld(t, 0.45f), new Vector3(s * 0.9f, 0.9f, s * 0.9f), furnace, false).GetComponent<Renderer>()); break;
                     }
                 }
+            foreach (var (hz, renderers) in hazards.Select(kv => (kv.Key, kv.Value)))
+            {
+                var centre2 = renderers.Aggregate(Vector3.zero, (a, r) => a + r.transform.position) / renderers.Count;
+                var light = new GameObject("Glow " + hz).AddComponent<Light>();
+                light.type = LightType.Point; light.color = Palette.Danger; light.range = 4.5f;
+                light.transform.position = new Vector3(centre2.x, 0.6f, centre2.z);
+                light.transform.SetParent(root);
+                var pulse = light.gameObject.AddComponent<HazardGlow>();
+                pulse.hazard = hz; pulse.glows = renderers.ToArray(); pulse.glowLight = light;
+            }
         }
 
         /// <summary>The real house's dangers, drawn faintly. Shown while you peek (hold Q).</summary>
         static GameObject BuildGhostHouse()
         {
             var root = new GameObject("GhostHouse");
-            var danger = Mat("GhostDanger", new Color(1f, 0.2f, 0.2f, 0.35f), ghost: true);
-            var safe = Mat("GhostBed", new Color(0.4f, 0.8f, 1f, 0.35f), ghost: true);
+            var danger = Mat("GhostDanger", Palette.Danger.With(0.35f), ghost: true);
+            var safe = Mat("GhostBed", Palette.Dream.With(0.35f), ghost: true);
             for (int y = 0; y < House.H; y++)
                 for (int x = 0; x < House.W; x++)
                 {
@@ -165,6 +192,30 @@ namespace Sleepwalker.EditorTools
                 }
             root.SetActive(false);
             return root;
+        }
+
+        // ---- HUD -------------------------------------------------------------------------------------
+        static void BuildHud()
+        {
+            const string ui = Root + "/UI";
+            var panelPath = ui + "/HudPanel.asset";
+            var panel = AssetDatabase.LoadAssetAtPath<PanelSettings>(panelPath);
+            if (!panel)
+            {
+                panel = ScriptableObject.CreateInstance<PanelSettings>();
+                AssetDatabase.CreateAsset(panel, panelPath);
+            }
+            panel.themeStyleSheet = AssetDatabase.LoadAssetAtPath<ThemeStyleSheet>(ui + "/SleepwalkerTheme.tss");
+            panel.scaleMode = PanelScaleMode.ScaleWithScreenSize;
+            panel.referenceResolution = new Vector2Int(1920, 1080);
+            panel.match = 0.5f;
+            EditorUtility.SetDirty(panel);
+
+            var go = new GameObject("HUD");
+            var doc = go.AddComponent<UIDocument>();
+            doc.panelSettings = panel;
+            doc.visualTreeAsset = AssetDatabase.LoadAssetAtPath<VisualTreeAsset>(ui + "/Hud.uxml");
+            go.AddComponent<Hud>();
         }
 
         // ---- People ----------------------------------------------------------------------------------
@@ -195,7 +246,7 @@ namespace Sleepwalker.EditorTools
 
         static SleeperView BuildSleeper(GameObject ghost)
         {
-            var glow = Mat("Sleeper", new Color(0.5f, 0.85f, 1f, 0.6f), ghost: true);
+            var glow = Mat("Sleeper", Palette.Dream.With(0.6f), ghost: true);
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             go.name = "Sleeper";
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -203,12 +254,13 @@ namespace Sleepwalker.EditorTools
             go.transform.position = Grid.ToWorld(House.LoftBed, 1f);
 
             var line = new GameObject("Tether").AddComponent<LineRenderer>();
-            line.positionCount = 3; line.widthMultiplier = 0.025f; line.sharedMaterial = Mat("Tether", new Color(0.6f, 0.9f, 1f), emission: 4f);
+            line.positionCount = 3; line.sharedMaterial = Mat("Tether", Palette.Dream, emission: 1.6f);
+            line.widthMultiplier = 1; line.widthCurve = new AnimationCurve(new Keyframe(0, 0.002f), new Keyframe(0.35f, 0.012f), new Keyframe(1, 0.03f)); // a thread from your hand, thicker at their end
 
             var arrow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             arrow.name = "NextPush";
             Object.DestroyImmediate(arrow.GetComponent<Collider>());
-            arrow.GetComponent<Renderer>().sharedMaterial = Mat("PushArrow", new Color(1f, 0.3f, 0.2f), emission: 3f);
+            arrow.GetComponent<Renderer>().sharedMaterial = Mat("PushArrow", Palette.Danger, emission: 3f);
 
             var view = go.AddComponent<SleeperView>();
             view.tether = line; view.arrow = arrow.transform; view.ghostHouse = ghost;

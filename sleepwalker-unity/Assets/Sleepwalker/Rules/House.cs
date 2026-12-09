@@ -142,6 +142,20 @@ namespace Sleepwalker
             return new Tile(k.X - Body.X, k.Y - Body.Y);
         }
 
+        /// <summary>The closest hazard the body could walk to, and how many steps away it is. Null if none is reachable.</summary>
+        public (Hazard hazard, int steps)? NearestHazard()
+        {
+            var dist = Distances(Body, t => !BodyBlocked(t), true);
+            (Hazard, int)? best = null;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    var hz = HazardAt(new Tile(x, y));
+                    if (hz != Hazard.None && dist[x, y] >= 0 && (best == null || dist[x, y] < best.Value.Item2)) best = (hz, dist[x, y]);
+                }
+            return best;
+        }
+
         /// <summary>A sleepwalk tick: one step toward danger, unless the body lies on a rug.</summary>
         public void Drift()
         {

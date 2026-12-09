@@ -22,12 +22,21 @@ namespace Sleepwalker
         float pitch, dashT, dashCd, iframes, swingCd, blockAt = -9, shake;
         bool blocking;
         Tune Tn => NightDirector.I.tune;
+        static NightDirector D => NightDirector.I;
+        [HideInInspector] public bool debugPeek; // lets DevShot photograph the peek view
+
+        /// <summary>Lucidity tops out at one guide's worth; filling it is worth telling the player.</summary>
+        void GainLucidity(float amount)
+        {
+            bool wasFull = Lucidity >= Tn.lucidityCost;
+            Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + amount);
+            if (!wasFull && Lucidity >= Tn.lucidityCost) D.Raise(Cue.LucidityFull);
+        }
 
         void Start()
         {
             body = GetComponent<CharacterController>();
             Hp = Tn.maxHp;
-            Cursor.lockState = CursorLockMode.Locked;
         }
 
         void Update()
@@ -38,7 +47,9 @@ namespace Sleepwalker
             dashCd -= dt; iframes -= dt; swingCd -= dt;
 
             Look(mouse.delta.ReadValue());
-            Peeking = kb.qKey.isPressed;
+            bool wasPeeking = Peeking;
+            Peeking = kb.qKey.isPressed || debugPeek;
+            if (Peeking && !wasPeeking) D.Raise(Cue.Peek);
 
             var wish = transform.right * ((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0))
                      + transform.forward * ((kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
@@ -48,6 +59,7 @@ namespace Sleepwalker
             {
                 dashT = Tn.dashTime; dashCd = Tn.dashCooldown; iframes = Tn.dashIframes;
                 dashDir = wish.sqrMagnitude > 0 ? wish : transform.forward;
+                D.Raise(Cue.Dash);
             }
             if (mouse.rightButton.wasPressedThisFrame) blockAt = Time.time;
             blocking = mouse.rightButton.isPressed && dashT <= 0;
@@ -59,8 +71,18 @@ namespace Sleepwalker
             if (arms) arms.SetSpeed(wish.magnitude * speed);
 
             if (mouse.leftButton.wasPressedThisFrame && swingCd <= 0 && !blocking) Swing();
-            if (kb.eKey.wasPressedThisFrame && Lucidity >= Tn.lucidityCost && NightDirector.I.House.GuideHome(House.LoftBed))
+            if (kb.eKey.wasPressedThisFrame && Lucidity >= Tn.lucidityCost && D.House.GuideHome(House.LoftBed))
+            {
                 Lucidity -= Tn.lucidityCost;
+                D.Raise(Cue.Guide);
+            }
+        }
+
+        /// <summary>Points the body and the camera. Used to frame shots and cutaways.</summary>
+        public void Face(float yaw, float pitchDegrees)
+        {
+            transform.rotation = Quaternion.Euler(0, yaw, 0);
+            pitch = pitchDegrees;
         }
 
         void Look(Vector2 delta)
@@ -76,6 +98,7 @@ namespace Sleepwalker
         {
             swingCd = Tn.swingCooldown;
             if (arms) arms.Attack();
+            D.Raise(Cue.Swing);
             var nightmares = NightDirector.I.Nightmares;
             for (int i = nightmares.Count - 1; i >= 0; i--)
             {
@@ -83,7 +106,11 @@ namespace Sleepwalker
                 var to = n.transform.position - transform.position; to.y = 0;
                 float reach = (Tn.swingRange + (n.kind == Nightmare.Kind.Wardrobe ? 0.35f : 0)) * Grid.Size;
                 if (to.magnitude < reach && Vector3.Angle(transform.forward, to) < Tn.swingArcDeg / 2 && n.Damage(1))
-                    Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + Tn.lucidityPerKill);
+                {
+                    GainLucidity(Tn.lucidityPerKill);
+                    D.CountKill();
+                    D.Raise(Cue.Kill);
+                }
             }
         }
 
@@ -93,13 +120,16 @@ namespace Sleepwalker
             if (iframes > 0) return;
             if (blocking && Time.time - blockAt <= Tn.parryWindow)
             {
-                Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + Tn.lucidityPerParry);
+                GainLucidity(Tn.lucidityPerParry);
                 from.Stun(from.kind == Nightmare.Kind.Bill ? 0.6f : 1f);
+                D.CountParry();
+                D.Raise(Cue.Parry);
                 return;
             }
             Hp -= blocking ? damage / 2 : damage;
             iframes = 0.25f; shake = heavy ? 1 : 0.5f;
             if (arms) arms.Hit();
+            D.Raise(Cue.Hurt);
             var travel = transform.position - from.transform.position; travel.y = 0;
             NightDirector.I.BlowLanded(travel, push, heavy);
             if (Hp <= 0) NightDirector.I.Panic();
