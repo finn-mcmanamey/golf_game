@@ -242,18 +242,23 @@ namespace Sleepwalker.Rules
                 {
                     var c = new Cell(x, y); int d = dist[house.Index(c)]; var k = house.HazardAt(c);
                     if (d <= 0 || k == HazardKind.None) continue;
-                    if (d < bestD || (d == bestD && k < bestKind)) { best = house.Index(c); bestD = d; bestKind = k; }
+                    if (d < bestD || (d == bestD && HazardRank.Of(k) < HazardRank.Of(bestKind))) { best = house.Index(c); bestD = d; bestKind = k; }
                 }
             if (best < 0) return null;
             var at = new Cell(best % house.W, best / house.W);
-            while (dist[house.Index(at)] > 1) // walk back down the field to the cell next to the body
-                foreach (var dir in Cell.Dirs4)
+            while (dist[house.Index(at)] > 1) // walk back down the field to the cell next to the body (8-way, as the search went)
+                foreach (var dir in Cell.Dirs8)
                 {
                     var n = at + dir;
-                    if (house.InBounds(n) && dist[house.Index(n)] == dist[house.Index(at)] - 1) { at = n; break; }
+                    if (house.InBounds(n) && dist[house.Index(n)] == dist[house.Index(at)] - 1 && !CutsCorner(house, prep, n, at - n)) { at = n; break; }
                 }
             return at - from;
         }
+
+        /// <summary>A diagonal step may not squeeze past a blocked corner: both side cells must be open.</summary>
+        static bool CutsCorner(HouseMap house, Prep prep, Cell from, Cell d) =>
+            d.IsDiagonal && (Shut(house, prep, from + new Cell(d.X, 0)) || Shut(house, prep, from + new Cell(0, d.Y)));
+        static bool Shut(HouseMap house, Prep prep, Cell c) => !house.InBounds(c) || house.BlocksBody(c, prep);
 
         public static int NearestHazardDistance(HouseMap house, Prep prep, Cell from)
         {
@@ -274,10 +279,10 @@ namespace Sleepwalker.Rules
             {
                 var cur = queue[head++];
                 if (cur != from && house.HazardAt(cur) != HazardKind.None) continue;
-                foreach (var d in Cell.Dirs4)
+                foreach (var d in Cell.Dirs8) // ch03 §14.1: the grid is 8-connected (N04, ruling 15)
                 {
                     var n = cur + d;
-                    if (!house.InBounds(n) || dist[house.Index(n)] >= 0 || house.BlocksBody(n, prep)) continue;
+                    if (!house.InBounds(n) || dist[house.Index(n)] >= 0 || house.BlocksBody(n, prep) || CutsCorner(house, prep, cur, d)) continue;
                     dist[house.Index(n)] = dist[house.Index(cur)] + 1; queue[tail++] = n;
                 }
             }

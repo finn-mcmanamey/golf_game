@@ -4,7 +4,17 @@ using System.Collections.Generic;
 namespace Sleepwalker.Rules
 {
     /// <summary>Hazard kinds, in drift tie-break order: stairs first, front door last (ch02 §14.6).</summary>
-    public enum HazardKind { None = 0, Stairs = 1, Water = 2, Fire = 3, Window = 4, FrontDoor = 5 }
+    public enum HazardKind { None = 0, Stairs = 1, Water = 2, Fire = 3, Window = 4, FrontDoor = 5, Drop = 6 }
+
+    /// <summary>Drift tie-breaks by an explicit rank, not enum order (N04, ch02 §7.2): a fall first, then water, fire, window, door.</summary>
+    public static class HazardRank
+    {
+        public static int Of(HazardKind k) => k switch
+        {
+            HazardKind.Stairs or HazardKind.Drop => 0, HazardKind.Water => 1, HazardKind.Fire => 2,
+            HazardKind.Window => 3, HazardKind.FrontDoor => 4, _ => 9,
+        };
+    }
 
     public sealed class HouseMap
     {
@@ -36,6 +46,7 @@ namespace Sleepwalker.Rules
                 case 'k': case 'h': return HazardKind.Fire;
                 case 'w': return HazardKind.Window;
                 case 'f': return HazardKind.FrontDoor;
+                case 'L': return HazardKind.Drop; // the bunk-ladder gap (ch03 §8.3): ends the night, wakes her, no injury
                 default: return HazardKind.None;
             }
         }
