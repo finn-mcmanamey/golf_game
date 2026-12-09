@@ -28,6 +28,7 @@ const canvas = $('scene') as HTMLCanvasElement;
 const gl = canvas.getContext('webgl2', {antialias: false, stencil: false, depth: false, powerPreference: 'high-performance'}); // post owns AA and depth
 if (!gl) { $('start').innerHTML = '<h1>ELSEWHERE</h1><p>This browser has no WebGL2. Try a recent desktop Chrome, Firefox or Safari.</p>'; throw new Error('no webgl2'); }
 const renderer = new THREE.WebGLRenderer({canvas, context: gl});
+renderer.info.autoReset = false; // counted per frame across every pass, for the F3 readout
 renderer.setPixelRatio(Math.min(devicePixelRatio, 1.5));
 let look: Look | undefined; // lighting, shadows and post (look.ts); rebuilt with each world
 const camera = new THREE.PerspectiveCamera(80, 1, 0.08, 1000);
@@ -599,7 +600,7 @@ function settingsPanel() {
     · Mouse <button data-a="sens" data-i="-0.1">−</button> <b>${settings.sens.toFixed(1)}×</b> <button data-a="sens" data-i="0.1">+</button>
     · <button data-a="invert">${settings.invertY ? 'Inverted Y' : 'Normal Y'}</button>
     · <button data-a="calm">${settings.calm ? 'Reduced motion: on' : 'Reduced motion: off'}</button></p>
-    <h3>Controls</h3><table>${rows}</table><p><button data-a="resetkeys">Reset controls</button> <button data-a="resume">Back to game</button></p>`);
+    <h3>Controls</h3><table>${rows}</table><p>F3 shows the frame rate. <button data-a="resetkeys">Reset controls</button> <button data-a="resume">Back to game</button></p>`);
 }
 function pausePanel() {
   openPanel(`<h2>Paused</h2><p><button data-a="resume">Resume</button> <button data-a="save">Save</button> <button data-a="export">Export save</button> <button data-a="import">Import save</button> <button data-a="settings">Settings and controls</button> <button data-a="new">New game</button></p>
@@ -723,15 +724,29 @@ function drawBoard() {
 }
 
 // --- loop -------------------------------------------------------------------------------
-const clockT = new THREE.Clock(), governor = new QualityGovernor(33.3);
+const clockT = new THREE.Clock(), governor = new QualityGovernor(20, 30, 0.125, 17.5); // hold 50+ fps; 60 Hz frames (16.7 ms) count as fast
+const prof = {sim: 0, scene: 0, render: 0, n: 0, calls: 0, tris: 0}; // frame-time split, read by scripts/perf.mjs
+// F3: frame-rate readout, so players can check speed on their own machine (quality q is the governor's 0..1 level)
+const fps = Object.assign(document.createElement('div'), {id: 'fps', hidden: true}); document.body.append(fps);
+let fpsFrames = 0, fpsWorst = 0, fpsAt = performance.now();
+function fpsTick(ms: number) {
+  fpsFrames++; fpsWorst = Math.max(fpsWorst, ms);
+  const now = performance.now();
+  if (fps.hidden || now - fpsAt < 500) return;
+  fps.textContent = `${Math.round(fpsFrames * 1000 / (now - fpsAt))} fps · worst ${fpsWorst.toFixed(0)} ms\nquality ${governor.q.toFixed(2)} · ${prof.calls} draws`;
+  fpsFrames = 0; fpsWorst = 0; fpsAt = now;
+}
+addEventListener('keydown', (e) => { if (e.code === 'F3') { fps.hidden = !fps.hidden; e.preventDefault(); } });
 function frame() {
   requestAnimationFrame(frame);
   const real = clockT.getDelta(), dt = Math.min(real, 0.05);
   if (!s) return;
+  const t0 = performance.now();
   if (!paused) {
     if (s.far.voyage) driveStep(dt); else if (riding) rideStep(); else movePlayer(dt);
     handle(S.tick(s, dt * S.GAME_MIN_PER_REAL_SEC * s.pace, ctxNow()));
   }
+  const t1 = performance.now();
   const m = s.minute % 1440;
   shiftFx = (m > 1410 ? (m - 1410) / 30 : m < 30 ? 1 - m / 30 : 0) * (settings.calm ? 0.3 : 1); // PH146 reduced motion
   flash = Math.max(0, flash - real * 0.5);
@@ -751,6 +766,7 @@ function frame() {
   world.syncDoors(s); world.syncDrops(s.drops); world.syncFar(s);
   world.animateFar(F.farAt(x, z), performance.now() / 1000, real, camera.position);
   look!.setQuality(governor.frame(real * 1000));
+  fpsTick(real * 1000);
   lamp.intensity = s.lampOn ? 14 : 0;
   people.calm = settings.calm; people.update(s); fauna.update(s); grass.update(s.pos[0], s.pos[2], s.pos[0] < 500 && s.pos[2] < 1000); world.setFlood(B.flood(s.seed, s.minute)); world.setPoints(Soc.pointsFault(s));
   updateGuide(s, camera, !!riding, height);
@@ -771,7 +787,10 @@ function frame() {
   if (tick !== lastHud) { lastHud = tick; hud(); }
   const bm = Math.floor(s.minute / 5);
   if (bm !== lastBoard) { lastBoard = bm; drawBoard(); }
+  const t2 = performance.now();
   look!.render(real, world.exposure);
+  prof.sim += t1 - t0; prof.scene += t2 - t1; prof.render += performance.now() - t2; prof.n++;
+  prof.calls = renderer.info.render.calls; prof.tris = renderer.info.render.triangles; renderer.info.reset(); // whole frame, all passes
 }
 
 function start(state: State) {
@@ -779,6 +798,7 @@ function start(state: State) {
   if (!world || world.seed !== s.seed) {
     world?.scene.clear();
     world = new World(s.seed); look?.dispose(); look = new Look(renderer, world, camera); world.scene.add(body, camera); people = new People(world); fauna = new Fauna(world.scene); grass = new Grass(world.scene, height, world.grassy);
+    look.precompile();
   }
   world.setZones(s.zones, s.history.length);
   vel.set(0, 0, 0); riding = s.flags.riding ? 'railcar' : s.flags.rideShuttle ? 'shuttle' : null; lastBeat = beatAt(s.minute)[1];
@@ -844,4 +864,4 @@ $('choices').addEventListener('click', (e) => {
 });
 startScreen();
 frame();
-Object.assign(window, {__elsewhere: {get s() { return s; }, get drive() { return drive; }, get world() { return world; }, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});
+Object.assign(window, {__elsewhere: {get s() { return s; }, get drive() { return drive; }, get world() { return world; }, get look() { return look; }, get people() { return people; }, renderer, prof, governor, S, F, start, handle, ctxNow, interact, perform, wait, run, board, objective: () => objective(s), closePanel, save}});

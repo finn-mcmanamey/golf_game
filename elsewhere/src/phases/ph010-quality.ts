@@ -23,12 +23,19 @@ export function jitter(frame: number, period = 16): [number, number] {
  */
 export class QualityGovernor {
   q = 1; private over = 0; private under = 0;
-  constructor(readonly budgetMs = 33.3, readonly patience = 30, readonly step = 0.125) {}
+  /** Fast frames needed before stepping up; doubles each time a step up proves too much, so quality can't see-saw. */
+  private upPatience: number; private sinceUp = Infinity;
+  /** fastMs: frames under this count toward stepping up; keep it above 16.7 ms so a 60 Hz display can earn quality back. */
+  constructor(readonly budgetMs = 33.3, readonly patience = 30, readonly step = 0.125, readonly fastMs = budgetMs * 0.7) { this.upPatience = patience * 4; }
   frame(ms: number): number {
     this.over = ms > this.budgetMs ? this.over + 1 : 0;
-    this.under = ms < this.budgetMs * 0.7 ? this.under + 1 : 0;
-    if (this.over >= this.patience) { this.q = clamp(this.q - this.step); this.over = 0; }
-    if (this.under >= this.patience * 4) { this.q = clamp(this.q + this.step); this.under = 0; }
+    this.under = ms < this.fastMs ? this.under + 1 : 0;
+    this.sinceUp++;
+    if (this.over >= this.patience) {
+      if (this.sinceUp < this.patience * 20) this.upPatience = Math.min(this.upPatience * 2, this.patience * 64);
+      this.q = clamp(this.q - this.step); this.over = 0;
+    }
+    if (this.under >= this.upPatience && this.q < 1) { this.q = clamp(this.q + this.step); this.under = 0; this.sinceUp = 0; }
     return this.q;
   }
 }

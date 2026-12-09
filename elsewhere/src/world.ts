@@ -1,5 +1,6 @@
 // Greyhaven Valley: terrain, town, railway and the two migratory Convergence zones.
 import * as THREE from 'three';
+import {batchStatic} from './art/batch';
 import {hash, ready, raining, State, WorldId, ZoneId, ZONES, EMBER, BSTOP} from './sim';
 import {POINTS} from './society';
 import {lightingAt} from './phases/ph008-lighting';
@@ -118,6 +119,10 @@ export class World {
     this.rain = new THREE.LineSegments(rg, new THREE.LineBasicMaterial({color: 0xbfd0dc, transparent: true, opacity: 0.45}));
     this.rain.frustumCulled = false; s.add(this.rain);
     this.buildNotes(); this.buildTrader(); this.buildSky(); this.buildFar();
+    // after building: merge what never moves (see art/batch.ts); these change each frame, so they stay separate
+    batchStatic(s, new Set<THREE.Object3D>([this.terrain, this.river, this.pointsLamp, this.sky, ...this.lampHeads, ...this.nodes, ...this.noteMeshes, ...this.aurora]));
+    // vehicles, masts and the trader stall: merge inside each group, which still moves or hides as one
+    for (const o of s.children) if ((o as THREE.Group).isGroup && !o.userData.tag && !o.userData.noBatch && !Object.values(this.zoneGroups).includes(o as THREE.Group)) batchStatic(o, new Set(), this.targets);
   }
 
   // --- helpers -------------------------------------------------------------
@@ -521,6 +526,7 @@ export class World {
       }
     }
     grp.userData.targets = this.targets.slice(before);
+    batchStatic(grp, new Set(this.nodes));
   }
 
   // --- per-frame ---------------------------------------------------------------

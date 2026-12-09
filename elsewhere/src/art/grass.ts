@@ -1,4 +1,4 @@
-// Grass tufts in a square that follows the player. Positions are hashed per 1.5 m cell, so the
+// Grass tufts in a circle that follows the player. Positions are hashed per 1.2 m cell, so the
 // field looks fixed in the world as it streams. Drawing only.
 import * as THREE from 'three';
 
@@ -21,29 +21,50 @@ function tuft() {
   return g;
 }
 
+const CHUNK = 5;    // cells per chunk side: tuft placements are cached per chunk, so moving only re-poses them
+const STEP = 2.4;   // metres moved before the field is re-posed (it was every 1.2 m cell, several times a second)
+
 export class Grass {
   private mesh: THREE.InstancedMesh;
   private at = '';
+  /** Per chunk: x, y, z, turn, size, stretch for each tuft that may grow there. Placement never changes. */
+  private chunks = new Map<string, Float32Array>();
+  private m = new THREE.Matrix4(); private q = new THREE.Quaternion(); private v = new THREE.Vector3(); private s = new THREE.Vector3();
+  private up = new THREE.Vector3(0, 1, 0);
   constructor(scene: THREE.Scene, private height: (x: number, z: number) => number, private ok: (x: number, z: number) => boolean) {
-    const n = Math.ceil((2 * R) / CELL) ** 2 * PER;
+    const n = Math.ceil((2 * R) / CELL + 2 * CHUNK) ** 2 * PER;
     this.mesh = new THREE.InstancedMesh(tuft(), new THREE.MeshStandardMaterial({vertexColors: true, side: THREE.DoubleSide, roughness: 1}), n);
     this.mesh.frustumCulled = false; this.mesh.receiveShadow = true; this.mesh.count = 0; scene.add(this.mesh);
   }
-  /** Rebuilds only when the player enters a new cell. */
+  private chunk(ci: number, cj: number) {
+    const key = ci + ',' + cj;
+    let c = this.chunks.get(key);
+    if (c) return c;
+    const out: number[] = [];
+    for (let i = ci * CHUNK; i < (ci + 1) * CHUNK; i++) for (let j = cj * CHUNK; j < (cj + 1) * CHUNK; j++) for (let k = 0; k < PER; k++) {
+      const x = (i + h(i, j, k)) * CELL, z = (j + h(j, i, k + 5)) * CELL;
+      if (this.ok(x, z)) out.push(x, this.height(x, z) - 0.03, z, h(i, j, k + 3) * 6.3, 0.7 + h(i, j, k + 9) * 0.8, 0.8 + h(i, j, k + 7) * 0.6);
+    }
+    if (this.chunks.size > 1500) this.chunks.clear(); // a long walk: start the cache afresh
+    this.chunks.set(key, c = new Float32Array(out));
+    return c;
+  }
+  /** Re-poses the field only after the player has moved STEP metres. */
   update(px: number, pz: number, visible = true) {
     this.mesh.visible = visible;
-    const cx = Math.round(px / CELL), cz = Math.round(pz / CELL), key = cx + ',' + cz;
+    const key = Math.round(px / STEP) + ',' + Math.round(pz / STEP);
     if (key === this.at || !visible) return;
     this.at = key;
-    const m = new THREE.Matrix4(), q = new THREE.Quaternion(), v = new THREE.Vector3(), s = new THREE.Vector3(), up = new THREE.Vector3(0, 1, 0), span = Math.round(R / CELL);
+    const span = Math.ceil(R / CELL / CHUNK), ci0 = Math.floor(px / CELL / CHUNK), cj0 = Math.floor(pz / CELL / CHUNK);
     let n = 0;
-    for (let i = cx - span; i < cx + span; i++) for (let j = cz - span; j < cz + span; j++) for (let k = 0; k < PER; k++) {
-      const x = (i + h(i, j, k)) * CELL, z = (j + h(j, i, k + 5)) * CELL;
-      if (!this.ok(x, z)) continue;
-      const d = Math.hypot(x - px, z - pz), fade = Math.min(1, (R - d) / 8); // shrink toward the edge, no pop line
-      if (fade <= 0) continue;
-      const sz = (0.7 + h(i, j, k + 9) * 0.8) * fade;
-      this.mesh.setMatrixAt(n++, m.compose(v.set(x, this.height(x, z) - 0.03, z), q.setFromAxisAngle(up, h(i, j, k + 3) * 6.3), s.set(sz, sz * (0.8 + h(i, j, k + 7) * 0.6), sz)));
+    for (let ci = ci0 - span; ci <= ci0 + span; ci++) for (let cj = cj0 - span; cj <= cj0 + span; cj++) {
+      const c = this.chunk(ci, cj);
+      for (let o = 0; o < c.length && n < this.mesh.instanceMatrix.count; o += 6) {
+        const x = c[o]!, z = c[o + 2]!, fade = Math.min(1, (R - Math.hypot(x - px, z - pz)) / 8); // shrink toward the edge, no pop line
+        if (fade <= 0) continue;
+        const sz = c[o + 4]! * fade;
+        this.mesh.setMatrixAt(n++, this.m.compose(this.v.set(x, c[o + 1]!, z), this.q.setFromAxisAngle(this.up, c[o + 3]!), this.s.set(sz, sz * c[o + 5]!, sz)));
+      }
     }
     this.mesh.count = n; this.mesh.instanceMatrix.needsUpdate = true;
   }

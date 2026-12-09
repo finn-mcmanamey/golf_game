@@ -4,6 +4,7 @@ declare module 'n8ao' {
   import type {Camera, Scene} from 'three';
   export class N8AOPostPass extends Pass {
     constructor(scene: Scene, camera: Camera, width?: number, height?: number);
-    configuration: {aoRadius: number; distanceFalloff: number; intensity: number; halfRes: boolean; [k: string]: unknown};
+    autoDetectTransparency: boolean;
+    configuration: {aoRadius: number; distanceFalloff: number; intensity: number; halfRes: boolean; transparencyAware: boolean; [k: string]: unknown};
   }
 }
