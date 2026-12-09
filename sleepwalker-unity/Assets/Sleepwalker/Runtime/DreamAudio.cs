@@ -33,6 +33,7 @@ namespace Sleepwalker
             stingers[Cue.Bump] = Clip("Bump", 0.4f, (t, _) => Thump(t, 0, 90) * 0.7f);
             stingers[Cue.Rug] = Clip("Rug", 1.4f, (t, _) => (Tone(t, 523, 0.05f, 1.3f) + Tone(t, 659, 0.08f, 1.2f) + Tone(t, 784, 0.11f, 1.1f)) * 0.22f);
             stingers[Cue.Guide] = Clip("Guide", 1.6f, (t, _) => (Tone(t, 392, 0.03f, 1.5f) + Tone(t, 587, 0.2f, 1.3f) + Tone(t, 784, 0.37f, 1.1f)) * 0.25f);
+            stingers[Cue.Caught] = Clip("Caught", 2.2f, (t, n) => Thump(t, 0, 50) + (Tone(t, 466.2f, 0.01f, 0.4f) * Mathf.Clamp01(1 - t * 3) + Tone(t, 392, 0.25f, 1.6f) + Tone(t, 587.3f, 0.35f, 1.5f)) * 0.3f); // a lurch, then relief
             stingers[Cue.LucidityFull] = Clip("Lucid", 1.2f, (t, _) => Tone(t, 880 + 220 * Mathf.Sin(t * 12), 0.1f, 1.0f) * 0.25f);
             stingers[Cue.Dash] = Clip("Dash", 0.3f, (t, n) => n * 0.3f * Env(t, 0.03f, 0.25f) * Mathf.Sin(t * 400 * (1 + t * 4)));
             stingers[Cue.Peek] = Clip("Peek", 1.0f, (t, _) => (Tone(t, 1046, 0.3f, 0.6f) + Tone(t, 1109, 0.3f, 0.6f)) * 0.12f);

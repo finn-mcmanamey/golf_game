@@ -44,6 +44,17 @@ namespace Sleepwalker
             while (Time.realtimeSinceStartup - t0 < at) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; }
             Debug.Log($"Sleepwalker perf: {frames / at:0} fps average, worst frame {worst * 1000:0} ms ({Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName})");
             if (mode == "peek") d.player.debugPeek = true;
+            if (mode == "foe") // look straight at the nearest nightmare
+            {
+                Nightmare near = null; float best = float.MaxValue;
+                foreach (var n in d.Nightmares) { if (!n) continue; float dist = (n.transform.position - d.player.transform.position).sqrMagnitude; if (dist < best) { best = dist; near = n; } }
+                if (near)
+                {
+                    var to = near.transform.position - d.player.view.position;
+                    d.player.Face(Mathf.Atan2(to.x, to.z) * Mathf.Rad2Deg, -Mathf.Atan2(to.y + 0.6f, new Vector2(to.x, to.z).magnitude) * Mathf.Rad2Deg);
+                    d.player.lookSpeed = 0;
+                }
+            }
             if (mode == "dawn") d.House.Finish(Outcome.Dawn);
             if (mode == "lost") d.Panic();
             if (mode == "pause") d.Pause();

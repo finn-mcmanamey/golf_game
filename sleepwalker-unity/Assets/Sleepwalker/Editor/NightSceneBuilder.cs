@@ -97,7 +97,7 @@ namespace Sleepwalker.EditorTools
             {
                 var v = p.Add<Vignette>(true); v.intensity.Override(0.62f); v.smoothness.Override(0.8f); v.color.Override(Palette.Danger * 0.6f);
                 p.Add<ChromaticAberration>(true).intensity.Override(0.45f);
-                var ca = p.Add<ColorAdjustments>(true); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Danger, 0.12f));
+                var ca = p.Add<ColorAdjustments>(true); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Danger, 0.06f));
             }), 1, 0);
 
             // peeking at the real house: cold, still, washed out, as if waking

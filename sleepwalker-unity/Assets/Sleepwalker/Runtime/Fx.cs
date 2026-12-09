@@ -106,6 +106,11 @@ namespace Sleepwalker
                 case Cue.Rug:
                     Ring(groundRings, new Vector3(at.x, 0.06f, at.z), Palette.Dream * 1.4f, 2f);
                     break;
+                case Cue.Caught:
+                    var edge = Grid.ToWorld(d.House.Body, 0.06f);
+                    Ring(groundRings, edge, Palette.Dream * 2.4f, 3f);
+                    Burst(motes, edge + Vector3.up * 0.8f, 40, Palette.Dream * 2f, 1.6f, 0.05f);
+                    break;
                 case Cue.Bump:
                     Burst(motes, at + Vector3.up * 0.8f, 8, Palette.Bone, 0.8f, 0.05f);
                     break;

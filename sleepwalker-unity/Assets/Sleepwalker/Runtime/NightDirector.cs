@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, NearHazard, Dawn, Lost }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost }
 
     public class NightDirector : MonoBehaviour
     {
@@ -67,6 +67,7 @@ namespace Sleepwalker
             if (lockLoungeDoor) prep.Locked.Add(House.Doors[1]);
             foreach (var r in rugs) prep.Rugs.Add(new Tile(r.x, r.y));
             House = new House(prep, House.LoftBed);
+            House.Graces = NightNumber <= 1 ? 1 : 0; // the teaching night forgives one fall
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
@@ -174,6 +175,7 @@ namespace Sleepwalker
             if (why == "drift") Raise(Cue.Drift);
             else if (why == "bump") Raise(Cue.Bump);
             else if (why == "rug") Raise(Cue.Rug);
+            else if (why == "caught") Raise(Cue.Caught);
             if (Nearest is { steps: <= 2 } n && (before == null || n.steps < before.Value.steps)) Raise(Cue.NearHazard);
         }
 

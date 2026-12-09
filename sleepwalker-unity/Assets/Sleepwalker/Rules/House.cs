@@ -56,6 +56,9 @@ namespace Sleepwalker
         public Hazard HitHazard { get; private set; }
         public int Pushes { get; private set; }
 
+        /// <summary>Times the dream will still catch the body at the edge of a hazard. The teaching night gets one.</summary>
+        public int Graces;
+
         /// <summary>Raised for every tile the body moves, so the view can animate it.</summary>
         public event Action<Tile, string> BodyMoved;
 
@@ -93,6 +96,7 @@ namespace Sleepwalker
             {
                 var next = Body.Step(dir);
                 if (BodyBlocked(next)) { BodyMoved?.Invoke(Body, "bump"); return; }
+                if (Graces > 0 && HazardAt(next) != Hazard.None) { Graces--; BodyMoved?.Invoke(Body, "caught"); GuideHome(LoftBed); return; } // stopped at the edge and pulled back a step, once
                 Body = next; Pushes++;
                 BodyMoved?.Invoke(Body, why);
                 var hz = HazardAt(next);

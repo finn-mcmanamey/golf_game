@@ -22,6 +22,21 @@ public class HouseTests
         Assert.AreEqual(Hazard.Stairs, h.HitHazard);
     }
 
+    [Test] public void AGraceCatchesTheBodyAtTheEdgeOnlyOnce()
+    {
+        var h = Fresh(new Tile(1, 2));
+        h.Graces = 1;
+        var seen = new System.Collections.Generic.List<string>(); h.BodyMoved += (_, why) => seen.Add(why);
+        h.Push(new Tile(1, 0), 3); // (2,2), then caught before the stairs and pulled back toward bed
+        Assert.Contains("caught", seen);
+        Assert.IsTrue(h.Body.Equals(new Tile(1, 2)) || h.Body.Equals(new Tile(2, 1)), "pulled one step back toward the loft bed, got " + h.Body);
+        Assert.AreEqual(Outcome.None, h.Outcome);
+        Assert.AreEqual(0, h.Graces);
+        h.Body = new Tile(2, 2);
+        h.Push(new Tile(1, 0), 1); // no grace left
+        Assert.AreEqual(Outcome.Hazard, h.Outcome);
+    }
+
     [Test] public void RugCatchesAHeavyPush()
     {
         var prep = new Prep(); prep.Rugs.Add(new Tile(2, 2));
