@@ -1,4 +1,5 @@
 // Rules-core tests. Plain NUnit 3, so the same file runs in Unity's Test Runner (EditMode) and under `dotnet test` in CI.
+// Adopted from pack src/09 (N03). The two Stir tests now use ch02's three-pip numbers.
 using System.Collections.Generic;
 using System.Linq;
 using NUnit.Framework;
@@ -50,7 +51,7 @@ public class RulesCoreTests
         var r = sim.PushFromDream(-1, 0, 3, heavy: true);
         Assert.AreEqual(PushEnd.Bump, r.End);
         Assert.AreEqual(new Cell(1, 1), sim.Sleeper.At);
-        Assert.AreEqual(4, sim.Sleeper.Stir);
+        Assert.AreEqual(6, sim.Sleeper.Stir, "a bump is +6 (ch02)");
     }
 
     [Test] public void StairsEndTheNight()
@@ -103,9 +104,10 @@ public class RulesCoreTests
 
     [Test] public void ClusteredSlamsWakeTheDreamerButSpreadOnesDoNot()
     {
-        // ch02 §7.4: a 3-step slam costs 3×6+8 = 26. Four in a cluster wake (104); spread out, decay keeps it down.
+        // ch02 §7.4: a 3-step slam costs 3×10+15 = 45; three in a cluster set a pip, so nine set all three and wake her.
+        // Spread 10 s apart, each slam drains 28 before the next (3 s calm, then 4 a second), so no pip ever sets.
         var sim = Night(bed: "couch");
-        for (int i = 0; i < 4 && sim.Outcome == Outcome.None; i++)
+        for (int i = 0; i < 9 && sim.Outcome == Outcome.None; i++)
         {
             sim.Sleeper.At = new Cell(5, 7);
             sim.PushFromDream(i % 2 == 0 ? 1 : -1, 0, 3, heavy: true);

@@ -1,5 +1,6 @@
 // One night of rules: the Sleeper, pushes, drift, Stir and the dream-hour clock.
 // Pure: no UnityEngine, no clocks, no floats. Presentation reads State and Events and never writes them.
+// Adopted from pack src/09 (N03, ruling 15): Stir is now ch02's three-pip meter (Rules/Stir.cs), shared with the greybox.
 using System;
 using System.Collections.Generic;
 
@@ -9,9 +10,7 @@ namespace Sleepwalker.Rules
     public sealed class RulesTune
     {
         public int DiagRatio = 5206;                 // DIAG_RATIO·10000
-        public int StirStep = 6, StirHeavy = 8, StirBump = 4;
-        public int StirCalmTicks = 180, StirDecayPerSec = 3;
-        public int StirSurface = 80, StirWake = 100; // HUD shows 3 pips: 34, 67, 100
+        // Stir numbers (+10 a step, +15 heavy, +6 a bump, drain 4/s after 3 s, three pips) live in Sleepwalker.Stir (ch02 §7.4)
         public int DriftWarnTicks = 90;
     }
 
@@ -54,14 +53,16 @@ namespace Sleepwalker.Rules
         };
     }
 
-    /// <summary>The dreamer's real body. StirQ is Stir × 60 so per-tick decay stays an integer.</summary>
+    /// <summary>The dreamer's real body and her Stir meter (ch02's three pips).</summary>
     public sealed class Sleeper
     {
         public Cell At;
-        public int DriftT, StirQ, StirCalm;
-        public bool GainedStirThisTick;
-        public Sleeper Clone() => (Sleeper)MemberwiseClone();
-        public int Stir => StirQ / 60;
+        public int DriftT;
+        public global::Sleepwalker.Stir Meter = new global::Sleepwalker.Stir();
+        /// <summary>A dry-run copy: the forecast never touches the real meter.</summary>
+        public Sleeper Clone() { var c = (Sleeper)MemberwiseClone(); c.Meter = new global::Sleepwalker.Stir(); return c; }
+        /// <summary>All Stir points so far: set pips × 100 + the current pip.</summary>
+        public int Stir => Meter.Set * global::Sleepwalker.Stir.Pip + Meter.Current;
     }
 
     public enum PushEnd { Moved, Bump, Caught, Hazard }
@@ -104,7 +105,6 @@ namespace Sleepwalker.Rules
             Events.Clear();
             if (Outcome != Outcome.None) return;
             Tick++;
-            Sleeper.GainedStirThisTick = false;
             // DreamerSim.Step(this, input); Director.Step(this); EnemyBrains.Step(this);  <- combat chapter's rules plug in here
             UpdateDrift();
             UpdateStir();
@@ -162,7 +162,7 @@ namespace Sleepwalker.Rules
                 }
                 if (House.IsSlippery(next) && !slid) { steps++; slid = true; }
             }
-            if (!dryRun && addStir && r.Path.Count > 0) AddStir(s, Tune.StirStep * r.Path.Count + (heavy ? Tune.StirHeavy : 0));
+            if (!dryRun && addStir && r.Path.Count > 0) s.Meter.Pushed(r.Path.Count); // ch02: +10 a step, +15 more for 2+
             return r;
         }
 
@@ -171,7 +171,7 @@ namespace Sleepwalker.Rules
             r.End = PushEnd.Bump;
             if (dryRun) return;
             Events.Add(new SimEvent(EventKind.Bump, Tick, s.At, dir));
-            if (addStir) AddStir(s, Tune.StirBump);
+            if (addStir) s.Meter.Add(global::Sleepwalker.StirCause.Bump);
         }
 
         bool Open(Cell c) => !House.BlocksBody(c, Prep);
@@ -184,19 +184,14 @@ namespace Sleepwalker.Rules
 
         // ---- Stir, drift and the clock --------------------------------------------------------------
 
-        /// <summary>Household noise (ch03) adds Stir through here too: one pip = 34 points.</summary>
-        public void AddStir(Sleeper s, int points)
-        {
-            s.StirQ += points * 60;
-            s.GainedStirThisTick = true;
-        }
+        /// <summary>Household noise (ch03) adds Stir through here too: a whole pip at a time.</summary>
+        public void AddStir(Sleeper s, global::Sleepwalker.StirCause cause) => s.Meter.Add(cause);
 
         void UpdateStir()
         {
             var s = Sleeper;
-            if (s.GainedStirThisTick) s.StirCalm = 0; else s.StirCalm++;
-            if (s.StirCalm >= Tune.StirCalmTicks) s.StirQ = Math.Max(0, s.StirQ - Tune.StirDecayPerSec);
-            if (Outcome == Outcome.None && s.StirQ >= Tune.StirWake * 60)
+            s.Meter.Tick();
+            if (Outcome == Outcome.None && s.Meter.Woke)
             {
                 Outcome = Outcome.Woke;
                 Events.Add(new SimEvent(EventKind.Woke, Tick, s.At));
@@ -219,7 +214,7 @@ namespace Sleepwalker.Rules
         {
             if (Outcome != Outcome.None || Tick % Night.HourTicks != 0) return;
             int hour = Tick / Night.HourTicks;
-            if (hour < Night.Hours) { Events.Add(new SimEvent(EventKind.Chime, Tick, Sleeper.At, default, hour)); return; }
+            if (hour < Night.Hours) { Sleeper.Meter.Chime(); Events.Add(new SimEvent(EventKind.Chime, Tick, Sleeper.At, default, hour)); return; }
             Outcome = Outcome.Dawn;
             Events.Add(new SimEvent(EventKind.Dawn, Tick, Sleeper.At));
         }
@@ -229,7 +224,7 @@ namespace Sleepwalker.Rules
         {
             var h = Fnv.Start();
             h.Add(Tick); h.Add((int)Outcome); h.Add((int)EndHazard); h.Add(Rng.State);
-            h.Add(Sleeper.At.X); h.Add(Sleeper.At.Y); h.Add(Sleeper.DriftT); h.Add(Sleeper.StirQ); h.Add(Sleeper.StirCalm);
+            h.Add(Sleeper.At.X); h.Add(Sleeper.At.Y); h.Add(Sleeper.DriftT); h.Add(Sleeper.Meter.Set); h.Add(Sleeper.Meter.Current);
             return h.H;
         }
     }
