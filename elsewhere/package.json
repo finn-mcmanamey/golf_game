@@ -1,0 +1,25 @@
+{
+  "name": "elsewhere",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "build": "node scripts/build.mjs",
+    "test": "node --test test/sim.test.mjs test/survival.test.mjs test/people.test.mjs test/convergence.test.mjs test/atlas.test.mjs test/tierA.test.mjs test/tierB.test.mjs test/phases/*.test.mjs",
+    "test:phases": "node --test test/phases/*.test.mjs",
+    "smoke": "node scripts/smoke.mjs",
+    "bot": "node scripts/bot.mjs"
+  },
+  "dependencies": {
+    "n8ao": "^2.1.1",
+    "postprocessing": "^6.39.6",
+    "three": "0.187.0"
+  },
+  "devDependencies": {
+    "@types/three": "0.187.0",
+    "esbuild": "0.28.2",
+    "playwright-core": "1.65.1",
+    "typescript": "7.0.2"
+  }
+}
