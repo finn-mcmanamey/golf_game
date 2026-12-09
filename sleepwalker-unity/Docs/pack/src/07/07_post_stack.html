@@ -1,0 +1,28 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden;font-family:'DejaVu Sans',sans-serif}
+.l{position:absolute;color:#e9e4d8;font-size:19px;padding:7px 12px;background:rgba(8,10,16,.72);border-left:3px solid #d9a25a;letter-spacing:.3px}
+.l b{color:#fff}.l span{display:block;font-size:13.5px;color:#b9b4a8;margin-top:2px}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<div class="l" style="left:14px;top:14px"><b>A · Lit scene only</b><span>linear HDR clipped to sRGB: highlights burn, shadows crush</span></div>
+<div class="l" style="left:814px;top:14px"><b>B · + exposure + AgX tonemap</b><span>highlights roll off, moon and lamp keep their hue</span></div>
+<div class="l" style="left:14px;top:464px"><b>C · + volumetric fog + SSAO</b><span>shadowed in-scatter gives the shafts; AO grounds furniture</span></div>
+<div class="l" style="left:814px;top:464px"><b>D · Full stack (ship look)</b><span>+ bloom, split-tone grade, vignette, grain, light CA</span></div>
+<script type="module">
+// 07 post-processing stack, before/after: the same frame with the stack switched on stage by stage.
+import { THREE, Pipeline, makeRenderer, buildBedroom, bedroomLights, beamDust, done } from './07_lib.js';
+const W = 1600, H = 900, w = 800, h = 450, r = makeRenderer(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
+const room = buildBedroom(scene); const { key, fog } = bedroomLights(scene, room); beamDust(scene, room, key.dir, 260);
+const cam = new THREE.PerspectiveCamera(62, w / h, 0.05, 60); cam.position.set(1.45, 1.6, 2.2); cam.lookAt(-0.55, 0.85, -1.6);
+room.moonDisc.position.set(-0.9, 3.4, -16); room.moonDisc.lookAt(cam.position);
+const pipe = new Pipeline(r, scene, cam, w, h, fog, {}); pipe.time = 3;
+const off = { volOn: 0, aoAmt: 0, bloomAmt: 0, ca: 0, vignette: 0, grain: 0, sat: 1, punch: 1, lift: 0, shadowTint: [1, 1, 1], highTint: [1, 1, 1] };
+const stages = [
+  [{ ...off, tonemap: 0, exposure: 1.5 }, [0, h, w, h]],
+  [{ ...off, tonemap: 1, exposure: 1.5 }, [w, h, w, h]],
+  [{ ...off, tonemap: 1, exposure: 1.5, volOn: 1, aoAmt: 0.75 }, [0, 0, w, h]],
+  [{ exposure: 1.5 }, [w, 0, w, h]],
+];
+r.setClearColor(0x000000, 1); r.setRenderTarget(null); r.clear();
+for (const [look, vp] of stages) { pipe.look = { ...pipe.look, ...look }; if (!('tonemap' in look)) Object.assign(pipe.look, { volOn: 1, aoAmt: 0.75, bloomAmt: 0.018, ca: 0.0025, vignette: 0.42, grain: 0.03, sat: 1.05, punch: 1.04, lift: 0.012, shadowTint: [0.96, 1, 1.06], highTint: [1.04, 1, 0.94], tonemap: 1 }); pipe.render(null, vp); }
+done();
+</script></body></html>

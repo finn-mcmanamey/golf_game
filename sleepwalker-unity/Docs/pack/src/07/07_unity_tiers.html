@@ -1,0 +1,45 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>
+*{box-sizing:border-box}
+html,body{margin:0;width:1600px;height:900px;background:#101119;color:#e8e6f0;font-family:Inter,sans-serif;overflow:hidden}
+h1{margin:0;position:absolute;left:48px;top:28px;font-size:32px;font-weight:700}
+.sub{position:absolute;left:48px;top:72px;font-size:16px;color:#9698aa}
+table{position:absolute;left:48px;top:110px;border-collapse:separate;border-spacing:5px 4px;width:1504px}
+th{font-size:15px;text-align:left;padding:8px 12px;border-radius:9px;background:#1d2232;vertical-align:top}
+th .g{display:block;font-size:12.5px;color:#9698aa;font-weight:400;margin-top:3px}
+th.k{background:none}
+td{font-size:13.5px;padding:5px 12px;border-radius:7px;height:33px}
+td.k{color:#b9bbcc;font-weight:600;background:none;width:250px;font-size:14px}
+td.k small{color:#7f8399;font-weight:400}
+.c0{background:#1a2026;color:#a9b2bd}.c1{background:#173033;color:#cde9e6}.c2{background:#1d4744;color:#e3f6f3}.c3{background:#256260;color:#fff}.c4{background:#2f7f7a;color:#fff;font-weight:600}
+.leg{position:absolute;left:48px;top:858px;font-size:14px;color:#9698aa;display:flex;gap:14px;align-items:center}
+.leg span.b{display:inline-block;width:46px;height:18px;border-radius:5px;vertical-align:-4px;margin-right:6px}
+</style></head><body>
+<h1>Quality tiers in Unity 6 URP</h1>
+<div class="sub">One URP Asset + one Universal Renderer + one Volume profile override per tier. Cell shade = GPU cost (darker = cheaper). [start] values; gate G2 replaces them with measured numbers.</div>
+<table>
+<tr><th class="k"></th>
+<th style="border-top:3px solid #8aa4c8">LOW <span class="g">Steam Deck · 1280×800 · 40 fps · 25 ms</span></th>
+<th style="border-top:3px solid #5ec8c0">MEDIUM (min spec) <span class="g">GTX 1060 6 GB · 1080p · 60 fps · 16.7 ms</span></th>
+<th style="border-top:3px solid #e6b450">HIGH (target) <span class="g">RTX 3070 · 1440p · 60 fps · 16.7 ms</span></th>
+<th style="border-top:3px solid #cdb8ff">ULTRA <span class="g">RTX 4080 · 1440p–4K · 60 fps · 16.7 ms</span></th></tr>
+<tr><td class="k">Render scale · upscaler</td><td class="c0">0.75 · FSR 1 (STP if G2 allows)</td><td class="c2">1.0 · native (STP 0.77 option)</td><td class="c3">1.0 · native</td><td class="c3">1.0 / STP 0.67 at 4K</td></tr>
+<tr><td class="k">Anti-aliasing</td><td class="c0">SMAA low</td><td class="c1">SMAA medium</td><td class="c3">TAA (STP at 1.0)</td><td class="c3">TAA (STP)</td></tr>
+<tr><td class="k">GI <small>(canon ruling 6)</small></td><td class="c0">Lightmaps ½ texel + APV L1</td><td class="c1">Lightmaps + APV L1</td><td class="c2">Lightmaps + APV L2</td><td class="c3">Lightmaps + APV L2 (+ SCGI trial)</td></tr>
+<tr><td class="k">Main light shadows</td><td class="c0">1024 · 1 cascade · 12 m</td><td class="c2">2048 · 2 cascades · 20 m</td><td class="c3">4096 · 3 cascades · 30 m</td><td class="c4">4096 · 4 cascades · 40 m</td></tr>
+<tr><td class="k">Additional-light shadows</td><td class="c0">2048 atlas · 1 spot</td><td class="c2">4096 atlas · ≤ 3 spots</td><td class="c3">4096 · ≤ 3 + 1 point</td><td class="c4">8192 · ≤ 5</td></tr>
+<tr><td class="k">Soft shadows</td><td class="c0">Low</td><td class="c1">Medium</td><td class="c2">Medium</td><td class="c3">High</td></tr>
+<tr><td class="k">SSAO</td><td class="c0">Off</td><td class="c2">½ res · 4 samples</td><td class="c3">full · 8 samples</td><td class="c4">full · 12 (GTAO later)</td></tr>
+<tr><td class="k">Volumetric fog (our feature)</td><td class="c1">¼ res · 24 steps · key only</td><td class="c2">½ res · 32 steps · key + 1</td><td class="c3">½ res · 48 · all shadowed</td><td class="c4">full · 64 · all shadowed</td></tr>
+<tr><td class="k">Reflections</td><td class="c0">Probes, box-projected</td><td class="c1">Probes + blending</td><td class="c2">Probes + 1 planar mirror</td><td class="c3">+ SSR when URP SSR ships</td></tr>
+<tr><td class="k">Dream caustics · fbm octaves</td><td class="c0">texture · 2</td><td class="c1">texture · 3</td><td class="c3">procedural · 5</td><td class="c3">procedural · 5</td></tr>
+<tr><td class="k">Render-target portal</td><td class="c0">baked panorama</td><td class="c2">½ res · 1 active</td><td class="c3">¾ res</td><td class="c4">full res</td></tr>
+<tr><td class="k">Bloom · LUT</td><td class="c1">4 iter · 32³ LUT</td><td class="c2">5 iter · 32³</td><td class="c2">6 iter · 32³ HQ filter</td><td class="c3">6 iter · 64³</td></tr>
+<tr><td class="k">Mesh LOD bias · max texture</td><td class="c0">0.5 · 1K</td><td class="c1">1.0 · 2K</td><td class="c2">1.5 · 2K (hero 4K)</td><td class="c3">2.0 · 4K</td></tr>
+<tr><td class="k">Character skinning · LOD</td><td class="c0">GPU skin · LOD1 at 6 m</td><td class="c1">GPU skin · LOD1 at 10 m</td><td class="c2">GPU skin · LOD1 at 16 m</td><td class="c2">LOD1 at 20 m</td></tr>
+<tr><td class="k">VFX Graph particles ×</td><td class="c0">0.4</td><td class="c1">1.0</td><td class="c2">1.6</td><td class="c3">2.4</td></tr>
+<tr><td class="k">Batches (incl. shadows) · SetPass</td><td class="c1">≤ 1,200 · ≤ 200</td><td class="c2">≤ 2,000 · ≤ 300</td><td class="c3">≤ 3,000 · ≤ 400</td><td class="c3">≤ 3,500 · ≤ 450</td></tr>
+<tr><td class="k">Graphics API (Windows)</td><td class="c1">D3D11 via Proton/DXVK</td><td class="c1">D3D12 (D3D11 fallback)</td><td class="c1">D3D12</td><td class="c1">D3D12 (HDR output)</td></tr>
+</table>
+<div class="leg">GPU cost: <span><span class="b c0" style="display:inline-block"></span>lowest</span><span><span class="b c1"></span></span><span><span class="b c2"></span></span><span><span class="b c3"></span></span><span><span class="b c4"></span>highest</span><span style="margin-left:24px">Always on in every tier: GPU Resident Drawer, SRP Batcher, Forward+, grain/CA/vignette toggles, Reduce-effects preset.</span></div>
+<script>window.__done=true</script>
+</body></html>

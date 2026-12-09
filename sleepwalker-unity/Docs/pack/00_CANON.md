@@ -1,4 +1,4 @@
-# SLEEPWALKER: shared canon (v1.2, 2026-12-09)
+# SLEEPWALKER: shared canon (v1.3, 2026-12-09)
 Every chapter of the master pack must agree with this file. If your research says a canon line is wrong,
 keep to it in your chapter and add a "Challenge to canon" box at the end with your evidence. The integrator decides.
 
@@ -81,6 +81,14 @@ Fight to keep them asleep and safe until dawn, learn why they can't rest, and fo
    Mo Pike's household is **Kit** (live-in barman) and **Brandy** (pub dog); Wren sleeps in the **single bed** (top bunk is the hazard);
    ch10's budget is binding, and ch08 must offer a voice/music tier that fits it.
 
+## v1.3 rulings (binding)
+13. Chapter 12's two challenges are **accepted**: Home 1's first Waking Hour comes before night 2 (night 1 has no prep), and the prologue is ~6 min.
+14. Peek is taught on **night 2** (ch12 wins over ch02 §15). Journal map follows ch04's floor plan (drawn from house.txt).
+15. Stir follows **ch02** (3 pips of 100); the rules core in src/09 must be updated to match. Drift and walk-back are **8-way** with the corner rule.
+16. The Unity build plan (ch14) starts from what the Unity build already has (intro card, UI Toolkit HUD, glowing hazards, gentle night 1,
+    end screen with tips, dressed dream house, head-bob, particles, synth audio, settings, saves) and does not redo it.
+17. Steam capsules in 06c are art-direction comps; the shipped capsule is commissioned from a human artist (ch10 §10.2).
+
 ## Glossary
 Sleeper (the dreamer's real body) · Dreamer (the person) · Ghost house (the real house drawn faintly inside the dream) ·
 Tether · Lucidity · Drift · Waking Hour (the day/prep layer) · Undertow (the antagonist force) · Home (one chapter of the campaign).
@@ -88,10 +96,10 @@ Tether · Lucidity · Drift · Waking Hour (the day/prep layer) · Undertow (the
 ## Pack format rules (all chapters)
 - Write in plain, clear English. Lead with decisions. Tables for numbers. Every chapter ends with "Decisions made" and "Open questions".
 - Images: put them in `/mnt/project-files/sleepwalker/pack/img/` named `NN_short_name.png` (NN = your chapter number), 1600×900
-  (or 1200×1200) and under ~1.5 MB each. Embed them in your markdown as `![caption](img/NN_name.jpg)` with a one-line caption.
+  (or 1200×1200) and under ~1.5 MB each. Embed them in your markdown as `![caption](img/NN_name.png)` with a one-line caption.
 - 3D renders: use the shared harness. Copy `/home/user/render/scenes/_template.html` to `/home/user/render/scenes/NN_name.html`,
   build the scene with three.js (import map already set; `three/addons/` works for postprocessing, RoomEnvironment, etc.), set
-  `window.__done = true` after the final render, then run `node /home/user/render/render.mjs scenes/NN_name.html /mnt/project-files/sleepwalker/pack/img/NN_name.jpg 1600 900`
+  `window.__done = true` after the final render, then run `node /home/user/render/render.mjs scenes/NN_name.html /mnt/project-files/sleepwalker/pack/img/NN_name.png 1600 900`
   from `/home/user/render`. It runs on a software GPU, so keep scenes modest (no huge shadow maps, < ~200k triangles); EffectComposer works.
   Look at every image you make (Read the PNG) and redo it if it looks bad. Quality matters: lighting, fog, composition, colour.
 - Diagrams: Python 3 with PIL + numpy (no matplotlib), or SVG→PNG rendered through the same harness (an HTML page with an SVG and `window.__done=true`).

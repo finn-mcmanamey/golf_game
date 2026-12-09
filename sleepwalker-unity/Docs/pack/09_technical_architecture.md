@@ -162,7 +162,7 @@ sleepwalker-unity/
 
 ### 3.1 Assemblies
 
-![Unity assemblies and their references, with the engine wall between presentation and the pure C# rules](img/09_unity_assemblies.jpg)
+![Unity assemblies and their references, with the engine wall between presentation and the pure C# rules](img/09_unity_assemblies.png)
 *Rules, Bots and Saves sit below the engine wall: they cannot see UnityEngine, and `dotnet/` compiles the same files.*
 
 | Assembly (asmdef) | Folder | References | Platforms | Exists? |
@@ -218,7 +218,7 @@ Each project sits in its own folder (`dotnet/Rules/`, `dotnet/Saves/`, `dotnet/T
 
 ## 4. Runtime architecture
 
-![Runtime layers for Unity: presentation, bridge, rules core and content, with services and tests beside them](img/09_architecture_layers.jpg)
+![Runtime layers for Unity: presentation, bridge, rules core and content, with services and tests beside them](img/09_architecture_layers.png)
 *Four layers. Data flows only along the arrows; the rules core sees content and input frames, nothing else.*
 
 ### 4.1 Layers
@@ -235,7 +235,7 @@ Two guards enforce the rules column: the asmdef flag `noEngineReferences` (Unity
 
 ### 4.2 Scenes
 
-![Unity scene layout during a night: Boot services on the left, the night shell and the home's dream scene on the right](img/09_scene_tree.jpg)
+![Unity scene layout during a night: Boot services on the left, the night shell and the home's dream scene on the right](img/09_scene_tree.png)
 *Boot services live all session. A night loads the shared `Night.unity` shell plus the home's real and dream scenes additively.*
 
 | Scene | Loaded | Holds |
@@ -424,8 +424,8 @@ Uses of replays: regression tests, crash reproduction, the failure card's "last 
 
 ## 6. One event, end to end: hit → push → hazard
 
-![A Wardrobe slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs](img/09_hit_push_hazard_flow.jpg)
-*A Wardrobe slam (the diagram still uses the stand-in name "Lodger"). The forecast shows the push for the whole wind-up; the direction locks 9 ticks before impact.*
+![A Wardrobe slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs](img/09_hit_push_hazard_flow.png)
+*A Wardrobe slam. The forecast shows the push for the whole wind-up; the direction locks 9 ticks before impact.*
 
 1. **Wind-up (tick t).** The enemy brain enters `WINDUP` for 60 ticks (slam, chapter 02). It emits `Telegraph(id, eta)`. Every tick, `Forecast` runs on live positions, so the arrow and notches update while you move. The view sets the Animator trigger `Telegraph`; the clip is time-scaled to 60 ticks.
 2. **Lock (t + 51).** At `FORECAST_LOCK` (9 ticks before impact) the direction freezes: `Snap8(you − slam centre)`, turned into house space by the Sleeper's zone. The Tether snaps taut. A dash can still dodge the hit, but not change the push.
@@ -518,7 +518,7 @@ Steam patches are chunk-diffed, so update size is not a reason.
 
 ## 8. Real house ↔ dream house mapping
 
-![Real house grid on the left; quarter-turned, ×2 dream zones on the right; per-zone data and a worked example](img/09_house_dream_mapping.jpg)
+![Real house grid on the left; quarter-turned, ×2 dream zones on the right; per-zone data and a worked example](img/09_house_dream_mapping.png)
 *Each real room maps to one dream zone: ×2, quarter turns only. The Tether shows the house direction, so the player never does the rotation.*
 
 The mapping answers two questions for the rules:
@@ -597,8 +597,8 @@ That is 29 nights. The rules already hold a `Sleeper` object rather than a singl
 
 ## 11. Characters: the code-built pipeline and the Animator contract
 
-![Character pipeline to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.jpg)
-*The diagram predates canon ruling 9: read its "Meshy" box as the Blender generator. Data flows left to right. At runtime, rules events drive Animator triggers; animation events only cue cosmetics.*
+![Character pipeline to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.png)
+*Data flows left to right: the Blender generator builds the body, a detail pass makes it game-ready, and FBX goes into Unity's Animator. At runtime, rules events drive Animator triggers; animation events only cue cosmetics.*
 
 ### 11.1 Pipeline
 
@@ -644,7 +644,7 @@ The sibling's `DreamPlayer` reads `Keyboard.current` and `Mouse.current` directl
 
 ## 13. Save system
 
-![Save folder layout, the envelope, the five-step load pipeline and when saving happens, including chime checkpoints](img/09_save_versioning.jpg)
+![Save folder layout, the envelope, the five-step load pipeline and when saving happens, including chime checkpoints](img/09_save_versioning.png)
 *Every load runs the same five checks. Saves migrate forward; a home's rules never do.*
 
 ### 13.1 Rules
@@ -910,7 +910,7 @@ The developer's PC is not a GTX 1060. Relative regressions (> 10% worse than the
 
 ## 19. CI/CD
 
-![CI/CD pipeline with GameCI: dotnet rules and bots, Unity tests, Windows build; tag release; nightly self-hosted perf](img/09_ci_cd_pipeline.jpg)
+![CI/CD pipeline with GameCI: dotnet rules and bots, Unity tests, Windows build; tag release; nightly self-hosted perf](img/09_ci_cd_pipeline.png)
 *Job 1 needs no Unity licence. Unity jobs run on pull requests and tags. Tags sign, package, publish a Release and upload to Steam's internal branch.*
 
 ### 19.1 Workflows (untested sketches)

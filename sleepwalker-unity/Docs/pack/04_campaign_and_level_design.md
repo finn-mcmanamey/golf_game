@@ -56,7 +56,7 @@ engine and tools (09), schedule (10). Where this chapter needs one of their numb
 Every home is in Lowmere and every dreamer holds one link of the crash night (ch01 §4). The thread runs from the Staithe, along the Causeway,
 round the working yards and the Low End, up Chapel Rise and Brackenfield, and ends at Ruth's door and back up the hill to Bed 4.
 
-![Campaign map: Lowmere round the Mere, the eight homes in play order, the thread from Ward 3, and the hub links](img/04_campaign_map.jpg)
+![Campaign map: Lowmere round the Mere, the eight homes in play order, the thread from Ward 3, and the hub links](img/04_campaign_map.png)
 
 ### 1.2 Nights per home and what each night is for
 
@@ -96,7 +96,7 @@ Minutes are a median first playthrough. *Night* includes exploring, dream-hour b
 - **Against ch01's estimate** (about 30 min prologue, ~75 min a home, ~90 min the final home, ~10.5 h): ch01's prologue is the 8-minute hub opening plus Home 1's 12-minute walk-in, about 20 min here. The homes run longer here because each night includes its Waking Hour. Both fall inside canon's 10.5–13 h.
 - **Tuning lever:** dream hours per night first (one hour more or less moves the campaign by about 29 × 3 min ≈ 1.5 h), then the retry rate through difficulty.
 
-![Campaign intensity: 29 nights over ~12.7 hours. Each home climbs to a red climax night; the hub rests between homes; the finale is the highest peak](img/04_campaign_pacing.jpg)
+![Campaign intensity: 29 nights over ~12.7 hours. Each home climbs to a red climax night; the hub rests between homes; the finale is the highest peak](img/04_campaign_pacing.png)
 
 ### 1.4 A night, minute by minute
 
@@ -283,7 +283,7 @@ Jo has already laid the landing rug.
 **Real house.** 14 Gull Lane, a narrow two-up two-down on a steep Staithe street. Wren sleeps in the single bed; her old bunk bed is still in her room and, asleep, she climbs its ladder.
 The steep stairs turn at the bottom; the front door opens straight onto Gull Lane, which runs 40 m downhill to the water. Downstairs: front room and kitchen (cooker).
 
-![Home 1 real floor plan, 14 Gull Lane: the bunk ladder is 3 steps from Wren's pillow with her bedside rug between; the stairs are 7, past Jo's landing rug](img/04_plan_home1_gull_lane.jpg)
+![Home 1 real floor plan, 14 Gull Lane: the bunk ladder is 3 steps from Wren's pillow with her bedside rug between; the stairs are 7, past Jo's landing rug](img/04_plan_home1_gull_lane.png)
 
 | Check | Value |
 |---|---|
@@ -297,7 +297,7 @@ The steep stairs turn at the bottom; the front door opens straight onto Gull Lan
 Rooms open and close like **pop-up cards**: the v1.0 looping bedroom lives here. Each door out of her room folds open into her room again, a little further turned and darker,
 with the wardrobe a little taller each time. Where the Undertow is strongest, Crossings-Out scribble across the floor and close routes.
 
-![Home 1 dream: Wren's room loops through its own doorway like a pop-up card, the wardrobe taller in each copy. Cyan is the real room; the red line beyond the door is the real stair top](img/04_dream_looping_bedroom.jpg)
+![Home 1 dream: Wren's room loops through its own doorway like a pop-up card, the wardrobe taller in each copy. Cyan is the real room; the red line beyond the door is the real stair top](img/04_dream_looping_bedroom.png)
 
 | Night | Beat | Set piece | Enemies (05) |
 |---|---|---|---|
@@ -320,7 +320,7 @@ Ch02 brings Sweep, the drinks tray and Anchor here, and the Slam from H1's clima
 **Real house.** The flat above The Heron on the Staithe, with the back stairs down to the bar. Mo sleeps on the lounge **sofa-bed**, not in the double bed (Ivor's side is still made).
 She has a habit of sleepwalking down the back stairs to the bar.
 
-![Home 2 real floor plan, the flat above The Heron: sofa-bed 3 steps from the back stairs with a landing rug slot; second spot the double bed; night 3 she dozes on the settle behind the bar](img/04_plan_home2_heron.jpg)
+![Home 2 real floor plan, the flat above The Heron: sofa-bed 3 steps from the back stairs with a landing rug slot; second spot the double bed; night 3 she dozes on the settle behind the bar](img/04_plan_home2_heron.png)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -334,7 +334,7 @@ She has a habit of sleepwalking down the back stairs to the bar.
 **The back stairs stretch** (a v1.0 set piece): the real flight is short, but in the dream it runs on and on, papered with red-stamped envelopes, and the Bills fly up it.
 The ghost house shows the true flight, which teaches early that the dream lies about distance and the ghost house doesn't.
 
-![Home 2 dream: the back stairs stretch far past the real flight (cyan outline). Envelopes paper the walls and Bills fly up the stairwell; the red line is the real top step](img/04_dream_stretching_stairs.jpg)
+![Home 2 dream: the back stairs stretch far past the real flight (cyan outline). Envelopes paper the walls and Bills fly up the stairwell; the red line is the real top step](img/04_dream_stretching_stairs.png)
 
 **Last Orders (house event).** A brass bell rings on its own. Each ring is **one extra drift step** toward the bar and the trapdoor, telegraphed 1.5 s ahead. It adds no Stir. This is the home's drift made audible.
 
@@ -423,7 +423,7 @@ Cold Hands bring ch02's Grab (pulls) and the rope.
 
 **Real house.** Flat 3, Wharf House, the Low End: a third-floor council flat on stilts above the 1987 flood line. Marta sleepwalks to **the bath** and runs it; the overflow is what wets the real floors.
 
-![Home 5 real floor plan, Flat 3 Wharf House, with the wet-floor schedule: the hall and bathroom go wet in hour 2, the kitchen and lobby in hour 3](img/04_plan_home5_wharf_house.jpg)
+![Home 5 real floor plan, Flat 3 Wharf House, with the wet-floor schedule: the hall and bathroom go wet in hour 2, the kitchen and lobby in hour 3](img/04_plan_home5_wharf_house.png)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -435,7 +435,7 @@ Cold Hands bring ch02's Grab (pulls) and the rope.
 **Dream: the flat under the ice.** The ceiling is the frozen Mere seen from below, with light through the cracks. Theo walks on the underside of things; air pockets are the only safe rooms.
 The bath is the hole in the ice, always open. Her medal hangs on everything. On night 3 the ice opens: the kitchen becomes black open water under a low moon (v1.0's ocean kitchen).
 
-![Home 5 dream, night 3: the ice opens and the kitchen becomes open water. Marta floats on a mattress at the end of the Tether; the cyan box is the real kitchen; a door stands far out in the water](img/04_dream_kitchen_ocean.jpg)
+![Home 5 dream, night 3: the ice opens and the kitchen becomes open water. Marta floats on a mattress at the end of the Tether; the cyan box is the real kitchen; a door stands far out in the water](img/04_dream_kitchen_ocean.png)
 
 | Night | Beat | Set piece | Enemies (05) |
 |---|---|---|---|
@@ -491,7 +491,7 @@ Ch02's steel rule arrives here.
 
 **Real house.** 9 Brackenfield Close: a new-build, everything sealed, a dehumidifier in every room, a garden pond he keeps meaning to fill in.
 
-![Home 7 real floor plans, 9 Brackenfield Close: bedroom 4 steps from the landing window; the spare bed 5 from the open-tread stairs; night 3 the lounge sofa, 3 from the patio door and the pond](img/04_plan_home7_brackenfield.jpg)
+![Home 7 real floor plans, 9 Brackenfield Close: bedroom 4 steps from the landing window; the spare bed 5 from the open-tread stairs; night 3 the lounge sofa, 3 from the patio door and the pond](img/04_plan_home7_brackenfield.png)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -652,7 +652,7 @@ Colour code: grey = structure, **red** = hazard, **green** = prep slot, **cyan**
 | Dream kit | stretch stair, loop door, flood plane, ice plane, mirror plane, road strip, lock gate |
 | Overlay | ghost-house line material, cell-grid overlay, drift-path line |
 
-![Greybox kit: player capsule, door and window walls, stair flight, beds with the Sleeper, rug slot, hazard halo, spawn and night-light on the 0.8 m step grid](img/04_greybox_kit.jpg)
+![Greybox kit: player capsule, door and window walls, stair flight, beds with the Sleeper, rug slot, hazard halo, spawn and night-light on the 0.8 m step grid](img/04_greybox_kit.png)
 
 ### 8.4 Files, scenes and data (Unity 6; chapter 09 confirms names)
 

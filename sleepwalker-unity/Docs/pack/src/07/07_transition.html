@@ -1,0 +1,46 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden;font-family:'DejaVu Sans',sans-serif}
+.l{position:absolute;color:#e9e4d8;font-size:19px;padding:7px 12px;background:rgba(8,10,16,.72);border-left:3px solid #5fd0d0}
+.l b{color:#fff}.l span{display:block;font-size:13.5px;color:#b9b4a8;margin-top:2px}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<div class="l" style="left:14px;top:14px"><b>1 · Real house, t = 0.00</b><span>the Sleeper settles; Lucid hum starts</span></div>
+<div class="l" style="left:814px;top:14px"><b>2 · Front leaves the pillow, t = 0.30</b><span>meniscus line + local caustics; CA spike</span></div>
+<div class="l" style="left:14px;top:464px"><b>3 · Room floods, t = 0.65</b><span>walls stretch and lean; radial smear; ink glows</span></div>
+<div class="l" style="left:814px;top:464px"><b>4 · Dream settled, t = 1.00</b><span>drowned palette; teal fog; ceiling lost in the dark</span></div>
+<script type="module">
+// 07 real-to-dream transition, four frames of one 1.6 s transition. Same camera, same room, one uniform block.
+import { THREE, Pipeline, makeRenderer, buildBedroom, bedroomLights, beamDust, done } from './07_lib.js';
+import { DREAM, patchDream } from './07_dream.js';
+const W = 1600, H = 900, w = 800, h = 450, r = makeRenderer(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
+const room = buildBedroom(scene, { subdiv: true });
+const { key, fog } = bedroomLights(scene, room); const dust = beamDust(scene, room, key.dir, 260);
+const seen = new Set(); scene.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshStandardMaterial && !seen.has(m)) { seen.add(m); patchDream(m, { inkFromMap: m === room.wallMat }); } });
+const cam = new THREE.PerspectiveCamera(62, w / h, 0.05, 60); cam.position.set(1.45, 1.6, 2.2); cam.lookAt(-0.55, 1.0, -1.6);
+room.moonDisc.position.set(-0.9, 3.4, -16); room.moonDisc.lookAt(cam.position);
+DREAM.uFront.value.set(room.bed.x - 0.1, 0.75, room.bed.z0 + 0.42);
+const pipe = new Pipeline(r, scene, cam, w, h, fog, { exposure: 1.5 });
+const realMoon = key.light.color.clone(), dreamMoon = new THREE.Color(0.35, 0.95, 0.9);
+const realFogKey = [...fog.key.color], lampReal = room.lamp.light.color.clone();
+const lerp = (a, b, t) => a + (b - a) * t;
+const frames = [
+  { t: 0.0, R: -60, vp: [0, h, w, h], look: { ca: 0.0025, smear: 0, desatEdge: 0 } },
+  { t: 0.3, R: 1.1, vp: [w, h, w, h], look: { ca: 0.012, smear: 0.0, desatEdge: 0.15 } },
+  { t: 0.65, R: 2.9, vp: [0, 0, w, h], look: { ca: 0.009, smear: 0.14, desatEdge: 0.35 } },
+  { t: 1.0, R: 40, vp: [w, 0, w, h], look: { ca: 0.004, smear: 0, desatEdge: 0.45 } },
+];
+r.setRenderTarget(null); r.clear();
+for (const f of frames) {
+  const k = f.t * f.t * (3 - 2 * f.t);
+  DREAM.uRadius.value = f.R; DREAM.uTime.value = 2 + f.t * 1.6;
+  key.light.color.copy(realMoon).lerp(dreamMoon, k);
+  fog.key.color = realFogKey.map((c, i) => lerp(c, [0.25, 0.85, 0.8][i] * 30, k));
+  fog.density = lerp(0.11, 0.2, k); fog.ambient = [lerp(0.03, 0.01, k), lerp(0.04, 0.07, k), lerp(0.07, 0.08, k)];
+  fog.lamps[0].color = [lerp(0.9, 0.12, k), lerp(0.5, 0.3, k), lerp(0.2, 0.32, k)];
+  room.lamp.light.color.copy(lampReal).lerp(new THREE.Color(0.35, 0.7, 0.8), k); room.lamp.light.intensity = lerp(1.6, 0.6, k);
+  room.lamp.bulb.material.color.setRGB(lerp(14, 2, k), lerp(8, 6, k), lerp(3.5, 7, k)); room.lamp.shade.material.emissive.setRGB(lerp(1, 0.15, k), lerp(0.62, 0.45, k), lerp(0.3, 0.5, k));
+  dust.material.color.setRGB(lerp(1.1, 0.6, k), lerp(1.2, 1.6, k), lerp(1.45, 1.6, k));
+  pipe.look = { ...pipe.look, ...f.look, edgeTint: [0.55, 0.95, 1.0], exposure: lerp(1.5, 1.35, k), shadowTint: [lerp(0.96, 0.9, k), 1.0, lerp(1.06, 1.08, k)] };
+  pipe.time = 3 + f.t; pipe.render(null, f.vp);
+}
+done();
+</script></body></html>

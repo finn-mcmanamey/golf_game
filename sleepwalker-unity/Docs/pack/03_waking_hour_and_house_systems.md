@@ -4,7 +4,7 @@ Chapter 03 of the SLEEPWALKER master pack · **v1.1** · 2026-12-09 · binding c
 
 This chapter owns the **day layer**: who Theo is while the dreamer is awake, the **Waking Hour** (first-person exploration, investigation and prep in a real house), the **household**, the rules that turn prep into dream terrain, the real-house **step grid** that drift and pushes move on, the house half of the **Stir** meter, Rest, sleep debt, injuries, house rules, Keepsake effects and the **real-to-dream mapping spec**. It does not own the fight (02), enemies (05), story and cast (01) or home order and layouts (04). Where it needs a number from those chapters it quotes it by name.
 
-![The Waking Hour in Mo Pike's flat over The Heron: Theo's frosted hand, prep prompts with costs, the household panel and the clock.](img/03_day_room.jpg)
+![The Waking Hour in Mo Pike's flat over The Heron: Theo's frosted hand, prep prompts with costs, the household panel and the clock.](img/03_day_room.png)
 *Home 2, The Heron, day 2, 11:31 pm. Every prompt shows its cost in Weight and minutes and what it becomes in the dream. Brandy the dog can see Theo; Mo is uneasy after a failed Whisper.*
 
 ---
@@ -89,7 +89,7 @@ Chapter 01 says that by day Theo is at his weakest: a cold draught, bound to the
 | **Night** | 3–5 dream hours of ~3 min, a chime checkpoint after each (02, 04) | The fight. The household's night walks and the house half of Stir run on the house clock alongside it (§6.3, §8.1). |
 | **Dawn report** | 30 s | Rest, injuries, debt, Residue, Stir and one clue line. Autosave. |
 
-![The day–night loop, Home 5 on one bar in real minutes, and what Theo keeps between homes.](img/03_day_night_loop.jpg)
+![The day–night loop, Home 5 on one bar in real minutes, and what Theo keeps between homes.](img/03_day_night_loop.png)
 *One Waking Hour plus one night is 16–21 real minutes (22 before Home 8's five-hour final night). Seven autosaves a day; quitting never loses more than the current action.*
 
 ### 2.2 Verbs
@@ -154,7 +154,7 @@ Top left: the clock, minutes left and the dreamer's bedtime, then Weight pips. T
 
 Every prep object has a **real effect** (on the step grid and the household) and a **dream effect** (on the arena). The two always agree, so learning one teaches the other. 02 resolves the push-side effects inside its push rule (02 §6.2).
 
-![The same room at night: the real house with Theo's prep, and its dream version at ×2 with the ghost house in cyan.](img/03_real_vs_dream.jpg)
+![The same room at night: the real house with Theo's prep, and its dream version at ×2 with the ghost house in cyan.](img/03_real_vs_dream.png)
 *Real and dream (a generic sitting room): rug → mud, closed door → a wall of stacked doors, lamp left on → lit ground, open window → cold wind, hearth → hazard maw, and the Sleeper tied to Theo by the Tether.*
 
 **Conversion rules (binding for 02 and 05):**
@@ -199,7 +199,7 @@ Costs are Weight · minutes. **Fragile** prep resets every morning; **durable** 
 | 19 | Person: "sit with her" | Whisper (favour) | 1 · 3 | fragile | A calm adult dozes in the chair by the sleep spot. Once a night, if she's out of bed in that room, they walk her back. **Snores at 02:00: +1 Stir pip** unless a radio masks it. | A Lantern-bearer seated by the bed. | Refuses if their Unease ≥ 1. |
 | 20 | Person: "check her ankle / burn" | Whisper (favour) | 1 · 3 | — | Heals 1 injury. | — | Refuses if their Unease ≥ 2. |
 
-![Prep sheet: twelve of the twenty core objects with cost, real effect, dream effect and what undoes them.](img/03_prep_sheet.jpg)
+![Prep sheet: twelve of the twenty core objects with cost, real effect, dream effect and what undoes them.](img/03_prep_sheet.png)
 *The twelve objects most homes contain. The table above is the source of truth.*
 
 ### 5.2 Home-specific prep
@@ -230,7 +230,7 @@ Fragile prep (doors, locks, pillows, lights, windows, music, alarm, pets, barric
 
 ## 6. The household
 
-![Exploded cutaway of The Heron: Mo's flat over the bar, hazards, drift paths, prep and the household.](img/03_house_cutaway.jpg)
+![Exploded cutaway of The Heron: Mo's flat over the bar, hazards, drift paths, prep and the household.](img/03_house_cutaway.png)
 *The Heron, night 2 plan. The amber path runs from Mo's bed across the landing and ends on the rug one step before the back-stairs head; pillows cover the top four back stairs. The blue path shows where she would drift from the settle in the bar: to the cellar trapdoor. The lounge door is shut by Mo's own habit and the bar door bolted on Kit's round: household help, not Theo's prep.*
 
 ### 6.1 Household cards
@@ -392,7 +392,7 @@ Canon ruling 3 and 04: **3 nights** in Homes 1, 2 and 8; **4 nights** in Homes 3
 
 ## 10. Systems map
 
-![Systems map: what each system produces, consumes and modifies, by layer.](img/03_systems_map.jpg)
+![Systems map: what each system produces, consumes and modifies, by layer.](img/03_systems_map.png)
 *Every system has at least two edges. Read left to right: the day produces prep, the night turns it into outcomes, the dawn feeds back into the next day.*
 
 | System | Produces | Consumes | Modifies |
@@ -549,7 +549,7 @@ Pure number changes: *On the house*, *Settle the tab*, *Board work* and *Through
 
 ## 14. Real ↔ dream mapping spec (for level designers and engineers)
 
-![Mapping spec: Mo's lounge on the 0.8 m grid, its dream version at ×2 turned 90°, a portal seam to a Fold zone, and how a push arrow maps.](img/03_mapping_spec.jpg)
+![Mapping spec: Mo's lounge on the 0.8 m grid, its dream version at ×2 turned 90°, a portal seam to a Fold zone, and how a push arrow maps.](img/03_mapping_spec.png)
 *Similarity transforms keep angles, so the push arrow in the dream and the real push point at the same hazard.*
 
 ### 14.1 Units and grid
@@ -677,7 +677,7 @@ Each home is a **`HouseDefinition` ScriptableObject** in Unity 6 with a **JSON t
 | 3 | Theo keeps every fight away from the lounge door. Quiet. | 2 pips |
 | 06:30 **Dawn** | Stir 2, no injury → **Rest 2**, debt stays 0. 180 held → **Residue +1** (5 Weight tomorrow). **Echoes 2 of 3**: tomorrow is the climax day and the **Answer** appears (hang the bell by her bed). Dawn line: *"Brandy barked at the lounge door. A radio on the landing would hide it."* | |
 
-![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and Mo's body path through the real flat (right).](img/02_one_night_both_worlds.jpg)
+![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and Mo's body path through the real flat (right).](img/02_one_night_both_worlds.png)
 *Hour 2 of the night above, from 02's numbers: the current Stir pip peaks at 51 and drains; the two whole pips come from the house (second rattle, Brandy's bark); the rug and a calm Kit do the rest.*
 
 **The counterfactual players will find:** laying the rug at 23:30, before Kit's round, gets it straightened back into the lounge. The trail then ends at the back-stairs head: a fall onto the pillowed stairs (1 injury), and Mo wakes. The failure card shows exactly that; *Try again* restores the hour's chime with no injury, *Let morning come* keeps it (Rest 0, debt +1).

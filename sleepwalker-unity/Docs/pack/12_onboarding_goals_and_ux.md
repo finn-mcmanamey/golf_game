@@ -66,7 +66,7 @@ plus one pure helper (`House.Simulate`) for the forecast.
 
 ## 2. The goal hierarchy
 
-![Five nested goals, each answering one question, with Home 1's text and where each is shown](img/12_goal_hierarchy.jpg)
+![Five nested goals, each answering one question, with Home 1's text and where each is shown](img/12_goal_hierarchy.png)
 
 | Level | The question it answers | Home 1 text (exact) | Where it is shown | When it changes | Max words |
 |---|---|---|---|---|---|
@@ -87,7 +87,7 @@ plus one pure helper (`House.Simulate`) for the forecast.
 
 ## 3. The first 30 minutes, beat by beat
 
-![The first 30 minutes as a flow: one new thing per beat, its playtest check and its fail-safe, with the intensity curve](img/12_first_30_minutes_flow.jpg)
+![The first 30 minutes as a flow: one new thing per beat, its playtest check and its fail-safe, with the intensity curve](img/12_first_30_minutes_flow.png)
 
 | Time | Beat | The one new thing | Rule card |
 |---|---|---|---|
@@ -146,7 +146,7 @@ The corridors stretch; the door at the end is warm. Outside, the Night Town in f
 
 ### B3 · 3:20 Lantern Steps: the Tether
 
-![Beat 1, the first Tether: the objective, one rule and the Keeper's line; the thread runs to the door of No. 14](img/12_beat1_first_tether.jpg)
+![Beat 1, the first Tether: the objective, one rule and the Keeper's line; the thread runs to the door of No. 14](img/12_beat1_first_tether.png)
 
 The Keeper puts the thread in Theo's hand (ch01). Caption, two lines: **THE KEEPER** · "Somebody's dreaming about you." / "Follow that." The objective line changes:
 > big line: **Follow the thread** · under it: *It leads to whoever is dreaming of you.*
@@ -182,7 +182,7 @@ Theo whispers "...Why is she big?" (ch01). The hour's first 40 s are the Quiet (
 
 ### B6 · 6:30 The first Unsent lands: a hit moves her
 
-![Beat 2, the first push: she has been shoved one step off her bed; rule card 1 explains why while the dream runs at 10%](img/12_beat2_first_push_rule_card.jpg)
+![Beat 2, the first push: she has been shoved one step off her bed; rule card 1 explains why while the dream runs at 10%](img/12_beat2_first_push_rule_card.png)
 
 One Unsent peels off the page-wall **in front of Theo**, 6–12 m away, inside the view (`FIRST_SPAWN_*`). Its first wind-up is slow (02's `FIRST_SEEN_MULT` × Home 1's `TELE_MULT`: 0.50 s × 1.3 × 1.15 ≈ 0.75 s).
 The ring appears for the first time, with an outline arrow. The dive is aimed so a landed hit pushes her **away from the bed toward open floor** (no hazard within 2 steps that way).
@@ -198,7 +198,7 @@ The outcome tag under the ring reads `1 step · off her bed`.
 
 ### B7 · 7:30 The second wind-up: red hurts, gold catches
 
-![Beat 3, the first hazard warning: the red notch, the rug's gold, the outcome tag and the Keeper's line](img/12_beat3_first_hazard_warning.jpg)
+![Beat 3, the first hazard warning: the red notch, the rug's gold, the outcome tag and the Keeper's line](img/12_beat3_first_hazard_warning.png)
 
 The second Unsent winds up on Theo's left; the forecast now points toward the bunk side of the room. For the first time the ring shows **notches**
 (red toward the bunk ladder, gold toward the rug), the ladder foot lights as a red hatched stain, the rug shows its gold dotted edge, and the Tether turns orange because she is one diagonal step from the red (brink, 02 §7.1).
@@ -214,7 +214,7 @@ After the hit lands (or is avoided), **rule card 2** (10% dream, as card 1):
 
 ### B8 · 9:20 Chime 1: the goals card
 
-![Beat 4, the end-of-hour chime: the goal ladder, what was learned, what the next hour brings; saved](img/12_beat4_chime_goals.jpg)
+![Beat 4, the end-of-hour chime: the goal ladder, what was learned, what the next hour brings; saved](img/12_beat4_chime_goals.png)
 
 A clock strikes; the page-walls turn over like a book (04). The dream pauses under the **chime card** until the player carries on:
 > `THE CLOCK STRIKES ONE · SAVED` · **She slept through the hour**
@@ -353,7 +353,7 @@ A home that fails gets its card or its first 40 s rewritten before any combat tu
 
 ### 5.1 HUD elements and their priority
 
-![Mockups at 1600 × 900: every px value in them is × 1.2 at 1080p, so 15 px here = 18 px there](img/12_beat3_first_hazard_warning.jpg)
+![Mockups at 1600 × 900: every px value in them is × 1.2 at 1080p, so 15 px here = 18 px there](img/12_beat3_first_hazard_warning.png)
 
 | Priority | Element (02 §10, 06 §11) | Where | First appears | Minimal HUD |
 |---|---|---|---|---|
@@ -409,7 +409,7 @@ Prompts use the last-used device's glyphs (§5.11). The Settings option *Tutoria
 
 ### 5.5 "How it happened": the failure card and replay
 
-![The failure card: what, why and next time from the push log, beside a looping 4-second overhead replay of the real room](img/12_how_it_happened.jpg)
+![The failure card: what, why and next time from the push log, beside a looping 4-second overhead replay of the real room](img/12_how_it_happened.png)
 
 - **When:** every lost dream hour (never in Home 1, night 1). The wake sequence is skippable after 0.5 s; the card appears ≤ `FAIL_CARD_DELAY` (2 s) after it (02 §9).
 - **Left:** a red mono header (*Wren woke · night 2 · hour 2 of 3*), a plain title (*She slipped at the bunk ladder.*), then three rows from the rules' **push log**:
@@ -431,7 +431,7 @@ Prompts use the last-used device's glyphs (§5.11). The Settings option *Tutoria
 
 ### 5.6 Pause and journal
 
-![The pause/journal: where you are (all five goals), rules learned with replay clips, and the real house map](img/12_journal_pause.jpg)
+![The pause/journal: where you are (all five goals), rules learned with replay clips, and the real house map](img/12_journal_pause.png)
 
 - **Opens with** Esc / Menu (pause) or Tab / View (journal). Both pause the dream fully and unlock the cursor; the dream behind is drained to Peek-style lines (06 rule 6).
 - **Tabs** (LB/RB or Q/E on KBM): **Tonight** (default), **Letters** (story readables), **Difficulty** (preset + assists, §5.10), **Settings**.
@@ -441,7 +441,7 @@ Prompts use the last-used device's glyphs (§5.11). The Settings option *Tutoria
 
 ### 5.7 Main menu
 
-![Main menu over the key art: Continue with a one-line recap and what comes next; the comfort settings in one line](img/12_main_menu.jpg)
+![Main menu over the key art: Continue with a one-line recap and what comes next; the comfort settings in one line](img/12_main_menu.png)
 
 - **First launch:** `Begin` is focused; pressing it starts B1 with the comfort card over the black screen (§3, B1). No account, survey, difficulty screen or cutscene first: **one press from menu to control**.
 - **Returning:** `Continue` is focused, with the save's place (*Wren · Night 1 · Hour 2 of 3*), when it was saved, and what comes next (*next: the white flash*); top right, **Last time**: ≤ 2 lines of what the player did and learned.

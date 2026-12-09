@@ -1,6 +1,6 @@
 # 10b. SLEEPWALKER phase table (P000-P148, 152 phases)
 
-Companion to [10_production_roadmap.md](10_production_roadmap.md), v1.1, updated to canon v1.2 (Unity 6000.6.12f1 with 6.3 LTS fallback; characters code-built in Blender + CC0, no paid Meshy; ch01 cast and order). Phase IDs, days, dates and test IDs are unchanged in v1.2; only wording changed. Note: the machine copy [10c_roadmap.json](10c_roadmap.json) still carries the v1.1 wording and should be regenerated. Generated from one data file, so phase IDs, days, dates and test IDs agree everywhere. Machine copy: [10c_roadmap.json](10c_roadmap.json).
+Companion to [10_production_roadmap.md](10_production_roadmap.md), v1.1, updated to canon v1.2 (Unity 6000.6.12f1 with 6.3 LTS fallback; characters code-built in Blender + CC0, no paid Meshy; ch01 cast and order). Phase IDs, days, dates and test IDs are unchanged in v1.2; only wording changed. The machine copy [10c_roadmap.json](10c_roadmap.json) was regenerated from this table in image pass 2 (version 1.2; same IDs, days, dates and test IDs). Generated from one data file, so phase IDs, days, dates and test IDs agree everywhere. Machine copy: [10c_roadmap.json](10c_roadmap.json).
 
 ## Changes in v1.1
 

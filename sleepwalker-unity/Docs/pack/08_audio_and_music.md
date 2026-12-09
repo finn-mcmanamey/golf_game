@@ -87,7 +87,7 @@ never ducked.
 
 ### 2.2 The push rule, by ear
 
-![Top-down view: Theo faces the enemy while the Sleeper, the predicted landing tile and the hazards are heard behind him](img/08_spatial_sleeper.jpg)
+![Top-down view: Theo faces the enemy while the Sleeper, the predicted landing tile and the hazards are heard behind him](img/08_spatial_sleeper.png)
 *How one heavy blow sounds from first person: wind-up in front (A), landing pre-creak behind-left (B), Sleeper (C), hazards (D), Tether (E).*
 
 Canon says a hit pushes the Sleeper one step in the hit's direction, and every push must be readable before it happens. The visuals
@@ -179,7 +179,7 @@ silence of 1.5 s with only the dreamer's shocked breathing. No stinger for the f
 
 ## 4. Music system
 
-![Seven stems mixed from four game parameters across one encounter, with beat-quantised stingers](img/08_music_layers.jpg)
+![Seven stems mixed from four game parameters across one encounter, with beat-quantised stingers](img/08_music_layers.png)
 *Adaptive music: each lane's thickness is that stem's volume over one encounter.*
 
 ### 4.1 Structure
@@ -271,7 +271,7 @@ rising creak, glint, landing creak). Players must be able to trust the sounds th
 
 ## 6. One night's tension, planned by ear
 
-![The planned tension curve for one 4-dream-hour night (~14 min), with chimes, sleeper danger and silence windows](img/08_tension_curve.jpg)
+![The planned tension curve for one 4-dream-hour night (~14 min), with chimes, sleeper danger and silence windows](img/08_tension_curve.png)
 *A 4-hour night in a mid-campaign home (~14 minutes of dream): a chime after each dream hour, three peaks, three planned silences, and the pulse following the Sleeper's danger.*
 
 Each night's audio plan starts from a curve like this, agreed with the level designer. Nights run 3–5 dream hours (chapter 04 sets
@@ -434,7 +434,7 @@ The greybox has **no telegraph or landing sound**. That is the first thing to ad
 
 ## 9. Mixing
 
-![Bus tree with protected Telegraph and Sleeper buses, ducking side-chains, reverb returns, loudness targets and snapshots](img/08_bus_tree.jpg)
+![Bus tree with protected Telegraph and Sleeper buses, ducking side-chains, reverb returns, loudness targets and snapshots](img/08_bus_tree.png)
 *The mix. ★ buses carry gameplay information and are never ducked or culled.*
 
 ### 9.1 Rules
@@ -522,7 +522,7 @@ match §4 and §9 exactly; the Unity integration is first-party, not community-m
 
 ## 12. Accessibility
 
-![Mockup: subtitles, directional captions, a telegraph caption on its source and a sound radar over a dream corridor](img/08_caption_mockup.jpg)
+![Mockup: subtitles, directional captions, a telegraph caption on its source and a sound radar over a dream corridor](img/08_caption_mockup.png)
 *Caption and sound-visualisation mockup in a dream corridor; the ghost house (amber) and Tether are visible. Ruth's whisper is subtitled by name (re-rendered in v1.1).*
 
 | Feature | Detail | Default |
