@@ -269,7 +269,7 @@ namespace Sleepwalker.EditorTools
 
             var line = new GameObject("Tether").AddComponent<LineRenderer>();
             line.positionCount = 3; line.sharedMaterial = Mat("Tether", Palette.Dream, emission: 1.6f);
-            line.widthMultiplier = 1; line.widthCurve = new AnimationCurve(new Keyframe(0, 0.002f), new Keyframe(0.35f, 0.012f), new Keyframe(1, 0.03f)); // a thread from your hand, thicker at their end
+            line.widthMultiplier = 1; line.widthCurve = new AnimationCurve(new Keyframe(0, 0f), new Keyframe(0.35f, 0.012f), new Keyframe(1, 0.03f)); // a thread from your hand, thicker at their end
 
             var arrow = GameObject.CreatePrimitive(PrimitiveType.Cylinder);
             arrow.name = "NextPush";
