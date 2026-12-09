@@ -3,8 +3,12 @@
     <ui:VisualElement name="root" class="root" picking-mode="Ignore">
         <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
             <ui:VisualElement name="objective" class="objective" picking-mode="Ignore">
-                <ui:Label name="objectiveText" class="caps" text="KEEP THEM AWAY FROM THE RED UNTIL DAWN" />
-                <ui:Label name="nightText" class="objective-sub" text="NIGHT 1" />
+                <ui:Label name="nightText" class="objective-small" text="WREN · NIGHT 1 · HOUR 1 OF 3" />
+                <ui:Label name="objectiveText" class="objective-big" text="Keep Wren asleep till the clock strikes" />
+                <ui:VisualElement class="hour-row" picking-mode="Ignore">
+                    <ui:VisualElement class="hour-bar" picking-mode="Ignore"><ui:VisualElement name="hourFill" class="hour-fill" /></ui:VisualElement>
+                    <ui:Label name="hourLeft" class="hour-left" text="3:00" />
+                </ui:VisualElement>
             </ui:VisualElement>
             <ui:VisualElement name="dawn" class="dawn" picking-mode="Ignore">
                 <ui:VisualElement name="dawnDial" class="dawn-dial" picking-mode="Ignore" />
@@ -14,18 +18,19 @@
                 <ui:Label name="dangerText" class="danger-text caps" text="2 STEPS FROM THE STAIRS" />
             </ui:VisualElement>
             <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
-            <ui:VisualElement class="meter meter--left" picking-mode="Ignore">
-                <ui:Label class="meter-label caps" text="DREAM" />
+            <ui:VisualElement name="nerve" class="meter meter--left" picking-mode="Ignore">
+                <ui:Label class="meter-label caps" text="NERVE" />
                 <ui:VisualElement class="bar">
                     <ui:VisualElement name="healthFill" class="bar-fill bar-fill--health" />
                 </ui:VisualElement>
             </ui:VisualElement>
-            <ui:VisualElement class="meter meter--right" picking-mode="Ignore">
-                <ui:Label class="meter-label caps" text="LUCIDITY" />
-                <ui:VisualElement class="bar">
-                    <ui:VisualElement name="lucidFill" class="bar-fill bar-fill--lucid" />
+            <ui:VisualElement name="lucidity" class="lucidity" picking-mode="Ignore">
+                <ui:VisualElement class="diamonds" picking-mode="Ignore">
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond0" class="diamond-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond1" class="diamond-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond2" class="diamond-fill" /></ui:VisualElement>
                 </ui:VisualElement>
-                <ui:Label name="lucidReady" class="lucid-ready caps" text="E  ·  GUIDE THEM ONE STEP HOME" />
+                <ui:Label name="lucidReady" class="lucid-ready caps" text="Q  ·  STEER HER ONE STEP HOME" />
             </ui:VisualElement>
             <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
                 <ui:VisualElement name="promptBox" class="prompt-box">
@@ -58,10 +63,38 @@
             <ui:Label name="buildStamp" class="build-stamp" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="pause" class="card">
-            <ui:VisualElement class="card-inner">
-                <ui:Label class="title" text="PAUSED" />
-                <ui:Label class="subtitle" text="THE HOUSE HOLDS ITS BREATH" />
+        <ui:VisualElement name="pause" class="card journal">
+            <ui:VisualElement class="journal-top">
+                <ui:Label class="journal-kicker" text="PAUSED · THE DREAM WAITS" />
+                <ui:VisualElement class="journal-tabs">
+                    <ui:Button name="tabTonight" class="journal-tab journal-tab--on" text="Tonight" />
+                    <ui:Button name="tabSettings" class="journal-tab" text="Settings" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="pageTonight" class="journal-pages">
+                <ui:VisualElement class="paper paper--left">
+                    <ui:Label class="paper-title" text="Where you are" />
+                    <ui:VisualElement name="goalLadder" class="goal-ladder" />
+                    <ui:VisualElement class="paper-rule" />
+                    <ui:VisualElement class="paper-head">
+                        <ui:Label class="paper-title paper-title--small" text="Rules you've learned" />
+                        <ui:Label name="rulesCount" class="paper-note" text="0 OF 4 TONIGHT" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rulesList" class="rules-list" />
+                </ui:VisualElement>
+                <ui:VisualElement class="paper paper--right">
+                    <ui:Label class="paper-title" text="The house, as it really is" />
+                    <ui:Label class="paper-note" text="ONE SQUARE = ONE OF HER STEPS" />
+                    <ui:VisualElement name="houseMap" class="house-map" />
+                    <ui:VisualElement class="map-legend">
+                        <ui:Label class="legend legend--red" text="▨ hurts or wakes her" />
+                        <ui:Label class="legend legend--gold" text="⁘ catches her" />
+                        <ui:Label class="legend legend--gold" text="◯ Wren" />
+                        <ui:Label class="legend legend--blue" text="● you" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="pageSettings" class="card-inner journal-settings">
                 <ui:VisualElement class="pause-columns">
                 <ui:VisualElement class="settings">
                     <ui:Slider name="sensitivity" class="setting" label="Mouse sensitivity" low-value="0.25" high-value="3" value="1" />
@@ -73,8 +106,14 @@
                 </ui:VisualElement>
                 <ui:VisualElement name="controlsList" class="settings rebinds" />
                 </ui:VisualElement>
-                <ui:Label name="pauseHint" class="begin" text="ESC  RESUME     ·     ENTER  RESTART THE NIGHT" />
             </ui:VisualElement>
+            <ui:VisualElement class="journal-buttons">
+                <ui:Button name="btnResume" class="journal-button journal-button--main" text="Resume" />
+                <ui:Button name="btnRestart" class="journal-button" text="Restart this hour" />
+                <ui:Button name="btnSettings" class="journal-button" text="Settings" />
+                <ui:Button name="btnQuit" class="journal-button" text="Quit to title" />
+            </ui:VisualElement>
+            <ui:Label name="pauseHint" class="journal-hint" text="ESC  RESUME" />
         </ui:VisualElement>
 
         <ui:VisualElement name="end" class="card">

@@ -67,5 +67,14 @@ namespace Sleepwalker
         }
 
         public static void RecordLoss() { Data.Losses++; Write(); }
+
+        /// <summary>Rule cards this save has already seen (pack T07), so each is taught once and kept in the journal.</summary>
+        public static bool HasSeenRule(int n) => Array.IndexOf(Data.Rules.Split(','), n.ToString()) >= 0;
+        public static void SeeRule(int n)
+        {
+            if (HasSeenRule(n)) return;
+            Data.Rules = Data.Rules.Length == 0 ? n.ToString() : Data.Rules + "," + n;
+            Write();
+        }
     }
 }

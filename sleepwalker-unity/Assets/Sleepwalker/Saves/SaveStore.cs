@@ -19,12 +19,13 @@ namespace Sleepwalker.Saves
         public int Dawns;       // nights survived in total
         public int Losses;      // nights lost in total
         public string LastPlayed = "";
+        public string Rules = "";  // rule cards already shown, e.g. "1,2" (pack T07): each is shown once per save
 
         public Dictionary<string, string> ToFields() => new()
         {
             ["night"] = Night.ToString(CultureInfo.InvariantCulture), ["best"] = Best.ToString(CultureInfo.InvariantCulture),
             ["dawns"] = Dawns.ToString(CultureInfo.InvariantCulture), ["losses"] = Losses.ToString(CultureInfo.InvariantCulture),
-            ["last_played"] = LastPlayed,
+            ["last_played"] = LastPlayed, ["rules"] = Rules,
         };
 
         public static SaveData FromFields(Dictionary<string, string> f)
@@ -35,6 +36,7 @@ namespace Sleepwalker.Saves
                 Night = Math.Max(1, I("night", 1)), Best = Math.Max(0, I("best", 0)),
                 Dawns = Math.Max(0, I("dawns", 0)), Losses = Math.Max(0, I("losses", 0)),
                 LastPlayed = f.TryGetValue("last_played", out var lp) ? lp : "",
+                Rules = f.TryGetValue("rules", out var r) ? r : "",
             };
         }
     }

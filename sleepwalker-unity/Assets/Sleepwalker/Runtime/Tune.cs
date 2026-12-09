@@ -9,7 +9,7 @@ namespace Sleepwalker
     {
         public float moveSpeed = 4.2f, dashSpeed = 11f, dashTime = 0.16f, dashIframes = 0.2f, dashCooldown = 0.55f;
         public float swingRange = 1.5f, swingArcDeg = 110f, swingCooldown = 0.32f, parryWindow = 0.2f;
-        public float lucidityPerParry = 34f, lucidityPerKill = 10f, lucidityCost = 100f;
+        public float lucidityPerParry = 50f, lucidityPerKill = 10f, lucidityCost = 100f, lucidityCap = 300f; // ch02 §12: three diamonds of 100
         public float maxHp = 100f, driftPeriod = 20f, nightLength = 75f, hitstopLight = 0.05f, hitstopHeavy = 0.13f;
 
         public float billSpeed = 3.6f, billOrbit = 2.3f, billWindup = 0.45f, billDiveSpeed = 8f, billDiveTime = 0.35f,

@@ -30,7 +30,7 @@ namespace Sleepwalker
         void GainLucidity(float amount)
         {
             bool wasFull = Lucidity >= Tn.lucidityCost;
-            Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + amount);
+            Lucidity = Mathf.Min(Tn.lucidityCap, Lucidity + amount);
             if (!wasFull && Lucidity >= Tn.lucidityCost) D.Raise(Cue.LucidityFull);
         }
 

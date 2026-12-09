@@ -422,3 +422,304 @@
 .bind-clash { color: rgb(255, 162, 58); font-size: 13px; margin: -2px 0 4px 0; -unity-text-align: middle-right; }
 .bind-reset { margin-top: 12px; height: 28px; font-size: 12px; letter-spacing: 2px; color: rgb(143, 227, 255); background-color: rgba(143, 227, 255, 0.08); border-color: rgba(143, 227, 255, 0.4); border-width: 1px; border-radius: 3px; }
 .bind-reset:hover { background-color: rgba(143, 227, 255, 0.18); }
+
+/* ---- Goal ladder, top left (pack T06, ch12 goal hierarchy): this hour is big, tonight is small ---- */
+.objective-small {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(143, 227, 255, 0.8);
+    -unity-font-style: bold;
+}
+
+.objective-big {
+    font-size: 26px;
+    margin-top: 2px;
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+}
+
+.hour-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.hour-bar {
+    width: 260px;
+    height: 4px;
+    background-color: rgba(230, 220, 198, 0.18);
+    border-radius: 2px;
+}
+
+.hour-fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(255, 176, 112);
+    border-radius: 2px;
+}
+
+.hour-left {
+    font-size: 16px;
+    margin-left: 12px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+/* nerve shows only when it matters (below half) */
+#nerve {
+    opacity: 0;
+    transition-duration: 0.4s;
+}
+
+#nerve.meter--on {
+    opacity: 1;
+}
+
+/* ---- Lucidity: three diamonds, bottom centre ---------------------------------------------------- */
+.lucidity {
+    position: absolute;
+    bottom: 34px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.diamonds {
+    flex-direction: row;
+}
+
+.diamond {
+    width: 18px;
+    height: 18px;
+    margin: 0 11px;
+    rotate: 45deg;
+    border-width: 1.5px;
+    border-color: rgba(200, 180, 255, 0.75);
+    background-color: rgba(14, 16, 32, 0.6);
+    overflow: hidden;
+    justify-content: flex-end;
+}
+
+.diamond-fill {
+    width: 100%;
+    height: 0;
+    background-color: rgb(200, 180, 255);
+}
+
+.diamond--full {
+    border-color: rgb(235, 225, 255);
+    scale: 1.12 1.12;
+}
+
+.lucid-ready {
+    margin-top: 12px;
+    color: rgb(214, 200, 255);
+}
+
+/* ---- The pause journal (ch12 12_journal_pause): two pages of letter paper --------------------- */
+.journal {
+    background-color: rgba(10, 12, 26, 0.9);
+    justify-content: flex-start;
+    padding: 28px 60px;
+}
+
+.journal-top {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.journal-kicker {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: rgba(230, 220, 198, 0.75);
+    width: 30%;
+}
+
+.journal-tabs {
+    flex-direction: row;
+}
+
+.journal-tab, .journal-button {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgba(230, 220, 198, 0.6);
+    font-size: 20px;
+    margin: 0 14px;
+    padding: 4px 6px;
+}
+
+.journal-tab:hover, .journal-button:hover {
+    color: rgb(255, 255, 255);
+}
+
+.journal-tab--on {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-bottom-width: 2px;
+    border-color: rgb(240, 232, 214);
+}
+
+.journal-pages {
+    flex-direction: row;
+    justify-content: center;
+    flex-grow: 1;
+    max-height: 760px;
+}
+
+.paper {
+    background-color: rgb(230, 220, 198);
+    color: rgb(42, 46, 70);
+    padding: 26px 32px;
+    margin: 0 18px;
+    border-radius: 2px;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0.3);
+}
+
+.paper--left {
+    width: 640px;
+    rotate: -0.6deg;
+}
+
+.paper--right {
+    width: 700px;
+    rotate: 0.5deg;
+}
+
+.paper-title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: rgb(28, 32, 56);
+    margin-bottom: 10px;
+}
+
+.paper-title--small {
+    font-size: 26px;
+    margin-bottom: 0;
+}
+
+.paper-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.paper-note {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(58, 90, 138, 0.85);
+}
+
+.paper-rule {
+    height: 2px;
+    background-color: rgba(58, 90, 138, 0.25);
+    margin: 14px 0;
+}
+
+.goal-row {
+    flex-direction: row;
+    margin: 5px 0;
+}
+
+.goal-key {
+    width: 130px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    color: rgb(58, 90, 138);
+    padding-top: 4px;
+}
+
+.goal-key--now {
+    color: rgb(200, 60, 52);
+}
+
+.goal-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.rule-row {
+    flex-direction: row;
+    margin: 6px 0;
+}
+
+.rule-num {
+    width: 30px;
+    font-size: 19px;
+    color: rgb(58, 90, 138);
+}
+
+.rule-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.rule-text--unknown {
+    color: rgba(58, 90, 138, 0.5);
+    -unity-font-style: italic;
+}
+
+.house-map {
+    flex-grow: 1;
+    min-height: 420px;
+    margin-top: 10px;
+}
+
+.map-label {
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.map-label--hazard { color: rgb(200, 52, 44); }
+.map-label--ink { color: rgb(40, 44, 70); }
+.map-label--gold { color: rgb(150, 105, 20); }
+.map-label--blue { color: rgb(48, 76, 128); }
+
+.map-legend {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.legend {
+    font-size: 15px;
+    margin-right: 22px;
+}
+
+.legend--red { color: rgb(200, 52, 44); }
+.legend--gold { color: rgb(150, 105, 20); }
+.legend--blue { color: rgb(48, 76, 128); }
+
+.journal-settings {
+    display: none;
+    flex-grow: 1;
+    justify-content: center;
+}
+
+.journal-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.journal-button--main {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-width: 1.5px;
+    border-color: rgba(240, 232, 214, 0.6);
+    border-radius: 16px;
+    padding: 4px 22px;
+}
+
+.journal-hint {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255, 176, 112, 0.8);
+    margin-top: 8px;
+}

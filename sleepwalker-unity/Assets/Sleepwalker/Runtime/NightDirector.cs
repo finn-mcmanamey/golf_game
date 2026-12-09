@@ -242,6 +242,14 @@ namespace Sleepwalker
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
 
+        /// <summary>Back to the title card (the journal's Quit to title). Progress is already saved.</summary>
+        public void QuitToTitle()
+        {
+            introSeen = false;
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         // ---- Pushing the Sleeper -------------------------------------------------------------------
         void OnBodyMoved(Tile at, string why)
         {

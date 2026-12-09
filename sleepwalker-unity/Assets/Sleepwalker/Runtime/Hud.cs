@@ -13,8 +13,9 @@ namespace Sleepwalker
         static readonly HashSet<Cue> shown = new();
 
         NightDirector D => NightDirector.I;
-        VisualElement hud, intro, pause, end, fade, danger, prompt, promptBox, healthFill, lucidFill;
-        Label nightText, dawnText, dangerText, promptTitle, promptText, beginText, lucidReady, verdict, tip, endNight,
+        VisualElement hud, intro, pause, end, fade, danger, prompt, promptBox, healthFill, nerve, hourFill;
+        readonly VisualElement[] diamondFill = new VisualElement[3];
+        Label objectiveText, hourLeft, nightText, dawnText, dangerText, promptTitle, promptText, beginText, lucidReady, verdict, tip, endNight,
             statTime, statPushes, statKills, statParries;
         DawnDial dial;
 
@@ -28,7 +29,10 @@ namespace Sleepwalker
             hud = Q<VisualElement>("hud"); intro = Q<VisualElement>("intro"); pause = Q<VisualElement>("pause");
             end = Q<VisualElement>("end"); fade = Q<VisualElement>("fade"); danger = Q<VisualElement>("danger");
             prompt = Q<VisualElement>("prompt"); promptBox = Q<VisualElement>("promptBox");
-            healthFill = Q<VisualElement>("healthFill"); lucidFill = Q<VisualElement>("lucidFill");
+            healthFill = Q<VisualElement>("healthFill"); nerve = Q<VisualElement>("nerve"); hourFill = Q<VisualElement>("hourFill");
+            objectiveText = Q<Label>("objectiveText"); hourLeft = Q<Label>("hourLeft");
+            for (int i = 0; i < 3; i++) diamondFill[i] = Q<VisualElement>("diamond" + i);
+            journal = new Journal(root);
             nightText = Q<Label>("nightText"); dawnText = Q<Label>("dawnText"); dangerText = Q<Label>("dangerText");
             promptTitle = Q<Label>("promptTitle"); promptText = Q<Label>("promptText"); beginText = Q<Label>("beginText");
             lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip"); endNight = Q<Label>("endNight");
@@ -103,7 +107,8 @@ namespace Sleepwalker
             Cap("capPeek", Act.Peek); Cap("capLucid", Act.Lucid); Cap("capPause", Act.Pause);
             beginText.text = Controls.UsingGamepad ? $"PRESS {Controls.Key(Act.Begin)} TO FALL ASLEEP" : "CLICK OR PRESS SPACE TO FALL ASLEEP";
             var ph = root.Q<Label>("pauseHint");
-            if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THE NIGHT";
+            if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
+            lucidReady.text = $"{Controls.Key(Act.Lucid)}  ·  STEER HER ONE STEP HOME";
             var again = root.Q<Label>("againText");
             if (again != null) again.text = $"{Controls.Key(Act.Restart)}  ·  DREAM AGAIN";
             foreach (var kv in bindRows)
@@ -124,6 +129,7 @@ namespace Sleepwalker
             float dt = Time.unscaledDeltaTime;
             var phase = D.Phase;
             intro.EnableInClassList("card--on", phase == Phase.Intro);
+            if (phase == Phase.Paused && !pause.ClassListContains("card--on")) journal.Open(D); // fresh each time it opens
             pause.EnableInClassList("card--on", phase == Phase.Paused);
             hud.visible = phase == Phase.Night;
 
@@ -131,16 +137,28 @@ namespace Sleepwalker
             if (blink > 0.9f) { blink = 0; beginText.ToggleInClassList("begin--dim"); }
 
             // clock and meters
+            // the goal ladder's two always-on rungs (ch12): this hour, big; tonight, small
             float left = Mathf.Max(0, D.NightLengthSeconds - D.T);
             dial.Progress = D.T / D.NightLengthSeconds;
-            dawnText.text = $"DAWN IN {(int)left / 60}:{(int)left % 60:00}";
-            nightText.text = $"NIGHT {NightDirector.NightNumber}";
+            bool hours = D.Script != null;
+            dawnText.text = hours ? $"HOUR {D.Hour + 1} OF {D.Hours}" : $"DAWN IN {Mmss(left)}";
+            nightText.text = hours ? $"WREN · NIGHT {NightDirector.NightNumber} · HOUR {D.Hour + 1} OF {D.Hours}" : $"WREN · NIGHT {NightDirector.NightNumber}";
+            objectiveText.text = hours ? "Keep Wren asleep till the clock strikes" : "Keep Wren asleep until dawn";
+            float hourLen = D.HourLengthSeconds;
+            hourFill.style.width = Length.Percent(Mathf.Clamp01(D.HourT / hourLen) * 100);
+            hourLeft.text = Mmss(Mathf.Max(0, hourLen - D.HourT));
             var p = D.player;
-            float hp = Mathf.Clamp01(p.Hp / D.tune.maxHp), lucid = Mathf.Clamp01(p.Lucidity / D.tune.lucidityCost);
+            float hp = Mathf.Clamp01(p.Hp / D.tune.maxHp);
             healthFill.style.width = Length.Percent(hp * 100);
             healthFill.EnableInClassList("bar-fill--low", hp < 0.3f);
-            lucidFill.style.width = Length.Percent(lucid * 100);
-            lucidReady.EnableInClassList("lucid-ready--on", lucid >= 1 && phase == Phase.Night);
+            nerve.EnableInClassList("meter--on", hp < 0.5f); // nerve only shows when it is worth watching
+            for (int i = 0; i < 3; i++)
+            {
+                float f = Mathf.Clamp01((p.Lucidity - i * D.tune.lucidityCost) / D.tune.lucidityCost);
+                diamondFill[i].style.height = Length.Percent(f * 100);
+                diamondFill[i].parent.EnableInClassList("diamond--full", f >= 1);
+            }
+            lucidReady.EnableInClassList("lucid-ready--on", p.Lucidity >= D.tune.lucidityCost && phase == Phase.Night);
 
             // the danger banner: how close the Sleeper is to getting hurt
             var near = D.Nearest;
@@ -162,6 +180,9 @@ namespace Sleepwalker
 
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
         }
+
+        Journal journal;
+        public static string Mmss(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 
         static string Name(Hazard h) => h switch
         {
