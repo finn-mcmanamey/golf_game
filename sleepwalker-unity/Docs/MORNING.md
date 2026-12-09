@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–90),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–91),
 each with a reason.*
 
 ## The short version
@@ -10,7 +10,7 @@ I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: *
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **219 automatic tests pass** (213 quick ones, plus 6 that load the real game and play it, including a
+- **220 automatic tests pass** (214 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -125,7 +125,7 @@ Tell the project's Claude what you notice, even small things.
 ## Known gaps (honest list)
 
 - **dotnet tests (N01/N02 in the plan)** need the .NET SDK installed, which means accepting Microsoft's licence. I
-  won't do that for you, so the pack's core tests run inside Unity instead (they all pass).
+  won't do that for you, so the pack's core tests and its purity check run inside Unity instead (they all pass).
 - The title uses Unity's built-in font. The pack's fonts (Gloock, Instrument Serif) would need downloading.
 - Night Replay and Accessibility on the title wait for Home 1 (the next part of the plan).
 - After night 1 the dawn card says *"Tomorrow evening you'll be in her house before she sleeps. Get it ready."*

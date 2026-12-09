@@ -172,6 +172,7 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/PushRulesTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/PushTableTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/RulesCoreTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/RulesPurityTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/SaveTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/SettingsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/SleeperReadsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
