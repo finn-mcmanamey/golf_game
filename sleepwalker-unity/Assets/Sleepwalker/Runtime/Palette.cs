@@ -22,6 +22,11 @@ namespace Sleepwalker
         public static readonly Color Tether = Hex(0x5FD3D0), Brink = Hex(0xFF7A2E);
         public static readonly Color Sleeper = Hex(0xFFE9C4);
 
+        /// <summary>The Tether's colour (pack T10): teal while she's held safe, orange when she is one step
+        /// from the red, red when a locked blow is about to push her into it.</summary>
+        public static Color TetherColourFor(int stepsToHazard, bool lockedIntoHazard) =>
+            lockedIntoHazard ? Hazard : stepsToHazard <= 1 ? Brink : Tether;
+
         public static Color Hex(int rgb, float a = 1f) =>
             new(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, a);
 

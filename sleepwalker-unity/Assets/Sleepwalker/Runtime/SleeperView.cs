@@ -11,6 +11,7 @@ namespace Sleepwalker
         public GameObject ghostHouse;    // the real house's hazards, shown while peeking
         public CharacterRig rig;
         public float glide = 6f;
+        Color tetherColour = Color.clear; Material tetherMat;
 
         void Start()
         {
@@ -44,6 +45,21 @@ namespace Sleepwalker
                 arrow.localScale = Vector3.one * (0.25f + 0.25f * urgent * next.Value.steps);
             }
             if (ghostHouse) ghostHouse.SetActive(director.player.Peeking);
+
+            // the thread warns too: orange at the brink, red when a locked blow will push her into the red
+            bool doomed = false;
+            if (next is { locked: true } nl && nl.from)
+            {
+                doomed = Forecast.Describe(director.House, nl.dir, nl.steps, Grid.Fallback(nl.from.Travel(director.player.transform.position))).kind == Notch.Hazard;
+            }
+            int steps = director.Nearest is { } near ? near.steps : 99;
+            var want = Palette.TetherColourFor(steps, doomed);
+            if (want != tetherColour)
+            {
+                tetherColour = want;
+                if (!tetherMat) tetherMat = tether.material; // its own copy, so the shared asset stays teal
+                tetherMat.SetColor("_BaseColor", want); tetherMat.SetColor("_EmissionColor", want * 1.6f);
+            }
         }
     }
 }

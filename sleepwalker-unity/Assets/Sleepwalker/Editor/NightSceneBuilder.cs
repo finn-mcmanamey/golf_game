@@ -181,6 +181,12 @@ namespace Sleepwalker.EditorTools
             // the safe way home, drawn while peeking
             var path = new GameObject("PeekPath").AddComponent<PeekPath>();
             path.dotMaterial = DreamDresser.Fx("PeekDot", "fx_dot", (Palette.Dream * 2.5f).With(1f), additive: true);
+
+            // ghost-lite (pack T10): the dangers and catches that matter, always on the dream floor
+            var lite = new GameObject("GhostLite").AddComponent<GhostLite>();
+            lite.hatch = DreamDresser.Fx("GhostHatch", "fx_hatch", Palette.Hazard.With(0.55f), additive: false);
+            lite.dots = DreamDresser.Fx("GhostDots", "fx_dots", (Palette.Catch * 1.4f).With(1f), additive: true);
+            lite.chevron = DreamDresser.Fx("GhostChevron", "fx_chevron", Palette.Bone.With(0.9f), additive: false);
             return root;
         }
 

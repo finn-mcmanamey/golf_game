@@ -54,6 +54,28 @@ namespace Sleepwalker.EditorTools
             "fx_mist" => Make((u, v) => { float d = Mathf.Clamp01(1 - Vector2.Distance(new(u, v), new(0.5f, 0.5f)) * 2); return new Color(1, 1, 1, Mathf.SmoothStep(0, 1, d) * Fbm(u * 5, v * 5, 5, 5, 5)); }, 256),
             "fx_ring" => Make((u, v) => { float d = Vector2.Distance(new(u, v), new(0.5f, 0.5f)) * 2; float a = Mathf.Exp(-Mathf.Pow((d - 0.8f) * 9, 2)); return new Color(1, 1, 1, a); }, 256),
             "fx_scrap" => Make((u, v) => { float a = (Mathf.Abs(u - 0.5f) < 0.38f && Mathf.Abs(v - 0.5f) < 0.26f + 0.05f * Mathf.Sin(u * 23)) ? 1 : 0; return new Color(1, 1, 1, a); }, 64),
+            // ghost-lite (pack T10): a hatched square for "she gets hurt here", a dotted edge for "this catches her",
+            // and a chalk chevron for each step of the forecast push
+            "fx_hatch" => Make((u, v) =>
+            {
+                float stripe = Mathf.Abs(Mathf.Repeat((u + v) * 6, 1) - 0.5f) < 0.16f ? 1 : 0;
+                float edge = Mathf.Max(Mathf.Abs(u - 0.5f), Mathf.Abs(v - 0.5f)) > 0.45f ? 1 : 0;
+                float rough = 0.8f + 0.2f * Fbm(u * 9, v * 9, 3, 9, 9);
+                return new Color(1, 1, 1, Mathf.Max(stripe * 0.75f, edge) * rough);
+            }, 256),
+            "fx_dots" => Make((u, v) =>
+            {
+                float e = Mathf.Max(Mathf.Abs(u - 0.5f), Mathf.Abs(v - 0.5f));
+                float along = Mathf.Abs(u - 0.5f) > Mathf.Abs(v - 0.5f) ? v : u;
+                float dot = e > 0.40f && e < 0.47f && Mathf.Abs(Mathf.Repeat(along * 9, 1) - 0.5f) < 0.22f ? 1 : 0;
+                return new Color(1, 1, 1, dot);
+            }, 256),
+            "fx_chevron" => Make((u, v) =>
+            {
+                float d = Mathf.Abs((v - 0.25f) - Mathf.Abs(u - 0.5f) * 0.9f); // a ^ pointing up the texture
+                float a = d < 0.07f && Mathf.Abs(u - 0.5f) < 0.36f ? 1 : 0;
+                return new Color(1, 1, 1, a * (0.85f + 0.15f * Fbm(u * 12, v * 12, 3, 12, 12)));
+            }, 128),
             _ => throw new ArgumentException("No painter for " + name),
         };
 
