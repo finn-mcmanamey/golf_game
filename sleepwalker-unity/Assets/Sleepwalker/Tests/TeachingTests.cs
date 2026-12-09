@@ -63,4 +63,12 @@ public class TeachingTests
         Assert.IsFalse(save.Contains(1));
         Assert.AreEqual(1, t.On(TeachEvent.Hit, 0), "the same lesson comes again");
     }
-}
+
+    [Test] public void ACardCarriedOverAChimeCanStillBeWithdrawn()
+    {
+        save = new HashSet<int>(); var t = new Teaching(save.Contains, n => save.Add(n), n => save.Remove(n));
+        Assert.AreEqual(1, t.On(TeachEvent.Hit, 0));
+        t.Close();     // the chime closed it, but the HUD kept it waiting
+        t.Withdraw(1); // then the night ended before it opened
+        Assert.IsFalse(save.Contains(1));
+    }}

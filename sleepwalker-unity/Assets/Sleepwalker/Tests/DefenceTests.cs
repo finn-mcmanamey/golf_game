@@ -1,4 +1,4 @@
-﻿// Pack N09 accept tests for Theo's defence, in ticks (ch02 §12).
+// Pack N09 accept tests for Theo's defence, in ticks (ch02 §12).
 using NUnit.Framework;
 using Sleepwalker.Rules;
 
@@ -37,7 +37,7 @@ public class DefenceTests
     {
         var d = new Defence();
         Assert.IsTrue(d.PressParry(0));
-        d.Expire(13); // nothing came: a whiff
+        d.Expire(15); // nothing came by the end of the window and its grace: a whiff
         Assert.IsFalse(d.PressParry(15), "locked out");
         Assert.IsFalse(d.PressParry(20));
         Assert.IsTrue(d.PressParry(21), "the lock lasts 0.35 s");
@@ -58,4 +58,18 @@ public class DefenceTests
         Assert.AreEqual(Guard.Parried, d.Judge(100, 20, false).Kind);
         Assert.AreEqual(Guard.Hit, d.Judge(101, 20, false).Kind, "a second blow needs a second press");
     }
-}
+
+    // the review's case: Expire runs every tick, and the blow is judged ParryLate ticks after it lands
+    [Test] public void TheFullWindowHoldsWhenTicked()
+    {
+        var d = new Defence(); d.PressParry(88);
+        for (int t = 89; t <= 102; t++) d.Expire(t);
+        Assert.AreEqual(Guard.Parried, d.Judge(100, 20, false).Kind, "12 ticks early still parries");
+    }
+
+    [Test] public void APressOnTheWhiffTickIsLocked()
+    {
+        var d = new Defence(); d.PressParry(0);
+        Assert.IsFalse(d.PressParry(15), "the press at 0 whiffed by 15: locked till 21");
+        Assert.IsTrue(d.PressParry(21));
+    }}

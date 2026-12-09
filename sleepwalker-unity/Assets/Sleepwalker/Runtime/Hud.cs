@@ -661,7 +661,7 @@ namespace Sleepwalker
                     break;
                 case Cue.Dawn:
                 case Cue.Lost:
-                    if (pendingRule != 0 && !ruleCard.ClassListContains("rule-card--on")) { teach.Withdraw(); pendingRule = 0; } // never opened: teach it next time
+                    if (pendingRule != 0 && !ruleCard.ClassListContains("rule-card--on")) { teach.Withdraw(pendingRule); pendingRule = 0; } // never opened: teach it next time
                     endDelay = c == Cue.Dawn ? 0.9f : 0.6f;
                     queue.Clear(); promptLeft = 0;
                     break;

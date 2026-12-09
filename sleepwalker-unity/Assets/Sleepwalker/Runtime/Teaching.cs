@@ -65,6 +65,7 @@ namespace Sleepwalker
         public void Close() => Showing = 0;
 
         /// <summary>The night ended before the waiting card could open: un-mark it, so it's taught next time.</summary>
-        public void Withdraw() { if (Showing != 0) unsee?.Invoke(Showing); Showing = 0; }
+        /// <param name="rule">The card still waiting (it may have been carried over a chime, which clears Showing).</param>
+        public void Withdraw(int rule = 0) { int r = rule != 0 ? rule : Showing; if (r > 0) unsee?.Invoke(r); Showing = 0; }
     }
 }

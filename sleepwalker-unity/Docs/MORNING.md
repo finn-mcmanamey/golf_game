@@ -1,16 +1,17 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–91),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–92),
 each with a reason.*
 
 ## The short version
 
-I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: **T01 to T16**), then a few
-"Next" items that fitted. The goal of that list is one thing: **a new player understands night 1 without anyone
+I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: **T01 to T16**), then a polish
+pass on what you see and hear, then as much of the "Next" list as could be done safely without you (mostly
+groundwork you won't see yet). The goal of that list is one thing: **a new player understands night 1 without anyone
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **220 automatic tests pass** (214 quick ones, plus 6 that load the real game and play it, including a
+- **224 automatic tests pass** (218 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -89,7 +90,8 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
 **Checked twice.** Near the end I had a second reviewer read all of tonight's code looking for bugs. It found
 five (a rule card that could get lost if the clock struck at the same moment, a drift warning that could get
 stuck, Quit to title forgetting your hour, the pad losing its place after Settings, and a prompt that could
-never come back). All five are fixed.
+never come back). All five are fixed. A second review later found four more in the newer work (the parry window
+was two ticks short, among others); those are fixed too.
 
 ## New screenshots (in `Docs/shots/`)
 

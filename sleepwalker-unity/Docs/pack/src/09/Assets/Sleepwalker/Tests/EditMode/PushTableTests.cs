@@ -73,4 +73,10 @@ public class PushTableTests
         var first = DriftPlanner.FirstStep(h, new Prep(), new Cell(3, 1));
         Assert.AreEqual(new Cell(-1, 0), first, "the fall wins the tie");
     }
-}
+
+    [Test] public void RulesVersionOneKeepsFourWayDrift()
+    {
+        var h = Map("#####", "#...#", "#..s#", "#####");
+        Assert.AreEqual(1, DriftPlanner.Distances(h, new Prep(), new Cell(2, 1))[h.Index(new Cell(3, 2))], "v2: one diagonal step");
+        Assert.AreEqual(2, DriftPlanner.Distances(h, new Prep(), new Cell(2, 1), eightWay: false)[h.Index(new Cell(3, 2))], "v1: two straight steps");
+    }}

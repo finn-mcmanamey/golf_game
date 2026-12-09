@@ -120,6 +120,7 @@ public class NightSmokeTests
             // as if the game were closed and opened again (Quit to title does the same)
             typeof(NightDirector).GetField("progressLoaded", flags).SetValue(null, false);
             typeof(NightDirector).GetField("introSeen", flags).SetValue(null, false);
+            typeof(NightDirector).GetField("resumeWhileFrozen", flags).SetValue(null, true);
             Time.timeScale = 1;
 #if UNITY_EDITOR
             yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
@@ -132,7 +133,7 @@ public class NightSmokeTests
             Assert.AreEqual(1, d.Hour, "Continue starts in hour 2, not hour 1");
             Assert.GreaterOrEqual(d.Tick, saved.Value.Tick);
         }
-        finally { Progress.ClearHour(); Time.timeScale = 1; }
+        finally { Progress.ClearHour(); Time.timeScale = 1; typeof(NightDirector).GetField("resumeWhileFrozen", flags).SetValue(null, false); }
     }
 
     // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen

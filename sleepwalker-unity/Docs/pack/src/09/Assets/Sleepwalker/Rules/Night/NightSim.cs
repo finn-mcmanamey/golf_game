@@ -218,7 +218,7 @@ namespace Sleepwalker.Rules
             if (s.DriftT == Night.DriftPeriodTicks - Tune.DriftWarnTicks) Events.Add(new SimEvent(EventKind.Stirring, Tick, s.At));
             if (s.DriftT < Night.DriftPeriodTicks) return;
             s.DriftT = 0;
-            var step = DriftPlanner.FirstStep(House, Prep, s.At);
+            var step = DriftPlanner.FirstStep(House, Prep, s.At, eightWay: RulesVersion >= 2); // rules v1 keeps its 4-way drift
             if (step != null) Resolve(s, step.Value, 1, heavy: false, xMajor: true, dryRun: false, addStir: false, why: EventKind.Drift);
         }
 
@@ -245,21 +245,21 @@ namespace Sleepwalker.Rules
     public static class DriftPlanner
     {
         /// <summary>The first step toward the nearest reachable hazard; ties go stairs, water, fire, window, door, then scan order.</summary>
-        public static Cell? FirstStep(HouseMap house, Prep prep, Cell from)
+        public static Cell? FirstStep(HouseMap house, Prep prep, Cell from, bool eightWay = true)
         {
-            var dist = Distances(house, prep, from);
+            var dist = Distances(house, prep, from, eightWay);
             int best = -1, bestD = int.MaxValue; var bestKind = HazardKind.None;
             for (int y = 0; y < house.H; y++)
                 for (int x = 0; x < house.W; x++)
                 {
                     var c = new Cell(x, y); int d = dist[house.Index(c)]; var k = house.HazardAt(c);
                     if (d <= 0 || k == HazardKind.None) continue;
-                    if (d < bestD || (d == bestD && HazardRank.Of(k) < HazardRank.Of(bestKind))) { best = house.Index(c); bestD = d; bestKind = k; }
+                    if (d < bestD || (d == bestD && (eightWay ? HazardRank.Of(k) < HazardRank.Of(bestKind) : k < bestKind))) { best = house.Index(c); bestD = d; bestKind = k; }
                 }
             if (best < 0) return null;
             var at = new Cell(best % house.W, best / house.W);
             while (dist[house.Index(at)] > 1) // walk back down the field to the cell next to the body (8-way, as the search went)
-                foreach (var dir in Cell.Dirs8)
+                foreach (var dir in eightWay ? Cell.Dirs8 : Cell.Dirs4)
                 {
                     var n = at + dir;
                     if (house.InBounds(n) && dist[house.Index(n)] == dist[house.Index(at)] - 1 && !CutsCorner(house, prep, n, at - n)) { at = n; break; }
@@ -281,7 +281,7 @@ namespace Sleepwalker.Rules
         }
 
         /// <summary>Steps from `from` to every cell; -1 if unreachable. Paths stop at hazards: the body never walks through one.</summary>
-        public static int[] Distances(HouseMap house, Prep prep, Cell from)
+        public static int[] Distances(HouseMap house, Prep prep, Cell from, bool eightWay = true)
         {
             var dist = new int[house.W * house.H];
             for (int i = 0; i < dist.Length; i++) dist[i] = -1;
@@ -291,7 +291,7 @@ namespace Sleepwalker.Rules
             {
                 var cur = queue[head++];
                 if (cur != from && house.HazardAt(cur) != HazardKind.None) continue;
-                foreach (var d in Cell.Dirs8) // ch03 §14.1: the grid is 8-connected (N04, ruling 15)
+                foreach (var d in eightWay ? Cell.Dirs8 : Cell.Dirs4) // ch03 §14.1: the grid is 8-connected (N04, ruling 15); rules v1 was 4-way
                 {
                     var n = cur + d;
                     if (!house.InBounds(n) || dist[house.Index(n)] >= 0 || house.BlocksBody(n, prep) || CutsCorner(house, prep, cur, d)) continue;

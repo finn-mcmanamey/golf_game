@@ -1,4 +1,4 @@
-﻿// Pack N09 (part): Theo's defence timings in whole ticks (ch02 §12): dash i-frames, the parry window and its late
+// Pack N09 (part): Theo's defence timings in whole ticks (ch02 §12): dash i-frames, the parry window and its late
 // grace, the whiff lock that stops mashing, and a block that halves the damage but still lets the push through.
 namespace Sleepwalker.Rules
 {
@@ -24,15 +24,16 @@ namespace Sleepwalker.Rules
         /// <summary>A parry press. Ignored while the whiff lock holds.</summary>
         public bool PressParry(int tick)
         {
+            Expire(tick); // a whiff that ran out this very tick locks this press out too
             if (tick < lockedUntil) return false;
-            Expire(tick);
             pressAt = tick; pressUsed = false; return true;
         }
 
         /// <summary>Called each tick: a press that met no hit in its window locks out the next press.</summary>
         public void Expire(int tick)
         {
-            if (!pressUsed && tick > pressAt + ParryWindow) { pressUsed = true; lockedUntil = pressAt + WhiffLock; }
+            // Judge reads a blow ParryLate ticks after it lands, so the press stays live until then
+            if (!pressUsed && tick > pressAt + ParryWindow + ParryLate) { pressUsed = true; lockedUntil = pressAt + WhiffLock; }
         }
 
         public static bool InParryWindow(int press, int impact) => press >= impact - ParryWindow && press <= impact + ParryLate;
