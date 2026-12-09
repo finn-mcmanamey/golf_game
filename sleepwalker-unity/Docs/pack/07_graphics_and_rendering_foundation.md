@@ -22,7 +22,7 @@ as the visual target the Unity shaders must match.
 > **v1.2 consistency pass (chapter 13):** the editor is pinned to **6000.6.12f1**, the version on the user's PC (canon ruling 10), with **6.3 LTS as the
 > fallback**; characters are **code-built in Blender plus CC0** (ruling 9), so §6 and §3.7 no longer assume Meshy output.
 
-![Render-quality benchmark: a dreamer's bedroom at night. Moonlight through the window carves shadowed shafts through volumetric fog, a warm lamp pools on the wallpaper, dust motes catch the beam. This is the bar for the real-house look at Medium.](img/07_benchmark.png)
+![Render-quality benchmark: a dreamer's bedroom at night. Moonlight through the window carves shadowed shafts through volumetric fog, a warm lamp pools on the wallpaper, dust motes catch the beam. This is the bar for the real-house look at Medium.](img/07_benchmark.jpg)
 
 ---
 
@@ -105,7 +105,7 @@ and canon ruling 10 pins the editor version (§1.3).
 
 ## 2. Render pipeline specification (URP)
 
-![One URP frame in SLEEPWALKER: Unity's passes in blue, our Renderer Features in teal, the Volume stack in amber, with Medium-tier budgets per pass. The §4.2 table is authoritative where badges overlap.](img/07_urp_frame.png)
+![One URP frame in SLEEPWALKER: Unity's passes in blue, our Renderer Features in teal, the Volume stack in amber, with Medium-tier budgets per pass. The §4.2 table is authoritative where badges overlap.](img/07_urp_frame.jpg)
 
 ### 2.1 Pipeline overview (per frame)
 
@@ -299,7 +299,7 @@ override a few fields with a priority-100 tier volume.
 | Motion blur | Motion Blur | **never** | | | Nausea and smeared tells |
 | Lens distortion, panini | | off | | | Breaks the Lull ring's centre (02) |
 
-![Post-stack before/after on the benchmark bedroom: A raw lit scene clipped to sRGB, B with exposure and AgX, C with shadowed volumetric fog and SSAO, D the full ship stack with bloom, grade, vignette, grain and light CA.](img/07_post_stack.png)
+![Post-stack before/after on the benchmark bedroom: A raw lit scene clipped to sRGB, B with exposure and AgX, C with shadowed volumetric fog and SSAO, D the full ship stack with bloom, grade, vignette, grain and light CA.](img/07_post_stack.jpg)
 
 The image above is the v1.0 lab render with AgX. On Unity 6000.6 (and the 6.3 LTS fallback) the B step uses Neutral plus the home LUT, tuned to match it
 side by side at G1.
@@ -403,7 +403,7 @@ full length 16 before anything else.
 **Job:** each night, the real room turns into the dream around the Sleeper, from the pillow outward. The house stays
 registered: walls stay where they were and only stretch; the floor never moves.
 
-![Real-to-dream transition in four frames. 1: the real bedroom. 2: a bright meniscus front leaves the pillow and the drowned look spreads behind it. 3: the room floods past the camera with radial smear, walls leaning, wallpaper ink glowing. 4: the settled dream in teal fog with caustic light crawling over every surface.](img/07_transition_strip.png)
+![Real-to-dream transition in four frames. 1: the real bedroom. 2: a bright meniscus front leaves the pillow and the drowned look spreads behind it. 3: the room floods past the camera with radial smear, walls leaning, wallpaper ink glowing. 4: the settled dream in teal fog with caustic light crawling over every surface.](img/07_transition_strip.jpg)
 
 **Timeline** (default 2.4 s; "Reduce effects" plays a 0.8 s cross-fade with no smear or CA):
 
@@ -530,7 +530,7 @@ colour (≤ 8 taps toward screen centre, weight from `_DreamTransitionSmear`).
 hazards, rugs, beds, the Sleeper's body and the forecast chevrons. **Walls** appear only in Peek. The real room is placed in the
 dream at the registration scale (×2 plan, canon ruling 2).
 
-![Ghost house overlay in a drowned corridor: the real stairs drawn as a pulsing hazard in front of the dream floor, forecast chevrons leading to them, the Sleeper as a warm-white ghost, and the real walls as chalk edge lines (Peek state). Parts behind dream geometry are dimmed with a dither, not hidden.](img/07_ghost_house.png)
+![Ghost house overlay in a drowned corridor: the real stairs drawn as a pulsing hazard in front of the dream floor, forecast chevrons leading to them, the Sleeper as a warm-white ghost, and the real walls as chalk edge lines (Peek state). Parts behind dream geometry are dimmed with a dither, not hidden.](img/07_ghost_house.jpg)
 
 | Element | Colour (06 §8) | Style |
 |---|---|---|
@@ -602,7 +602,7 @@ build time.
 **Job (02):** a glowing thread from Theo's left hand to the Sleeper that shows where the body is and its state: held #5FD3D0 →
 brink #FF7A2E → into a hazard #FF4F45 → rested #FFC46B.
 
-![The Tether in a drowned living room: a thin glowing thread from Theo's left hand across the flooded floor to the Sleeper's ghost, with pulses running toward her, a cold doorway shaft behind, and the thread staying readable at 7 m.](img/07_tether.png)
+![The Tether in a drowned living room: a thin glowing thread from Theo's left hand across the flooded floor to the Sleeper's ghost, with pulses running toward her, a cold doorway shaft behind, and the thread staying readable at 7 m.](img/07_tether.jpg)
 
 **Replace the `LineRenderer`.** The sibling `SleeperView` draws the Tether as a 3-point LineRenderer. LineRenderer billboards
 go flat and thin at grazing angles and can't do pixel-width rules. The ship Tether is `TetherRenderer.cs`: a **static tube mesh
@@ -678,7 +678,7 @@ void TetherFrag_float(float T, float Dist, float Facing, float Halo, out float3 
 **Job:** the Undertow spreads "like damp through walls" (canon). Water climbs the walls as a night goes badly: the ambient
 danger meter, with no UI.
 
-![Undertow damp creep on a wallpapered corner: a ragged wet front with capillary fingers, wet-darkened paper with a dirt rim at the front, older salt tide marks above, blistered paper catching the lamp's specular, black-green mould and faint teal glints where the dream leaks through the seams.](img/07_damp_creep.png)
+![Undertow damp creep on a wallpapered corner: a ragged wet front with capillary fingers, wet-darkened paper with a dirt rim at the front, older salt tide marks above, blistered paper catching the lamp's specular, black-green mould and faint teal glints where the dream leaks through the seams.](img/07_damp_creep.jpg)
 
 Layers are unchanged from v1.0: wet front with capillary fingers, wet darkening, wet gloss, dirt rim, three tide marks, mould,
 runnels, blisters, seam glint (≤ 0.08 teal). The level comes from `_RoomUndertow[roomId]` (0 m dry → 2.2 m), rises ≤ 0.1 m/s,
@@ -747,7 +747,7 @@ normal is transformed to world before `UndertowApply`. **Cost:** ≈ 0.15 ms at 
 **Job:** Soft Ruin (06): rooms behave like bodies. A wall inhales and exhales, ribs press through the paper, the top sags and
 drips like wet paper. It must look pulled by a hand, never like a broken mesh.
 
-![A breathing, melting wall: an elliptical bulge with arcing ribs pressing through the wallpaper and a faint warm glow where it stretches thinnest; to the left the paper and the wall clock melt and drip down to pool on the floor.](img/07_breathing_wall.png)
+![A breathing, melting wall: an elliptical bulge with arcing ribs pressing through the wallpaper and a faint warm glow where it stretches thinnest; to the left the paper and the wall clock melt and drip down to pool on the floor.](img/07_breathing_wall.jpg)
 
 Per-wall parameters (centre, outward normal, radius, melt band) can't be global, and MaterialPropertyBlocks are banned, so each
 breathing wall gets **its own material instance** of `SG_RoomSurface` with `_FleshOn = 1` and its parameters. One material per
@@ -807,7 +807,7 @@ chosen per home by 06 below 60% saturation, so it never reads as hazard red. **C
 
 Teleports and looping corridors are **rules** (02, 09), run deterministically. The renderer only makes them seamless.
 
-![Impossible geometry and enemy dissolve in the dream bedroom: the wardrobe door opens onto a dusk lake and pier (a render-target portal into another scene), while a wraith struck in the chest burns away from the hit point in a thin teal-white band, shedding motes.](img/07_portal_dissolve.png)
+![Impossible geometry and enemy dissolve in the dream bedroom: the wardrobe door opens onto a dusk lake and pier (a render-target portal into another scene), while a wraith struck in the chest burns away from the hit point in a thin teal-white band, shedding motes.](img/07_portal_dissolve.jpg)
 
 | # | Technique | Use for | Cost (Medium) | URP route |
 |---|---|---|---:|---|
@@ -914,7 +914,7 @@ room drops fog to ¼ res and SSAO off.
 
 ### 4.1 Tiers (canon ruling 6)
 
-![Quality tiers in Unity 6 URP: one URP Asset, one Universal Renderer and one Volume override per tier. Cell shade shows GPU cost.](img/07_unity_tiers.png)
+![Quality tiers in Unity 6 URP: one URP Asset, one Universal Renderer and one Volume override per tier. Cell shade shows GPU cost.](img/07_unity_tiers.jpg)
 
 | Tier | Reference GPU | Resolution · rate | Frame target | Graphics API |
 |---|---|---|---:|---|
@@ -929,7 +929,7 @@ the same ScriptableObject assets referenced by all four, with per-tier settings 
 
 ### 4.2 GPU time per pass [start]
 
-![GPU frame budget per tier for Unity 6 URP, in milliseconds per pass, with headroom to each tier's frame-time target.](img/07_urp_frame_budget.png)
+![GPU frame budget per tier for Unity 6 URP, in milliseconds per pass, with headroom to each tier's frame-time target.](img/07_urp_frame_budget.jpg)
 
 | Pass (ms) | Low | Medium | High | Ultra |
 |---|---:|---:|---:|---:|
@@ -1193,7 +1193,7 @@ Every gate has a **test scene** with a fixed camera path and fixed `_DreamTime`.
 | Gate | Name | Builds | Verifiable gates | Test scenes |
 |---|---|---|---|---|
 | **G0** | Engine spike (1 week) | Unity **6000.6.12f1 pinned** (6.3 LTS fallback), URP Forward+, Render Graph only, Linear, D3D12 + D3D11 + Vulkan in the player, GRD on, Steamworks.NET stub, CLI build (already in the sibling project) | Empty lit room ≥ 200 fps at 1080p on the GTX 1060 box. Fog fork, stencil Render Objects, `DreamGI` custom function and `SW/ViewmodelLit` all compile and render. Player boots on a Steam Deck with each API. Screenshot test harness produces one passing golden image in CI. | `Bench_Empty`, `Probe_Fog`, `Probe_Stencil`, `Probe_DreamGI`, `Probe_Viewmodel` |
-| **G1** | Lit greybox | Benchmark bedroom ported from `07_benchmark.html`: key + practicals, lightmaps + APV, fog, SSAO, Volume profile, SW Final | Side-by-side review against `img/07_benchmark.png` (shafts, lamp pool, no light leaks, no ceiling acne). Key-to-fill 6:1–12:1. Medium ≤ 11 ms GPU for the room. Neutral+LUT matches the AgX look on review. | `Bench_Bedroom` |
+| **G1** | Lit greybox | Benchmark bedroom ported from `07_benchmark.html`: key + practicals, lightmaps + APV, fog, SSAO, Volume profile, SW Final | Side-by-side review against `img/07_benchmark.jpg` (shafts, lamp pool, no light leaks, no ceiling acne). Key-to-fill 6:1–12:1. Medium ≤ 11 ms GPU for the room. Neutral+LUT matches the AgX look on review. | `Bench_Bedroom` |
 | **G2** | Pipeline and tiers | Four URP Assets and renderers, auto-detect, HDR output toggle, NaN guards, perf logging, PSO traces. **Decide:** Deck API; **6.7 LTS upgrade** (if released): AgX, Shader Graph stencil | Medium p99 ≤ 16.7 ms on the fly-through; Low p99 ≤ 25 ms on the Deck. `NaN_Torture` shows no blocks. Signals within 3 ΔE on `Calibration_Board`. `Stress_Batches` (2,000 batches) holds. **Measured ms replace the [start] numbers in §4.** | `Bench_Bedroom`, `NaN_Torture`, `Calibration_Board`, `Stress_Batches` |
 | **G3** | Dream core | DreamFX globals, `SG_RoomSurface`, transition with APV scenario blend, damp, ghost-lite + Peek, Tether mesh | Transition: no frame > 20 ms in 2.4 s, no visible GI seam on review. Ghost lines ≥ 1.5 px at 12 m, no TAA crawl. Tether readable at 12 m behind a wall. Greyscale and colour-blind checks (06). Dream FX ≤ 1.4 ms at Medium. SRP Batcher stays on for all room draws (Frame Debugger shows no "different MaterialPropertyBlock" breaks). | `FX_Transition`, `FX_Ghost`, `FX_Tether`, `FX_Damp` |
 | **G4** | Impossible and alive | Breathing/melting walls, stencil wardrobe, one RT portal, dissolve on a skinned enemy, VFX Graph motes, `Character_Lineup` | Breathing shadows match. No culling pops. Stencil room correct on D3D12, D3D11 and Vulkan. No pop crossing a rules teleport. Dissolve keeps shadows, doesn't swim. Portal room holds Medium p99. | `FX_Flesh`, `FX_Portal`, `FX_Dissolve`, `Character_Lineup` |
@@ -1275,7 +1275,7 @@ re-projection; the G0–G6 ladder shape.
 
 The v1.0 per-tier budget chart, kept for comparison:
 
-![v1.0 Godot GPU frame budget per tier (superseded by the URP budget in §4.2).](img/07_frame_budget.png)
+![v1.0 Godot GPU frame budget per tier (superseded by the URP budget in §4.2).](img/07_frame_budget.jpg)
 
 The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.gdshader`, `tether.gdshader`,
 `undertow.gdshaderinc`, `flesh.gdshaderinc`, portal stencil shaders, `dissolve.gdshaderinc`, `viewmodel.gdshaderinc`,

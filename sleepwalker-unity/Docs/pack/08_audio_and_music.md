@@ -2,6 +2,10 @@
 
 *SLEEPWALKER master development pack, chapter 08, **v1.1** with the v1.2 consistency pass (chapter 13). Agrees with `00_CANON.md` v1.2. Cast and home order follow chapter 01; the calendar is chapter 10's.*
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her a step; hits on Theo only hurt Theo.
+> Updated: §2.2's push read (the landing pre-creak is for the shove on **her**; a hit on Theo plays only `theo/hurt`), the Stir pip line, the `sleeper/shove` row, the greybox `hit` mapping,
+> and four new events from ch02 §10: `combat/intercept`, `enemy/<type>/hunt_loop`, `enemy/aggro_turn`, `house/swallow`. The figure `08_spatial_sleeper` still holds (it shows a wind-up and her landing tile).
+
 ## Changes in v1.1
 
 | Area | v1.0 | v1.1 |
@@ -87,20 +91,20 @@ never ducked.
 
 ### 2.2 The push rule, by ear
 
-![Top-down view: Theo faces the enemy while the Sleeper, the predicted landing tile and the hazards are heard behind him](img/08_spatial_sleeper.png)
+![Top-down view: Theo faces the enemy while the Sleeper, the predicted landing tile and the hazards are heard behind him](img/08_spatial_sleeper.jpg)
 *How one heavy blow sounds from first person: wind-up in front (A), landing pre-creak behind-left (B), Sleeper (C), hazards (D), Tether (E).*
 
-Canon says a hit pushes the Sleeper one step in the hit's direction, and every push must be readable before it happens. The visuals
+Canon says a nightmare that reaches the Sleeper shoves her a step, away from it (ruling 18, v1.4), and every shove must be readable before it happens. A hit on Theo only hurts Theo. The visuals
 (Tether, ghost house, peeking) are owned by the combat chapter. Audio gives the same information through the ears, **while your
 eyes stay on the enemy**:
 
 1. **Wind-up (A).** The enemy's telegraph plays at the enemy's position. Its tier sets the timbre (table below).
 2. **Landing pre-creak (B).** At the same moment, a floorboard creak plays **at the tile where the Sleeper would land** if the
-   hit connects. Heavy hits play two creaks in a row (two tiles). If that tile is a hazard, the hazard's voice swells with it.
+   shove reaches her. Heavy shoves play two creaks in a row (two tiles). If that tile is a hazard, the hazard's voice swells with it.
    The landing tile comes from the rules engine's push prediction; audio only reads it.
 3. **Resolution.**
-   - *Parried or dodged:* the pre-creak is cut off with a soft exhale from the Sleeper (relief), and a bright parry ring plays.
-   - *Hit lands:* a body-shove sound plays at the Sleeper (cloth, a stumbling step), the Tether **twangs**, and the real floor
+   - *Intercepted or parried* (Theo in the way, or a hit that staggers it): the pre-creak is cut off with a soft exhale from the Sleeper (relief), and a bright parry ring plays on a parry, or `combat/intercept` (a dull thud on Theo) on a block. A dodge doesn't cut it: dodging lets the shove through.
+   - *Shove lands on her:* a body-shove sound plays at the Sleeper (cloth, a stumbling step), the Tether **twangs**, and the real floor
      answers (board, rug thump, stair knock).
    - *Blocked by prep:* a locked door gives a heavy wooden thud; a pillow gives a muffled flump. Both say "the prep worked."
    - *Pushes resolve in 8 directions with axis bias* (canon ruling 2), so the landing creak can be diagonal: it plays at the
@@ -179,7 +183,7 @@ silence of 1.5 s with only the dreamer's shocked breathing. No stinger for the f
 
 ## 4. Music system
 
-![Seven stems mixed from four game parameters across one encounter, with beat-quantised stingers](img/08_music_layers.png)
+![Seven stems mixed from four game parameters across one encounter, with beat-quantised stingers](img/08_music_layers.jpg)
 *Adaptive music: each lane's thickness is that stem's volume over one encounter.*
 
 ### 4.1 Structure
@@ -271,7 +275,7 @@ rising creak, glint, landing creak). Players must be able to trust the sounds th
 
 ## 6. One night's tension, planned by ear
 
-![The planned tension curve for one 4-dream-hour night (~14 min), with chimes, sleeper danger and silence windows](img/08_tension_curve.png)
+![The planned tension curve for one 4-dream-hour night (~14 min), with chimes, sleeper danger and silence windows](img/08_tension_curve.jpg)
 *A 4-hour night in a mid-campaign home (~14 minutes of dream): a chime after each dream hour, three peaks, three planned silences, and the pulse following the Sleeper's danger.*
 
 Each night's audio plan starts from a curve like this, agreed with the level designer. Nights run 3–5 dream hours (chapter 04 sets
@@ -346,14 +350,18 @@ Voice limit: 64 real voices. Culling goes P3 first, then quietest P2. Event name
 |-------|---------|-----|------------|-------|-----|
 | `sleeper/step_{wood,rug,tile,carpet,stair,ice,wet}` | Sleeper moves one cell (drift or push); `ice` from Home 4, `wet` from Home 5 | P0 | 8 per surface | 3D | SFX/Sleeper |
 | `sleeper/slide_ice` | Push or drift continues across an ice cell (Home 4) | P0 | 4 | 3D | SFX/Sleeper |
-| `stir/pip` | A Stir pip fills (clustered hits or household noise) | P0 | 3 per pip level | 3D | SFX/Sleeper |
+| `stir/pip` | A Stir pip fills (clustered shoves on her, or household noise) | P0 | 3 per pip level | 3D | SFX/Sleeper |
 | `stir/wake` | Third pip: the dreamer wakes | P0 | 1 per dreamer (their real voice) | 2D | SFX/Ghost house |
 | `sleeper/breath_loop` | Always while asleep; rate from `sleeper_danger` | P0 | 3 intensity loops, crossfaded | 3D | SFX/Sleeper |
 | `sleeper/cloth` | Turning, stumbling | P1 | 10 | 3D | SFX/Sleeper |
 | `sleeper/bump_furniture` | Body touches furniture | P0 | 6 | 3D | SFX/Sleeper |
 | `sleeper/thud_locked_door` | Push or drift stopped by a locked door | P0 | 4 | 3D | SFX/Sleeper |
 | `sleeper/flump_pillow` | Push lands on a prepared pillow | P0 | 4 | 3D | SFX/Sleeper |
-| `sleeper/shove` | A hit pushes the body | P0 | 6 light, 6 heavy | 3D | SFX/Sleeper |
+| `sleeper/shove` | A nightmare reaches her and shoves the body (v1.4) | P0 | 6 light, 6 heavy | 3D | SFX/Sleeper |
+| `combat/intercept` | A shove meant for her lands on Theo (v1.4): a dull thud, her breath held steady | P0 | 6 | 2D | SFX/Combat |
+| `enemy/<type>/hunt_loop` | An enemy holds a pursue token (v1.4): its identity sound with a breathy layer, placed at it | P1 | 1 per type | 3D | SFX/Combat |
+| `enemy/aggro_turn` | A Seeker turns on Theo after his hit (v1.4) | P1 | 4 | 3D | SFX/Combat |
+| `house/swallow` | An enemy knocked onto a hazard stain (v1.4): the hazard's own sound, a stair creak, a hearth roar, a window slam | P1 | 1 per hazard kind | 3D | SFX/Ghost house |
 | `sleeper/sleeptalk` | Idle, no telegraph pending | P2 | VO pool per dreamer | 3D | Voice/Dreamer |
 | `sleeper/relief_exhale` | Parry cancels a pending push | P1 | 5 | 3D | SFX/Sleeper |
 | `push/landing_precreak` | Wind-up starts; plays at the predicted landing tile | P0 | 6 light, 6 heavy (dark) | 3D | SFX/Telegraphs |
@@ -414,7 +422,8 @@ Voice limit: 64 real voices. Culling goes P3 first, then quietest P2. Event name
 | Greybox `FxKind` | Final event(s) |
 |------------------|----------------|
 | `swing` | `theo/swing` |
-| `hit` | `theo/hurt` + `sleeper/shove` |
+| `hit` | `theo/hurt` (v1.4: a hit on Theo no longer moves her) |
+| `shove` (v1.4) | `sleeper/shove` |
 | `block` / `parry` | `theo/block` / `theo/parry_perfect` |
 | `kill` | `enemy/<type>/death` |
 | `dash` | `theo/dash` |
@@ -434,7 +443,7 @@ The greybox has **no telegraph or landing sound**. That is the first thing to ad
 
 ## 9. Mixing
 
-![Bus tree with protected Telegraph and Sleeper buses, ducking side-chains, reverb returns, loudness targets and snapshots](img/08_bus_tree.png)
+![Bus tree with protected Telegraph and Sleeper buses, ducking side-chains, reverb returns, loudness targets and snapshots](img/08_bus_tree.jpg)
 *The mix. ★ buses carry gameplay information and are never ducked or culled.*
 
 ### 9.1 Rules
@@ -522,7 +531,7 @@ match §4 and §9 exactly; the Unity integration is first-party, not community-m
 
 ## 12. Accessibility
 
-![Mockup: subtitles, directional captions, a telegraph caption on its source and a sound radar over a dream corridor](img/08_caption_mockup.png)
+![Mockup: subtitles, directional captions, a telegraph caption on its source and a sound radar over a dream corridor](img/08_caption_mockup.jpg)
 *Caption and sound-visualisation mockup in a dream corridor; the ghost house (amber) and Tether are visible. Ruth's whisper is subtitled by name (re-rendered in v1.1).*
 
 | Feature | Detail | Default |

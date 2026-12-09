@@ -1,6 +1,8 @@
 # 13. Consistency log (canon v1.2 pass)
 
 **Version:** 1.0, 9 December 2026. **Binding:** [00_CANON.md](00_CANON.md) v1.2.
+
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Appended the section "v1.4 bodyguard pass" at the end: every change made across the pack for canon ruling 18. Earlier sections are unchanged history.
 **What this is:** the record of one consistency pass over chapters 01, 02, 03, 04, 05, 06, 07, 08, 09, 10, 10b and 11, checked against canon v1.2 (rulings 1–12) and against each other. Chapters 06b and 12 belong to other editors and were not edited. Every change was a small, targeted edit in place; no section was deleted.
 
 ## Summary
@@ -408,7 +410,7 @@ Before and after texts are shortened (…) and stripped of formatting; the chapt
 | 22 | PT-VS | (tests the Meshy look) | (tests the code-built look) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 23 | QG-15 | every Meshy asset records a paid-plan generation; CI fails otherwise | every generated character records its generator version; any Meshy free-plan asset carries its CC BY 4.0 credit; CI fails otherwise | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 24 | Test pyramid | / ART / Visuals, readability captures, Meshy characters, ledger / | / ART / Visuals, readability captures, code-built characters, ledger / | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
-| 25 | Figure caption | R17 (Meshy) are new](img/10_risk_heatmap.png) | R17 (characters off-model) are new](img/10_risk_heatmap.png) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
+| 25 | Figure caption | R17 (Meshy) are new](img/10_risk_heatmap.jpg) | R17 (characters off-model) are new](img/10_risk_heatmap.jpg) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 26 | R03 | Art quality with CC0 + Meshy looks generic | Art quality with CC0 + code-built characters looks generic | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 27 | R03 | Meshy only from our own reference sheets, with baked light stripped and our CC0 surfaces (chapter 06 §13.3). | Characters built by our own generator to ch06 §13.3's consistency rules, on our CC0 surfaces. | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 28 | R17 | / R17 / Meshy characters come out off-model: eight dreamers that don't look like one game, baked lighting, bad topology for sleepwalk poses / | / R17 / Code-built characters come out off-model: eight dreamers that don't look like one game, too plain or doll-like, bad deformation in sleepwalk p … | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
@@ -417,7 +419,7 @@ Before and after texts are shortened (…) and stripped of formatting; the chapt
 | 31 | R13 | that also records Meshy plan tier. | that also records each generated asset's generator version and any CC BY credit. | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 32 | Cut ladder 7 | (fewer Meshy batches) | (fewer generator variants) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 33 | 9.2 intro | updated for Unity and Meshy. | updated for Unity and the code-built characters (canon v1.2: no paid Meshy). | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
-| 34 | Figure caption | B+ now includes Meshy](img/10_budget_options.png) | the image still shows Meshy in B+; v1.2 removes it](img/10_budget_options.png) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
+| 34 | Figure caption | B+ now includes Meshy](img/10_budget_options.jpg) | the image still shows Meshy in B+; v1.2 removes it](img/10_budget_options.jpg) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 35 | 9.2 table | B+. B + Meshy + capsule art (recommended) | B+. B + code-built characters + capsule art (recommended) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 36 | 9.2 table | B + Meshy on a paid plan for characters and enemies + one commissioned capsule art | B + code-built characters and enemies (Blender generator, $0) + one commissioned capsule art | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 37 | 9.2 table cash | / $2,100–5,400 / | / $1,500–4,500 / | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
@@ -615,3 +617,39 @@ Regenerated from 10b by `src/upgrades/pass2/sync10c_v12.py` (on top of `work10/b
 - **ch11 §6.2 rows** still use v1.0 names (already noted in the chapter); `11_telegraph_timing` now shows v1.1.
 - **ch02 HUD renders** (`02_fp_hud_*`, `02_fp_peek`, `02_options`) draw the Tether coral (#FF8A6A), not the held blue-green. Not flagged before and not touched in this pass; ch02 should check them against ch06 §8.
 - **Kept on purpose:** `05_silhouette_sheet` (its pink is the SWARM category label, not a tell); the 04 plans (magenta is the spawn colour); 09's architecture, CI and assembly diagrams (`MeshyImport` is a real class name); `07_frame_budget` (Godot, Appendix A); the orange Tether in `11_sleeper_states` Brink (ch06 §8 brink colour).
+
+---
+
+## v1.4 bodyguard pass (2026-12-10)
+
+Canon ruling 18 (the user's decision card of 2026-12-10): nightmares go for the Sleeper; one that reaches her shoves or drags her a step toward the nearest hazard; hits on Theo only cost his Nerve; Theo stands in the way, intercepts and hits first. Changelog and history lines elsewhere were left as they were.
+
+| # | File | Where | Change |
+|---|---|---|---|
+| 1 | 00_CANON.md | header, answers, one-line game, Core rules, rulings, glossary | v1.4. New answers row for the core rule; one-line game and Core rules rewritten; **ruling 18** (what changed, what survives, settled specifics); glossary adds Shove, Pursuer, Loiterer, Intercept, Bodyguard rule. Theo's Nerve stays his own failure. |
+| 2 | 02_core_combat_first_person.md | §1–§5 | Decisions lead, requirement R6, §2/§2.1 read (want-lines, rim ticks), verbs, tray/rope/whistle and Anchor/Call reworded for guarding. |
+| 3 | 02_core_combat_first_person.md | §6.0–§6.4 | New §6.0 table (targets, reaching her, pursuit cap, body-block, hit-stagger, knockback, swallowed, never through her, want-lines); direction by class is attacker → her. |
+| 4 | 02_core_combat_first_person.md | §7, §9–§13 | Hunted state, leash cut, two-Sleepers rule; HUD read set and new sounds; `PURSUERS` per home; 13 new tuning names with derived consequences; Break it §13.3, §13.9, new §13.10. |
+| 5 | 02_core_combat_first_person.md | §14–§16, decisions | Rules model and state machines (on_attack_lands, intercepts, assign_pursuit, LOITER/PURSUE/HUNT), new tests and bots; first 5 minutes rewritten; decision 17; open questions 9–11. |
+| 6 | 05_bestiary_and_bosses.md | whole chapter | Targets tag and intercept column in the role table and index; a **Guard (v1.4)** line on every enemy; all bosses Fixated; combinations, unfair pairs, invariant, brain table; director's push budget caps shoves on her; registry B-010; decision 11; open question 8. |
+| 7 | 12_onboarding_goals_and_ux.md | §3–§8 | B6 and B9 rewritten; rule cards 1–5 ("Keep them off her", "Get in the way"); 30-second rule; prompts P-guard and P-hitfirst; failure causes; v1-1/5/6/8/9/14 changed, **v1-17** added; questions, metrics, events; decision 19; open question 7. |
+| 8 | img/12_beat2_first_push_rule_card.jpg | image | Re-rendered: the card now reads "Keep them off her." with an UNSENT → YOU (STEP IN) → WREN diagram. Viewed; 367 KB. |
+| 9 | 14_unity_build_plan.md + src/14 | items, template, generator, diagram | Regenerated. New **T17** (check the PC's merged bodyguard code against ch02 §6.0; want-lines, pursuit cap) after T01 and in the must-haves; T04/T05/T07/T08/T09/T11/T12/T14/T15 and N09–N16, N19, P09 rewritten for shoves on her; the "already on the PC" table gains the bodyguard rule. 64 items, 138.75 h to v1. `img/14_build_order.jpg` re-drawn (v1.4). |
+| 10 | 01_story_world_characters.md | premise, theme, §6, Home 1 script, glossary | Blows on Theo no longer move her; new fiction for the Sleeper row (her own night comes for her and Theo stands in front of it); pull quote, Unsent line, script beat and lantern wave reworded. |
+| 11 | 03_waking_hour_and_house_systems.md | Stir, combo 5, worked night | Stir is fed by shoves on her; door-parking and the Home 2 worked night count shoves. |
+| 12 | 04_campaign_and_level_design.md | home table, 10-min beat, compass rule, Home 1 and 6 | The Unsent dives for Wren; compass rule speaks of a shove's side of her; Mirror You hunts Theo and goes for her when he strays (ch05 #18). |
+| 13 | 06c_key_art_and_trailer.md | trailer shot 1, edit notes, screenshots table | The Wardrobe's slam lands on her while Theo lunges too late; "Sells" line updated. `06c_screen_push` checked: its on-image text ("1 STEP · WATER AT 1") holds under both rules, so not re-rendered. |
+| 14 | 08_audio_and_music.md | §2.2, event list, greybox map | The pre-creak reads the shove on her; dodging doesn't cut it; `sleeper/shove` reworded; new `combat/intercept`, `enemy/<type>/hunt_loop`, `enemy/aggro_turn`, `house/swallow`. |
+| 15 | 09_technical_architecture.md | §6, mapping, navigation, invariants, telemetry, §18.2 | Slam locks from its centre through her; contact tests Theo first; two flow fields; `HitsOnTheoNeverMoveHer`; telemetry adds intercepts; bots are guard and dodge-only. Appendix A left as history. |
+| 16 | 10_production_roadmap.md | fallback ladder, RT-1, RT-5, RT-8, R01 | Probes count shoves on her; RT-5 asks what the nightmares want; R01 covers who is going for her. |
+| 17 | 10b_phase_table.md | P015, P019, P028, P029, P031, P033 | Shove direction attacker → her, Theo tested first; target tag in attack data; the Reacher asks "can you get between it and her?". |
+| 18 | 11_characters_and_animation.md | §6.3 reactions, Bailiff Coat, §9.1 events | Hit-stagger, light knockback and swallowed clips; `Impact` names who was struck; new `TargetChanged` event. |
+| 19 | README.md | one-line game, chapter table | v1.4; new one-liner; ruling count 18; ch12 has 17 v1 changes; ch14 64 items, 138.75 h. |
+| 20 | captions (old push rule; image predates v1.4) | 02, 03, 05, 06c, 09, 12 | 02_fp_hud_heavy_telegraph, 02_fp_hud_steered_parry, 02_one_night_both_worlds (in 02 and 03), 05_telegraph_push_rules, 05_hero_wardrobe, 05_hero_bills, 05_boss_final_notice, 06c_storyboard, 09_hit_push_hazard_flow, 12_first_30_minutes_flow, 12_beat3_first_hazard_warning (twice), 12_beat4_chime_goals, 12_how_it_happened. |
+| 21 | 06_art_direction.md, 06b_visual_showcase.md, 07_graphics_and_rendering_foundation.md | checked | No change needed: they never say a hit on Theo moves her. |
+
+**Still open after this pass**
+
+- **`10c_roadmap.json`** was not regenerated: its P015, P019, P028, P029, P031 and P033 text still has the old wording. Run the 10b → 10c sync next time 10b changes.
+- **The PC branch.** `experiment/bodyguard` was not on GitHub when this pass ran, so ch14 relies on the user's report that it is merged on the PC. T17 records what the PC actually does and its playtested numbers; ch02 §12 should take those numbers back.
+- **Images marked "old push rule"** (row 20) need re-rendering when their chapters next change; until then the caption says what is out of date.

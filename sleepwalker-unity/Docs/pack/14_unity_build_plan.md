@@ -1,11 +1,22 @@
 # 14 · Unity build plan
 
-**Chapter owner:** build plan. **Status:** v1.1 (refresh), 9 Dec 2026. **Binding canon:** `00_CANON.md` v1.3.
+**Chapter owner:** build plan. **Status:** v1.4 (bodyguard rule), 10 Dec 2026; v1.1 (refresh), 9 Dec 2026. **Binding canon:** `00_CANON.md` v1.4.
 **Reader:** the Unity thread that works on the user's Windows PC (Unity **6000.6.12f1**, Personal) through a remote session, tonight and after.
 On the PC this file arrives as `sleepwalker-unity/Docs/pack/14_unity_build_plan.md`.
 
 Paths in this chapter are relative to `sleepwalker-unity/Assets/Sleepwalker/` unless they start with `sleepwalker-unity/` or `/mnt`.
 Test kinds use chapter 10b's letters: **A** automated (Unity Test Runner in batch mode, or `dotnet test`), **B** seeded bot run, **C** capture for human review, **H** human playtest, **M** manual check.
+
+> **Changes in v1.4: bodyguard rule (2026-12-10)**
+> - **The Unity build already did it.** The user playtested two Unity builds and changed the core rule (canon ruling 18): nightmares go for the Sleeper, a nightmare that reaches her shoves her,
+>   hits on Theo only hurt Theo. The PC build has it **merged** (branch `experiment/bodyguard`; the branch was not on GitHub when this plan was regenerated, so the plan trusts the user's report).
+>   It is now row 12 of the "already on the PC" table, and nothing here rebuilds it.
+> - **New item T17** (Tonight, right after T01): read the merged bodyguard code, record how it decides each of ch02 §6.0's rows in `STATE.md`, keep the PC's playtested numbers (and report them),
+>   and add only what is missing: one pursuer on Home 1 night 1, want-lines, hit-stagger and 3 s aggro, Theo's body blocking a dive, dodges not protecting her. It maps to ch12's new **v1-17**. T04 and T05 now come after it.
+> - **Replaced the items built around "a hit on Theo pushes her":** T05 locks the shove's direction from the attacker to her; T07's Rule 1 is "Keep them off her" and Rule 3 "Get in the way"; T08's ring adds pursuer ticks;
+>   T09 names the attacker and Theo's position; T12 logs shoves and intercepts; T14's P-dash and P-aim become P-guard and P-hitfirst; T15's Stir is fed by shoves on her only;
+>   N09 retires `BlockStillPushes` for `BlockInTheLineStopsTheShove` and `DodgeLetsTheShoveThrough`; N10 gains targeting, pursue tokens and aggro (+1 h); N11 and N12 shove her; N14's push budget caps shoves on her; N19's bots are dodge-only and guard bots.
+> - Estimates: Tonight 21 → 22.75 h (T17 1.5, T08 +0.25); Next 72.5 → 73.5 h (N10 +1); to v1 136 → 138.75 h. Upgrade items: 13 (T17 added).
 
 > **Changes in v1.1 (refresh)**
 > - **Starts from the PC build (ruling 16).** The Unity thread's PC build already has an intro card, a UI Toolkit HUD, glowing hazards, a gentle night 1, an end screen with tips, a dressed dream house (moon shafts, floating furniture, a ceiling table), head-bob, particles, synth audio, settings and saves. None of them is rebuilt: 12 items (T04, T11, T06, T10, T07, T09, T16, T03, N21, P09, P11, P12) are now marked **upgrade**, say what already exists and give only the gap (§1.2). T01 now inventories those features first.
@@ -20,15 +31,15 @@ Test kinds use chapter 10b's letters: **A** automated (Unity Test Runner in batc
 | # | Decision | Why |
 |---|---|---|
 | 1 | **Conform the sibling project; don't restart.** This is chapter 10's P000 answer: *port pieces*. | It opens in 6000.6.12f1, builds a Windows player and passes its 7 tests on the PC. Its folders, asmdefs, importer and "gameplay moves bodies" rule already match ch09 and ch11. |
-| 2 | **Start from what the PC build already has** (ruling 16). Eleven features exist; 12 items extend them and state only the gap. | Redoing a working HUD, end screen or dream house costs hours and loses work the user has seen. T01 inventories the files first. |
-| 3 | **Tonight is chapter 12's v1 list on the existing greybox** (16 items, 21 h), in ch12's priority order, before any rules port. Must-haves: T01, T04, T11, T06, T05, T08, T10, T12 (9.5 h). | Canon 11 makes onboarding the top v1 priority and ch12 owns it. Everything Tonight is UI, data or presentation that survives the port: the ring, prompts, cards and ghost-lite read a `ForecastAdapter`, which N16 points at the new core; Stir and the prompt queue are pure code the core reuses. |
-| 4 | **Next moves the night into the deterministic core from `pack/src/09`**, then builds Home 1 as 14 Gull Lane and Waking Hour v0 (25 items, 72.5 h). | Replays, checkpoints, Try again and bots all need integer rules on ticks (ch09). Each item is small and has a headless test. |
+| 2 | **Start from what the PC build already has** (ruling 16). Eleven features exist; 13 items extend them and state only the gap. | Redoing a working HUD, end screen or dream house costs hours and loses work the user has seen. T01 inventories the files first. |
+| 3 | **Tonight is chapter 12's v1 list on the existing greybox** (17 items, 22.75 h), in ch12's priority order, before any rules port. Must-haves: T01, T17, T04, T11, T06, T05, T08, T10, T12 (11.25 h). | Canon 11 makes onboarding the top v1 priority and ch12 owns it. Everything Tonight is UI, data or presentation that survives the port: the ring, prompts, cards and ghost-lite read a `ForecastAdapter`, which N16 points at the new core; Stir and the prompt queue are pure code the core reuses. |
+| 4 | **Next moves the night into the deterministic core from `pack/src/09`**, then builds Home 1 as 14 Gull Lane and Waking Hour v0 (25 items, 73.5 h). | Replays, checkpoints, Try again and bots all need integer rules on ticks (ch09). Each item is small and has a headless test. |
 | 5 | **Then** adds the look (URP tiers, fog, Tether and ghost shaders, light), an audio wrapper and saves (13 items, 42.5 h). **Later** is Homes 2–8, the hub, FMOD and Steam (chapter 10's schedule). | Look and sound sit on stable rules and scenes, so they are not redone. |
 | 6 | **Home 1 is rebuilt from text data** (`house.txt`, ch04 §5.1). A checked draft of the upper floor is in §5.1. The 16 × 11 greybox house stays only as a test fixture. | The greybox map breaks ch04's bed invariant (stairs 2 steps from the bed) and isn't Wren's house. |
 | 7 | **Characters stay code-built in Blender** (canon 9). Stand-ins until P07: Mite plays the Unsent, Lodger plays the Wardrobe; Reacher and Bailiff sit out Home 1. | No paid Meshy. The generator already runs in the cloud (`characters/src/build.py`). |
 | 8 | **Where chapters disagree, canon's rulings decide, then the owner** (§1.4): rulings 13–15 for the first Waking Hour, Peek, the journal map, Stir and 8-way drift; ch12 for teaching order and text; ch02 for controls and camera; ch03 for injuries; ch04 for the Home 1 plan; canon for the Unity version and characters. | One rule, so the PC thread never has to choose. |
 | 9 | **Work rules on the PC** (§2): one item at a time in list order, A tests first, a local commit per green item, never ask the user to run git, never mark an H test passed. | The user will not run git commands, and the run is unattended. |
-| 10 | **v1 = Home 1 playable end to end at greybox-plus quality** (§8), with all scored logic deterministic and tested. | It is the smallest thing that proves onboarding, the push, the day and the night together. |
+| 10 | **v1 = Home 1 playable end to end at greybox-plus quality** (§8), with all scored logic deterministic and tested. | It is the smallest thing that proves onboarding, the bodyguard rule, the day and the night together. |
 
 ---
 
@@ -76,6 +87,7 @@ the project opens in 6000.6.12f1, 7 EditMode tests pass, and `Builds/Windows/Sle
 | Synth audio | T11, P09 |
 | Settings | T16, P12 |
 | Saves | T07, T16, P11 |
+| Bodyguard rule (branch experiment/bodyguard, merged on the PC; reported 10 Dec) | T17, N10 |
 
 **Still missing, as far as reported:** the locked forecast and the ring; rule and chime cards; prompts; pause and the journal; Stir; the teach-night guard; the title screen; and the whole deterministic core.
 
@@ -150,36 +162,37 @@ Canon v1.3's rulings 13–15 settle seven of these; ch13's consistency pass sett
 - **Never mark an H test passed.** Write "awaiting playtest" in `Docs/MORNING.md`.
 - **Blocked?** (a download refused, a licence prompt, an install that wants admin rights): log it in `MORNING.md` and move on to the next item that doesn't depend on it.
 - **Needs the user's yes, so never on an unattended run:** new accounts or licences (FMOD, Steamworks, Asset Store), anything that costs money, system installs that ask for admin.
-- **Estimates** are focused hours for Claude on the PC with Unity open, including test runs, excluding human playtests. Tonight adds up to 21 h, more than one 8-hour run. **Run 1: the must-haves, T01, T04, T11, T06, T05, T08, T10, T12 (9.5 h):** ch12's first five changes, the safety net, and the build. If that run runs short, T10 waits (the hazards already glow). **Run 2: the rest of Tonight in list order.** T12 always runs last (tests, build, morning note).
+- **Estimates** are focused hours for Claude on the PC with Unity open, including test runs, excluding human playtests. Tonight adds up to 22.75 h, more than one 8-hour run. **Run 1: the must-haves, T01, T17, T04, T11, T06, T05, T08, T10, T12 (11.25 h):** ch12's first five changes, the safety net, the bodyguard check (T17) and the build. If that run runs short, T10 waits (the hazards already glow). **Run 2: the rest of Tonight in list order.** T12 always runs last (tests, build, morning note).
 
 ---
 
 ## 3. Build order at a glance
 
-![Dependency graph of the 16 Tonight items and 25 Next items, laid out by dependency depth, with the longest chain by hours in red](img/14_build_order.png)
-*Tonight (amber) runs on the existing greybox; Next (teal) builds the deterministic night and Home 1. A dashed box is an upgrade of something the PC build already has; a ★ marks ch12's must-haves. The longest chain, T01 → N19, is 28 h of estimate.*
+![Dependency graph of the 17 Tonight items and 25 Next items, laid out by dependency depth, with the longest chain by hours in red](img/14_build_order.jpg)
+*Tonight (amber) runs on the existing greybox; Next (teal) builds the deterministic night and Home 1. A dashed box is an upgrade of something the PC build already has; a ★ marks ch12's must-haves. The longest chain, T01 → N19, is 29 h of estimate.*
 
 **Tonight: onboarding v1 (chapter 12 §7), in priority order**
 
 | # | ID | Item | Start | ch12 §7 | After | Hours |
 |---|---|---|---|---|---|---|
 | 1 | **T01** | Safety net, house rules and an inventory of what the PC build has | new |  | none | 1 |
-| 2 | **T04** | Night 1 to chapter 12's script, with the teach-night guard | upgrade | v1-1, v1-4, v1-10 | T01 | 1.5 |
-| 3 | **T11** | Wren asleep on her bed, drawn ×2; Theo starts safe | upgrade | v1-2 | T01 | 0.75 |
-| 4 | **T06** | HUD to chapter 12's spec: objective line, hour bar, priorities | upgrade | v1-3 | T01 | 1 |
-| 5 | **T05** | Honest forecast: amber tell, 0.15 s lock, white parry flash | new | v1-5, v1-7 | T01 | 1.25 |
-| 6 | **T08** | Lull ring: push arrow, hazard notches, outcome tag, off-screen chevrons | new | v1-4, v1-5 | T05, T06 | 2 |
-| 7 | **T10** | Ghost-lite: hatched hazards, gold rugs, push chevrons, Tether colours | upgrade | v1-2, v1-6 | T05 | 1 |
-| 8 | **T02** | Controls per chapter 02 on an Input Actions asset, with glyphs | new | v1-12 | T01 | 1.5 |
-| 9 | **T07** | Lights-out card, rule cards and chime cards | upgrade | v1-6, v1-10 | T02, T04, T06 | 2 |
-| 10 | **T09** | "How it happened": push log, cause table, replay map, Try again | upgrade | v1-8, v1-10 | T06 | 1.5 |
-| 11 | **T14** | One prompt at a time: the prompt queue | new | v1-9 | T02, T07 | 1.5 |
-| 12 | **T13** | Pause and the journal's Tonight page | new | v1-11 | T02, T06, T07 | 1.5 |
-| 13 | **T15** | Stir: chapter 02's three pips as a pure meter | new | v1-14 | T06, T07 | 2 |
-| 14 | **T16** | Title screen; settings to chapter 12's basics | upgrade | v1-16 | T02, T14 | 1 |
-| 15 | **T03** | Camera comfort defaults | upgrade |  | T01 | 0.5 |
-| 16 | **T12** | Session log, Windows build and morning note | new | v1-15 | T09, T14, T15 | 1 |
-| | | **16 items** | | | | **21** |
+| 2 | **T17** | Bodyguard rule: check the PC build against chapter 02 §6.0; want-lines and the pursuit cap | upgrade | v1-17 | T01 | 1.5 |
+| 3 | **T04** | Night 1 to chapter 12's script, with the teach-night guard | upgrade | v1-1, v1-4, v1-10 | T01, T17 | 1.5 |
+| 4 | **T11** | Wren asleep on her bed, drawn ×2; Theo starts safe | upgrade | v1-2 | T01 | 0.75 |
+| 5 | **T06** | HUD to chapter 12's spec: objective line, hour bar, priorities | upgrade | v1-3 | T01 | 1 |
+| 6 | **T05** | Honest forecast: amber tell, 0.15 s lock, white parry flash | new | v1-5, v1-7 | T01, T17 | 1.25 |
+| 7 | **T08** | Lull ring: shove arrow, pursuer ticks, hazard notches, outcome tag, off-screen chevrons | new | v1-4, v1-5 | T05, T06 | 2.25 |
+| 8 | **T10** | Ghost-lite: hatched hazards, gold rugs, push chevrons, Tether colours | upgrade | v1-2, v1-6 | T05 | 1 |
+| 9 | **T02** | Controls per chapter 02 on an Input Actions asset, with glyphs | new | v1-12 | T01 | 1.5 |
+| 10 | **T07** | Lights-out card, rule cards and chime cards | upgrade | v1-6, v1-10 | T02, T04, T06 | 2 |
+| 11 | **T09** | "How it happened": push log, cause table, replay map, Try again | upgrade | v1-8, v1-10 | T06 | 1.5 |
+| 12 | **T14** | One prompt at a time: the prompt queue | new | v1-9 | T02, T07 | 1.5 |
+| 13 | **T13** | Pause and the journal's Tonight page | new | v1-11 | T02, T06, T07 | 1.5 |
+| 14 | **T15** | Stir: chapter 02's three pips as a pure meter | new | v1-14 | T06, T07 | 2 |
+| 15 | **T16** | Title screen; settings to chapter 12's basics | upgrade | v1-16 | T02, T14 | 1 |
+| 16 | **T03** | Camera comfort defaults | upgrade |  | T01 | 0.5 |
+| 17 | **T12** | Session log, Windows build and morning note | new | v1-15 | T09, T14, T15 | 1 |
+| | | **17 items** | | | | **22.75** |
 
 **Next: the deterministic night, Home 1 and Waking Hour v0**
 
@@ -194,7 +207,7 @@ Canon v1.3's rulings 13–15 settle seven of these; ch13's consistency pass sett
 | 7 | **N07** | One input frame per tick | new |  | T02, N01 | 1.5 |
 | 8 | **N08** | NightRunner bridge on unscaled time | new |  | N05, N07 | 3 |
 | 9 | **N09** | DreamerSim: Theo inside the rules | new |  | N08 | 5 |
-| 10 | **N10** | Enemy brains and attack data | new |  | N09 | 5 |
+| 10 | **N10** | Enemy brains and attack data | new | v1-17 | N09, T17 | 6 |
 | 11 | **N11** | The Unsent | new |  | N10 | 2 |
 | 12 | **N12** | The Wardrobe | new |  | N10, N06 | 3 |
 | 13 | **N13** | Crossings-Out | new |  | N10 | 4 |
@@ -210,7 +223,7 @@ Canon v1.3's rulings 13–15 settle seven of these; ch13's consistency pass sett
 | 23 | **N22** | Waking Hour v0 and the three-night run (first day before night 2) | new |  | N15, N20 | 4 |
 | 24 | **N23** | Listen and the first prep | new |  | N22 | 4 |
 | 25 | **N24** | Night 3 climax: the Bottomless Wardrobe (phase 1) and Rest Beat v0 | new |  | N12, N21 | 4 |
-| | | **25 items** | | | | **72.5** |
+| | | **25 items** | | | | **73.5** |
 
 **Then: look, audio, saves**
 
@@ -246,14 +259,14 @@ Canon v1.3's rulings 13–15 settle seven of these; ch13's consistency pass sett
 | 9 | **L09** | Localisation and the rest of accessibility | new |  | P12 | 30 |
 | | | **9 items** | | | | **1929** |
 
-Totals: **63 items**. Tonight 21 h, Next 72.5 h, Then 42.5 h: about **136 h to v1** (§8). The longest chain is T01 → N01 → N05 → N08 → N09 → N10 → N13 → N14 → N19 (28 h). Later follows chapter 10 (about 35 dev-days per home).
+Totals: **64 items**. Tonight 22.75 h, Next 73.5 h, Then 42.5 h: about **138.75 h to v1** (§8). The longest chain is T01 → N01 → N05 → N08 → N09 → N10 → N13 → N14 → N19 (29 h). Later follows chapter 10 (about 35 dev-days per home).
 
 ---
 
 ## 4. Tonight: onboarding v1 and clarity
 
-The playtest said the loop is good but the game doesn't say what to do. Each item below makes one of three things visible: **the goal** (keep her asleep until dawn),
-**the threat** (where this hit will shove her, before it lands) or **the consequence** (what just happened to her, and why).
+The playtest said the loop is good but the game doesn't say what to do. Each item below makes one of three things visible: **the goal** (keep her asleep until dawn; keep them off her),
+**the threat** (who is going for her, and where its shove would send her, before it lands) or **the consequence** (what just happened to her, and why).
 None of it waits for the rules port, and none of it redoes what the PC build already has.
 
 ### 4.1 Chapter 12's v1 changes, item by item
@@ -267,7 +280,7 @@ Every change in ch12 §7 has an item. Left out of Tonight on purpose: v1-13 (dri
 | v1-3 | Objective line, hour bar, readable HUD | T06 |
 | v1-4 | Spawn in view; warn when you can't see it | T04, T08 |
 | v1-5 | The ring at the crosshair, locked before impact | T05, T08 |
-| v1-6 | First-hit rule card + push chevron | T10, T07 |
+| v1-6 | First-shove rule card + push chevron | T10, T07 |
 | v1-7 | Amber tells, white parry flash, red only for hazards | T05 |
 | v1-8 | Failure card with cause and replay | T09 |
 | v1-9 | One prompt at a time | T14 |
@@ -278,6 +291,7 @@ Every change in ch12 §7 has an item. Left out of Tonight on purpose: v1-13 (dri
 | v1-14 | Stir replaces dream health | T15, N03 |
 | v1-15 | Session log for playtests | T12 |
 | v1-16 | Title screen and settings basics | T16, P12 |
+| v1-17 | Want-lines and the pursuit cap (v1.4) | T17, N10 |
 
 ### 4.2 What night 1 looks like after Tonight
 
@@ -288,13 +302,13 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 | 0:00 | Lights-out card (the intro card, reworded): "Wren Ashby, 12 · asleep in her room" / "Keep her asleep and safe till dawn" / "Night 1 of 3"; any key after 1 s | T07 |
 | 0:04 | HUD top left: "WREN · NIGHT 1 · HOUR 1 OF 3", "Keep Wren asleep till the clock strikes" and the hour bar. Wren lies on her bed in the dressed room, giant and candle-white; `WREN · ASLEEP` when she is first in view; the Tether runs from your hand to her; red hatching on the stairs and the ladder gap, Jo's rug in gold | T06, T10, T11 |
 | 0:04–0:44 | Quiet: no enemies. The wardrobe creaks in its corner | T04 |
-| 0:44 | One Unsent in front of you, 6–12 m away, winds up slowly (≈ 0.67 s): amber glow, the ring's outline arrow, then the freeze and a solid arrow at the lock | T04, T05, T08 |
-| First hit | A thud from her side; she shuffles one cell in 0.3 s; a floor chevron; the tag reads "1 step · off her bed"; the **Rule 1** card, the dream at 10% | T07, T10, T11 |
-| Second wind-up | Notches appear (red toward the ladder, gold toward the rug); Rule 2 as a side note, then the **Rule 2** card after the hit | T07, T08 |
-| A push toward red | The teach-night guard: she stops one step short, brink pose, orange Tether, "[Wren grabs the rail]" once | T04 |
+| 0:44 | One Unsent in front of you, 6–12 m away, turns to **her**: a dashed want-line to her bed and a tick on the ring's rim; beside her it winds up slowly (≈ 0.67 s): amber glow, the ring's outline arrow, then the freeze and a solid arrow at the lock | T04, T05, T08, T17 |
+| First shove | If it reaches her: a thud from her side; she shuffles one cell in 0.3 s; a floor chevron; the tag reads "1 step · off her bed". If Theo got there first: it thumps into him or reels from his swing. Either way the **Rule 1** card ("Keep them off her"), the dream at 10% | T07, T10, T11, T17 |
+| Second wind-up | Notches appear (red toward the ladder, gold toward the rug); Rule 2 as a side note, then the **Rule 2** card after the shove | T07, T08 |
+| A shove toward red | The teach-night guard: she stops one step short, brink pose, orange Tether, "[Wren grabs the rail]" once | T04 |
 | 3:00 | The clock strikes: **chime card** ("She slept through the hour", what you learned, what hour 2 brings); E carries on | T07 |
-| Hour 2 | Prompts one at a time: dash, then step round; **Rule 3** when you turn a red forecast safe; the white flash (a 0.30 s teach window, said on screen) and **Rule 4** on the first parry; the Steer note at the first full diamond | T04, T05, T07, T14 |
-| Hour 3 | Three Unsent, one attacking at a time; the Stir eye appears at 30 points with **Rule 5**; at 2 pips she turns over instead of waking | T15 |
+| Hour 2 | Prompts one at a time: step into its line, then hit it first; **Rule 3** ("Get in the way") when you stop a red-forecast shove; the white flash (a 0.30 s teach window, said on screen) and **Rule 4** on the first parry; the Steer note at the first full diamond | T04, T05, T07, T14 |
+| Hour 3 | Three Unsent, one going for her at a time; the Stir eye appears at 30 points with **Rule 5**; at 2 pips she turns over instead of waking | T15 |
 | Dawn | "Wren slept." · "From tonight, she can wake." Night 1 can't be lost, so "How it happened" is checked on `NightTest.asset` | T07, T09 |
 | Night 2 (after N22) | The Peek prompt, 5 s into hour 1 | T14 |
 
@@ -307,20 +321,28 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 - **Work:** Diff the PC working copy against branch head 5e7ee62 and record what exists only on the PC (ProjectSettings, Packages, scenes, .meta files). **Inventory the eleven features built since** (intro card, UI Toolkit HUD, glowing hazards, gentle night 1, end screen with tips, dressed dream house, head-bob, particles, synth audio, settings, saves): for each, its files, the class that owns it, and the upgrade item in §1.2 that extends it, in `Docs/STATE.md`. If a feature already meets part of an item's gap, note it there and shorten that item. Force Text + Visible Meta Files. A folder CLAUDE.md with ch09's six rules plus "extend what exists, never rebuild it" (ruling 16), saying the repo-root CLAUDE.md (the golf game) does not apply here. A PowerShell script that runs EditMode and PlayMode tests in batch mode. Commit locally.
 - **Accept:** A: `tools/pc/run_tests.ps1` reports every existing EditMode test green and writes `Logs/tests/*.xml`. M: `git status` clean after the commit; `ProjectVersion.txt` = 6000.6.12f1; `STATE.md` names a file and an owning class for all eleven features.
 
+#### T17 · Bodyguard rule: check the PC build against chapter 02 §6.0; want-lines and the pursuit cap
+*1.5 h · after T01 · **upgrade** · ch12 v1-17 · pack: canon 18; 02 §6.0-6.1, §12 (SHOVE_REACH, AGGRO_TIME, PURSUERS, SHOVE_TOKENS, THEO_RADIUS, KNOCK_*), §14.3-14.4; 05 §2 (targets), §6.1 (LOITER, PURSUE, HUNT); 12 §7 v1-17*
+
+- **Already on the PC:** The bodyguard rule, merged on the PC (branch `experiment/bodyguard`, playtested by the user): nightmares go for the Sleeper, a nightmare that reaches her shoves her, hits on Theo cost dream health only. The work below is the gap; don't rebuild what exists.
+- **Files:** Runtime/Nightmare.cs, Runtime/NightDirector.cs, Runtime/DreamPlayer.cs, Runtime/Tune.cs, Runtime/WantLine.cs (new), Tests/EditMode/BodyguardTests.cs (new), sleepwalker-unity/Docs/STATE.md
+- **Work:** The rule is already in; this item reads it, records it and closes the gaps, without redoing it. **Read** the merged code and write in `STATE.md` how it decides each of ch02 §6.0's rows: what a nightmare targets, when it counts as reaching her, whether Theo's body blocks a shove, whether a hit staggers, knocks back or turns an enemy, how many may go for her, and every new `Tune` number. Where the PC's playtested number differs from ch02 §12, keep the PC's and report it (the cloud updates ch02); where the PC has no rule yet, add ch02's: Home 1 night 1 is one pursuer and one shove wind-up at a time; a hit on an Unsent in wind-up cancels it and turns it on Theo for 3 s; Theo's body (0.45 m) stops a dive whose line passes through him; i-frames don't. **Want-lines:** each pursuer draws a dashed ink line on the dream floor to her (amber from wind-up, white at the lock); loiterers draw none. **Never through her:** a hit on Theo or a knockback never calls the push. The lock (T05) and the ring (T08) read the shove on her, not the blow on Theo.
+- **Accept:** A EditMode `BodyguardTests`: `HitsOnTheoNeverMoveHer` (100 scripted blows on Theo leave `House.Body` unchanged), `DiveThroughTheoLandsOnTheo`, `DodgeLetsDiveThrough`, `OnePursuerOnNight1`, `HitTurnsUnsentFor3s`. A PlayMode: every pursuer has a want-line and no loiterer does. M: `STATE.md` lists each §6.0 row as "PC does X" with the class and field that does it.
+
 #### T04 · Night 1 to chapter 12's script, with the teach-night guard
-*1.5 h · after T01 · **upgrade** · ch12 v1-1, v1-4, v1-10 · pack: 12 §3 B5-B12, §5.12 (QUIET_TIME, FIRST_SPAWN_*, TEACH_PARRY_WINDOW), §7 v1-1, v1-4, v1-10; 04 §1.4, §5.1; 02 §6.4, §7.2, §11.1 (TELE_MULT 1.15); 05 §3 Home 1; canon 13*
+*1.5 h · after T01, T17 · **upgrade** · ch12 v1-1, v1-4, v1-10 · pack: 12 §3 B5-B12, §5.12 (QUIET_TIME, FIRST_SPAWN_*, TEACH_PARRY_WINDOW), §7 v1-1, v1-4, v1-10; 04 §1.4, §5.1; 02 §6.4, §7.2, §11.1 (TELE_MULT 1.15); 05 §3 Home 1; canon 13*
 
 - **Already on the PC:** A gentle night 1 (its exact numbers are in T01's inventory). The work below is the gap; don't rebuild what exists.
 - **Files:** Runtime/NightDirector.cs, Runtime/NightScript.cs (new ScriptableObject), Content/Homes/H01_Unsent/Night1.asset (new), Content/Test/NightTest.asset (new; guard off), Runtime/Nightmare.cs
-- **Work:** Keep the gentle night, move its numbers into a data script, then close the gaps to ch12: **3 dream hours of 180 s** (`HOUR 1 OF 3`); each hour opens with 40 s Quiet (the Wardrobe only creaks); hour 1 one Unsent at a time, hour 2 two, hour 3 three, never more than one attacking (tokens 1, cooldown 0.4 s); each hour's first spawn in front of Theo, 6-12 dream metres away and within ±60° of the view; the first 3 wind-ups take 0.45 × 1.15 × 1.3 ≈ 0.67 s (40 ticks); the teaching Unsent takes 2 hits the first time; a second Unsent comes if 90 s pass with no landed hit; hour 2's parry window is 0.30 s. No drift, no Wardrobe attack. **Teach-night guard** (the same for every player, never announced): a push that would end in a hazard stops one step short (brink pose, orange Tether, "[Wren grabs the rail]" once), and Nerve stops at 1; the Stir half is in T15. No player prep before night 1 (ruling 13): Jo's bedside rug is fixed dressing on the bed-to-stairs path, because the greybox loft bed is 2 steps (8-way) from the stairs, which breaks ch04's bed invariant. `NightTest.asset` is the same night with the guard off, for T09.
-- **Accept:** A EditMode `Night1ScriptTests`: 3 × 180 s; no spawn before 40 s; 0 Wardrobe attacks; drift off; at most 1 attacking Unsent; first wind-up 40 ± 1 ticks; first spawn within ±60° at 6-12 m. B `TeachNightGuard`: 200 seeded random-input runs of Night1.asset, 0 losses (ch12 §9). A PlayMode `Night1Smoke`: 120 s of idle input gives at least 1 push, no exceptions, and the Wardrobe never enters Windup.
+- **Work:** Keep the gentle night, move its numbers into a data script, then close the gaps to ch12: **3 dream hours of 180 s** (`HOUR 1 OF 3`); each hour opens with 40 s Quiet (the Wardrobe only creaks); hour 1 one Unsent at a time, hour 2 two, hour 3 three, never more than one going for her (pursuers 1, tokens 1, cooldown 0.4 s; the others loiter); each hour's first spawn in front of Theo, 6-12 dream metres away and within ±60° of the view; the first 3 wind-ups take 0.45 × 1.15 × 1.3 ≈ 0.67 s (40 ticks); the teaching Unsent takes 2 hits the first time; a second Unsent comes if 90 s pass with no landed hit; hour 2's parry window is 0.30 s. No drift, no Wardrobe attack. **Teach-night guard** (the same for every player, never announced): a shove that would end in a hazard stops one step short (brink pose, orange Tether, "[Wren grabs the rail]" once), and Nerve stops at 1; the Stir half is in T15. No player prep before night 1 (ruling 13): Jo's bedside rug is fixed dressing on the bed-to-stairs path, because the greybox loft bed is 2 steps (8-way) from the stairs, which breaks ch04's bed invariant. `NightTest.asset` is the same night with the guard off, for T09.
+- **Accept:** A EditMode `Night1ScriptTests`: 3 × 180 s; no spawn before 40 s; 0 Wardrobe attacks; drift off; at most 1 attacking Unsent; first wind-up 40 ± 1 ticks; first spawn within ±60° at 6-12 m. B `TeachNightGuard`: 200 seeded random-input runs of Night1.asset, 0 losses (ch12 §9). A PlayMode `Night1Smoke`: 120 s of idle input gives at least 1 shove on her (an idle Theo guards nothing), no exceptions, and the Wardrobe never enters Windup.
 
 #### T11 · Wren asleep on her bed, drawn ×2; Theo starts safe
 *0.75 h · after T01 · **upgrade** · ch12 v1-2 · pack: 12 B5, §5.12 (NAME_TAG_TIME), §7 v1-2; 03 §4 (drawn ×2, about 3.0 m for Wren); 11 §5.1 (0.30 s a step, snap past 2 cells); 02 §8 (push lurch), §10 (body sounds)*
 
 - **Already on the PC:** The dressed dream house (moon shafts, floating furniture, a ceiling table), particles and synth sounds. The work below is the gap; don't rebuild what exists.
 - **Files:** Runtime/SleeperView.cs, Editor/NightSceneBuilder.cs (BuildSleeper, player spawn), Runtime/Audio/BodySounds.cs (new; plays the existing synth thud)
-- **Work:** Inside the existing dressed room, change only the Sleeper, the spawn and the steps. She lies on her bed (on the mattress top), drawn ×2 (about 3 m), candle white #FFE9C4, breathing. Theo spawns at (5,3) facing the bed, with no hazard at the spawn. The first time she is in the crosshair a name tag reads `WREN · ASLEEP` for 3 s. Replace the exponential glide with 0.30 s per cell along the path (0.15 s when steps queue; a 0.1 s fade-snap past 2 cells behind). Each push step: a low thud from the existing synth, panned to her; a -2° FOV lurch for 0.12 s; a caption such as "[thud · ahead]". Brink: her glow pulses at 0.5 Hz.
+- **Work:** Inside the existing dressed room, change only the Sleeper, the spawn and the steps. She lies on her bed (on the mattress top), drawn ×2 (about 3 m), candle white #FFE9C4, breathing. Theo spawns at (5,3) facing the bed, with no hazard at the spawn. The first time she is in the crosshair a name tag reads `WREN · ASLEEP` for 3 s. Replace the exponential glide with 0.30 s per cell along the path (0.15 s when steps queue; a 0.1 s fade-snap past 2 cells behind). Each shove step: a low thud from the existing synth, panned to her; a -2° FOV lurch for 0.12 s; a caption such as "[thud · ahead]". Brink: her glow pulses at 0.5 Hz.
 - **Accept:** A EditMode `SpawnIsSafe`: no hazard at the spawn, path spawn to bed at least 2. A PlayMode `SleeperStepTiming`: a 3-step push reaches the last cell in 0.90 s ± 1 frame through each cell centre; the view is never more than 2 cells behind; she lies flat while on the bed cell. M: a screenshot from the spawn shows the bed, Wren and the stairs.
 
 #### T06 · HUD to chapter 12's spec: objective line, hour bar, priorities
@@ -332,18 +354,18 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 - **Accept:** A EditMode `NoOnGuiLeft` (no `OnGUI(` under Runtime/). A PlayMode `HudBinds`: labels update within 1 frame; every label at least 18 px at 1080p; nothing above P1 inside the centre 30%; the big line never changes while a wind-up is active.
 
 #### T05 · Honest forecast: amber tell, 0.15 s lock, white parry flash
-*1.25 h · after T01 · ch12 v1-5, v1-7 · pack: 02 §6.3-6.4; 05 §1.1 (AWAY, RADIAL); 11 §6.1 (lock hold); 12 §7 v1-5, v1-7; canon 12 (lock 0.15 s, amber)*
+*1.25 h · after T01, T17 · ch12 v1-5, v1-7 · pack: 02 §6.3-6.4; 05 §1.1 (AWAY, RADIAL); 11 §6.1 (lock hold); 12 §7 v1-5, v1-7; canon 12 (lock 0.15 s, amber)*
 
-- **Files:** Runtime/Nightmare.cs, Runtime/NightDirector.cs (BlowLanded takes a locked Tile), Runtime/SleeperView.cs
-- **Work:** Today the forecast shows the soonest threat's live direction, but the push on impact is recomputed from positions at contact, so the two can disagree. Each Nightmare stores `LockedDir` 0.15 s (9 ticks) before impact (Unsent: its dive line; Wardrobe: from the slam centre through Theo) and the blow uses it. After the lock the enemy holds still (shiver only). The tell glow is amber #FFA23A, solid at the lock; in the parry window before impact it flashes white once (hour 2's 0.30 s teach window comes from T04's script). Red is kept for hazards only: the PC's glowing hazards stay red, tells never are.
-- **Accept:** A PlayMode `ForecastHonesty`: 50 seeded hits with Theo moving after the lock; the direction shown at the lock equals the push direction 50/50; the tell is amber at the lock; the white flash starts exactly one parry window before impact. A EditMode `NoRedTells`: no telegraph material or colour is red.
+- **Files:** Runtime/Nightmare.cs, Runtime/NightDirector.cs (the shove-landed call takes a locked Tile), Runtime/SleeperView.cs
+- **Work:** Check first how the bodyguard build (T17) computes a shove's direction. If it is recomputed from positions at contact, the arrow and the shove can disagree. Each Nightmare stores `LockedDir` 0.15 s (9 ticks) before impact, measured from the attacker to **her** (Unsent: its dive line toward her; Wardrobe: from the slam centre through her), and the shove uses it. After the lock the enemy holds still (shiver only). The tell glow is amber #FFA23A, solid at the lock; in the parry window before impact it flashes white once (hour 2's 0.30 s teach window comes from T04's script). Red is kept for hazards only: the PC's glowing hazards stay red, tells never are.
+- **Accept:** A PlayMode `ForecastHonesty`: 50 seeded shoves on her with the attacker and Theo moving after the lock; the direction shown at the lock equals the shove direction 50/50; the tell is amber at the lock; the white flash starts exactly one parry window before impact. A EditMode `NoRedTells`: no telegraph material or colour is red.
 
-#### T08 · Lull ring: push arrow, hazard notches, outcome tag, off-screen chevrons
-*2 h · after T05, T06 · ch12 v1-4, v1-5 · pack: 02 §2 (decisions 2-3), §6.3, §6.4 (off-screen rule), §10; 12 B6-B7, §5.1, §7 v1-4, v1-5; 05 §7*
+#### T08 · Lull ring: shove arrow, pursuer ticks, hazard notches, outcome tag, off-screen chevrons
+*2.25 h · after T05, T06 · ch12 v1-4, v1-5 · pack: 02 §2 (decisions 2-3), §6.3, §6.4 (off-screen rule), §10; 12 B6-B7, §5.1, §7 v1-4, v1-5; 05 §7*
 
 - **Files:** UI/Ring.uxml, UI/Ring.uss, Runtime/UI/LullRing.cs (new), Runtime/UI/EdgeChevron.cs (new), Runtime/Forecast/ForecastAdapter.cs (new; dry runs on a cloned House, moved onto NightSim in N16)
-- **Work:** A ring at the crosshair (70 px at 1080p) for the soonest attack **in wind-up**: an outline arrow during the wind-up, solid after the lock, turned into view space; 8 notches from 8 dry-run 3-step pushes (red: ends in a hazard; gold: caught by a rug or bed; grey: wall at step 1); words under it, never colour alone, in ch12's style: "1 step · onto the rug (it catches her)" with a second line "⚠ ladder: up and right"; an amber timer arc. A wind-up whose attacker is more than 53° off the view draws an amber chevron on that screen edge. The floating 3D arrow cylinder goes.
-- **Accept:** A EditMode `NotchTests` on the greybox map: Sleeper at (1,2), the east notch is red (stairs at 2), west is grey (wall at step 1); a rug at (1,3) turns south gold; dry runs never change `House.Body` or `Outcome`. A PlayMode: the ring shows in every wind-up; a chevron shows in the same frame when the attacker is more than 53° off the view.
+- **Work:** A ring at the crosshair (70 px at 1080p) for the soonest **shove on her in wind-up**: an outline arrow during the wind-up (where she goes if it lands), a tick on the rim at each pursuer's bearing (filled while it winds up), solid after the lock, turned into view space; 8 notches from 8 dry-run 3-step pushes (red: ends in a hazard; gold: caught by a rug or bed; grey: wall at step 1); words under it, never colour alone, in ch12's style: "1 step · onto the rug (it catches her)" with a second line "⚠ ladder: up and right"; an amber timer arc. A wind-up whose attacker is more than 53° off the view draws an amber chevron on that screen edge. The floating 3D arrow cylinder goes.
+- **Accept:** A EditMode `NotchTests` on the greybox map: Sleeper at (1,2), the east notch is red (stairs at 2), west is grey (wall at step 1); a rug at (1,3) turns south gold; dry runs never change `House.Body` or `Outcome`. A PlayMode: the ring shows in every shove wind-up; one rim tick per pursuer; a chevron shows in the same frame when the attacker is more than 53° off the view.
 
 #### T10 · Ghost-lite: hatched hazards, gold rugs, push chevrons, Tether colours
 *1 h · after T05 · **upgrade** · ch12 v1-2, v1-6 · pack: 02 §2 (ghost-lite), §7.1 (Brink); 07 §3.2 (colours), §3.3 (Tether states); 06 §8; 12 §5.9 (never colour alone), §7 v1-2, v1-6*
@@ -365,22 +387,22 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 
 - **Already on the PC:** An intro card at the start of the night. The work below is the gap; don't rebuild what exists.
 - **Files:** Runtime/UI/TutorialDirector.cs (new), UI/LightsOutCard.uxml (from the intro card), UI/RuleCard.uxml, UI/ChimeCard.uxml, Content/Homes/H01_Unsent/Night1Rules.asset, Runtime/Services/Progress.cs (new; rules seen, stored through the existing save)
-- **Work:** Turn the intro card into B5's lights-out card ("Wren Ashby, 12 · asleep in her room" / "Keep her asleep and safe till dawn" / "Night 1 of 3"; 4 s, any key after 1 s). Numbered **rule cards** on Wren's letter paper (#E6DCC6, ink #1E2433, a Gloock title, at most 30 words, one small diagram): shown 0.3 s after the event, the dream at 10% for at most 6 s, inputs ignored for the first 0.4 s, back to full speed over 0.5 s; never during a locked forecast or within 1.5 s of an impact (the card waits). Rule 1 on the first landed hit (B6 text); Rule 2 as a side note without slow-down on the second wind-up, then as a card after that hit (B7); Rule 3 on the first red forecast the player turns safe in hour 2 (B9); Rule 4 on the first parry (B10); a Steer note, not a card, at the first full diamond (B11); Rule 5 comes with T15. If hour 1 ends with no hit, the chime card shows Rule 1. **Chime card** at each hour end as B8 (THE CLOCK STRIKES ONE · SAVED; She slept through the hour; this home; tonight with hours left; you learned; next hour; Wren's state; [E] carry on, [Tab] journal, [Esc] rest here); the dream waits for carry on. Dawn after night 1 adds "From tonight, she can wake." (B13). Rules seen are kept in the existing save, not PlayerPrefs. The greybox slows the dream with `Time.timeScale` 0.1; N08 replaces that with the runner's speed.
-- **Accept:** A EditMode `TutorialDirectorTests`: events Hit, Telegraph, TurnedSafeHour2, Parry, LucidityFull give Rules 1-4 and the Steer note in order, each once per save, never two cards at once, none while a forecast is locked or within 1.5 s of impact; a chime card at every hour end. A PlayMode: the objective line is visible within 1 s of the lights-out card closing; time scale is back to 1 within 0.5 s of a card closing. H (awaiting playtest): ch12 §8.1 Q1-Q3 at chime 1, 4 of 5.
+- **Work:** Turn the intro card into B5's lights-out card ("Wren Ashby, 12 · asleep in her room" / "Keep her asleep and safe till dawn" / "Night 1 of 3"; 4 s, any key after 1 s). Numbered **rule cards** on Wren's letter paper (#E6DCC6, ink #1E2433, a Gloock title, at most 30 words, one small diagram): shown 0.3 s after the event, the dream at 10% for at most 6 s, inputs ignored for the first 0.4 s, back to full speed over 0.5 s; never during a locked forecast or within 1.5 s of an impact (the card waits). Rule 1 "Keep them off her" on the first shove on her, landed or stopped (B6 text); Rule 2 as a side note without slow-down on the second wind-up, then as a card after that shove (B7); Rule 3 "Get in the way" on the first red-forecast shove the player stops in hour 2 (B9); Rule 4 on the first parry (B10); a Steer note, not a card, at the first full diamond (B11); Rule 5 comes with T15. If hour 1 ends with no shove, the chime card shows Rule 1. **Chime card** at each hour end as B8 (THE CLOCK STRIKES ONE · SAVED; She slept through the hour; this home; tonight with hours left; you learned; next hour; Wren's state; [E] carry on, [Tab] journal, [Esc] rest here); the dream waits for carry on. Dawn after night 1 adds "From tonight, she can wake." (B13). Rules seen are kept in the existing save, not PlayerPrefs. The greybox slows the dream with `Time.timeScale` 0.1; N08 replaces that with the runner's speed.
+- **Accept:** A EditMode `TutorialDirectorTests`: events Shove (landed or stopped), Telegraph, StoppedRedHour2, Parry, LucidityFull give Rules 1-4 and the Steer note in order, each once per save, never two cards at once, none while a forecast is locked or within 1.5 s of impact; a chime card at every hour end. A PlayMode: the objective line is visible within 1 s of the lights-out card closing; time scale is back to 1 within 0.5 s of a card closing. H (awaiting playtest): ch12 §8.1 Q1-Q3 at chime 1, 4 of 5.
 
 #### T09 · "How it happened": push log, cause table, replay map, Try again
 *1.5 h · after T06 · **upgrade** · ch12 v1-8, v1-10 · pack: 12 §5.5 (cause table), §7 v1-8, v1-10; 02 §9; 04 decisions (Try again, Let morning come); 11 §5.1 (ending within 1.5 s)*
 
 - **Already on the PC:** An end screen with tips. The work below is the gap; don't rebuild what exists.
 - **Files:** UI/EndCard.uxml, UI/EndCard.uss, Runtime/UI/EndCard.cs (the existing end screen), Rules/PushLog.cs (new, pure), Runtime/UI/ReplayMap.cs (new), Runtime/NightDirector.cs (EndNight, the hour-start snapshot)
-- **Work:** Keep the end screen and its tips; feed it from a pure `PushLog` (tick, source, class, side, from and to cell, direction, steps, outcome). Within 2 s of a loss, as ch12 §5.5: a red header ("Wren woke · night 1 · hour 2 of 3"), a plain title ("She slipped at the bunk ladder."), WHAT, WHY (the first matching row of ch12's cause table), NEXT TIME (one counter, in gold), a stats line, and a 4 s top-down replay loop drawn from the house map (not a camera) with numbered hits and the fatal one in red. Buttons: Try again (restores the hour-start snapshot: body cell, lucidity, set pips; N15 makes it deterministic), Watch again, Let morning come (stub; hidden on climax nights). After a second loss of the same hour, one line offers assists. Night1.asset can't be lost (T04's guard), so the card is tested on NightTest.asset. Dawn card on survival.
-- **Accept:** A EditMode `EndCardText`: a cause and a counter for every Outcome × Hazard and for drift, Stir and Nerve; a scripted drift loss says "walked there in her sleep"; a hit loss names the side. A PlayMode on NightTest.asset: a forced hazard shows the card within 2.0 s; lose in hour 2, Try again, and `Body` equals its value at chime 1.
+- **Work:** Keep the end screen and its tips; feed it from a pure `PushLog` (tick, attacker, class, side, from and to cell, direction, steps, outcome, Theo's cell, and whether he dodged). Within 2 s of a loss, as ch12 §5.5: a red header ("Wren woke · night 1 · hour 2 of 3"), a plain title ("She slipped at the bunk ladder."), WHAT, WHY (the first matching row of ch12's cause table), NEXT TIME (one counter, in gold), a stats line, and a 4 s top-down replay loop drawn from the house map (not a camera) with numbered hits and the fatal one in red. Buttons: Try again (restores the hour-start snapshot: body cell, lucidity, set pips; N15 makes it deterministic), Watch again, Let morning come (stub; hidden on climax nights). After a second loss of the same hour, one line offers assists. Night1.asset can't be lost (T04's guard), so the card is tested on NightTest.asset. Dawn card on survival.
+- **Accept:** A EditMode `EndCardText`: a cause and a counter for every Outcome × Hazard and for drift, Stir and Nerve; a scripted drift loss says "walked there in her sleep"; a shove loss names the attacker and whether Theo dodged, was out of the line or was too far. A PlayMode on NightTest.asset: a forced hazard shows the card within 2.0 s; lose in hour 2, Try again, and `Body` equals its value at chime 1.
 
 #### T14 · One prompt at a time: the prompt queue
 *1.5 h · after T02, T07 · ch12 v1-9 · pack: 12 §5.3, §5.11, §7 v1-9; canon 14 (Peek on night 2)*
 
 - **Files:** Rules/Tutorial/PromptQueue.cs (new, pure, no UnityEngine), Runtime/UI/PromptView.cs (new), UI/Prompt.uxml, Runtime/DreamPlayer.cs (hooks)
-- **Work:** A pure queue holding ch12 §5.3's table: P-move, P-dash, P-aim, P-parry (with the teach-window line), P-steer, **P-peek (night 2, 5 s into hour 1; ruling 14)** and P-journal; P-listen and P-rugnudge wait for the day (N23). One prompt on screen; it waits while a rule card shows; each retires after its count and re-shows only on its evidence rule. Text through T02's glyphs, verb first, at most 8 words a line and 2 lines. Setting: tutorial prompts full / reduced / off (T16).
+- **Work:** A pure queue holding ch12 §5.3's table (v1.4): P-move, P-guard, P-hitfirst, P-parry (with the teach-window line), P-steer, **P-peek (night 2, 5 s into hour 1; ruling 14)** and P-journal; P-listen and P-rugnudge wait for the day (N23). One prompt on screen; it waits while a rule card shows; each retires after its count and re-shows only on its evidence rule. Text through T02's glyphs, verb first, at most 8 words a line and 2 lines. Setting: tutorial prompts full / reduced / off (T16).
 - **Accept:** A EditMode `PromptQueueTests`: never two at once; retire and re-show rules hold; P-peek never fires on night 1; nothing shows while a card is up; reduced shows only re-shows.
 
 #### T13 · Pause and the journal's Tonight page
@@ -393,8 +415,8 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 #### T15 · Stir: chapter 02's three pips as a pure meter
 *2 h · after T06, T07 · ch12 v1-14 · pack: canon 4, 15; 02 §7.4, §12 (STIR_*); 12 B12, §5.12 (STIR_TEACH_AT), §7 v1-14*
 
-- **Files:** Rules/Stir/StirMeter.cs (new; integers on 60 Hz ticks, no UnityEngine, namespace `Sleepwalker.Rules` so NightSim takes it unchanged in N03), Tests/EditMode/StirTests.cs, Runtime/NightDirector.cs (calls it on every push and bump), UI/HUD.uxml (the eye and pips)
-- **Work:** Ch02's model, written once for both the greybox and the core: a current pip 0-99 (+10 a step, +15 extra for a push of 2 or more, +6 a bump, +30 a soft knock) that drains 4 a second after 3 s calm; at 100 it sets a pip and restarts; set pips last all night; the current pip empties at each chime; the third pip wakes her. "Dream health → woke screaming" goes. The Stir eye stays hidden until the current pip first reaches 30 in hour 3, then fades in with **Rule 5** (B12 text, through T07). Teach-night guard (b): on Night1.asset the third pip cannot set; at 2 pips she turns over and the Surfacing dim shows.
+- **Files:** Rules/Stir/StirMeter.cs (new; integers on 60 Hz ticks, no UnityEngine, namespace `Sleepwalker.Rules` so NightSim takes it unchanged in N03), Tests/EditMode/StirTests.cs, Runtime/NightDirector.cs (calls it on every shove on her and bump; never on a hit on Theo), UI/HUD.uxml (the eye and pips)
+- **Work:** Ch02's model, written once for both the greybox and the core: a current pip 0-99 fed only by shoves on her (+10 a step, +15 extra for a push of 2 or more, +6 a bump, +30 a soft knock) that drains 4 a second after 3 s calm; at 100 it sets a pip and restarts; set pips last all night; the current pip empties at each chime; the third pip wakes her. "Dream health → woke screaming" goes. The Stir eye stays hidden until the current pip first reaches 30 in hour 3, then fades in with **Rule 5** (B12 text, through T07). Teach-night guard (b): on Night1.asset the third pip cannot set; at 2 pips she turns over and the Surfacing dim shows.
 - **Accept:** A `ThreeSlamsFourSecondsApartSetExactlyOnePip`, `EightLungesNineSecondsApartSetNone`, `ChimeEmptiesCurrentKeepsPips`, `ThirdPipWakes`, `GuardStopsTheThirdPip`; no `float` in Rules/Stir (the lint, once N02 lands).
 
 #### T16 · Title screen; settings to chapter 12's basics
@@ -417,8 +439,8 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 *1 h · after T09, T14, T15 · ch12 v1-15 · pack: 12 §7 v1-15, §8.3 (logged events); 10b P010 (telemetry, probes); 10 §4.3 RT-1, RT-5*
 
 - **Files:** Runtime/Services/SessionLog.cs (new; CSV in persistentDataPath), Editor/NightSceneBuilder.cs (BuildFromCli), sleepwalker-unity/Docs/MORNING.md
-- **Work:** One CSV per session with the build, the seed and ch12 §8.3's events: t_control, t_first_move, t_first_windup, t_first_push, rule_card_shown/closed, prompt_shown/retired, push (source, class, dir, steps, outcome, forecast_was_red, forecast_turned_safe, onscreen), dash, parry (success, early/late ms), steer, stir_pip, hazard_near_miss, hour_end, retry, journal_open, setting_changed, quit; events the greybox can't raise yet (t_thread_given, t_reach_no14) stay empty. Run every test, build `Builds/Windows/Sleepwalker.exe`, commit, and write MORNING.md (what changed, how to play, what to watch for, H checks awaiting playtest). Runs last even when items are cut.
-- **Accept:** A PlayMode: a scripted 60 s night writes a CSV with the header and at least 1 push row. M: the build opens on the title screen; Player.log has no errors.
+- **Work:** One CSV per session with the build, the seed and ch12 §8.3's events: t_control, t_first_move, t_first_windup, t_first_push, rule_card_shown/closed, prompt_shown/retired, shove (source, class, dir, steps, outcome, forecast_was_red, stopped_by, theo_dist, onscreen), aggro, dash (let_shove_through), parry (success, early/late ms), steer, stir_pip, hazard_near_miss, hour_end, retry, journal_open, setting_changed, quit; events the greybox can't raise yet (t_thread_given, t_reach_no14) stay empty. Run every test, build `Builds/Windows/Sleepwalker.exe`, commit, and write MORNING.md (what changed, how to play, what to watch for, H checks awaiting playtest). Runs last even when items are cut.
+- **Accept:** A PlayMode: a scripted 60 s night writes a CSV with the header and at least 1 shove row. M: the build opens on the title screen; Player.log has no errors.
 
 
 ---
@@ -427,7 +449,7 @@ The H checks in §9.3 follow this. Times follow ch12 §3 from the moment the lig
 
 ### 5.1 Draft: 14 Gull Lane, upper floor (`H01_Unsent/Rules/house.txt`)
 
-Drawn from ch04's plan (`img/04_plan_home1_gull_lane.png`) on 0.8 m cells and **checked against the src/09 core** for this chapter (`pack/src/14/GullLaneDraftTests.cs`).
+Drawn from ch04's plan (`img/04_plan_home1_gull_lane.jpg`) on 0.8 m cells and **checked against the src/09 core** for this chapter (`pack/src/14/GullLaneDraftTests.cs`).
 Only the upper floor is in the rules: the front door and cooker are down the stairs, which already end the night.
 
 ```
@@ -522,42 +544,42 @@ The prototype change is `pack/src/14/N04_drift8_prototype.diff`. It is only a pr
 *5 h · after N08 · pack: 02 §3, §12, §14.3; 09 §5.1 (Q10 plane)*
 
 - **Files:** Rules/Dreamer/DreamerSim.cs (new), Rules/Dreamer/DreamGrid.cs (walk grid = house.txt ×2), Runtime/Player/PlayerRig.cs (was DreamPlayer: the camera follows the sim)
-- **Work:** Move 4.0 m/s, sprint 6.0, dash 2.7 m in 0.18 s with 13 i-frame ticks and a 0.60 s cooldown, light swing, block (half damage, the push still happens), parry 12 ticks before impact plus 2 late, whiff lock 0.35 s, Nerve 100, lucidity in points (parry 50, dodge 25, swarm kill 5). Integers only.
-- **Accept:** A `DashIframesAre13Ticks`, `ParryAt12TicksBeforeImpactNot13`, `ParryLateGraceTwoTicks`, `WhiffLockStopsMashing`, `BlockStillPushes`; lint clean.
+- **Work:** Move 4.0 m/s, sprint 6.0, dash 2.7 m in 0.18 s with 13 i-frame ticks and a 0.60 s cooldown, light swing (knockback 1.2 m, heavy 3.0 m), block (half damage; held in a shove's line it stops the shove), body-block circle 0.45 m, parry 12 ticks before impact plus 2 late, whiff lock 0.35 s, Nerve 100, lucidity in points (parry 50, dodge 25, intercept 10, swarm kill 5). Hits on Theo cost Nerve only. Integers only.
+- **Accept:** A `DashIframesAre13Ticks`, `ParryAt12TicksBeforeImpactNot13`, `ParryLateGraceTwoTicks`, `WhiffLockStopsMashing`, `BlockInTheLineStopsTheShove`, `DodgeLetsTheShoveThrough`, `HitOnTheoNeverCallsPush`; lint clean. (v1.1's `BlockStillPushes` is retired with the old rule.)
 
 #### N10 · Enemy brains and attack data
-*5 h · after N09 · pack: 02 §6.1-6.4, §14.4; 05 §6.1; 09 §9; 11 §6.2 (AttackData in ticks)*
+*6 h · after N09, T17 · ch12 v1-17 · pack: 02 §6.1-6.4, §14.4; 05 §6.1; 09 §9; 11 §6.2 (AttackData in ticks)*
 
 - **Files:** Rules/Enemies/EnemyBrain.cs, Rules/Enemies/AttackData.cs, Content/Shared/Rules/enemies/*.json, Tests/EditMode/FairnessTests.cs
-- **Work:** States DORMANT, LURK, STALK, APPROACH, TELEGRAPH, LOCKED, STRIKE, RECOVER, STAGGER. Lock at 9 ticks; attack tokens; telegraph floor 21 ticks; first-seen ×1.3 for 3 wind-ups; drift waits while any attack is locked; push direction by class.
-- **Accept:** A `EveryWindupAtLeast21Ticks`, `NoMoreTelegraphsThanTokens`, `LockedForecastEqualsRealisedPath` (1,000 seeded hits), `DriftWaitsForTheLock`.
+- **Work:** States DORMANT, LURK, LOITER, PURSUE, HUNT, TELEGRAPH, LOCKED, STRIKE, RECOVER, STAGGER (05 §6.1). Targets Seeker / Fixated / Hunter; pursue tokens (`PURSUERS`) to the loiterer nearest her, ties by id; one shove token; aggro 3 s; contact tests Theo's circle first, then her; hit-stagger, knockback, swallowed on a hazard stain (ch02 §6.0). Lock at 9 ticks; attack tokens; telegraph floor 21 ticks; first-seen ×1.3 for 3 wind-ups; drift waits while any attack is locked; shove direction by class, from the attacker to her. Carries T17's greybox rules into the core.
+- **Accept:** A `EveryWindupAtLeast21Ticks`, `NoMoreTelegraphsThanTokens`, `PursuerCapHolds`, `TokenGoesToNearestLoiterer`, `AggroReturnsAfter3s`, `KnockOntoStainSwallows`, `LockedForecastEqualsRealisedPath` (1,000 seeded shoves), `HitsOnTheoNeverMoveHer` (1,000 seeded hours), `DriftWaitsForTheLock`.
 
 #### N11 · The Unsent
 *2 h · after N10 · pack: 05 §3 Home 1 #1; 11 §6.4, §11.6 (Mite stands in)*
 
 - **Files:** Content/Shared/Rules/enemies/unsent.json, Rules/Enemies/Brains/Diver.cs, Runtime/Views/EnemyView.cs
-- **Work:** HP 1, 3.6 m/s, Dive: Strike, wind-up 0.45 s (27 ticks), 5 Nerve, 1 AWAY; groups of 3-5 share one token and dive 0.25 s apart; circle at 2-4 m; kill pays 5.
-- **Accept:** A `DiveLocksItsLine`, `GroupSharesOneToken`, `OneSwingKills`.
+- **Work:** Seeker. HP 1, 3.6 m/s, Dive at her: Strike, wind-up 0.45 s (27 ticks), 5 Nerve if it lands on Theo, 1 AWAY on her; groups of 3-5 share one token and dive 0.25 s apart; circle her bed at 2-4 m; kill pays 5.
+- **Accept:** A `DiveLocksItsLineToHer`, `DiveThroughTheoLandsOnTheo`, `GroupSharesOneToken`, `OneSwingKills`.
 
 #### N12 · The Wardrobe
 *3 h · after N10, N06 · pack: 05 §3 Home 1 #3; 11 §6.1-6.2 (slam row); 04 §5.1*
 
 - **Files:** Content/Shared/Rules/enemies/wardrobe.json, Rules/Enemies/Brains/Slammer.cs, Runtime/Views/EnemyView.cs (Lodger model)
-- **Work:** HP 6, 1.3 m/s. Slam: wind-up 0.90 s (54 ticks), ring 1.8 m, 16 Nerve, 3 RADIAL. Door shove under 1.2 m: 0.50 s, 5 Nerve, 1 AWAY. Tokens 2. Nights 1-2: DORMANT and LURK only (heard, glimpsed).
-- **Accept:** A `SlamIsRadialFromCentreThroughTheo`, `NeverAttacksOnNights1And2`, `BedsideRugCatchesTheSlam` (Gull Lane: a slam from the bed side stops on the rug, short of the ladder).
+- **Work:** Fixated (hits don't turn it). HP 6, 1.3 m/s, always toward her. Slam with her inside the ring: wind-up 0.90 s (54 ticks), ring 1.8 m, 16 Nerve to Theo if he is inside, 3 RADIAL on her; a heavy in the wind-up cancels it; a parry from inside the ring lands it on no one. Door shove at her under 1.2 m: 0.50 s, 5 Nerve, 1 AWAY. Tokens 2. Nights 1-2: DORMANT and LURK only (heard, glimpsed).
+- **Accept:** A `SlamIsRadialFromCentreThroughHer`, `ParriedSlamLandsOnNoOne`, `HeavyCancelsSlam`, `NeverAttacksOnNights1And2`, `BedsideRugCatchesTheSlam` (Gull Lane: a slam from the bed side stops on the rug, short of the ladder).
 
 #### N13 · Crossings-Out
 *4 h · after N10 · pack: 05 §3 Home 1 #2; 02 §6.1 (Sweep, WORLD)*
 
 - **Files:** Content/Shared/Rules/enemies/crossings_out.json, Rules/Enemies/Brains/Nib.cs, Rules/Dreamer/DreamGrid.cs (stroke walls, Theo only), Runtime/Views/StrokeView.cs (line decal, no rig)
-- **Work:** Nib HP 2, 2.0 m/s; strokes up to 4 m, at most 3, 10 s each, grey guide line first; wind-up 0.60 s, 8 Nerve on the line, 1 WORLD in the stroke's direction; a swing rubs out 1 m; killing the nib fades its lines in 2 s; strokes never block the Sleeper.
+- **Work:** Nib HP 2, 2.0 m/s, seeking her; strokes up to 4 m, at most 3, 10 s each, grey guide line first; wind-up 0.60 s, 8 Nerve to Theo on the line, 1 WORLD on her if the stroke crosses her step (Theo standing on that crossing stops it); a swing rubs out 1 m; killing the nib fades its lines in 2 s; strokes never block the Sleeper.
 - **Accept:** A `StrokeBlocksTheoNotSleeper`, `SwingErasesOneMetre`, `PushFollowsTheDrawDirection`.
 
 #### N14 · Rules Director for Home 1
 *3 h · after N11, N12, N13 · pack: 05 §6.2; 09 §9; 04 §4.4, §8.1 (SPAWN_BED_MIN 5); 12 §5.12*
 
 - **Files:** Rules/Director/RulesDirector.cs, Content/Homes/H01_Unsent/Rules/nights.json (waves)
-- **Work:** Hour phases BUILD, PRESSURE, PEAK, RELAX; tokens 1 on nights 1-2 and 2 on the climax; push budget 3 enemy steps per 4 s; hazard mercy (tokens -1 for 5 s when she is 1 step from a hazard); Stir guard; spawns at least 5 steps from the bed and 3 cells from Theo; each hour's first spawn 6-12 dream metres in front of Theo within ±60° of the view (ch12 FIRST_SPAWN_*); seeded.
+- **Work:** Hour phases BUILD, PRESSURE, PEAK, RELAX; pursuers and tokens 1 on nights 1-2 and 2 on the climax; push budget 3 shove steps on her per 4 s; hazard mercy (pursuers and tokens -1 for 5 s when she is 1 step from a hazard); Stir guard; spawns at least 5 steps from the bed and 3 cells from Theo; each hour's first spawn 6-12 dream metres in front of Theo within ±60° of the view (ch12 FIRST_SPAWN_*); seeded.
 - **Accept:** B 100 seeded bot hours: `PushBudgetHolds`, `NoSpawnNearBedOrTheo`, `AtMostOneHazardwardPushLocked`.
 
 #### N15 · Dream hours, chimes, Try again and the teach-night guard
@@ -571,8 +593,8 @@ The prototype change is `pack/src/14/N04_drift8_prototype.diff`. It is only a pr
 *3 h · after N06, N10, T08, T10 · pack: 02 §6.3, §10, §14.5; 10 §4.3 RT-8*
 
 - **Files:** Runtime/Forecast/ForecastAdapter.cs (now NightSim.Forecast), Runtime/UI/LullRing.cs, Runtime/GhostLite.cs, Runtime/SleeperView.cs, Runtime/UI/JournalMap.cs, Runtime/UI/ReplayMap.cs
-- **Work:** Swap the Tonight adapter from House.cs dry runs to `NightSim.Forecast` and the notches to ch02 §14.5's 8 dry runs. The journal map (T13) and the replay map (T09) draw from `house.txt`, so they follow ch04's plan (ruling 14).
-- **Accept:** B `PreviewTruth`: over 10,000 seeded hits the preview's landing cell equals the resolved cell, 100%. A Gull Lane notches match a hand-made table.
+- **Work:** Swap the Tonight adapter from House.cs dry runs to `NightSim.Forecast` and the notches to ch02 §14.5's 8 dry runs; rim ticks and want-lines read the sim's pursue tokens. The journal map (T13) and the replay map (T09) draw from `house.txt`, so they follow ch04's plan (ruling 14).
+- **Accept:** B `PreviewTruth`: over 10,000 seeded shoves the preview's landing cell equals the resolved cell, 100%. A Gull Lane notches match a hand-made table.
 
 #### N25 · Drift warning: murmur, dotted chevron, ring tick
 *1.5 h · after N04, N16 · ch12 v1-13 · pack: 12 §7 v1-13, §5.5 (drift row); 02 §7.2, §12 (DRIFT_WARN 3.0 s); 04 §5.1 (drift on night 3 only)*
@@ -599,8 +621,8 @@ The prototype change is `pack/src/14/N04_drift8_prototype.diff`. It is only a pr
 *3 h · after N14, N15 · pack: 09 §18.2; 02 §14.8; 10 §5 (QG-16)*
 
 - **Files:** Rules.Bots/** (new pure asmdef), sleepwalker-unity/dotnet/Bots/Program.cs, Content/Homes/H01_Unsent/Rules/bot_gates.json, Tests/EditMode/BotGateTests.cs
-- **Work:** Idle, fighter, fighter+prep and sloppy bots, 20 seeds × 3 nights, under dotnet and in Unity.
-- **Accept:** B night 1 (guard on): random input loses 0 of 20 seeds; later nights: idle at most 10% clean; fighter 10-50%; fighter+prep at least 80%; prep lift at least 25 points; sloppy+prep 40-75%; Stir wakes at most 25% of losses.
+- **Work:** Idle, dodge-only, guard (stands between her and the nearest pursuer, hits first, blocks), guard+prep and sloppy bots, 20 seeds × 3 nights, under dotnet and in Unity (ch02 §14.8, v1.4).
+- **Accept:** B night 1 (guard on): random input loses 0 of 20 seeds; later nights: idle at most 10% clean; dodge-only at most 30% clean (dodging lets shoves through); guard 10-50%; guard+prep at least 80%; prep lift at least 25 points; sloppy+prep 40-75%; Stir wakes at most 25% of losses.
 
 #### N20 · Home 1 real house scene, built from data
 *3 h · after N06 · pack: 04 §8.1-8.4 (metrics, kit, colour code), §5.1; 03 §14.6; 09 §4.2*
@@ -706,7 +728,7 @@ These sit on stable rules and scenes, so nothing here is redone later. The PC's 
 
 - **Already on the PC:** Synth audio. The work below is the gap; don't rebuild what exists.
 - **Files:** Runtime/Audio/IAudio.cs, UnityAudio.cs, NullAudio.cs, AudioDirector.cs, Audio/Placeholder/* (pack/audio/08_*.wav + synth)
-- **Work:** Put the existing synth audio behind `IAudio` (built-in Unity audio now; FMOD later, L07, without touching callers) and fill the gaps from the event list. Three dry ticks for a strike wind-up, a rising creak for heavies, a thud per push step, bump, rug catch, chime, Stir pip.
+- **Work:** Put the existing synth audio behind `IAudio` (built-in Unity audio now; FMOD later, L07, without touching callers) and fill the gaps from the event list. Three dry ticks for a strike wind-up, a rising creak for heavies, a thud per shove step, bump, rug catch, chime, Stir pip; v1.4: intercept thud on Theo, pursuer hunt loop, aggro snap, swallow.
 - **Accept:** A every SimEvent kind maps to an audio event id; tests run on NullAudio.
 
 #### P10 · Captions for body sounds and speech
@@ -817,8 +839,8 @@ Chapter 10b's phases take over from here; the hours are its dev-days × 7.
 v1 is **Home 1, *The Unsent*, playable from the title to the Rest Beat** at greybox-plus quality. All of these must hold:
 
 1. **Flow.** Title → lights-out card → night 1 (no prep) → dawn → Waking Hour (day 2) → night 2 → dawn → Waking Hour (day 3) → night 3's Wardrobe climax → the Rest Beat → an end card (ruling 13). Each night is 3 dream hours with chimes. No dead end, no soft-lock, no console errors.
-2. **Onboarding.** Night 1 follows §4.2 and ch12 §3 (Rules 1–5 on night 1, Rule 6 on day 2, Peek on night 2), with one prompt at a time. Night 1 can't be lost (B: random input, 0 losses). Ch12 §8.2's thresholds, headed by 4 of 5 new players naming the goal after night 1 (H, recorded by people, never self-marked). The session log (T12) shows the first push within 90 s of lights out.
-3. **Readability.** Every hit is telegraphed in amber with a 0.15 s frozen lock; the ring, notches, ghost-lite and Tether always agree with what happens (B `PreviewTruth` 100% over 10,000 hits).
+2. **Onboarding.** Night 1 follows §4.2 and ch12 §3 (Rules 1–5 on night 1, Rule 6 on day 2, Peek on night 2), with one prompt at a time. Night 1 can't be lost (B: random input, 0 losses). Ch12 §8.2's thresholds, headed by 4 of 5 new players naming the goal after night 1 (H, recorded by people, never self-marked). The session log (T12) shows the first shove on her, or the first intercept, within 90 s of lights out.
+3. **Readability.** Every shove on her is telegraphed in amber with a 0.15 s frozen lock; the want-lines, ring, notches, ghost-lite and Tether always agree with what happens (B `PreviewTruth` 100% over 10,000 shoves), and no hit on Theo moves her.
 4. **Rules.** All scored logic is in `Sleepwalker.Rules` (lint clean, `noEngineReferences`). Same inputs give the same state hash at 30 and 144 fps, in Unity and under `dotnet`. Stir is ch02's 3-pip model in one meter (ruling 15). Drift and walk-back are 8-way with the corner rule. Nights 1–2 have no drift; night 3 drifts every 45 s, each step warned 3 s ahead (N25).
 5. **Home 1 data.** Gull Lane passes the validator and bed invariant. The Unsent, Crossings-Out and the Wardrobe match ch05's stat lines.
 6. **Bots.** Home 1's gates pass (N19): idle ≤ 10% clean nights, fighter+prep ≥ 80%, prep lift ≥ 25 points, sloppy+prep 40–75%.
@@ -884,26 +906,26 @@ Start `Builds\Windows\Sleepwalker.exe` (or Play in the editor). Tick each line; 
 | 2 | Camera | Wide but not fish-eyed (90° horizontal); a child's eye height; no roll; head-bob as set |
 | 3 | Wren | Large, candle-white, lying on her bed in the dressed room; the name tag the first time she's in view; the Tether runs from your hand to her; hazard cells hatched red with ⚠, Jo's rug gold |
 | 4 | The first 40 s | No attacks. The wardrobe only creaks |
-| 5 | First wind-up | In front of you, slow, amber, and the ring shows an outline arrow |
+| 5 | First wind-up | An Unsent turns to her: a dashed want-line to her bed and a tick on the ring's rim. Beside her it winds up slow and amber, and the ring shows an outline arrow |
 | 6 | The lock | The enemy freezes for an instant and the arrow turns solid; moving after that doesn't change where she goes |
-| 7 | First hit | A thud from her side; she shuffles exactly one cell, along the arrow; a chevron on the floor; the Rule 1 card appears, the dream crawls (10%) while it is up, and it is in the journal (Tab) afterwards |
-| 8 | Notches | On the second wind-up the Rule 2 side note appears, then the card after the hit. Standing so the stairs are behind you shows a red notch; circling moves it; the two-line tag names the result |
-| 9 | Guard | Let a hit push her toward red: she stops one step short and grabs the rail. Night 1 never ends in a loss |
-| 10 | Prompts | Hour 2: one prompt at a time, with your actual keys (or pad glyphs after touching the pad); dash, then step round; the white-flash prompt says the window is wider tonight |
-| 11 | Parry | Block on the white flash: no push, a bright ring sound, a diamond fills by half, Rule 4 |
+| 7 | First shove | Let it reach her: a thud from her side; she shuffles exactly one cell, along the arrow (away from the Unsent); a chevron on the floor; the Rule 1 card ("Keep them off her") appears, the dream crawls (10%) while it is up, and it is in the journal (Tab) afterwards |
+| 8 | Notches | On the second wind-up the Rule 2 side note appears, then the card after the hit. Notches follow the attacker's side of her, not yours: an Unsent between her and the stairs shows a red notch; stepping into its line stops it; the two-line tag names the result. Hitting Theo never moves her |
+| 9 | Guard | Let a shove send her toward red: she stops one step short and grabs the rail. Night 1 never ends in a loss. Stand in an Unsent's path: it thumps into you, not her; hit it: it turns on you for about 3 s |
+| 10 | Prompts | Hour 2: one prompt at a time, with your actual keys (or pad glyphs after touching the pad); step into its line, then hit it first; the white-flash prompt says the window is wider tonight |
+| 11 | Parry | Stand in the line and block on the white flash: no shove, a bright ring sound, a diamond fills by half, Rule 4 |
 | 12 | Chime | At 3:00 the chime card appears ("She slept through the hour"); E carries on into hour 2, Tab opens the journal |
-| 13 | Stir | Hour 3: bunched hits bring up the Stir eye with Rule 5; at 2 pips she turns over instead of waking |
+| 13 | Stir | Hour 3: bunched shoves on her bring up the Stir eye with Rule 5; at 2 pips she turns over instead of waking |
 | 14 | Pause (Esc) | The night clock stops; the Tonight page shows the five goals, the rules learned and the house map; Resume, Restart this hour, Settings (the existing screen), Quit to title all work |
 | 15 | End | Dawn: "Wren slept." and "From tonight, she can wake." Then load `NightTest.asset` and lose on purpose: "How it happened" within 2 s (header, title, WHAT / WHY / NEXT TIME, the replay map) and Try again from the hour |
-| 16 | Logs | `Player.log` (in `%USERPROFILE%\AppData\LocalLow\<Company>\<Product>\`) has no errors; the session CSV has one row per push and the first-time events |
+| 16 | Logs | `Player.log` (in `%USERPROFILE%\AppData\LocalLow\<Company>\<Product>\`) has no errors; the session CSV has one row per shove on her, one per intercept, and the first-time events |
 
 ---
 
 ## Decisions made
 
-1. The sibling Unity project is conformed, not restarted (ch10 P000: port pieces), and the plan starts from what the PC build already has (ruling 16): 12 items are upgrades that state only the gap.
-2. Build order: Tonight (onboarding v1, 16 items) → Next (deterministic core, Home 1, Waking Hour v0, 25) → Then (look, audio, saves, 13) → Later (9). 63 items, about 136 h to v1.
-3. Tonight is ch12 §7's v1 list in ch12's priority order; every one of its 16 changes maps to an item (§4.1). Must-haves first: T01, T04, T11, T06, T05, T08, T10, T12.
+1. The sibling Unity project is conformed, not restarted (ch10 P000: port pieces), and the plan starts from what the PC build already has (ruling 16): 13 items are upgrades that state only the gap.
+2. Build order: Tonight (onboarding v1, 17 items) → Next (deterministic core, Home 1, Waking Hour v0, 25) → Then (look, audio, saves, 13) → Later (9). 64 items, about 138.75 h to v1.
+3. Tonight is ch12 §7's v1 list in ch12's priority order; every one of its 17 changes maps to an item (§4.1). Must-haves first: T01, T17, T04, T11, T06, T05, T08, T10, T12.
 4. Tonight works on the existing greybox through a `ForecastAdapter`, so the ring, prompts, cards and ghost-lite survive the port; Stir and the prompt queue are pure code the core reuses.
 5. Home 1 is 14 Gull Lane's upper floor in `house.txt`, with the draft in §5.1; the bedside and landing rugs are fixed house dressing, not player prep.
 6. Night 1 has no prep and can't be lost (the teach-night guard); the first Waking Hour is day 2 (ruling 13). Peek is prompted on night 2 (ruling 14).
@@ -922,7 +944,7 @@ Start `Builds\Windows\Sleepwalker.exe` (or Play in the editor). Tick each line; 
 5. **Rules v1 replays:** none have been recorded, so `House.cs` can be deleted at N18 rather than kept as rules v1. Recommended: delete.
 6. **Prompts after Home 1:** should the just-in-time prompts switch off after Home 1, or stay available as an assist? (Ch12's *tutorial prompts: full / reduced / off* setting, T16, covers the player's side.)
 7. **The PC's existing features** are known only from the Unity thread's description. If T01's inventory finds one is further along or thinner than described, which way should hours move? Recommended: keep each item's scope and acceptance tests, change only its hours, and note it in `MORNING.md`.
-8. **Tonight is now about 21 h**, two unattended runs rather than one. Recommended: run 1 the must-haves, then let the user play before run 2, since ch12's H checks are about exactly those items.
+8. **Tonight is now about 22.75 h**, two unattended runs rather than one. Recommended: run 1 the must-haves, then let the user play before run 2, since ch12's H checks are about exactly those items.
 
 ## Challenge to canon
 

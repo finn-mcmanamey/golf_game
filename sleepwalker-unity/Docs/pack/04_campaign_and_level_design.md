@@ -4,6 +4,10 @@
 the hub between homes, the level design of all eight homes (real house, dream, nights, set pieces, Replays, bosses, Rest Beats, Echoes),
 the rules every first-person level must follow, the True Rest rule, replay modes, and one production template so every home is built to the same metrics.
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her a step; hits on Theo only hurt Theo.
+> Wording fixed where a hit on Theo moved her: the 10-minute beat and Home 1's night-1 beat (the Unsent dives for Wren), the compass rule (a shove's side of her), and Mirror You (hunts Theo, goes for her when he strays more than 4 m, ch05 #18).
+> Layouts, metrics and every home's plan are unchanged.
+
 **What other chapters own:** dreamers, story beats, Replays and Rest Beat wording (01), push, Stir and lucidity numbers (02),
 Waking Hour prep, households and house rules (03), enemy and boss behaviour and numbers (05), art and rendering (06, 07), audio (08),
 engine and tools (09), schedule (10). Where this chapter needs one of their numbers it states a working value and names the owner.
@@ -49,14 +53,14 @@ engine and tools (09), schedule (10). Where this chapter needs one of their numb
 | 3 | *Chalk* | Edith Saltonstall, 84 | No. 1 Causeway Cottages | losing her mind; not being believed | **Tooth Rain**: the push follows Theo's own movement | 4 | steep cottage stairs, open coal fire, back door onto the dyke | v1.0 H4 bungalow: teeth, swapping name plates, the forgotten room |
 | 4 | *A Deer on the Road* | Gordon Dace, 51 | the house behind Dace Motors, Smokehouse Yards | the road, and his own lie | **Ice**: pushes slide; and **Highbeams** | 4 | inspection pit, gas hob, front door onto the yard and road | v1.0 H7 house: headlights, the causeway climax, the Oncoming |
 | 5 | *Six Minutes* | Marta Kowal, 38 | Flat 3, Wharf House, the Low End | being a false hero; going under | **Water**: wet floors, rising damp | 4 | the bath, balcony door over the quay, communal stairwell | v1.0 H3 cottage: flood schedule, soaking rugs, ocean kitchen, the Deep End |
-| 6 | *The Report* | Sgt Frank Ibbotson, 58 | the old Police House, Chapel Rise | that his kindness was a crime | **Mirror You**: a copy of Theo one second behind, whose hits push | 4 | steep Victorian stairs, cast-iron range, front door and its long steps | v1.0 H6 flat: Mirror You, mirrors-lie night, inverted daylight, the Vanity |
+| 6 | *The Report* | Sgt Frank Ibbotson, 58 | the old Police House, Chapel Rise | that his kindness was a crime | **Mirror You**: a copy of Theo one second behind, that goes for her when he strays | 4 | steep Victorian stairs, cast-iron range, front door and its long steps | v1.0 H6 flat: Mirror You, mirrors-lie night, inverted daylight, the Vanity |
 | 7 | *The Sluice* | Neville Crane, 44 | 9 Brackenfield Close | the water coming in; losing control | **The house rearranges** each night (sluice gates deal the rooms) | 4 | open-tread stairs, integral garage and car, garden pond | v1.0 H7 house: seeded room deal; v1.0 H5's two-Sleeper farmhouse is cut |
 | 8 | *Home* | Ruth Marsh, 41, then Theo | No. 6 Causeway Cottages, then **Ward 3, Bed 4** | that she walked, and will again | **You are the Sleeper**: on the last night the body is Theo's own | 3 | front door onto the Causeway, stairs, hearth; then the ward window, lift shaft, stairwell to the old baths | Theo's own: the hub becomes the level |
 
 Every home is in Lowmere and every dreamer holds one link of the crash night (ch01 §4). The thread runs from the Staithe, along the Causeway,
 round the working yards and the Low End, up Chapel Rise and Brackenfield, and ends at Ruth's door and back up the hill to Bed 4.
 
-![Campaign map: Lowmere round the Mere, the eight homes in play order, the thread from Ward 3, and the hub links](img/04_campaign_map.png)
+![Campaign map: Lowmere round the Mere, the eight homes in play order, the thread from Ward 3, and the hub links](img/04_campaign_map.jpg)
 
 ### 1.2 Nights per home and what each night is for
 
@@ -96,7 +100,7 @@ Minutes are a median first playthrough. *Night* includes exploring, dream-hour b
 - **Against ch01's estimate** (about 30 min prologue, ~75 min a home, ~90 min the final home, ~10.5 h): ch01's prologue is the 8-minute hub opening plus Home 1's 12-minute walk-in, about 20 min here. The homes run longer here because each night includes its Waking Hour. Both fall inside canon's 10.5–13 h.
 - **Tuning lever:** dream hours per night first (one hour more or less moves the campaign by about 29 × 3 min ≈ 1.5 h), then the retry rate through difficulty.
 
-![Campaign intensity: 29 nights over ~12.7 hours. Each home climbs to a red climax night; the hub rests between homes; the finale is the highest peak](img/04_campaign_pacing.png)
+![Campaign intensity: 29 nights over ~12.7 hours. Each home climbs to a red climax night; the hub rests between homes; the finale is the highest peak](img/04_campaign_pacing.jpg)
 
 ### 1.4 A night, minute by minute
 
@@ -145,7 +149,7 @@ Push classes per home follow chapter 05 §1 and ch02 §11.1, which now use the v
 |---|---|
 | 1 min | Theo opens his eyes **standing up** in Ward 3. The curtain round Bed 4 won't open ("not yet"). His watch says 18:42. One click to move. |
 | 6 min | The Hydro's corridors stretch; out into the Night Town. The Keeper at the Lantern Steps puts the thread in his hand. |
-| 10 min | H1, night 1: the first Unsent flaps in through the letterbox. It hits Theo and Wren slides one step. The rule clicks. |
+| 10 min | H1, night 1: the first Unsent flaps in through the letterbox. It dives for Wren; it reaches her and she slides one step, or Theo is in its way. The rule clicks. |
 | 15 min | The first **Steer** (Tether pull) keeps her off the bunk ladder. |
 | 30 min | H1, night 3: drift turns on, the room folds like a pop-up card, the Wardrobe walks. |
 | 60 min | H2: the first full Waking Hour, the barman's lock-up round, and the Last Orders bell dragging Mo toward the trapdoor. |
@@ -223,7 +227,7 @@ These rules bind every home. A level that breaks one needs a written reason in i
 ### 4.2 Dream transformations
 
 7. **Compass rule.** A dream room is its real room **×2**, turned only in **quarter turns**. It may stretch, loop or flood along its own axes, but the mapping back to the real room
-   never shears or reflects, so a hit from the dream's west of a room always pushes the Sleeper in that room's mapped direction. The one written exception is **Home 6, night 3** (the mirror flip), whose tell is that the ghost house stays true.
+   never shears or reflects, so a shove from the dream's west of her always pushes the Sleeper in that room's mapped direction. The one written exception is **Home 6, night 3** (the mirror flip), whose tell is that the ghost house stays true.
 8. **Every dream room has a real room.** Each level has a `DreamMap` (dream room → real room, quarter turn, origin). No orphan dream space during a fight.
    Purely dream spaces (the Night Town, Replays, Dream Doors) hold no Sleeper and no fights.
 9. **One transformation per dream hour.** The chime changes one thing. Players learn a room before it changes.
@@ -283,7 +287,7 @@ Jo has already laid the landing rug.
 **Real house.** 14 Gull Lane, a narrow two-up two-down on a steep Staithe street. Wren sleeps in the single bed; her old bunk bed is still in her room and, asleep, she climbs its ladder.
 The steep stairs turn at the bottom; the front door opens straight onto Gull Lane, which runs 40 m downhill to the water. Downstairs: front room and kitchen (cooker).
 
-![Home 1 real floor plan, 14 Gull Lane: the bunk ladder is 3 steps from Wren's pillow with her bedside rug between; the stairs are 7, past Jo's landing rug](img/04_plan_home1_gull_lane.png)
+![Home 1 real floor plan, 14 Gull Lane: the bunk ladder is 3 steps from Wren's pillow with her bedside rug between; the stairs are 7, past Jo's landing rug](img/04_plan_home1_gull_lane.jpg)
 
 | Check | Value |
 |---|---|
@@ -297,11 +301,11 @@ The steep stairs turn at the bottom; the front door opens straight onto Gull Lan
 Rooms open and close like **pop-up cards**: the v1.0 looping bedroom lives here. Each door out of her room folds open into her room again, a little further turned and darker,
 with the wardrobe a little taller each time. Where the Undertow is strongest, Crossings-Out scribble across the floor and close routes.
 
-![Home 1 dream: Wren's room loops through its own doorway like a pop-up card, the wardrobe taller in each copy. Cyan is the real room; the red line beyond the door is the real stair top](img/04_dream_looping_bedroom.png)
+![Home 1 dream: Wren's room loops through its own doorway like a pop-up card, the wardrobe taller in each copy. Cyan is the real room; the red line beyond the door is the real stair top](img/04_dream_looping_bedroom.jpg)
 
 | Night | Beat | Set piece | Enemies (05) |
 |---|---|---|---|
-| 1 | Teach | One Unsent through the letterbox. It hits Theo; Wren slides one step; a white arrow on the ghost house shows the next push. No drift. Theo: "Why is she big?" | Unsent |
+| 1 | Teach | One Unsent through the letterbox. It dives for Wren; if it reaches her she slides one step (if Theo stands in its way, it hits him); a white arrow on the ghost house shows the next push. No drift. Theo: "Why is she big?" | Unsent |
 | 2 | Escalate | Swarms of Unsent. Theo finds letters with dates and counts the weeks. First Steer. Crossings-Out ink a line between Theo and the Sleeper, so he must go round. First rug choice by day. | Unsent, Crossings-Out |
 | 3 | Twist + climax | Drift on (45 s). The rooms fold shut one by one. Boss hour: **The Bottomless Wardrobe** walks out of the loop. Its slam is the game's first 3-step push (Slam), and the bedside rug, on the path, catches it short of the ladder: the rug-slot lesson. Then the wardrobe opens: inside is 9-year-old Wren holding Theo's unlit lantern. | Wardrobe (boss), Unsent |
 
@@ -320,7 +324,7 @@ Ch02 brings Sweep, the drinks tray and Anchor here, and the Slam from H1's clima
 **Real house.** The flat above The Heron on the Staithe, with the back stairs down to the bar. Mo sleeps on the lounge **sofa-bed**, not in the double bed (Ivor's side is still made).
 She has a habit of sleepwalking down the back stairs to the bar.
 
-![Home 2 real floor plan, the flat above The Heron: sofa-bed 3 steps from the back stairs with a landing rug slot; second spot the double bed; night 3 she dozes on the settle behind the bar](img/04_plan_home2_heron.png)
+![Home 2 real floor plan, the flat above The Heron: sofa-bed 3 steps from the back stairs with a landing rug slot; second spot the double bed; night 3 she dozes on the settle behind the bar](img/04_plan_home2_heron.jpg)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -334,7 +338,7 @@ She has a habit of sleepwalking down the back stairs to the bar.
 **The back stairs stretch** (a v1.0 set piece): the real flight is short, but in the dream it runs on and on, papered with red-stamped envelopes, and the Bills fly up it.
 The ghost house shows the true flight, which teaches early that the dream lies about distance and the ghost house doesn't.
 
-![Home 2 dream: the back stairs stretch far past the real flight (cyan outline). Envelopes paper the walls and Bills fly up the stairwell; the red line is the real top step](img/04_dream_stretching_stairs.png)
+![Home 2 dream: the back stairs stretch far past the real flight (cyan outline). Envelopes paper the walls and Bills fly up the stairwell; the red line is the real top step](img/04_dream_stretching_stairs.jpg)
 
 **Last Orders (house event).** A brass bell rings on its own. Each ring is **one extra drift step** toward the bar and the trapdoor, telegraphed 1.5 s ahead. It adds no Stir. This is the home's drift made audible.
 
@@ -423,7 +427,7 @@ Cold Hands bring ch02's Grab (pulls) and the rope.
 
 **Real house.** Flat 3, Wharf House, the Low End: a third-floor council flat on stilts above the 1987 flood line. Marta sleepwalks to **the bath** and runs it; the overflow is what wets the real floors.
 
-![Home 5 real floor plan, Flat 3 Wharf House, with the wet-floor schedule: the hall and bathroom go wet in hour 2, the kitchen and lobby in hour 3](img/04_plan_home5_wharf_house.png)
+![Home 5 real floor plan, Flat 3 Wharf House, with the wet-floor schedule: the hall and bathroom go wet in hour 2, the kitchen and lobby in hour 3](img/04_plan_home5_wharf_house.jpg)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -435,7 +439,7 @@ Cold Hands bring ch02's Grab (pulls) and the rope.
 **Dream: the flat under the ice.** The ceiling is the frozen Mere seen from below, with light through the cracks. Theo walks on the underside of things; air pockets are the only safe rooms.
 The bath is the hole in the ice, always open. Her medal hangs on everything. On night 3 the ice opens: the kitchen becomes black open water under a low moon (v1.0's ocean kitchen).
 
-![Home 5 dream, night 3: the ice opens and the kitchen becomes open water. Marta floats on a mattress at the end of the Tether; the cyan box is the real kitchen; a door stands far out in the water](img/04_dream_kitchen_ocean.png)
+![Home 5 dream, night 3: the ice opens and the kitchen becomes open water. Marta floats on a mattress at the end of the Tether; the cyan box is the real kitchen; a door stands far out in the water](img/04_dream_kitchen_ocean.jpg)
 
 | Night | Beat | Set piece | Enemies (05) |
 |---|---|---|---|
@@ -452,7 +456,7 @@ In the real flat the bath taps squeak off; she sleeps on the bathmat, and the dr
 
 ### 5.6 Home 6 · *The Report*: Frank Ibbotson
 
-**Teaches:** **Mirror You**, a copy of Theo that steps out of the station's one-way glass and replays his moves one second late. Its hits push too, so where Theo was a second ago matters.
+**Teaches:** **Mirror You**, a copy of Theo that steps out of the station's one-way glass and replays his moves one second late. It hunts Theo while he stays near the Sleeper; if he strays more than 4 m from her, it walks his path to her and shoves her, so where Theo was a second ago matters.
 **House rule: Night Shift** (proposed: Frank is on nights in his last two years and sleeps 08:00–15:00, so the Waking Hour is the morning, light leaks round the curtains, and curtains make *dark* ground; v1.0's inverted daylight).
 Ch02's police whistle and Call arrive here.
 
@@ -491,7 +495,7 @@ Ch02's steel rule arrives here.
 
 **Real house.** 9 Brackenfield Close: a new-build, everything sealed, a dehumidifier in every room, a garden pond he keeps meaning to fill in.
 
-![Home 7 real floor plans, 9 Brackenfield Close: bedroom 4 steps from the landing window; the spare bed 5 from the open-tread stairs; night 3 the lounge sofa, 3 from the patio door and the pond](img/04_plan_home7_brackenfield.png)
+![Home 7 real floor plans, 9 Brackenfield Close: bedroom 4 steps from the landing window; the spare bed 5 from the open-tread stairs; night 3 the lounge sofa, 3 from the patio door and the pond](img/04_plan_home7_brackenfield.jpg)
 
 | Sleep spot | Nearest hazards | Invariant |
 |---|---|---|
@@ -652,7 +656,7 @@ Colour code: grey = structure, **red** = hazard, **green** = prep slot, **cyan**
 | Dream kit | stretch stair, loop door, flood plane, ice plane, mirror plane, road strip, lock gate |
 | Overlay | ghost-house line material, cell-grid overlay, drift-path line |
 
-![Greybox kit: player capsule, door and window walls, stair flight, beds with the Sleeper, rug slot, hazard halo, spawn and night-light on the 0.8 m step grid](img/04_greybox_kit.png)
+![Greybox kit: player capsule, door and window walls, stair flight, beds with the Sleeper, rug slot, hazard halo, spawn and night-light on the 0.8 m step grid](img/04_greybox_kit.jpg)
 
 ### 8.4 Files, scenes and data (Unity 6; chapter 09 confirms names)
 
