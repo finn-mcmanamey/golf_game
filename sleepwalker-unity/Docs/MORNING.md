@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–98),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–99),
 each with a reason.*
 
 ## The short version
@@ -11,7 +11,7 @@ groundwork you won't see yet). The goal of that list is one thing: **a new playe
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **239 automatic tests pass** (233 quick ones, plus 6 that load the real game and play it, including a
+- **243 automatic tests pass** (237 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -87,6 +87,8 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
     dive's line locks before it lands, so a late sidestep works.
   - **N12** (brain): the Wardrobe shoves close in and slams further out (3 steps, straight out from it through
     you); it never attacks on nights 1 and 2; a rug by the bed catches the slam short of the ladder.
+  - **N13** (ink): Crossings-Out lines wall you in (never her), a swing rubs out a metre, and a line pushes the
+    way it was drawn.
   - **N14** (limits): enemies may push her at most 3 steps in any 4 seconds, back off when she's a step from the
     red, and never appear near her bed or right next to you.
   - **N15** (rules): three hours, two chimes, then dawn; 1,000 random nights couldn't break the night-1 guard.
