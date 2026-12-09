@@ -3,7 +3,7 @@
 *SLEEPWALKER master development pack, chapter 06c. Agrees with `00_CANON.md` v1.2. Story, cast and lines follow chapter 01. Palette, type and signal colours follow chapter 06.
 Capsule rules and trailer beats follow chapter 10 §10.2–10.3. The renders use the shared three.js harness and the 06b/07 helpers.*
 
-![Steam header capsule, 920×430. A child's hand holds the Tether; it runs to a sleepwalker on a staircase that rises out of black water and curls over the moon.](img/06c_capsule_header.jpg)
+![Steam header capsule, 920×430. A child's hand holds the Tether; it runs to a sleepwalker on a staircase that rises out of black water and curls over the moon.](img/06c_capsule_header.png)
 
 ## Decisions first
 
@@ -46,7 +46,7 @@ Every frame was rendered, looked at full size and at thumbnail size, and re-fram
 
 ## 2. The logotype
 
-![SLEEPWALKER logotype on Mere black and on letter paper, its construction, the one-colour version and real-pixel tests at 184×69, 120 and 80 px.](img/06c_logo.jpg)
+![SLEEPWALKER logotype on Mere black and on letter paper, its construction, the one-colour version and real-pixel tests at 184×69, 120 and 80 px.](img/06c_logo.png)
 
 | Item | Spec |
 |---|---|
@@ -77,19 +77,19 @@ All capsules are rendered at their **real pixel size** in the shared pipeline: H
 | Header, variant B | 920×430 | `06c_capsule_header_b.png` | "The haloed sleeper": closer, with the moon behind her head | Top left |
 | Small, variant B | 462×174 | `06c_capsule_small_b.png` | The same, cropped tight | Left |
 
-![Small capsule, 462×174 (A). The logo carries it; the sleeper glows under the moon, and the thread rises from the bottom edge.](img/06c_capsule_small.jpg)
+![Small capsule, 462×174 (A). The logo carries it; the sleeper glows under the moon, and the thread rises from the bottom edge.](img/06c_capsule_small.png)
 
-![Main capsule, 1232×706. The logo stands on the waterline with its reflection; the hand holds the thread to the sleeper on the curling stair.](img/06c_capsule_main.jpg)
+![Main capsule, 1232×706. The logo stands on the waterline with its reflection; the hand holds the thread to the sleeper on the curling stair.](img/06c_capsule_main.png)
 
-![Vertical capsule, 748×896. The logo runs across the top; the stair curls round the moon; the hand and thread rise from the bottom corner.](img/06c_capsule_vertical.jpg)
+![Vertical capsule, 748×896. The logo runs across the top; the stair curls round the moon; the hand and thread rise from the bottom corner.](img/06c_capsule_vertical.png)
 
-![Library capsule, 600×900. Same idea, taller; the curl and moon sit in the middle third so the grid crop keeps them.](img/06c_capsule_library.jpg)
+![Library capsule, 600×900. Same idea, taller; the curl and moon sit in the middle third so the grid crop keeps them.](img/06c_capsule_library.png)
 
-![Library hero, rendered at 1920×620 for a 3840×1240 slot. No text; the left third stays quiet for Steam's logo overlay.](img/06c_library_hero.jpg)
+![Library hero, rendered at 1920×620 for a 3840×1240 slot. No text; the left third stays quiet for Steam's logo overlay.](img/06c_library_hero.png)
 
-![Variant B header: the haloed sleeper. The moon sits behind her head; the hand and thread are bigger.](img/06c_capsule_header_b.jpg)
+![Variant B header: the haloed sleeper. The moon sits behind her head; the hand and thread are bigger.](img/06c_capsule_header_b.png)
 
-![Variant B small capsule.](img/06c_capsule_small_b.jpg)
+![Variant B small capsule.](img/06c_capsule_small_b.png)
 
 **Library hero note.** Steam asks for 3840×1240. The software renderer made it at 1920×620, exactly half. Don't ship it by upscaling. The commissioned artist (or a High-tier Unity capture) must deliver it at full size. Keep anything important inside the central 60% of the height, because Steam crops the hero on narrow windows.
 
@@ -97,7 +97,7 @@ All capsules are rendered at their **real pixel size** in the shared pipeline: H
 
 ## 4. Thumbnail judgement and the capsule A/B test plan
 
-![Every capsule at the sizes Steam shows it: small at 462, 231 and 184 px wide, greyscale versions, headers at 43% and 25%, the library grid at 100×150, A beside B.](img/06c_thumbnail_test.jpg)
+![Every capsule at the sizes Steam shows it: small at 462, 231 and 184 px wide, greyscale versions, headers at 43% and 25%, the library grid at 100×150, A beside B.](img/06c_thumbnail_test.png)
 
 ### What was looked at, and what was redone
 
@@ -131,7 +131,7 @@ Ch10 sets the bar: **10 strangers see the small capsule for 2 s and say the genr
 
 ## 5. Trailer storyboard and script (announce trailer, 70 s)
 
-![Announce trailer storyboard: 12 panels with timecode, beat, shot and audio note, following ch10 §10.3.](img/06c_storyboard.jpg)
+![Announce trailer storyboard: 12 panels with timecode, beat, shot and audio note, following ch10 §10.3.](img/06c_storyboard.png)
 
 **Rules for the cut:** first person for every shot (no camera taken away; ch01). Real gameplay capture from the Unity build. These panels are the target framing. The hook lands in the first 5 s (ch10). There is no voice-over narrator. Only three text cards appear (shots 9, 10 and 12). There is one line of dialogue, and it is canon (ch01 §11). Music and SFX follow ch08: FMOD stems, with the Tether hum as the motif.
 
@@ -164,11 +164,11 @@ Ch10 sets the bar: **10 strangers see the small capsule for 2 s and say the genr
 
 These three images are each meant to explain the game in one glance. They show real HUD elements from ch02 in ch06's style. Each one is the target for a **real in-engine capture**: recapture them in Unity before they go on the store.
 
-![The push. Theo stands on the water beside the stair. The Wardrobe winds up; the Lull ring forecasts one step, and the step is the open edge over the water, hatched red.](img/06c_screen_push.jpg)
+![The push. Theo stands on the water beside the stair. The Wardrobe winds up; the Lull ring forecasts one step, and the step is the open edge over the water, hatched red.](img/06c_screen_push.png)
 
-![The peek. The same moment with eyes shut: the dream drains, and her real landing appears in chalk. Her real stairs drop away exactly where the dream shows water, which is why that edge is red.](img/06c_screen_peek.jpg)
+![The peek. The same moment with eyes shut: the dream drains, and her real landing appears in chalk. Her real stairs drop away exactly where the dream shows water, which is why that edge is red.](img/06c_screen_peek.png)
 
-![The rest. Dawn: the water has drained to its tide lines. She sleeps on the rug, the dry ground that holds, and the thread in Theo's hand has turned gold and slack.](img/06c_screen_rest.jpg)
+![The rest. Dawn: the water has drained to its tide lines. She sleeps on the rug, the dry ground that holds, and the thread in Theo's hand has turned gold and slack.](img/06c_screen_rest.png)
 
 | Frame | Sells | Store slot |
 |---|---|---|

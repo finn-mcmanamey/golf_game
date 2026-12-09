@@ -1,9 +1,9 @@
 {
  "chapter": "10",
- "version": "1.1",
+ "version": "1.2",
  "date": "2026-12-09",
- "canon": "00_CANON.md v1.1",
- "engine": "Unity 6 LTS (URP), C#, Steamworks.NET, FMOD for Unity + Steam Audio; characters via Meshy",
+ "canon": "00_CANON.md v1.2",
+ "engine": "Unity 6000.6.12f1 (URP; 6.3 LTS fallback), C#, Steamworks.NET, FMOD for Unity + Steam Audio; characters code-built in Blender + CC0 (no paid Meshy)",
  "start": "2026-12-14",
  "launch": "2029-11-13",
  "nextFest": [
@@ -201,7 +201,7 @@
    "block": "FND",
    "goal": "Evaluate the sibling Unity project (branch `claude/project-thread-404h4r`)",
    "deps": [],
-   "deliverable": "Audit of `sleepwalker-unity/` on that branch of the repo: does it open in the pinned Unity 6 LTS editor, build in batch mode, keep rules code engine-free, follow ch09's layers and ch11's character spec? ADR: **adopt**, **port pieces** or **restart**, with the list of what moves into P001-P012",
+   "deliverable": "Audit of `sleepwalker-unity/` on that branch of the repo: does it open in Unity 6000.6.12f1 (the user's editor; 6.3 LTS fallback), build in batch mode, keep rules code engine-free, follow ch09's layers and ch11's character spec? ADR: **adopt**, **port pieces** or **restart**, with the list of what moves into P001-P012",
    "devDays": 2,
    "tier": "M",
    "start": "2026-12-14",
@@ -226,7 +226,7 @@
      "id": "T-ART-000-3",
      "area": "ART",
      "kind": "manual check",
-     "check": "Every Meshy character already in it has a ledger row (plan tier, prompt, date) or is marked for regeneration",
+     "check": "Every character already in it (the six code-made stand-ins imported by `MeshyImport`) has a ledger row (generator version, CC0 base) and is mapped to ch05's roster per ch11 §11.6, or is marked for rebuild",
      "status": "specified"
     },
     {
@@ -241,11 +241,11 @@
   {
    "id": "P001",
    "block": "FND",
-   "goal": "Unity 6 LTS (URP) project, repo layout and licences ledger",
+   "goal": "Unity 6000.6.12f1 (URP) project, repo layout and licences ledger",
    "deps": [
     "P000"
    ],
-   "deliverable": "Unity 6 LTS project from the URP template in git (or the sibling project conformed, per the P000 ADR): Git LFS rules for FBX/PSD/WAV/EXR, Force Text serialisation, visible meta files, UnityYAMLMerge set up, editor version pinned in `ProjectSettings/ProjectVersion.txt`; `assets/LEDGER.csv` (file, source URL, licence, author); README build steps",
+   "deliverable": "Unity 6000.6.12f1 project from the URP template in git (or the sibling project conformed, per the P000 ADR): Git LFS rules for FBX/PSD/WAV/EXR, Force Text serialisation, visible meta files, UnityYAMLMerge set up, editor version pinned in `ProjectSettings/ProjectVersion.txt`; `assets/LEDGER.csv` (file, source URL, licence, author); README build steps",
    "devDays": 2,
    "tier": "M",
    "start": "2026-12-18",
@@ -263,7 +263,7 @@
      "id": "T-BLD-001-2",
      "area": "BLD",
      "kind": "automated",
-     "check": "Ledger check fails the build if any file under `Assets/` lacks a ledger row with an allowed licence (CC0, Fab Standard, Asset Store EULA, Meshy paid-plan output, own work)",
+     "check": "Ledger check fails the build if any file under `Assets/` lacks a ledger row with an allowed licence (CC0, Fab Standard, Asset Store EULA, CC BY 4.0 with credit (Meshy free plan), own work including generator output)",
      "status": "specified"
     },
     {
@@ -648,11 +648,11 @@
   {
    "id": "P011a",
    "block": "FND",
-   "goal": "Meshy character pipeline proof (chapter 11)",
+   "goal": "Code-built character pipeline proof (chapter 11)",
    "deps": [
     "P011"
    ],
-   "deliverable": "One Meshy test Sleeper end to end: generated, remeshed to budget, cleaned and UV-checked in Blender, rigged, imported as Humanoid with a valid Avatar; a sleepwalk loop retargeted; an Animator where rules state drives position (root motion off); steps written in `docs/meshy_pipeline.md`",
+   "deliverable": "One test Sleeper end to end from the Blender generator in `characters/src/` (`cast.py` parameters, `rig.py` Unity-Humanoid bones, `moves.py` 30 fps clips, `build.py` FBX + GLB + `build_report.json`), on a CC0 MPFB base, imported as Humanoid with a valid Avatar; a sleepwalk loop retargeted; an Animator where rules state drives position (root motion off); steps written in `docs/character_pipeline.md`",
    "devDays": 3,
    "tier": "M",
    "start": "2027-02-07",
@@ -677,7 +677,7 @@
      "id": "T-BLD-011a-3",
      "area": "BLD",
      "kind": "manual check",
-     "check": "Ledger row records the Meshy plan tier at generation (paid = private licence; free = CC BY 4.0, needs a credit), prompt and date",
+     "check": "Ledger row records the generator version, the CC0 base and its source URL, and the date (any Meshy free-plan asset also records its CC BY 4.0 credit)",
      "status": "specified"
     }
    ]
@@ -2336,12 +2336,12 @@
   {
    "id": "P056",
    "block": "VS1",
-   "goal": "Home 1 characters via Meshy and Theo's hands",
+   "goal": "Home 1 characters (code-built) and Theo's hands",
    "deps": [
     "P052",
     "P054"
    ],
-   "deliverable": "Meshy-generated, Blender-cleaned Humanoid characters per ch06 §10 and ch11: Wren (Sleeper and day), the Unsent swarm unit, the Wardrobe; animation sets (sleepwalk, push-stumble, idle, tells, attacks, deaths) per ch11; Theo's viewmodel hands built by hand (not Meshy)",
+   "deliverable": "Code-built Humanoid characters from the Blender generator per ch06 §10 and ch11: Wren (Sleeper and day), the Unsent swarm unit, the Wardrobe; animation sets (sleepwalk, push-stumble, idle, tells, attacks, deaths) per ch11; Theo's viewmodel hands built by hand",
    "devDays": 6,
    "tier": "M",
    "start": "2027-09-24",
@@ -3242,7 +3242,7 @@
   {
    "id": "P079a",
    "block": "PRD",
-   "goal": "Character batch for Homes 2-8 via Meshy (alpha quality)",
+   "goal": "Character batch for Homes 2-8 from the generator (alpha quality)",
    "deps": [
     "P011a",
     "P056"
@@ -3279,7 +3279,7 @@
      "id": "T-BLD-079a-4",
      "area": "BLD",
      "kind": "manual check",
-     "check": "Ledger rows complete with Meshy plan tier for every generated asset",
+     "check": "Ledger rows complete with generator version and CC0 base for every generated asset",
      "status": "specified"
     }
    ]
@@ -5096,7 +5096,7 @@
   {
    "id": "P126a",
    "block": "ART",
-   "goal": "Final character and animation pass, Homes 2-8 (Meshy + hand polish)",
+   "goal": "Final character and animation pass, Homes 2-8 (generator + hand polish)",
    "deps": [
     "P126",
     "P079a"
@@ -5962,5 +5962,6 @@
     }
    ]
   }
- ]
+ ],
+ "wordingNote": "v1.2 changed wording only (synced from 10b_phase_table.md); phase IDs, days, dates and test IDs are as in v1.1."
 }

@@ -2,7 +2,7 @@
 
 *SLEEPWALKER master development pack, chapter 01. Agrees with `00_CANON.md` v1.2. The one exception raised in the "Challenge to canon" box at the end was accepted as canon ruling 5.*
 
-![Lowmere from the water on Lantern Night: the Staithe, St Aldwyn's spire, the Hydro on the crest, the Causeway to the right.](img/01_lowmere_night.jpg)
+![Lowmere from the water on Lantern Night: the Staithe, St Aldwyn's spire, the Hydro on the crest, the Causeway to the right.](img/01_lowmere_night.png)
 
 ## Decisions first
 
@@ -87,7 +87,7 @@ The change happens offscreen, between homes. Nobody points it out. Players will 
 
 ## 3. Lowmere
 
-![Illustrated map of Lowmere: the Mere, six districts, the Causeway and the eight homes.](img/01_town_map.jpg)
+![Illustrated map of Lowmere: the Mere, six districts, the Causeway and the eight homes.](img/01_town_map.png)
 
 **At a glance.** Lowmere is a damp lake town of about 4,200 people, set on the east shore of Lowmere Water ("the Mere"), a cold glacial lake about two kilometres long in a bowl of wet moorland. It rains on 200 days a year. Every house has a tide line of damp on the inside of its walls that nobody mentions. The fog comes off the water at dusk from October to March.
 
@@ -123,7 +123,7 @@ The change happens offscreen, between homes. Nobody points it out. Players will 
 
 ## 4. The crash night
 
-![Lantern Night, minute by minute: the true version, which no one has told in full.](img/01_crash_timeline.jpg)
+![Lantern Night, minute by minute: the true version, which no one has told in full.](img/01_crash_timeline.png)
 
 This is the **true** sequence. Over the campaign the player assembles it from seven partial, biased accounts. No dreamer knows all of it. Writers and level designers should treat this table as fixed.
 
@@ -151,7 +151,7 @@ This is the **true** sequence. Over the campaign the player assembles it from se
 
 **The shape of the lie.** No one plotted anything. Each person made a small choice, most of them kind, and the choices added up to one large silence: *nobody tells Ruth, and nobody tells anyone about Ruth.* Gordon protected her and himself. Frank protected her above all. Edith doubted herself. Marta took a medal she didn't think she'd earned. Mo kept the second whisky to herself. Wren blamed herself so hard she never asked what happened next. Neville never connected his budget line to a boy in a coma. Ruth knows without knowing, ties her ankle to the bedpost every night, and has never asked.
 
-![Everyone holds one link: the seven dreamers, Theo and Ruth, and the ties between them.](img/01_crash_web.jpg)
+![Everyone holds one link: the seven dreamers, Theo and Ruth, and the ties between them.](img/01_crash_web.png)
 
 ---
 
@@ -209,7 +209,7 @@ Every system named in the canon has a reason in the story. Chapters 02 and 03 ow
 
 ## 7. The eight homes
 
-![The dreamers: seven homes and the last one. Each fear becomes the house.](img/01_dreamers_lineup.jpg)
+![The dreamers: seven homes and the last one. Each fear becomes the house.](img/01_dreamers_lineup.png)
 
 **How to read each entry.** *Who* · *The real house* (story notes on hazards; chapter 04 owns layout) · *Link to the crash* · *Core fear* · *The nightmare* (architecture and enemies; chapter 05 owns behaviour and numbers, chapter 06 owns the look) · *Visit arc* · *Rest Beat* (the emotional end, always something the player physically does) · *True Rest* (optional deeper ending; see section 9) · *Theo gains* (a fragment of the truth plus one **keepsake** object) · *The whisper* (how the Undertow's "go home" sounds here).
 
@@ -417,7 +417,7 @@ The final home has two parts and runs on the night before the third Lantern Nigh
 - **Headlamps** return from Home 4.
 - **The Tide**: black water rising up the Causeway and under the door.
 
-![Home 8: Ruth's nightmare. Keep her from the door.](img/01_key_moment.jpg)
+![Home 8: Ruth's nightmare. Keep her from the door.](img/01_key_moment.png)
 
 **Part 2, Ward 3, Bed 4.** The Sleeper is **Theo's own body**. Ward 3 sinks. The hospital becomes the bottom of the Mere, and Theo fights the Undertow downward through the old Hydro's sleep-cure rooms to the car under the ice. (Details in section 9.)
 
@@ -456,7 +456,7 @@ The final home has two parts and runs on the night before the third Lantern Nigh
 
 ## 9. Three-act structure
 
-![The shape of the story: acts, homes, dread and warmth, the turning points, Theo's hands and the endings.](img/01_story_structure.jpg)
+![The shape of the story: acts, homes, dread and warmth, the turning points, Theo's hands and the endings.](img/01_story_structure.png)
 
 The running time is a target for chapter 04 to plan against: roughly 30 minutes for the prologue, about 75 minutes per home, and about 90 minutes for the final home, around **10.5 hours** in total.
 
@@ -812,4 +812,4 @@ PRECIOUS: You want me to read you the rest?
 ---
 
 *Images in this chapter (all original, made for this pack):*
-`img/01_lowmere_night.jpg` (three.js render) · `img/01_town_map.jpg` (SVG) · `img/01_crash_timeline.jpg` (SVG) · `img/01_crash_web.jpg` (SVG) · `img/01_dreamers_lineup.jpg` (three.js render) · `img/01_story_structure.jpg` (SVG) · `img/01_key_moment.jpg` (three.js render). Scene sources: `/home/user/render/scenes/01_*.html`.
+`img/01_lowmere_night.png` (three.js render) · `img/01_town_map.png` (SVG) · `img/01_crash_timeline.png` (SVG) · `img/01_crash_web.png` (SVG) · `img/01_dreamers_lineup.png` (three.js render) · `img/01_story_structure.png` (SVG) · `img/01_key_moment.png` (three.js render). Scene sources: `/home/user/render/scenes/01_*.html`.

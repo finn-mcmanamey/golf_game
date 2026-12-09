@@ -65,7 +65,7 @@ Requirements the solution must meet:
 
 ## 2. Push readability: eight options compared
 
-![Eight ways to read the push, all showing the same moment: a slam about to shove the Sleeper three steps toward the real stairs](img/02_readability_options.jpg)
+![Eight ways to read the push, all showing the same moment: a slam about to shove the Sleeper three steps toward the real stairs](img/02_readability_options.png)
 
 | Option | How it works | Eyes on enemy | Precision | Horror fit | Low clutter | Access | Verdict |
 |---|---|---|---|---|---|---|---|
@@ -92,23 +92,23 @@ Scores are 1–5 judgement calls, to be checked in the readability playtest (§1
 The three mockups below are **Home 1, *The Unsent*, climax night**: Wren has climbed down from the top bunk in her sleep and lies by the
 bed, and her Wardrobe (canon: Home 1's climax) winds up a slam.
 
-![First-person mockup: the Wardrobe winds up a slam; the ring's red arrow and the floor chevrons show the Sleeper going three steps toward the real stairs, falling in at step two](img/02_fp_hud_heavy_telegraph.jpg)
+![First-person mockup: the Wardrobe winds up a slam; the ring's red arrow and the floor chevrons show the Sleeper going three steps toward the real stairs, falling in at step two](img/02_fp_hud_heavy_telegraph.png)
 
 What the player sees above, in reading order: the **ring** (arrow down = the body goes behind you; red notch = the stairs are that way;
 "3 STEPS · STAIRS AT 2"), the **slam ring** on the floor (reach) and the amber arc on the ring (time left), the **Ghost Sleeper** to the
 left with the **forecast chevrons** running into the **red stairwell stain**, the **Tether** from the left hand turning red, and a caption
 for the body's sounds. Bottom left, **Stir** shows one full pip and the current pip filling. Mockups are at 1600×900; all HUD text scales to ≥ 18 px at 1080p.
 
-![The same fight after circling: the stairs are now ahead (red notch at the top), so the slam will push the body back onto its bed; the parry window is open (white arc)](img/02_fp_hud_steered_parry.jpg)
+![The same fight after circling: the stairs are now ahead (red notch at the top), so the slam will push the body back onto its bed; the parry window is open (white arc)](img/02_fp_hud_steered_parry.png)
 
 The decision the system creates: **dodge** (no push, little lucidity), **parry** in the white window (no push, +50 lucidity = ½ pip), **block** (half
 Nerve damage, full push), or **take it on purpose** from a safe side. Circling so the red sits ahead turned a fall into a free return to bed.
 
-![Peek: eyes shut, the dream drains and slows to 40%, the real house shows through as lines, and lucidity Steer can be aimed](img/02_fp_peek_eyes_shut.jpg)
+![Peek: eyes shut, the dream drains and slows to 40%, the real house shows through as lines, and lucidity Steer can be aimed](img/02_fp_peek_eyes_shut.png)
 
 ### 2.2 Registration: why direction carries across
 
-![The dream floats above the real house at ×2 scale. The ghost Sleeper lies exactly over the real body; the Tether runs from Theo's hand to it](img/02_registration_concept.jpg)
+![The dream floats above the real house at ×2 scale. The ghost Sleeper lies exactly over the real body; the Tether runs from Theo's hand to it](img/02_registration_concept.png)
 
 - Each dream room has a real room (04 §4.2, ch03 §14). The rules map dream position to house position with the room's transform:
   `p_house = Rot(−θ_room) · (p_dream − anchor_room) / REG_SCALE + pivot_room`, and directions with `d_house = R(d_dream)` where
@@ -233,7 +233,7 @@ so it is as readable as a class default.
 
 ### 6.2 From vector to steps (deterministic)
 
-![Four steps from a hit in the dream to a step in the real house](img/02_push_resolution.jpg)
+![Four steps from a hit in the dream to a step in the real house](img/02_push_resolution.png)
 
 1. **Flatten.** `v = Theo − source` (or the class's direction), keep x and z. If the horizontal part is under `VERTICAL_RATIO` of the whole, use the Fall rule.
 2. **Register.** `d = R(v.xz)`: the room's quarter turn, then the mirror flag (§2.2). Integer rotation: `(x, z) → (z, −x)` per 90°.
@@ -266,7 +266,7 @@ so it is as readable as a class default.
 
 ### 6.4 Hit telegraphs
 
-![Every attack class on one clock: wind-up, forecast lock, parry window, impact and recovery](img/02_telegraph_timeline.jpg)
+![Every attack class on one clock: wind-up, forecast lock, parry window, impact and recovery](img/02_telegraph_timeline.png)
 
 Every attack signals on **four channels at wind-up start**, so no channel is required:
 
@@ -351,7 +351,7 @@ push rule would go quiet whenever no hazard is near; without the house half, the
 
 ### 7.5 One night, both worlds
 
-![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and the body's path through Mo's real flat (right)](img/02_one_night_both_worlds.jpg)
+![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and the body's path through Mo's real flat (right)](img/02_one_night_both_worlds.png)
 
 The figure follows **Home 2, night 2, dream hour 2** of chapter 03's sample walkthrough (§15 there), second by second, with this chapter's numbers:
 eight hits move Mo out of bed and across the landing; the current Stir pip peaks at 51 and drains (no combat pip); one push into the lounge door Mo shut
@@ -858,7 +858,7 @@ the push, Hush timed on a cluster, banking pips for tomorrow's Weight, and an un
 
 ## 17. Controls
 
-![Mouse and keyboard on the left, gamepad on the right; every hold has a toggle](img/02_controls.jpg)
+![Mouse and keyboard on the left, gamepad on the right; every hold has a toggle](img/02_controls.png)
 
 | Verb | Mouse + keyboard | Gamepad (Xbox; PlayStation glyphs auto-swap) |
 |---|---|---|

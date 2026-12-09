@@ -43,7 +43,7 @@ The v1.1 table below is kept as a record.
 8. **Wishlist plan:** 7,000 before Next Fest (Steam's "Popular Upcoming" threshold), 12,000 after it, and **25,000 at launch** as the goal. Below 10,000 six weeks before launch triggers the delay review.
 9. **Price: $19.99.** In psychological horror, 16.3 % of games priced $15–19.99 reach 1,000 reviews, against 1.7 % of those under $5. That figure is a correlation, not proof that price causes it.
 
-![Roadmap Gantt chart v1.1: 11 blocks from December 2026 to a November 2029 launch, with gates, a marketing track and the four new Unity and character phases marked (the image still labels them Meshy; they now use the code-built generator)](img/10_gantt_roadmap.jpg)
+![Roadmap Gantt chart v1.2: 11 blocks from December 2026 to a November 2029 launch, with gates, a marketing track and the four new Unity and character phases marked (they use the code-built generator)](img/10_gantt_roadmap.png)
 *The whole plan on one page. Bars are computed from the phase estimates in 10b; diamonds are gates; yellow dots are the phases new in v1.1.*
 
 ---
@@ -70,7 +70,7 @@ The v1.1 table below is kept as a record.
 
 ## 2. Milestones and exit criteria
 
-![Milestone ladder v1.1: ten gates from G0 Foundation (Feb 2027) to G8 Launch (13 Nov 2029), each with its key exit criteria](img/10_milestone_ladder.jpg)
+![Milestone ladder v1.1: ten gates from G0 Foundation (Feb 2027) to G8 Launch (13 Nov 2029), each with its key exit criteria](img/10_milestone_ladder.png)
 *Each rung must pass before the next starts. G1 is the pivot gate.*
 
 A gate is a meeting with yourself, held against a checklist, with evidence linked. A failed criterion is a blocker. The only ways past it are to fix it, or to write an ADR that changes the threshold and gives evidence. A gate never closes by being skipped.
@@ -285,7 +285,7 @@ Status starts as *specified*. A run stores build, seed, tape and evidence.
 
 ## 7. Risk register
 
-![Risk heat map v1.1: 17 risks on a 5×5 likelihood by impact grid; R16 (Unity terms) and R17 (characters off-model) are new](img/10_risk_heatmap.jpg)
+![Risk heat map v1.2: 17 risks on a 5×5 likelihood by impact grid; R16 (Unity terms) and R17 (characters off-model) are new](img/10_risk_heatmap.png)
 *R01 and R02 score 20 and are tested earliest: G1 in April 2027, and the P080 dry run in February 2028.*
 
 L = likelihood and I = impact, each scored 1–5.
@@ -314,7 +314,7 @@ L = likelihood and I = impact, each scored 1–5.
 
 ## 8. Scope cuts, in priority order
 
-![Scope pyramid v1.1: Must, Should and Could tiers with their features](img/10_scope_pyramid.jpg)
+![Scope pyramid v1.1: Must, Should and Could tiers with their features](img/10_scope_pyramid.png)
 *Must is about 95 % of planned effort. Cuts come off the top.*
 
 **Never cut:** the readable push (G1), the deterministic rules core, saves, the quality gates, Home 1 at ship quality, and a complete story with ch01's three endings.
@@ -341,7 +341,7 @@ Rungs 1–7 save about **33 days**: 33 × 1.15 ÷ 4.4 ≈ 8.6, so roughly 8–9 
 
 The canon leaves this **open**, with free CC0 and procedural art as the assumption and **B+** as the recommendation (ruling 8). Here are the three options, plus the recommended variant, updated for Unity and the code-built characters (canon v1.2: no paid Meshy).
 
-![Budget comparison v1.1: four options compared on cash for art, developer weeks spent on art, and art ceiling and style risk; the image still shows Meshy in B+; v1.2 removes it](img/10_budget_options.jpg)
+![Budget comparison v1.2: four options compared on cash for art, developer weeks spent on art, and art ceiling and style risk; characters are code-built ($0), so B+ no longer includes Meshy](img/10_budget_options.png)
 *The cash is for art only. Shared costs are in the second table and are the same for every option.*
 
 | | **A. Free CC0 + procedural** | **B. CC0 + paid packs** | **B+. B + code-built characters + capsule art (recommended)** | **C. B + freelance 3D/concept artist** |

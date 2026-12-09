@@ -30,10 +30,10 @@ day prep items (03), which night each enemy appears in (04), art production (06,
 | Look | Amber (#FFA23A, the tell colour, canon ruling 12) marks what hurts; eyes are 2 points of light, dim at rest; the telegraph glow ramps dim amber to hot. **Shade** enemies show only eyes and telegraph outside lamp light |
 | Bosses | 3 phases each (100–66–33 %). Each phase changes the push question. Every boss leads into the home's **Replay and Rest Beat** (04 §1.2), not a kill. Home 8's last phase has no fail state |
 
-![Bestiary I: the enemies of homes 1 to 4, and the Seepling, with Theo as scale](img/05_lineup_homes_1_4.jpg)
-*Homes 1–4 (Wren, Mo, Edith, Gordon) and the Seepling. Theo is 1.50 m; the ruler is in metres. Role and home under each name.*
+![Bestiary I: the enemies of homes 1 to 4, and the Seepling, with Theo as scale](img/05_lineup_homes_1_4.png)
+*Homes 1–4 (Wren, Mo, Edith, Gordon) and the Seepling. Theo is 1.50 m; the ruler is in metres. Role and home under each name. Amber marks the part that hurts (the tell).*
 
-![Bestiary II: the enemies of homes 5 to 8](img/05_lineup_homes_5_8.jpg)
+![Bestiary II: the enemies of homes 5 to 8](img/05_lineup_homes_5_8.png)
 *Homes 5–8 (Marta, Frank, Neville, Ruth and Theo). FLOOR marks a home's floor rule rather than a body.*
 
 ---
@@ -76,8 +76,8 @@ Ch02 gives each class one default. These attacks need a different step count to 
 **the Heroine's stomp** (Slam → 2), **Redactions' crush** and **the Duty's truncheon** (Sweep → 2), **Get Well Soon** (Slam → 1), and boss signatures (listed per boss).
 All other attacks use ch02's defaults.
 
-![Telegraph timings and the nine push rules](img/05_telegraph_push_rules.jpg)
-*Left: wind-up, active and recovery for the main attacks (from the stat lines below); the cyan tick is the 0.15 s lock. Right: the push names, each built on a ch02 class.*
+![Telegraph timings and the nine push rules](img/05_telegraph_push_rules.png)
+*Left: wind-up, active and recovery for the main attacks (from the stat lines below). The wind-up is the amber tell, ramping up to the 0.15 s lock and solid after it; the cyan tick opens the 0.20 s parry window. Right: the push names, each built on a ch02 class.*
 
 ---
 
@@ -171,8 +171,8 @@ Unsent and Unpaid Bill share numbers but never share a home, and the Bill adds I
 - **Audio:** heavy tier (rumble under the floor); wood creak and a hanger rattle on every step; inside, a girl counting.
 - **Stat line:** HP 6 · 1.3 m/s · 16 / 5 Nerve · 0.90 / 0.50 s · 3 RADIAL / 1 AWAY · kill 0.5 · tokens 2.
 
-![First-person: the Wardrobe winds up its slam in Wren's room](img/05_hero_wardrobe.jpg)
-*Home 1, Wren's room. The ring is the slam's reach (drawn magenta in this v1.1 render; amber in game, canon ruling 12); the white arrow on the ghost Sleeper points at the red stairwell, so circle before it lands.*
+![First-person: the Wardrobe winds up its slam in Wren's room](img/05_hero_wardrobe.png)
+*Home 1, Wren's room. The amber ring is the slam's reach (the tell, canon ruling 12); the white arrow on the ghost Sleeper points at the red stairwell, so circle before it lands. The teal thread is the held Tether.*
 
 ### Home 2 · *Last Orders*: Mo Pike (a debt that can't be paid)
 
@@ -208,7 +208,7 @@ Unsent and Unpaid Bill share numbers but never share a home, and the Bill adds I
   It is drift made audible (ch01): it adds no Stir and no Nerve damage.
 - **Counter:** Theo can catch the clapper during the shiver (hold interact 1 s, rooted and open to hits) to stop one ring. That is the move the Rest Beat asks for at the end.
 
-![First-person: Unpaid Bills dive down the bar while the Red Letter aims from a shelf](img/05_hero_bills.jpg)
+![First-person: Unpaid Bills dive down the bar while the Red Letter aims from a shelf](img/05_hero_bills.png)
 *Home 2, The Heron. Bills come from the bar end, so taking a Bill hit shoves Mo's Sleeper away from the back stairs (white arrow).*
 
 ### Home 3 · *Chalk*: Edith Saltonstall (losing her mind, not being believed)
@@ -280,7 +280,7 @@ Unsent and Unpaid Bill share numbers but never share a home, and the Bill adds I
 - **Mercy rule:** it never crosses between Theo and the Sleeper, and a beam it draws never sweeps over the Sleeper without the normal 1.0 s wind-up.
 - **Audio:** no tier (it never attacks); hooves on ice, then bare footsteps, then silence.
 
-![First-person: Highbeams lock on down a road-corridor over Black Ice](img/05_hero_highbeams.jpg)
+![First-person: Highbeams lock on down a road-corridor over Black Ice](img/05_hero_highbeams.png)
 *Home 4, Gordon's house. On ice the 2-step BEAM push becomes a slide (two arrows) until the Sleeper hits something. The director allows this pair only in Home 4, with a rug or wall within 4 steps behind (§5).*
 
 ### Home 5 · *Six Minutes*: Marta Kowal (being a false hero, going under)
@@ -463,8 +463,8 @@ the **Replay** and the **Rest Beat** follow it (04 §1.2, words by ch01).
 - **Phase 3 · Arrears.** Red Letters on every shelf (2 live). The Last Orders bell rings every 15 s. Fought along the endless bar with the trapdoor rug as the only anchor (04 §5.2).
 - **Then:** the Replay (the frozen Lantern Night crowd) and the Rest Beat (ring the bell yourself).
 
-![Boss: The Final Notice looms over the endless bar in its Interest phase](img/05_boss_final_notice.jpg)
-*Phase 2. The stamp's shadow marks the slam; hits taken now are stored as arrows and land together unless parried.*
+![Boss: The Final Notice looms over the endless bar in its Interest phase](img/05_boss_final_notice.png)
+*Phase 2. The stamp's shadow and the amber PAID ring mark the slam; hits taken now are stored as arrows and land together unless parried.*
 
 ### B3 · The Long Smile (Home 3, Edith)
 - **Fear:** forgetting the faces you taught. **Look:** a smile from an old class photograph stretched across the schoolroom wall, its teeth a staircase, the eyes cut out.
@@ -487,8 +487,8 @@ the **Replay** and the **Rest Beat** follow it (04 §1.2, words by ch01).
 - **Phase 3 · The rear window.** The bathwater clears to show the sunk car's rear window from outside. Strike the glass 3 times, only while the bath's eyes are shut (1.5 s windows every 5 s). Pushes toward the real bath get WET +1.
 - **Then:** the Replay at the bank and the Rest Beat (Theo's hand on the inside of that glass).
 
-![Boss: The Deep End, a giant bath on heron legs, in its Undertow phase](img/05_boss_deep_end.jpg)
-*Phase 2 (Home 5, Marta Kowal). The rings show the pull; in the real flat that line points at the bath.*
+![Boss: The Deep End, a giant bath on heron legs, in its Undertow phase](img/05_boss_deep_end.png)
+*Phase 2 (Home 5, Marta Kowal). Every 2.5 s the room pulls Theo 1 m toward the bath; the amber rings brighten 0.8 s before (white arrows). It is a dream effect, so the Sleeper takes no step. Hair lashes push sideways, clockwise round the bath.*
 
 ### B6 · The Vanity (Home 6, Frank)
 - **Fear:** being seen, including by yourself. **Look:** the interview room's one-way mirror in three tall panels, each holding a Mirror You.
@@ -557,7 +557,7 @@ that leaves the Sleeper off every hazard and below the Stir wake pip. The checke
 
 ## 6. AI behaviour and the night director
 
-![Enemy brain state machine and the director's tension curve](img/05_ai_director.jpg)
+![Enemy brain state machine and the director's tension curve](img/05_ai_director.png)
 *One state machine for every enemy; the director spends tokens and a push budget across a dream hour. The direction locks 0.15 s before impact.*
 
 ### 6.1 The brain (shared by all 29 enemies)
@@ -638,7 +638,7 @@ clamped 0–100. The director keeps tension inside the phase band (PRESSURE 35�
 Palette (shared with ch02/06): Theo cyan · Sleeper and Tether warm (cold blue-green while held, gold once rested, ch01) · forecast white · hazards red · enemy accent and tell **amber #FFA23A** (canon ruling 12; magenta is only ch06's colour-blind hazard swap) ·
 mimic violet/cold blue · water enemies teal (secondary, always with an amber or white telegraph). Colour is never the only cue: every pair above also differs in shape or sound.
 
-![Silhouette test: the v1.1 roster in flat black at true scale](img/05_silhouette_sheet.jpg)
+![Silhouette test: the v1.1 roster in flat black at true scale](img/05_silhouette_sheet.png)
 *Flat-black test of the 24 enemies that have a body. Findings below.*
 
 **Silhouette findings and fixes:**
@@ -728,4 +728,5 @@ mimic violet/cold blue · water enemies teal (secondary, always with an amber or
 ---
 
 *Image sources (three.js harness, re-renderable): `/home/user/render/scenes/05_lib.js` and `05_lib_v11.js` (creature builders), `05_fp.js` (first-person kit),
-`05_v11_strip1–4.html` (lineups), `05_hero_*.html`, `05_boss_*.html`, `05_v11_silhouettes.html`. Diagrams: `/home/user/render/scenes/05_telegraph_v11.py` and `05_director_v11.py` (PIL).*
+`05_v11_strip1–4.html` (lineups), `05_hero_*.html`, `05_boss_*.html`, `05_v11_silhouettes.html`. Diagrams: `/home/user/render/scenes/05_telegraph_v11.py` and `05_director_v11.py` (PIL).
+Image pass 2 (amber tells, teal Tether, sculpted figures): `*_p2.html` with `05_lib_p2.js`, `05_lib_v11_p2.js`, `05_lineup_common_p2.js`, `05_lineup_up.js` and `05_up.js`; lineups composed by `compose05.py`; diagrams `tel12.py` and `dir12.py`. Copies in `src/upgrades/pass2/`.*

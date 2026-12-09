@@ -28,7 +28,7 @@ Where this chapter needs a number it quotes it; where two chapters disagree it s
 | 9 | **No paid generation (canon ruling 9).** Bodies come from the Blender generator (`characters/src/`) and CC0 sources (MPFB core assets, Quaternius clips). Meshy's free plan (CC BY 4.0, credit required) is optional for look tests and never on the critical path. Every asset's source goes into the licence ledger. |
 | 10 | **Comfort first:** no clip moves the camera; the viewmodel never rolls the view; first-person sway is capped and follows ch02's sliders; the reduced-motion preset zeroes it. |
 
-![Who is rigged how: Theo, a Sleeper, the Seepling, the Bailiff Coat and the Wardrobe with their bones drawn on top](img/11_cast_lineup.jpg)
+![Who is rigged how: Theo, a Sleeper, the Seepling, the Tab and the Wardrobe with their bones drawn on top](img/11_cast_lineup.png)
 *Cyan bones are Unity Humanoid (the generator's skeleton, clips shared across bodies). Green bones are Generic (added in Blender). Heights are true scale.*
 
 ---
@@ -121,7 +121,7 @@ property driven from `PhaseT`, never a separate mesh, so it can't drift out of s
 The player sees Theo's hands more than anything else in the game. They carry the Tether (left), the weapon (right), the Lucidity window
 on the ID band, one gold thread per rested home, and the story's quiet ageing from nine to twelve (ch01, ch06).
 
-![First-person pose sheet: idle, sprint, dash, light swing startup and active, heavy charge, block, parry, peek, steer, heavy hit, and the hands at 9 and 12](img/11_fp_arms_sheet.jpg)
+![First-person pose sheet: idle, sprint, dash, light swing startup and active, heavy charge, block, parry, peek, steer, heavy hit, and the hands at 9 and 12](img/11_fp_arms_sheet.png)
 *Twelve key poses with the hockey stick. Every timing on the sheet is in 60 Hz rules ticks.*
 
 ### 3.1 The viewmodel rig
@@ -220,7 +220,7 @@ input; the animation does nothing clever). Reflections in mirrors use the same s
 The Sleeper is the most important body in the game: the thing you protect. It reads as heavy, slow, soft and unaware: head bowed, eyes shut,
 arms loose, bare feet, mitten hands (ch06). The candle-white glow is the brightest warm thing on screen.
 
-![The Sleeper's ten states: asleep, stirring, sleepwalk, step, shoved one step, shoved three steps, brink, ended on the stairs, woken, Rest Beat](img/11_sleeper_states.jpg)
+![The Sleeper's ten states: asleep, stirring, sleepwalk, step, shoved one step, shoved three steps, brink, ended on the stairs, woken, Rest Beat](img/11_sleeper_states.png)
 *One clip family shared by every dreamer. The rules have already put the body on its new cell; the clip shows how it got there.*
 
 ### 5.1 How animation follows the rules
@@ -283,10 +283,10 @@ Wren's child gait) come from a small **additive pose layer** per dreamer, not ne
 | **Active** | `active` ticks | follow-through; grabs hold; charges run | white | Hit tests are the rules' volumes, never the mesh |
 | **Recovery** | `recover` ticks | slumped, open, breathing; the striking part hangs low | off | Lasts the whole punish window. No idle fidget may raise the striking part |
 
-![Telegraph to impact, per attack, aligned on the impact tick](img/11_telegraph_timing.jpg)
-*Every attack from ch05 with a stat line, on one clock. The amber lock bar and the white parry bracket sit in the same place on every row; that sameness is what players learn.*
+![Telegraph to impact, per attack, aligned on the impact tick](img/11_telegraph_timing.png)
+*Every attack from ch05 v1.1 with a stat line, on one clock, under its v1.1 name (the §6.2 table below still has v1.0 rows; see its note). The amber lock bar and the white parry bracket sit in the same place on every row; that sameness is what players learn.*
 
-![Wardrobe slam in six keyframes, with the to-scale timeline below](img/11_pose_strip_wardrobe_slam.jpg)
+![Wardrobe slam in six keyframes, with the to-scale timeline below](img/11_pose_strip_wardrobe_slam.png)
 *The Wardrobe's slam: wind-up starts, anticipation, lock hold (frozen, ring solid, three push chevrons), impact, recovery, back to stalk.*
 
 ### 6.2 Frame timing per attack
@@ -435,7 +435,7 @@ fire on the clock** and the rules decide where each person is. Animation shows w
 
 ## 8. Animation state-machine templates
 
-![Animator templates: enemy base layer, parameters and layers, and the Sleeper's base layer](img/11_animator_states.jpg)
+![Animator templates: enemy base layer, parameters and layers, and the Sleeper's base layer](img/11_animator_states.png)
 *The rules set `Phase`; the Animator only draws it. Telegraph → Strike never blends.*
 
 | Family | Controller | Parameters | Layers | States |
@@ -514,8 +514,8 @@ No blend may be longer than 25 % of the state it enters. Transitions fire on the
 
 ## 11. The Blender → Unity pipeline
 
-![The character pipeline in ten steps, with the naming rules](img/11_pipeline.jpg)
-*The diagram predates canon ruling 9: read its "Meshy" steps as the code-built generator (§11.1). Code builds bodies and common moves; Blender makes them game-ready and adds the gameplay moves; Unity only draws what the rules decide.*
+![The character pipeline in ten steps, with the naming rules](img/11_pipeline.png)
+*The generator (§11.1) builds bodies and common moves in code; Blender makes them game-ready and adds the gameplay moves; Unity only draws what the rules decide.*
 
 ### 11.1 The character generator and the free sources (checked 9 Dec 2026)
 
@@ -753,4 +753,5 @@ to simpler holds → third-person Mirror You swing families from four to two →
 
 *Image sources (re-renderable): three.js scenes `/home/user/render/scenes/11_lineup.html`, `11_pose_strip.html`, `11_fp_arms.html`,
 `11_sleeper_states.html` with `11_lib.js` (posable primitive characters, builds on ch05's `05_lib.js`); diagrams `/home/user/render/work11/chart_telegraph.py`,
-`diag_animator.py`, `diag_pipeline.py` (PIL), timing data `/home/user/render/work11/timing.py`.*
+`diag_animator.py`, `diag_pipeline.py` (PIL), timing data `/home/user/render/work11/timing.py`.
+Image pass 2: `11_cast_lineup_p2.html`, `11_sleeper_states_p2.html` (sculpted figures from `up_lib.js`), `chart_telegraph12.py` with `timing_v11.py`, `diag_pipeline12.py`. Copies in `src/upgrades/pass2/`.*

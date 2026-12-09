@@ -408,7 +408,7 @@ Before and after texts are shortened (…) and stripped of formatting; the chapt
 | 22 | PT-VS | (tests the Meshy look) | (tests the code-built look) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 23 | QG-15 | every Meshy asset records a paid-plan generation; CI fails otherwise | every generated character records its generator version; any Meshy free-plan asset carries its CC BY 4.0 credit; CI fails otherwise | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 24 | Test pyramid | / ART / Visuals, readability captures, Meshy characters, ledger / | / ART / Visuals, readability captures, code-built characters, ledger / | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
-| 25 | Figure caption | R17 (Meshy) are new](img/10_risk_heatmap.jpg) | R17 (characters off-model) are new](img/10_risk_heatmap.jpg) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
+| 25 | Figure caption | R17 (Meshy) are new](img/10_risk_heatmap.png) | R17 (characters off-model) are new](img/10_risk_heatmap.png) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 26 | R03 | Art quality with CC0 + Meshy looks generic | Art quality with CC0 + code-built characters looks generic | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 27 | R03 | Meshy only from our own reference sheets, with baked light stripped and our CC0 surfaces (chapter 06 §13.3). | Characters built by our own generator to ch06 §13.3's consistency rules, on our CC0 surfaces. | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 28 | R17 | / R17 / Meshy characters come out off-model: eight dreamers that don't look like one game, baked lighting, bad topology for sleepwalk poses / | / R17 / Code-built characters come out off-model: eight dreamers that don't look like one game, too plain or doll-like, bad deformation in sleepwalk p … | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
@@ -417,7 +417,7 @@ Before and after texts are shortened (…) and stripped of formatting; the chapt
 | 31 | R13 | that also records Meshy plan tier. | that also records each generated asset's generator version and any CC BY credit. | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 32 | Cut ladder 7 | (fewer Meshy batches) | (fewer generator variants) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 33 | 9.2 intro | updated for Unity and Meshy. | updated for Unity and the code-built characters (canon v1.2: no paid Meshy). | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
-| 34 | Figure caption | B+ now includes Meshy](img/10_budget_options.jpg) | the image still shows Meshy in B+; v1.2 removes it](img/10_budget_options.jpg) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
+| 34 | Figure caption | B+ now includes Meshy](img/10_budget_options.png) | the image still shows Meshy in B+; v1.2 removes it](img/10_budget_options.png) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 35 | 9.2 table | B+. B + Meshy + capsule art (recommended) | B+. B + code-built characters + capsule art (recommended) | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 36 | 9.2 table | B + Meshy on a paid plan for characters and enemies + one commissioned capsule art | B + code-built characters and enemies (Blender generator, $0) + one commissioned capsule art | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
 | 37 | 9.2 table cash | / $2,100–5,400 / | / $1,500–4,500 / | Canon v1.2 ruling 9: no paid Meshy; characters code-built in Blender + CC0 |
@@ -550,3 +550,68 @@ Before and after texts are shortened (…) and stripped of formatting; the chapt
 | 74 | §6.2 (note added) | ### 6.2 Frame timing per attack / / | ### 6.2 Frame timing per attack / > Consistency note (ch13). The per-attack rows in §6.2 and the per-enemy rows in §6.4 were written against the v1.0 … | ch05 v1.1 renamed, merged and cut v1.0 enemies; rows still use v1.0 names |
 | 75 | §11.6 | with an importer (Editor/MeshyAnimators.cs) that names takes | with an importer (Editor/MeshyAnimators.cs: the MeshyImport post-processor plus MeshyAnimators) that names takes | Sibling file check: class MeshyImport (AssetPostprocessor) lives in Editor/MeshyAnimators.cs; name it precisely so ch07, ch09 and ch11 agree |
 | 76 | §6.5 B5 row | / hair lash 0.6 s; undertow pull cue 0.8 s; eyes shut 1.5 s every 5 s (plug-chain window) / water pours over the rim / the water drains; the swimmer s … | / hair lash 0.65 s; undertow pull cue 0.8 s; eyes shut 1.5 s every 5 s (rear-window strike window) / water pours over the rim / the water clears to th … | Match ch05 B5 (wind-up 0.65 s; phase 3 strikes the rear window); remove v1.0 'Swimmer' placeholder |
+
+## Image pass 2 (9 December 2026)
+
+This pass closes the "Not edited" items for **Images** and **10c_roadmap.json** above. Old images are kept in `/home/user/render/before2/`; what changed in each picture is in [img/BEFORE_AFTER.md](img/BEFORE_AFTER.md).
+
+### Images re-made
+
+| # | Image | Chapter | Was stale | Now |
+|---|---|---|---|---|
+| 1 | 05_hero_wardrobe | 05 | magenta eyes and slam ring; gold Tether | amber tell; teal Tether |
+| 2 | 05_hero_bills | 05 | magenta Bill eyes; gold Tether | amber; teal |
+| 3 | 05_hero_highbeams | 05 | gold Tether | teal |
+| 4 | 05_boss_final_notice | 05 | pink-red PAID ring; magenta Bill eyes; gold Tether | amber; teal |
+| 5 | 05_boss_deep_end | 05 | teal rings; arrows pushing the Sleeper ("the drain pulls everything"); gold Tether; weak 3D | amber rings; arrows pull Theo; Sleeper takes no step; teal Tether; rebuilt on the v1.2 pipeline |
+| 6 | 05_lineup_homes_1_4 | 05 | magenta tells; capsule Theo | amber; sculpted Theo |
+| 7 | 05_lineup_homes_5_8 | 05 | magenta tells; stand-in Mirror and Walker | amber; sculpted |
+| 8 | 05_telegraph_push_rules | 05 | v1.0 names; magenta wind-up | v1.1 names; amber tell ramp |
+| 9 | 05_ai_director | 05 | magenta TELEGRAPH state | amber |
+| 10 | 04_dream_stretching_stairs | 04 | weak 3D | sculpted Bills, real stairwell materials |
+| 11 | 07_ghost_house | 07 | amber-red hazard; cyan walls; capsule Sleeper | red hatched hazard; chalk; sculpted candle-white Sleeper |
+| 12 | 07_urp_frame | 07 | "Meshy" label | "skinned characters" |
+| 13 | 09_meshy_pipeline | 09 | Meshy pipeline | Blender generator pipeline (filename kept) |
+| 14 | 09_scene_tree | 09 | stand-in "Lodger" | the Wardrobe |
+| 15 | 09_hit_push_hazard_flow | 09 | stand-in "Lodger" | the Wardrobe |
+| 16 | 10_gantt_roadmap | 10 | v1.1, Meshy phases | v1.2, generator phases |
+| 17 | 10_risk_heatmap | 10 | v1.1, Meshy risks | v1.2, code-built characters |
+| 18 | 10_budget_options | 10 | Meshy in B+ | generator + capsule; characters $0 |
+| 19 | 11_cast_lineup | 11 | the Bailiff Coat | the Tab |
+| 20 | 11_telegraph_timing | 11 | v1.0 names and boss numbers | ch05 v1.1 stat lines |
+| 21 | 11_pipeline | 11 | Meshy steps | generator steps |
+| 22 | 11_sleeper_states | 11 | wooden-doll stand-in | sculpted Sleeper in ten poses |
+
+### Caption edits
+
+| # | File | Where | Before | After |
+|---|---|---|---|---|
+| 1 | 05 | lineup 1–4 caption | Role and home under each name. | … Amber marks the part that hurts (the tell). |
+| 2 | 05 | telegraph caption | the cyan tick is the 0.15 s lock | wind-up is the amber tell, ramping up to the 0.15 s lock; the cyan tick opens the 0.20 s parry window |
+| 3 | 05 | 05_hero_wardrobe | ring … drawn magenta in this v1.1 render; amber in game | the amber ring is the slam's reach (the tell); the teal thread is the held Tether |
+| 4 | 05 | 05_boss_final_notice | the stamp's shadow marks the slam | the stamp's shadow and the amber PAID ring mark the slam |
+| 5 | 05 | 05_boss_deep_end | the rings show the pull; in the real flat that line points at the bath | the room pulls Theo 1 m toward the bath every 2.5 s, amber rings 0.8 s before; dream effect, the Sleeper takes no step |
+| 6 | 05 | image sources | — | pass-2 scenes and scripts named |
+| 7 | 07 | §3.2 prototype note | the lab image uses an amber hazard | the lab image now uses the ship colours |
+| 8 | 07 | §8 source table | — | row for the pass-2 07 files |
+| 9 | 09 | hit-push flow caption | (the diagram still uses the stand-in name "Lodger") | removed |
+| 10 | 09 | pipeline caption | the diagram predates canon ruling 9 … | describes the generator → detail → FBX → Animator flow |
+| 11 | 10 | Gantt alt text | v1.1 … (the image still labels them Meshy …) | v1.2 … (they use the code-built generator) |
+| 12 | 10 | risk heat map alt text | v1.1 | v1.2 |
+| 13 | 10 | budget alt text | v1.1 … the image still shows Meshy in B+ | v1.2 … characters are code-built ($0), so B+ no longer includes Meshy |
+| 14 | 10b | header | the machine copy … should be regenerated | was regenerated in image pass 2 |
+| 15 | 11 | cast lineup alt text | the Bailiff Coat | the Tab |
+| 16 | 11 | telegraph timing caption | every attack from ch05 | … ch05 v1.1, under v1.1 names (the §6.2 table still has v1.0 rows) |
+| 17 | 11 | pipeline caption | the diagram predates canon ruling 9 … | the generator (§11.1) builds bodies and common moves in code |
+| 18 | 11 | image sources | — | pass-2 scenes and scripts named |
+
+### 10c_roadmap.json
+
+Regenerated from 10b by `src/upgrades/pass2/sync10c_v12.py` (on top of `work10/build10.py`). Thirteen text fields took the 10b wording: goals or deliverables of P000, P001, P011a, P056, P079a and P126a, and test checks T-ART-000-3, T-BLD-001-2, T-BLD-011a-3 and T-BLD-079a-4. Header: version 1.2, canon v1.2, engine "Unity 6000.6.12f1 (URP; 6.3 LTS fallback) … characters code-built in Blender + CC0 (no paid Meshy)". Checked: valid JSON; structure identical apart from text; phase and test IDs unique; dependencies point only to earlier phases; 152 phases, 468 tests, 585 days, launch 2029-11-13, all unchanged. The remaining "Meshy" mentions are the allowed ones (no paid Meshy, optional free plan).
+
+### Still open
+
+- **ch09 slam timing.** `09_hit_push_hazard_flow` and the ch09 text use a 60-tick Wardrobe slam (lock at t+51); ch05 v1.1 makes it 0.90 s = 54 ticks. Left as is in the image; ch09 owns the fix.
+- **ch11 §6.2 rows** still use v1.0 names (already noted in the chapter); `11_telegraph_timing` now shows v1.1.
+- **ch02 HUD renders** (`02_fp_hud_*`, `02_fp_peek`, `02_options`) draw the Tether coral (#FF8A6A), not the held blue-green. Not flagged before and not touched in this pass; ch02 should check them against ch06 §8.
+- **Kept on purpose:** `05_silhouette_sheet` (its pink is the SWARM category label, not a tell); the 04 plans (magenta is the spawn colour); 09's architecture, CI and assembly diagrams (`MeshyImport` is a real class name); `07_frame_budget` (Godot, Appendix A); the orange Tether in `11_sleeper_states` Brink (ch06 §8 brink colour).
