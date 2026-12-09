@@ -235,6 +235,7 @@ namespace Sleepwalker
                     break;
             }
         }
+        PromptId? loggedPrompt; readonly HashSet<PromptId> loggedRetired = new();
         int parryMisses, redHitsInRow; float firstMiss; bool lastForecastRed;
         void OnDestroy() { if (D) D.Cued -= OnCue; }
 
@@ -247,7 +248,7 @@ namespace Sleepwalker
             intro.EnableInClassList("card--on", phase == Phase.Intro);
             if (phase == Phase.Paused && !pause.ClassListContains("card--on"))
             {
-                journal.Open(D); FocusSoon("btnResume");
+                journal.Open(D); FocusSoon("btnResume"); PlaytestLog.Note(D.SettingsFromTitle ? "settings_open" : "journal_open");
                 if (D.SettingsFromTitle) journal.ShowSettings();
                 root.Q<Button>("btnRestart").style.display = D.SettingsFromTitle ? DisplayStyle.None : DisplayStyle.Flex;
             }
@@ -292,6 +293,9 @@ namespace Sleepwalker
             // ch12 §5.3 prompts first (one at a time, never under a card), then the older first-time coaching lines
             prompts.CardUp = teach.Showing != 0 || chimeOpen || ruleCard.ClassListContains("rule-card--on");
             if (phase == Phase.Night) { prompts.Tick(dt); WatchPrompts(dt); }
+            if (prompts.Current?.id != loggedPrompt) { loggedPrompt = prompts.Current?.id; if (loggedPrompt != null) PlaytestLog.Note("prompt_shown", loggedPrompt.ToString()); }
+            foreach (PromptId id in System.Enum.GetValues(typeof(PromptId)))
+                if (prompts.Retired(id) && loggedRetired.Add(id)) PlaytestLog.Note("prompt_retired", id.ToString());
             if (prompts.Visible && phase == Phase.Night)
             {
                 promptTitle.text = ""; promptText.text = Controls.Fill(prompts.Current.Value.text);
@@ -376,6 +380,7 @@ namespace Sleepwalker
             queue.Clear(); promptLeft = 0; // the card says it; no coaching prompt on top
             D.SetDreamSpeed(CardSlow);    // the dream slows while you read
             if (r == 5) stirShown = true; // the Stir eye fades in with its rule (B12)
+            PlaytestLog.Note("rule_card_shown", r.ToString());
         }
 
         void CloseRule()
@@ -384,6 +389,7 @@ namespace Sleepwalker
             teach.Close(); pendingRule = 0;
             ruleCard.RemoveFromClassList("rule-card--on");
             if (!chimeOpen && wasOpen) rampLeft = CardRamp; // back to full speed over 0.5 s, not a jolt
+            if (wasOpen) PlaytestLog.Note("rule_card_closed", "", 0, (Time.unscaledTime - cardOpenedAt).ToString("0.0", System.Globalization.CultureInfo.InvariantCulture) + "s");
         }
 
         static string Ordinal(int n) => n switch { 1 => "ONE", 2 => "TWO", 3 => "THREE", 4 => "FOUR", _ => n.ToString() };
@@ -466,7 +472,7 @@ namespace Sleepwalker
                 var kind = Forecast.Describe(D.House, n.dir, n.steps, Grid.Fallback(n.from.Travel(D.player.transform.position))).kind;
                 lastForecastRed = kind == Notch.Hazard;
                 if (kind == Notch.Hazard) { redFrom = n.from; if (D.Hour >= 1) prompts.Trigger(PromptId.Dash, NightNumberNow); }
-                else if (redFrom == n.from) { redFrom = null; Teach(TeachEvent.TurnedSafe); prompts.Did(PromptId.Aim); }
+                else if (redFrom == n.from) { redFrom = null; Teach(TeachEvent.TurnedSafe); prompts.Did(PromptId.Aim); PlaytestLog.Note("forecast_turned_safe"); }
             }
             else if (next == null) redFrom = null;
             if (D.Stir.Current >= Teaching.StirTeachAt) Teach(TeachEvent.StirRising);

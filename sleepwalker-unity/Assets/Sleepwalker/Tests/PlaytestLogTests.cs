@@ -22,3 +22,10 @@ public class PlaytestLogTests
         StringAssert.Contains("\"left, then right\"", r.Lines[1]);
     }
 }
+
+public class PlaytestNoteTests
+{
+    // ch12 §8.3: cards, prompts and settings log through PlaytestLog.Note; with no night running it must do nothing
+    [NUnit.Framework.Test] public void NoteWithoutANightIsHarmless() =>
+        NUnit.Framework.Assert.DoesNotThrow(() => Sleepwalker.PlaytestLog.Note("setting_changed", "Fov"));
+}

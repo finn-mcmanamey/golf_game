@@ -30,7 +30,15 @@ namespace Sleepwalker
 
     public class PlaytestLog : MonoBehaviour
     {
-        PlaytestRows rows; string path; int written;
+        PlaytestRows rows; string path; int written; Vector3 startPos; bool moved;
+        static PlaytestLog current;
+
+        /// <summary>For events the director's cues don't carry (cards, prompts, journal, settings): ch12 §8.3.</summary>
+        public static void Note(string ev, string cause = "", int steps = 0, string end = "")
+        {
+            if (current == null || current.rows == null || !NightDirector.I) return;
+            current.rows.Add(NightDirector.I.T, ev, cause, steps, end); current.Flush();
+        }
         /// <summary>Where logs go. Tests point it at a temp folder so the real playtest folder stays clean.</summary>
         public static string Folder;
         /// <summary>The file this session writes (tests read it back).</summary>
@@ -46,29 +54,44 @@ namespace Sleepwalker
             try { Directory.CreateDirectory(dir); } catch (Exception) { enabled = false; return; }
             path = Path.Combine(dir, $"night-{id}.csv");
             rows.Add(d.T, "start");
-            d.Cued += OnCue;
+            d.Cued += OnCue; current = this;
+            if (d.player) startPos = d.player.transform.position;
             Flush();
         }
 
-        void OnDestroy() { if (NightDirector.I) NightDirector.I.Cued -= OnCue; Flush(); }
+        void OnDestroy() { if (NightDirector.I) NightDirector.I.Cued -= OnCue; Flush(); if (current == this) current = null; }
+
+        void OnApplicationQuit() { if (rows != null) { rows.Add(NightDirector.I ? NightDirector.I.T : 0, "quit"); Flush(); } }
+
+        void Update()
+        {
+            // t_first_move: the first time the player has walked a metre from where control began
+            var d = NightDirector.I;
+            if (moved || rows == null || !d || d.Phase != Phase.Night || !d.player) return;
+            if ((d.player.transform.position - startPos).sqrMagnitude > 1f) { moved = true; rows.Add(d.T, "t_first_move"); Flush(); }
+        }
 
         void OnCue(Cue c)
         {
             var d = NightDirector.I; float t = d.T;
             switch (c)
             {
-                case Cue.Telegraph: rows.First(t, "telegraph"); break;
+                case Cue.Begin: rows.Add(t, "t_control"); if (d.player) startPos = d.player.transform.position; break;
+                case Cue.Telegraph: rows.First(t, "windup"); break;
                 case Cue.Hurt: rows.First(t, "hit"); break;
-                case Cue.Parry: rows.First(t, "parry"); break;
-                case Cue.Guide: rows.First(t, "steer"); break;
-                case Cue.Chime: rows.Add(t, "chime"); break;
+                case Cue.Parry: rows.First(t, "parry"); rows.Add(t, "parry", "success"); break;
+                case Cue.Guide: rows.First(t, "steer"); rows.Add(t, "steer", "", 1, $"{d.House.Body.X}:{d.House.Body.Y}"); break;
+                case Cue.Dash: rows.Add(t, "dash"); break;
+                case Cue.StirPip: rows.Add(t, "stir_pip", "", d.Stir.Set); break;
+                case Cue.NearHazard: rows.Add(t, "hazard_near_miss", d.Nearest is { } n ? n.hazard.ToString() : ""); break;
+                case Cue.Chime: rows.Add(t, "hour_end", "", d.Hour); break;
                 case Cue.Push:
                     rows.First(t, "push");
                     if (d.History.Count > 0)
                     {
                         var p = d.History[^1];
                         string end = p.Hazard != Hazard.None ? p.Hazard.ToString() : d.House.Prep.Rugs.Contains(p.To) ? "rug" : $"{p.To.X}:{p.To.Y}";
-                        rows.Add(t, "push", $"{p.Who} {p.Side}", p.Steps, end);
+                        rows.Add(t, "push", $"{p.Who} {p.Side}{(p.Heavy ? " heavy" : "")}{(p.OnScreen ? "" : " offscreen")}", p.Steps, end);
                     }
                     break;
                 case Cue.Drift: rows.Add(t, "push", "drift", 1, $"{d.House.Body.X}:{d.House.Body.Y}"); break;

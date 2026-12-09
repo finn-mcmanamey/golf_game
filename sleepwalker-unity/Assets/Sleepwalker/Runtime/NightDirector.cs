@@ -131,6 +131,7 @@ namespace Sleepwalker
         /// <summary>Plays the hour again from where it began (pack T09: "Try again from 3:00").</summary>
         public void TryAgain()
         {
+            PlaytestLog.Note("retry", "", Hour + 1);
             retry = Script != null ? HourStart : (0, House.LoftBed, 0f);
             retryPips = Script != null ? hourStartPips : 0;
             Time.timeScale = 1;
