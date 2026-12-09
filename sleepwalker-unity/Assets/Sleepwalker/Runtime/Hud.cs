@@ -155,6 +155,7 @@ namespace Sleepwalker
             statPushes.text = D.House.Pushes.ToString();
             statKills.text = D.Kills.ToString();
             statParries.text = D.Parries.ToString();
+            end.EnableInClassList("card--dawn", won); // a lighter, warmer veil so the sunrise in the house shows through
             end.AddToClassList("card--on");
         }
     }

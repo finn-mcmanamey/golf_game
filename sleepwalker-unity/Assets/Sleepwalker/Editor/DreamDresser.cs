@@ -19,6 +19,7 @@ namespace Sleepwalker.EditorTools
 
         static Transform root;
         static Dictionary<Hazard, List<Renderer>> hazards;
+        static List<Light> moonbeams;
         static Material wall, floor, ceiling, wood, darkWood, trim, iron, cloth, linen, glass, brick, glow, ember, shaft, mist, dust, lampShade, bulb;
 
         /// <summary>Builds the whole dream house under a new "DreamHouse" object.</summary>
@@ -26,6 +27,7 @@ namespace Sleepwalker.EditorTools
         {
             root = new GameObject("DreamHouse").transform;
             hazards = new Dictionary<Hazard, List<Renderer>>();
+            moonbeams = new List<Light>();
             Materials();
             Shell();
             foreach (var t in Tiles())
@@ -47,6 +49,8 @@ namespace Sleepwalker.EditorTools
             Mist();
             Dust();
             HazardLights();
+            var dawn = root.gameObject.AddComponent<DawnCreep>();
+            dawn.moonbeams = moonbeams.ToArray(); dawn.windowGlass = glass;
         }
 
         // ---- materials ----------------------------------------------------------------------------
@@ -385,6 +389,7 @@ namespace Sleepwalker.EditorTools
                 var spot = new GameObject("Moonbeam").AddComponent<Light>();
                 spot.transform.SetParent(g, true);
                 spot.type = LightType.Spot; spot.color = Palette.Moon; spot.intensity = 16f; spot.range = 11f;
+                moonbeams.Add(spot);
                 spot.spotAngle = 48; spot.innerSpotAngle = 20; spot.shadows = LightShadows.None;
                 spot.transform.SetPositionAndRotation(lightPos, Quaternion.LookRotation(target - lightPos));
                 var from = c + Vector3.up * 1.6f - inward * 0.25f;

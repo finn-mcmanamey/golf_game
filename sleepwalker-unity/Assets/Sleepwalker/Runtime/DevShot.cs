@@ -39,7 +39,10 @@ namespace Sleepwalker
                 d.player.lookSpeed = 0; // hold the framing still
             }
 
-            yield return new WaitForSecondsRealtime(at);
+            // measure the frame rate while we wait, so a slow change shows up in the log
+            int frames = 0; float t0 = Time.realtimeSinceStartup, worst = 0;
+            while (Time.realtimeSinceStartup - t0 < at) { frames++; worst = Mathf.Max(worst, Time.unscaledDeltaTime); yield return null; }
+            Debug.Log($"Sleepwalker perf: {frames / at:0} fps average, worst frame {worst * 1000:0} ms ({Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName})");
             if (mode == "peek") d.player.debugPeek = true;
             if (mode == "dawn") d.House.Finish(Outcome.Dawn);
             if (mode == "lost") d.Panic();
