@@ -68,6 +68,12 @@ namespace Sleepwalker
             rollVel += (-roll * 60 - rollVel * 9) * dt;
             roll += rollVel * dt;
             if (playing) transform.localRotation *= Quaternion.Euler(0, 0, roll); // DreamPlayer resets the rotation each playing frame
+            else if (d && d.Phase == Phase.Intro)
+            {
+                // behind the title card the view drifts like someone half asleep looking round the room
+                float t = Time.unscaledTime;
+                transform.localRotation = Quaternion.Euler(4 + Mathf.Sin(t * 0.13f) * 5, Mathf.Sin(t * 0.09f) * 22, Mathf.Sin(t * 0.21f) * 1.5f);
+            }
 
             // FOV: wider in a dash, narrower when you look through to the real house
             float fov = baseFov + (player.Dashing ? dashFov : 0) + (player.Peeking ? peekFov : 0);
