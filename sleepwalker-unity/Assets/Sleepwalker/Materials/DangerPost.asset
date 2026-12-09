@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-5034045262210348733
+--- !u!114 &-7083393464291740813
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -16,7 +16,7 @@ MonoBehaviour:
   intensity:
     m_OverrideState: 1
     m_Value: 0.45
---- !u!114 &-4416762334148515470
+--- !u!114 &-3742646208876135992
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -57,10 +57,10 @@ MonoBehaviour:
   m_Name: DangerPost
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: 4262775680792216276}
-  - {fileID: -5034045262210348733}
-  - {fileID: -4416762334148515470}
---- !u!114 &4262775680792216276
+  - {fileID: 1570655232926327989}
+  - {fileID: -7083393464291740813}
+  - {fileID: -3742646208876135992}
+--- !u!114 &1570655232926327989
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

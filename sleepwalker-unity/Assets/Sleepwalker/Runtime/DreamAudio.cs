@@ -15,7 +15,10 @@ namespace Sleepwalker
         readonly Dictionary<Cue, AudioClip> stingers = new();
         AudioSource drone, beat, oneShots;
         AudioClip heartbeat;
-        float beatTimer;
+        AudioClip[] steps, creaks;
+        AudioSource feet, house;
+        float beatTimer, walked, creakTimer = 6;
+        Vector3 lastFeet;
         System.Random rng = new(7);
 
         void Start()
@@ -24,6 +27,14 @@ namespace Sleepwalker
             drone = Source(true, 0.35f); drone.clip = Drone(); drone.Play();
             beat = Source(false, 0);
             heartbeat = Clip("Heartbeat", 0.5f, (t, _) => Thump(t, 0, 48) + Thump(t, 0.17f, 40) * 0.7f);
+            feet = Source(false, 0);
+            steps = new AudioClip[4];
+            for (int k = 0; k < steps.Length; k++) { float lp = 0, hz = 95 + k * 12; steps[k] = Clip("Step" + k, 0.25f, (t, n) => { lp += (n - lp) * 0.08f; return Thump(t, 0, hz) * 0.35f + lp * 1.6f * Env(t, 0.004f, 0.08f); }); }
+            // a 3D source that wanders the house, so creaks come from somewhere you can't see
+            house = new GameObject("HouseCreaks").AddComponent<AudioSource>();
+            house.playOnAwake = false; house.spatialBlend = 1; house.rolloffMode = AudioRolloffMode.Linear; house.minDistance = 2; house.maxDistance = 22;
+            creaks = new AudioClip[3];
+            for (int k = 0; k < creaks.Length; k++) { float baseHz = 140 + k * 55, len = 0.9f + k * 0.35f, ph = 0; creaks[k] = Clip("Creak" + k, len, (t, n) => { float hz = baseHz * (1 + 0.25f * Mathf.Sin(t * 3.1f) + 0.05f * n); ph += hz / Rate; float saw = (ph % 1f) * 2 - 1; float grain = Mathf.Abs(Mathf.Sin(t * 47 + Mathf.Sin(t * 13) * 3)); return saw * grain * 0.22f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)); }); }
 
             stingers[Cue.Swing] = Clip("Swing", 0.22f, (t, n) => n * 0.35f * Env(t, 0.01f, 0.2f) * Mathf.Sin(t * 900 * (1 - t * 2)));
             stingers[Cue.Hurt] = Clip("Hurt", 0.6f, (t, n) => Thump(t, 0, 70) + n * 0.4f * Env(t, 0.002f, 0.15f) + Tone(t, 233, 0.005f, 0.5f) * 0.25f * Mathf.Sin(t * 30));
@@ -61,6 +72,9 @@ namespace Sleepwalker
             drone.volume = Mathf.MoveTowards(drone.volume, playing ? 0.32f * volume : 0.12f * volume, Time.unscaledDeltaTime * 0.5f);
             drone.pitch = d && d.Phase == Phase.Paused ? 0.85f : 1f;
 
+            Footsteps(d, playing);
+            Creaks(d, playing);
+
             // the heartbeat: silent when safe, faster and louder the closer the Sleeper is to a hazard
             int steps = playing && d.Nearest is { } n ? n.steps : 99;
             if (steps > 3) { beatTimer = 0; return; }
@@ -68,6 +82,33 @@ namespace Sleepwalker
             if (beatTimer > 0) return;
             beatTimer = steps <= 1 ? 0.45f : steps == 2 ? 0.65f : 0.9f;
             beat.PlayOneShot(heartbeat, volume * (steps <= 1 ? 0.9f : steps == 2 ? 0.6f : 0.35f));
+        }
+
+        /// <summary>A soft footfall on old boards every ~1.6 m walked, never twice the same.</summary>
+        void Footsteps(NightDirector d, bool playing)
+        {
+            if (!d || !d.player) return;
+            var p = d.player.transform.position; p.y = 0;
+            float moved = (p - lastFeet).magnitude; lastFeet = p;
+            if (!playing || moved > 2) { walked = 0; return; } // ignore teleports and pauses
+            walked += moved;
+            if (walked < 1.6f) return;
+            walked = 0;
+            feet.pitch = 0.9f + (float)rng.NextDouble() * 0.2f;
+            feet.PlayOneShot(steps[rng.Next(steps.Length)], volume * 0.55f);
+        }
+
+        /// <summary>Now and then the house creaks somewhere nearby, out of sight.</summary>
+        void Creaks(NightDirector d, bool playing)
+        {
+            if (!playing || !d.player) return;
+            creakTimer -= Time.deltaTime;
+            if (creakTimer > 0) return;
+            creakTimer = 7 + (float)rng.NextDouble() * 12;
+            float a = (float)rng.NextDouble() * Mathf.PI * 2, r = 4 + (float)rng.NextDouble() * 5;
+            house.transform.position = d.player.transform.position + new Vector3(Mathf.Cos(a) * r, 2.2f, Mathf.Sin(a) * r);
+            house.pitch = 0.8f + (float)rng.NextDouble() * 0.4f;
+            house.PlayOneShot(creaks[rng.Next(creaks.Length)], volume * 0.8f);
         }
 
         // ---- synthesis ----------------------------------------------------------------------------
