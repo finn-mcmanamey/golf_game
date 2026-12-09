@@ -126,6 +126,9 @@ Tell the project's Claude what you notice, even small things.
   won't do that for you, so the pack's core tests run inside Unity instead (they all pass).
 - The title uses Unity's built-in font. The pack's fonts (Gloock, Instrument Serif) would need downloading.
 - Night Replay and Accessibility on the title wait for Home 1 (the next part of the plan).
+- After night 1 the dawn card says *"Tomorrow evening you'll be in her house before she sleeps. Get it ready."*
+  (ch12's exact words), but the Waking Hour where you'd get the house ready isn't built yet (N22/N23), so night 2
+  starts straight away.
 - The game still runs on the older greybox rules; switching it to the pack's core is the "Next" list (N08 on).
 - Sounds are made by code and I couldn't listen to them. New tonight: Wren's murmur, the **clock bell** at each
   chime, a **breath before each wind-up** (from its side), her **sleepwalking step** and a falling-asleep chord at
