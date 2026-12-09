@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–100),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–101),
 each with a reason.*
 
 ## The short version
@@ -11,7 +11,7 @@ groundwork you won't see yet). The goal of that list is one thing: **a new playe
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **249 automatic tests pass** (243 quick ones, plus 6 that load the real game and play it, including a
+- **252 automatic tests pass** (246 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -93,6 +93,9 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
     red, and never appear near her bed or right next to you.
   - **N15** (rules): three hours, two chimes, then dawn; 1,000 random nights couldn't break the night-1 guard.
   - **N16** (check): the push preview matched the real push in 10,000 out of 10,000 random hits.
+  - **N19** (first gates): little robot players play 20 nights each. One that defends and lays a rug by the
+    ladder reaches dawn 33 times in 40 on nights 2-3; one that does nothing never does. (The rug only helped 7
+    points, not the 25 the pack wants; that is for when the real enemies are in.)
   - **N17**: Steer as a rule: one safe step home, never onto the ladder.
   - **N02** (part): a check that the rules stay whole-number-only, so every PC plays a night the same way.
 - The playtest log (a small spreadsheet per session, in

@@ -1,4 +1,4 @@
-﻿// Pack N17: Steer, the first lucidity power (ch02 §5, §12). 100 points buy one step toward the bed along the safe
+// Pack N17: Steer, the first lucidity power (ch02 §5, §12). 100 points buy one step toward the bed along the safe
 // field; it never steps onto a hazard or the ladder gap, and it cools down for 2 s. Integer ticks only.
 namespace Sleepwalker.Rules
 {
@@ -11,7 +11,7 @@ namespace Sleepwalker.Rules
         public void Gain(int points) { Points += points; if (Points > Max) Points = Max; }
         public bool CanSteer(int tick) => Points >= SteerCost && tick >= ReadyAt;
 
-        /// <summary>Steers her one step home if it can: pays only when a step is taken.</summary>
+        /// <summary>Steers her one step home if it can: pays only when a step is taken. Returns the step's direction.</summary>
         public Cell? TrySteer(HouseMap house, Prep prep, Cell body, Cell bed, int tick)
         {
             if (!CanSteer(tick)) return null;
@@ -25,7 +25,7 @@ namespace Sleepwalker.Rules
     public static class Powers
     {
         /// <summary>
-        /// The one step from `body` that brings her closest to `bed` along the safe field (8-way, no corner cutting),
+        /// The direction of the one step from `body` that brings her closest to `bed` along the safe field (8-way, no corner cutting),
         /// or null if she is home already or the only ways closer are hazards or drops. Ties go in Dirs8 order.
         /// </summary>
         public static Cell? SteerStep(HouseMap house, Prep prep, Cell body, Cell bed)

@@ -28,7 +28,7 @@ The questions are in [MORNING.md](MORNING.md#what-to-watch-for-when-you-play).
 | N16 views read the core | `PreviewTruth` (10,000 hits) | ring, ghost-lite, Tether and maps read the core | N06, N10 |
 | N17 Steer | Done in the core (HUD exists) | the game's Q uses the core's Steer | N08 |
 | N18 views follow the rules | none | retire the old MonoBehaviour rules | N08–N17 |
-| N19 bots and gates | none | bots, 20 seeds × 3 nights, gates | N14, N15 |
+| N19 bots and gates | Idle, fighter, fighter+prep bots; 3 of the gates (core, toy waves) | sloppy bot, the other gates against the real director, dotnet runner | N14, N15 |
 | N20–N24 Home 1 | none | real house and dream scenes, Waking Hour, prep, the night-3 climax | N18 |
 | N25 drift warning | Done (greybox) | move it onto the core with N08 | N08 |
 
