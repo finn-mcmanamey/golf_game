@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–81),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–82),
 each with a reason.*
 
 ## The short version
@@ -50,8 +50,8 @@ One press of Space (or A) starts the night.
   on the white flash, Steer when you have a full diamond. If you keep making the same mistake, the right prompt
   comes back once. You can set prompts to Full, Reduced or Off.
 - The old pop-up tips no longer pile up on night 1.
-- A small tag floats over Wren: **WREN · ASLEEP** on her bed, **OFF HER BED** once moved, and in orange
-  **WREN · 1 STEP FROM THE STAIRS** when the red is close.
+- A small tag floats over Wren: **WREN · ASLEEP** on her bed, **OFF HER BED** once moved, and it turns orange
+  when the red is close.
 
 **Stir: Wren's sleep has three pips now.** Bottom left there's an **eye**. Hits that come close together fill it.
 Every 100 points sets a pip and the eye opens a little; the third pip wakes her. Calm for 3 seconds and it drains.

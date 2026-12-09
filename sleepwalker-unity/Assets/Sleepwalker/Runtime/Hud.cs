@@ -162,9 +162,9 @@ namespace Sleepwalker
             }
             var cam = D.player ? D.player.view.GetComponent<Camera>() : null;
             if (!night || !sleeper || !cam) { wrenTag.style.display = DisplayStyle.None; return; }
-            var head = sleeper.transform.position + Vector3.up * sleeper.drawScale * 0.35f; // across her chest: she is tall enough that her head is often off-screen
+            var head = sleeper.transform.position; // across her middle: she is tall enough that her head is often off-screen
             var vp = cam.WorldToViewportPoint(head);
-            bool inView = vp.z > 0 && vp.x > 0.04f && vp.x < 0.96f && vp.y > 0.12f && vp.y < 0.8f; // clear of the top banner and the dial
+            bool inView = vp.z > 0 && vp.x > 0.04f && vp.x < 0.96f && vp.y > 0.12f && vp.y < 0.83f; // clear of the top banner and the dial
             wrenTag.style.display = inView ? DisplayStyle.Flex : DisplayStyle.None;
             if (!inView) return;
             var at = RuntimePanelUtils.CameraTransformWorldToPanel(wrenTag.panel, head, cam);
@@ -172,7 +172,7 @@ namespace Sleepwalker
             var h = D.House; var near = D.Nearest;
             bool danger = near is { steps: <= 2 } && !h.Body.Equals(House.LoftBed);
             wrenTag.text = h.Body.Equals(House.LoftBed) ? "WREN · ASLEEP"
-                : danger ? $"WREN · {near.Value.steps} STEP{(near.Value.steps == 1 ? "" : "S")} FROM THE {Name(near.Value.hazard)}"
+                : danger ? "WREN" // the banner at the top already says how far, so the tag just marks her, in orange
                 : "WREN · OFF HER BED";
             wrenTag.EnableInClassList("wren-tag--red", danger);
         }
