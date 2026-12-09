@@ -28,3 +28,10 @@ await mkdir(source('dist/'), {recursive: true});
 await writeFile(source('dist/elsewhere.html'), html);
 await writeFile(source('THREE_LICENSE.txt'), license);
 console.log(`dist/elsewhere.html  ${createHash('sha256').update(html).digest('hex')}`);
+
+// SLEEPWALKER greybox: its own page, sharing the Three.js dependency
+const sw = await build({entryPoints: [fileURLToPath(source('src/sleepwalker/main.ts'))], bundle: true, format: 'iife', minify: !process.env.DEBUG, legalComments: 'inline', target: 'es2022', write: false});
+const swShell = await readFile(source('src/sleepwalker/shell.html'), 'utf8');
+const swHtml = swShell.replace('__BUNDLE__', () => sw.outputFiles[0].text.replace(/<\/script/gi, '<\\/script'));
+await writeFile(source('dist/sleepwalker.html'), swHtml);
+console.log(`dist/sleepwalker.html  ${(swHtml.length / 1024).toFixed(0)} KB`);

@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SLEEPWALKER (greybox)</title>
+<meta name="claude:search" content="A top-down browser action game greybox. By day you prepare your house with rugs, locked doors and pillows. By night you fight nightmares in a dream laid over the same house, and every hit you take shoves your sleeping body one step toward the stairs, stove, hearth or front door.">
+<style>
+:root{color-scheme:dark;font:18px/1.45 system-ui,sans-serif;color:#f1ecff;background:#0c0818}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;overflow:hidden}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block;cursor:crosshair}
+.screen{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0c0818e8;overflow:auto;z-index:5}
+.screen>div{max-width:640px}h1{font:700 clamp(40px,7vw,76px) Georgia,serif;letter-spacing:.06em;margin:0}h2{font:600 30px Georgia,serif;margin:.2em 0}
+.tag{color:#ffe2a8;font-style:italic}.dim{color:#b3a9cc;font-size:16px}
+button{font:inherit;color:inherit;background:#2a2046;border:1px solid #8a7cc0;border-radius:6px;padding:9px 16px;cursor:pointer;margin:4px}
+button:hover:not(:disabled){background:#3b2e63}button:disabled{opacity:.35;cursor:default}button.go{background:#5a2f7a;border-color:#ffe2a8;font-size:22px;padding:10px 26px}
+button.on{background:#6b4a12;border-color:#ffd36b}
+#day{position:fixed;right:0;top:0;bottom:0;width:min(400px,42vw);padding:16px 18px;background:#1a1426ee;overflow:auto;color:#f1ecff}
+#day h2{margin-top:0}#day .list{display:grid;gap:4px}#day .list button{text-align:left;margin:0;font-size:16px}#day .list b{float:right;color:#ffd36b}
+#day .pts{color:#ffd36b;font-weight:600}#day .beds{display:flex;gap:6px}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 3px #000}
+.bar{position:relative;height:12px;background:#ffffff1c;border-radius:6px;overflow:hidden;margin:3px 0 8px}.bar i{position:absolute;inset:0 auto 0 0;border-radius:6px}
+#top{position:absolute;top:12px;left:50%;transform:translateX(-50%);width:min(520px,60vw);text-align:center}#time{background:#ffe2a8}#clock{font-weight:600}
+#left{position:absolute;left:16px;top:12px;width:260px}#hpcap{background:#ffffff22}#hp{background:#4ff0ff}#luc{background:#b98cff}
+#luc-label.ready{color:#b98cff;font-weight:700}
+#status{position:absolute;right:16px;top:12px;text-align:right;font-size:16px}
+#hint{position:absolute;left:50%;bottom:20px;transform:translateX(-50%);max-width:92vw;text-align:center;padding:8px 14px;background:#0c0818cc;border-radius:8px;opacity:0;transition:opacity .4s;font-size:16px}#hint.show{opacity:1}
+#toast{position:fixed;left:50%;top:76px;transform:translateX(-50%);max-width:min(640px,90vw);padding:8px 16px;background:#160f24ee;border:1px solid #ffe2a8;border-radius:8px;text-align:center;opacity:0;transition:opacity .25s;pointer-events:none;z-index:6}#toast.show{opacity:1}body.day #toast{left:calc(50% - min(200px,21vw))}
+.legend{display:grid;grid-template-columns:auto 1fr;gap:4px 10px;text-align:left;margin:14px auto;max-width:460px;font-size:16px}.sw{display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:-2px}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud" hidden>
+  <div id="top"><div id="clock"></div><div class="bar"><i id="time"></i></div></div>
+  <div id="left">Dream health<div class="bar"><i id="hpcap"></i><i id="hp"></i></div><span id="luc-label">Lucidity</span><div class="bar"><i id="luc"></i></div></div>
+  <div id="status"></div>
+  <div id="hint"></div>
+</div>
+<div id="day" hidden></div>
+<div id="toast"></div>
+<div id="title" class="screen"><div>
+  <h1>SLEEPWALKER</h1>
+  <p class="tag">Fight your nightmares. Every hit you take shoves your sleeping body one step around the real house.</p>
+  <div class="legend">
+    <span><i class="sw" style="background:#4ff0ff"></i></span><span>You, in the dream</span>
+    <span><i class="sw" style="background:#ffe2a8"></i></span><span>Your sleeping body. Keep it safe until the alarm.</span>
+    <span><i class="sw" style="background:#ff3b3b"></i></span><span>Stairs, stove, hearth, front door</span>
+    <span><i class="sw" style="background:#ffffff"></i></span><span>The arrow shows where the next hit will push your body. Dodge, or take the hit from the safe side.</span>
+  </div>
+  <button class="go" id="play">Play</button>
+  <p class="dim">Greybox: shapes, not art. 3 nights, about 5 minutes.</p>
+</div></div>
+<div id="pause" class="screen" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button><br><button id="slow">Slow dream (assist): off</button><button id="mute">Sound: on</button></div></div>
+<div id="report" class="screen" hidden><div><h2 id="report-title"></h2><div id="report-body"></div><button class="go" id="next">Next</button></div></div>
+<div id="end" class="screen" hidden><div><div id="end-body"></div><button class="go" id="again">New run</button></div></div>
+<script>__BUNDLE__</script>
+</body>
+</html>
