@@ -15,7 +15,10 @@ public class BotGateTests
     static NightScript Script(int night) => new NightScript { Hours = 3, HourTicks = 10800, Drift = night >= 3, Guard = night == 1 };
 
     /// <summary>Plays one night; returns the outcome.</summary>
-    static Outcome Play(HouseMap house, int seed, int night, bool careful, bool prepped)
+    static int stirLosses, losses;
+
+    /// <summary>`skill` is the share of blows parried (60 a fighter, 30 sloppy); sloppy bots also see the red only half the time.</summary>
+    static Outcome Play(HouseMap house, int seed, int night, bool careful, bool prepped, int skill = 60)
     {
         var prep = new Prep();
         if (prepped) prep.Rugs.Add(new Cell(9, 1)); // the careful player's Waking Hour: one rug in front of the ladder gap
@@ -41,20 +44,22 @@ public class BotGateTests
             if (careful)
             {
                 var f = sim.Forecast(Fix.Snap8(dx, dy), steps, System.Math.Abs(dx) >= System.Math.Abs(dy));
-                if (f.End == PushEnd.Hazard && guard.Dash(t)) { budget.Refund(t, steps); continue; } // dodged: nobody moves
-                if (rng.Range(100) < 60) { budget.Refund(t, steps); luc.Gain(50); continue; }        // parried (ch02: +50 lucidity)
+                bool sees = skill >= 60 || rng.Range(2) == 0;
+                if (sees && f.End == PushEnd.Hazard && guard.Dash(t)) { budget.Refund(t, steps); continue; } // dodged: nobody moves
+                if (rng.Range(100) < skill) { budget.Refund(t, steps); luc.Gain(50); continue; }        // parried (ch02: +50 lucidity)
             }
             sim.PushFromDream(dx, dy, steps, steps >= 2);
         }
         if (sim.Outcome != Outcome.Dawn) TestContext.Out.WriteLine($"n{night} s{seed} {(careful ? (prepped ? "fighter+prep" : "fighter") : "idle")}: {sim.Outcome} {sim.EndHazard} at {sim.Tick} stir {sim.Sleeper.Meter.Set}");
+        if (sim.Outcome != Outcome.Dawn) { losses++; if (sim.Outcome == Outcome.Woke) stirLosses++; }
         return sim.Outcome;
     }
 
-    static (int won, int total) Run(bool careful, bool prepped, int fromNight, int toNight)
+    static (int won, int total) Run(bool careful, bool prepped, int fromNight, int toNight, int skill = 60)
     {
         var house = GullLane(); int won = 0, total = 0;
         for (int seed = 1; seed <= 20; seed++)
-            for (int n = fromNight; n <= toNight; n++) { total++; if (Play(house, seed, n, careful, prepped) == Outcome.Dawn) won++; }
+            for (int n = fromNight; n <= toNight; n++) { total++; if (Play(house, seed, n, careful, prepped, skill) == Outcome.Dawn) won++; }
         return (won, total);
     }
 
@@ -73,7 +78,9 @@ public class BotGateTests
     {
         var (won, total) = Run(true, true, 2, 3);
         var (bare, _) = Run(true, false, 2, 3);
-        TestContext.Out.WriteLine($"fighter+prep: {won}/{total}; fighter alone: {bare}/{total}; prep lift {(won - bare) * 100 / total} points");
+        stirLosses = losses = 0;
+        var (sloppy, _) = Run(true, true, 2, 3, 30);
+        TestContext.Out.WriteLine($"fighter+prep: {won}/{total}; fighter alone: {bare}/{total}; prep lift {(won - bare) * 100 / total} points; sloppy+prep: {sloppy}/{total}, Stir woke her in {stirLosses} of its {losses} losses");
         Assert.GreaterOrEqual(won * 100, total * 80);
     }
 }

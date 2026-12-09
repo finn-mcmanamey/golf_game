@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–101),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–102),
 each with a reason.*
 
 ## The short version
@@ -95,7 +95,8 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
   - **N16** (check): the push preview matched the real push in 10,000 out of 10,000 random hits.
   - **N19** (first gates): little robot players play 20 nights each. One that defends and lays a rug by the
     ladder reaches dawn 33 times in 40 on nights 2-3; one that does nothing never does. (The rug only helped 7
-    points, not the 25 the pack wants; that is for when the real enemies are in.)
+    points, not the 25 the pack wants; that is for when the real enemies are in.) A "sloppy" robot that defends
+    only a third of the time never reaches dawn, mostly because Stir wakes her: a cliff to smooth out later.
   - **N17**: Steer as a rule: one safe step home, never onto the ladder.
   - **N02** (part): a check that the rules stay whole-number-only, so every PC plays a night the same way.
 - The playtest log (a small spreadsheet per session, in
