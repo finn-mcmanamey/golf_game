@@ -69,17 +69,17 @@
             <ui:VisualElement class="card-inner">
                 <ui:Label class="title" text="SLEEPWALKER" />
                 <ui:Label class="subtitle" text="A NIGHT INSIDE SOMEONE ELSE'S DREAM" />
-                <ui:Label class="story" text="Someone you love is sleepwalking through the house. You are inside their dream." />
-                <ui:Label class="story story--dream" text="Every blow that lands on you shoves their real body one step, the way the blow was travelling." />
-                <ui:Label class="story story--danger" text="Red glow marks where they get hurt: the stairs, the stove, the hearth, the front door." />
-                <ui:Label class="story" text="Fight the nightmares. Keep them safe until dawn." />
+                <ui:Label class="story" text="Your sister Wren is sleepwalking through the house. You are inside her dream." />
+                <ui:Label class="story story--dream" text="Every blow that lands on you shoves her real body one step, the way the blow was travelling." />
+                <ui:Label class="story story--danger" text="Red marks where she gets hurt: the stairs, the stove, the hearth, the front door." />
+                <ui:Label class="story" text="Fight the nightmares. Keep her safe until dawn." />
                 <ui:VisualElement class="controls">
                     <ui:VisualElement class="key"><ui:Label name="capMove" class="key-cap" text="WASD" /><ui:Label class="key-text" text="move" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label name="capSwing" class="key-cap" text="LMB" /><ui:Label class="key-text" text="swing" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label name="capBlock" class="key-cap" text="RMB" /><ui:Label class="key-text" text="block · tap just before a hit to parry" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label name="capDash" class="key-cap" text="SPACE" /><ui:Label class="key-text" text="dash" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label name="capPeek" class="key-cap" text="R" /><ui:Label class="key-text" text="hold to see the real house" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label name="capLucid" class="key-cap" text="Q" /><ui:Label class="key-text" text="spend lucidity: guide them home" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capLucid" class="key-cap" text="Q" /><ui:Label class="key-text" text="spend lucidity: guide her home" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label name="capPause" class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="introProgress" class="intro-progress" />

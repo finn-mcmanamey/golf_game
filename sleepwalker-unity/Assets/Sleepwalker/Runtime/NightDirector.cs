@@ -387,7 +387,7 @@ namespace Sleepwalker
         }
 
         // ---- Ending ---------------------------------------------------------------------------------
-        /// <summary>The headline for how the night ended, e.g. "They fell down the stairs."</summary>
+        /// <summary>The headline for how the night ended, e.g. "She fell down the stairs."</summary>
         public string Verdict { get; private set; }
         /// <summary>What to try next time, matched to how the night ended.</summary>
         public string Tip { get; private set; }
@@ -400,19 +400,19 @@ namespace Sleepwalker
             else Progress.RecordLoss();
             (Verdict, Tip) = House.Outcome switch
             {
-                Outcome.Dawn => ("Morning. They slept through.",
+                Outcome.Dawn => ("Morning. She slept through.",
                     "The next night is longer and crueller. Lodgers come early, and Mites come in threes."),
-                Outcome.Panic => ("They woke up screaming.",
+                Outcome.Panic => ("She woke up screaming.",
                     "Your dream health ran out. Hold right mouse to block and halve the damage. Tap it just before a hit lands to parry."),
                 _ => House.HitHazard switch
                 {
-                    Hazard.Stairs => (House.Prep.Pillows ? "They tumbled down the stairs onto the pillows." : "They fell down the stairs.",
-                        "Every blow shoves them the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
-                    Hazard.Stove => ("They burned a hand on the stove.",
-                        "The kitchen is a trap. Spend lucidity ({Lucid}) to walk them home before the drift reaches it."),
+                    Hazard.Stairs => (House.Prep.Pillows ? "She tumbled down the stairs onto the pillows." : "She fell down the stairs.",
+                        "Every blow shoves her the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
+                    Hazard.Stove => ("She burned a hand on the stove.",
+                        "The kitchen is a trap. Spend lucidity ({Lucid}) to walk her home before the drift reaches it."),
                     Hazard.Hearth => ("They stumbled into the hearth.",
-                        "Hold {Peek} to peek at the real house: you'll see exactly how close they are to the fire."),
-                    _ => ("They woke up on the front lawn.",
+                        "Hold {Peek} to peek at the real house: you'll see exactly how close she is to the fire."),
+                    _ => ("She woke up on the front lawn.",
                         "The front door is far, so this took many shoves. Parry the Lodger: its slam pushes three steps."),
                 },
             };

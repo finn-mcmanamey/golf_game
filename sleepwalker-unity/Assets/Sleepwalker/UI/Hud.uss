@@ -1053,3 +1053,8 @@
 .push-caption--red {
     color: rgb(255, 122, 46);
 }
+/* ---- focus ring for gamepad / keyboard navigation of the menus -------------------------------------- */
+.end-button:focus, .journal-button:focus, Button:focus {
+    border-color: rgb(255, 196, 107);
+    border-width: 2px;
+}

@@ -10,7 +10,8 @@ namespace Sleepwalker
     public static class Progress
     {
         /// <summary>Screenshot runs (-shot) must never change a real player's progress.</summary>
-        static readonly bool Frozen = Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0;
+        /// <remarks>PlayMode tests set it too, so a test run never marks a rule as seen in the real save.</remarks>
+        public static bool Frozen { get; set; } = Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0;
 
         static SaveData data;
         /// <summary>Set if loading had to fall back or refuse; the title card can show it.</summary>

@@ -31,6 +31,10 @@ namespace Sleepwalker
     public class PlaytestLog : MonoBehaviour
     {
         PlaytestRows rows; string path; int written;
+        /// <summary>Where logs go. Tests point it at a temp folder so the real playtest folder stays clean.</summary>
+        public static string Folder;
+        /// <summary>The file this session writes (tests read it back).</summary>
+        public string FilePath => path;
 
         void Start()
         {
@@ -38,7 +42,7 @@ namespace Sleepwalker
             if (!d || Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0) { enabled = false; return; } // screenshot runs leave no logs
             string id = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             rows = new PlaytestRows(id, Application.version, d.seed, NightDirector.NightNumber);
-            var dir = Path.Combine(Application.persistentDataPath, "playtests");
+            var dir = Folder ?? Path.Combine(Application.persistentDataPath, "playtests");
             try { Directory.CreateDirectory(dir); } catch (Exception) { enabled = false; return; }
             path = Path.Combine(dir, $"night-{id}.csv");
             rows.Add(d.T, "start");

@@ -79,6 +79,8 @@ file,source,licence,author
 "Assets/Sleepwalker/Materials/Wallpaper.mat","made in code by Editor/DreamDresser.cs and NightSceneBuilder.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Materials/Wardrobe.mat","made in code by Editor/DreamDresser.cs and NightSceneBuilder.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Materials/Wood.mat","made in code by Editor/DreamDresser.cs and NightSceneBuilder.cs","own work","Sleepwalker project"
+"Assets/Sleepwalker/PlayTests/NightSmokeTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/PlayTests/Sleepwalker.PlayTests.asmdef","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Prefabs/Bill.prefab","built in code by Editor/NightSceneBuilder.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Prefabs/Wardrobe.prefab","built in code by Editor/NightSceneBuilder.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Rules.Bots/Bots.cs","written for Sleepwalker","own work","Sleepwalker project"

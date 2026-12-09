@@ -42,6 +42,10 @@ namespace Sleepwalker.EditorTools
             director.gameObject.AddComponent<PlaytestLog>(); // pack T12: a CSV per session for reading playtests later
             director.gameObject.AddComponent<DreamAudio>();
             BuildHud();
+            // menus answer a gamepad too: the Input System UI module routes stick and A/B to UI Toolkit buttons
+            var events = new GameObject("EventSystem");
+            events.AddComponent<UnityEngine.EventSystems.EventSystem>();
+            events.AddComponent<UnityEngine.InputSystem.UI.InputSystemUIInputModule>();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };

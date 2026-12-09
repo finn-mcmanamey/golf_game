@@ -79,7 +79,7 @@ namespace Sleepwalker
         static string ActName(Act a) => a switch
         {
             Act.Swing => "Swing", Act.Block => "Block · parry", Act.Dash => "Dash",
-            Act.Sprint => "Sprint", Act.Peek => "See the real house", Act.Lucid => "Guide them home", Act.Interact => "Use · carry on", _ => a.ToString(),
+            Act.Sprint => "Sprint", Act.Peek => "See the real house", Act.Lucid => "Guide her home", Act.Interact => "Use · carry on", _ => a.ToString(),
         };
 
         /// <summary>Pause card: one row per action with its button; click it, then press the new button (pack P008).</summary>
@@ -141,7 +141,7 @@ namespace Sleepwalker
             FadePushCaption();
             var phase = D.Phase;
             intro.EnableInClassList("card--on", phase == Phase.Intro);
-            if (phase == Phase.Paused && !pause.ClassListContains("card--on")) journal.Open(D); // fresh each time it opens
+            if (phase == Phase.Paused && !pause.ClassListContains("card--on")) { journal.Open(D); FocusSoon("btnResume"); } // fresh each time it opens; a pad starts on Resume
             pause.EnableInClassList("card--on", phase == Phase.Paused);
             hud.visible = phase == Phase.Night;
 
@@ -361,23 +361,23 @@ namespace Sleepwalker
                     Once(c, "Gone", "Every nightmare you destroy builds lucidity.");
                     break;
                 case Cue.LucidityFull when !taught:
-                    Once(c, "Lucid", "Press {Lucid} to walk them one step back toward bed.");
+                    Once(c, "Lucid", "Press {Lucid} to walk her one step back toward bed.");
                     break;
                 case Cue.LodgerArrives:
-                    Once(c, "The Lodger", "It winds up slowly, then slams. Its hit shoves them three steps. Parry it, or get out of reach.", true);
+                    Once(c, "The Lodger", "It winds up slowly, then slams. Its hit shoves her three steps. Parry it, or get out of reach.", true);
                     break;
                 case Cue.Drift:
-                    Once(c, "Sleepwalking", "Left alone, they drift toward danger. A rug stops them.");
+                    Once(c, "Sleepwalking", "Left alone, she drifts toward danger. A rug stops her.");
                     break;
                 case Cue.NearHazard when dangerCooldown <= 0:
                     dangerCooldown = 8;
-                    Once(c, "Danger", "They're close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes them away.", true);
+                    Once(c, "Danger", "She's close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes her away.", true);
                     break;
                 case Cue.Caught:
                     queue.Clear(); Once(c, "Wren grabs the rail", D.Script != null ? "She stopped at the edge. Tonight the dream catches her. From tomorrow night, a push into the red wakes her." : "The dream caught her this once. Next time a shove into the red ends the night. Keep the red in front of you.", true);
                     break;
                 case Cue.Peek:
-                    Once(c, "The real house", "Red is where they get hurt. The blue trail is their safe way back to bed: let hits push them along it.");
+                    Once(c, "The real house", "Red is where she gets hurt. The blue trail is her safe way back to bed: let hits push her along it.");
                     break;
                 case Cue.Dawn:
                 case Cue.Lost:
@@ -386,6 +386,9 @@ namespace Sleepwalker
                     break;
             }
         }
+
+        /// <summary>Gives a button keyboard/pad focus once the card has laid out, so a gamepad can press it straight away.</summary>
+        void FocusSoon(string name) { var b = root.Q<Button>(name); b?.schedule.Execute(() => b.Focus()).ExecuteLater(50); }
 
         void ShowEnd()
         {
@@ -414,6 +417,7 @@ namespace Sleepwalker
             RefreshKeys();
             end.EnableInClassList("card--dawn", won); // a lighter, warmer veil so the sunrise in the house shows through
             end.AddToClassList("card--on");
+            FocusSoon("btnTryAgain");
         }
     }
 }
