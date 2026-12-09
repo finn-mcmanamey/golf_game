@@ -32,19 +32,43 @@ public class DirectorTests
     [Test] public void NoSpawnNearBedOrTheo()
     {
         var h = GullLane(); var bed = new Cell(11, 3);
-        var fromBed = DriftPlanner.Distances(h, new Prep(), bed);
         var rng = new SwRng(42);
         for (int i = 0; i < 1000; i++)
         {
             var theo = new Cell(1 + rng.Range(h.W - 2), 1 + rng.Range(h.H - 2));
             var c = SpawnRules.Pick(h, new Prep(), bed, theo, rng);
             if (c == null) continue;
-            int d = fromBed[h.Index(c.Value)];
-            Assert.IsTrue(d < 0 || d >= SpawnRules.BedMin, $"{c} is {d} steps from the bed");
+            int bx = System.Math.Abs(c.Value.X - bed.X), by = System.Math.Abs(c.Value.Y - bed.Y);
+            Assert.GreaterOrEqual(System.Math.Max(bx, by), 3, $"{c} is right by the bed"); // path >= 5 implies at least 3 cells straight-line here
             int cheb = System.Math.Max(System.Math.Abs(c.Value.X - theo.X), System.Math.Abs(c.Value.Y - theo.Y));
             Assert.GreaterOrEqual(cheb, SpawnRules.TheoMin, $"{c} too close to Theo at {theo}");
             Assert.AreEqual(HazardKind.None, h.HazardAt(c.Value));
         }
+    }
+
+    [Test] public void ALockedDoorNextToTheBedIsNoSpawn()
+    {
+        var h = new HouseMap(new[] { "#######", "#b.d..#", "#######" }, new[] { new Cell(3, 1) }, new Dictionary<string, Cell> { ["wren"] = new Cell(1, 1) });
+        var prep = new Prep(); prep.Locked.Add(new Cell(3, 1));
+        var fromBed = DriftPlanner.Distances(h, prep, new Cell(1, 1));
+        Assert.IsFalse(SpawnRules.Allowed(h, prep, fromBed, new Cell(1, 1), new Cell(3, 1), new Cell(6, 6)), "the locked door itself");
+        Assert.IsFalse(SpawnRules.Allowed(h, prep, fromBed, new Cell(1, 1), new Cell(4, 1), new Cell(6, 6)), "behind it, 3 cells from the bed");
+    }
+
+    [Test] public void TwoWindupsCannotShareOneBudgetCheck()
+    {
+        var b = new PushBudget();
+        Assert.IsTrue(b.Allows(0, 3)); b.Spend(0, 3);
+        Assert.IsFalse(b.Allows(5, 3), "the second slam waits");
+        b.Refund(0, 3);
+        Assert.IsTrue(b.Allows(6, 3), "a miss gives the steps back");
+    }
+
+    [Test] public void MercyRestartsOnEachBrush()
+    {
+        var m = new HazardMercy();
+        m.Tokens(0, 1, 1); m.Tokens(295, 1, 1);
+        Assert.AreEqual(0, m.Tokens(590, 1, 3), "a fresh brush at 295 runs to 595");
     }
 
     [Test] public void MercyDropsATokenForFiveSeconds()

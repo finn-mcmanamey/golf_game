@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–99),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–100),
 each with a reason.*
 
 ## The short version
@@ -11,7 +11,7 @@ groundwork you won't see yet). The goal of that list is one thing: **a new playe
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **243 automatic tests pass** (237 quick ones, plus 6 that load the real game and play it, including a
+- **249 automatic tests pass** (243 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -100,11 +100,12 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
   had control and first moved, each rule card and how long it was open, each prompt, dashes, parries, Stir pips,
   retries, settings you changed, and how smoothly each hour ran (frames a second). It never leaves your PC.
 
-**Checked twice.** Twice tonight I had a second reviewer read the new code looking for bugs. The first pass
+**Checked three times.** Three times tonight I had a second reviewer read the new code looking for bugs. The first pass
 found five (a rule card that could get lost if the clock struck at the same moment, a drift warning that could
 get stuck, Quit to title forgetting your hour, the pad losing its place after Settings, and a prompt that could
 never come back). The second found four in the later work (the parry window was two ticks short, among others).
-All nine are fixed, each with a test.
+A third pass over the new enemy and director rules found seven more (a Wardrobe killed mid-attack kept its
+turn all night, among others). All sixteen are fixed, each with a test.
 
 ## New screenshots (in `Docs/shots/`)
 

@@ -1,4 +1,4 @@
-﻿// Pack N13 (part): Crossings-Out strokes as pure rules (ch05 §3 Home 1 #2, ch02 §6.1). Millimetres and ticks.
+// Pack N13 (part): Crossings-Out strokes as pure rules (ch05 §3 Home 1 #2, ch02 §6.1). Millimetres and ticks.
 // A nib draws up to 3 strokes of at most 4 m that last 10 s. A stroke is a wall for Theo only: it never blocks
 // the Sleeper (she's in the real house; strokes are dream ink). A swing rubs out 1 m of line around where it lands.
 // When a stroke fires (0.6 s wind-up) its push runs WORLD-aligned, the way the line was drawn.
@@ -41,7 +41,7 @@ namespace Sleepwalker.Rules
             long qx = x0 - Ax, qy = y0 - Ay;
             long tNum = qx * sy - qy * sx, uNum = qx * ry - qy * rx; // t along the stroke, u along the step, both over den
             if (den < 0) { den = -den; tNum = -tNum; uNum = -uNum; }
-            if (tNum < 0 || tNum > den || uNum < 0 || uNum > den) return false;
+            if (tNum < 0 || tNum > den || uNum <= 0 || uNum > den) return false; // a step that starts on the ink may leave it
             return InkAt(Len * tNum / den);
         }
 
@@ -69,6 +69,7 @@ namespace Sleepwalker.Rules
 
         public Stroke Draw(long ax, long ay, long bx, long by, int tick)
         {
+            if (ax == bx && ay == by) return null; // a dab, not a line: it never costs a real stroke
             Strokes.RemoveAll(s => !s.Alive(tick));
             if (Strokes.Count >= MaxStrokes) Strokes.RemoveAt(0); // the oldest line goes first
             var st = new Stroke(ax, ay, bx, by, tick); Strokes.Add(st); return st;

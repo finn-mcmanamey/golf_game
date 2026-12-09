@@ -1,4 +1,4 @@
-﻿// Frame timing for the playtest log: how smoothly the night ran on this PC (average fps, worst frame, frames slower
+// Frame timing for the playtest log: how smoothly the night ran on this PC (average fps, worst frame, frames slower
 // than 1/30 s). Presentation only; it never touches the rules.
 namespace Sleepwalker
 {
@@ -13,7 +13,7 @@ namespace Sleepwalker
             if (dt <= 0) return;
             Count++; seconds += dt;
             if (dt > worst) worst = dt;
-            if (dt > 1.0 / 30) SlowFrames++;
+            if (dt > 1.0 / 30 + 0.0005) SlowFrames++; // a hair of slack: a float 1/30 s reads as just over
         }
 
         public double AverageFps => seconds > 0 ? Count / seconds : 0;

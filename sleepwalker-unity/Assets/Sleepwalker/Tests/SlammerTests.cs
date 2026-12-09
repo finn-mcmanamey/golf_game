@@ -29,6 +29,23 @@ public class SlammerTests
         Assert.AreEqual(1, hit.Value.steps);
     }
 
+    [Test] public void DyingMidWindupHandsTheTokenBack()
+    {
+        var w = new Slammer(); var pool = new TokenPool(2);
+        w.Step(0, 3, 1500, 0, pool, 1000, 5);
+        Assert.AreEqual(1, pool.Held);
+        w.Hit(6); w.Step(10, 3, 1500, 0, pool, 1000, 5);
+        Assert.AreEqual(0, pool.Held, "dead wardrobes hold no tokens");
+        Assert.GreaterOrEqual(pool.Take(40, true), 0, "and the heavy slot is free again");
+    }
+
+    [Test] public void OutOfReachItHoldsNoToken()
+    {
+        var w = new Slammer(); var pool = new TokenPool(2);
+        for (int t = 0; t < 300; t++) Assert.IsNull(w.Step(t, 3, 20000, 0, pool, 1000, 5));
+        Assert.AreEqual(0, pool.Held);
+    }
+
     [Test] public void NeverAttacksOnNights1And2()
     {
         foreach (int night in new[] { 1, 2 })

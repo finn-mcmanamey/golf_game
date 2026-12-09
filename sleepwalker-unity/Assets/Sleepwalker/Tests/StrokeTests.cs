@@ -1,4 +1,4 @@
-﻿// Pack N13 accept: StrokeBlocksTheoNotSleeper, SwingErasesOneMetre, PushFollowsTheDrawDirection.
+// Pack N13 accept: StrokeBlocksTheoNotSleeper, SwingErasesOneMetre, PushFollowsTheDrawDirection.
 using System.Collections.Generic;
 using NUnit.Framework;
 using Sleepwalker.Rules;
@@ -18,6 +18,15 @@ public class StrokeTests
         var sim = new NightSim(h, new DreamZone[0], new NightScript(), new Prep(), "wren", 1, 3);
         var r = sim.PushFromDream(1000, 0, 1, false);
         Assert.AreEqual(PushEnd.Moved, r.End);
+    }
+
+    [Test] public void StandingOnTheInkYouCanStepOff()
+    {
+        var g = new DreamGrid(); g.Draw(0, -2000, 0, 2000, 0);
+        Assert.IsFalse(g.BlocksTheo(0, 0, 500, 0, 10));
+        Assert.IsFalse(g.BlocksTheo(0, 0, -500, 0, 10));
+        Assert.IsNull(g.Draw(100, 100, 100, 100, 20), "a dab is not a stroke");
+        Assert.AreEqual(1, g.Strokes.Count);
     }
 
     [Test] public void SwingErasesOneMetre()

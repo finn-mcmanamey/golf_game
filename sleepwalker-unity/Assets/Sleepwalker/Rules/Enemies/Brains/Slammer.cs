@@ -1,4 +1,4 @@
-﻿// Pack N12 (part): the Wardrobe's brain as pure rules (ch05 §3 Home 1 #3, ch11 §6.1-6.2). Millimetres and ticks.
+// Pack N12 (part): the Wardrobe's brain as pure rules (ch05 §3 Home 1 #3, ch11 §6.1-6.2). Millimetres and ticks.
 // HP 6. Close in (under 1.2 m) it shoves its door: 0.50 s, 1 step AWAY. Otherwise it slams: 0.90 s wind-up, a
 // 1.8 m ring, 3 steps RADIAL, the push running from the ring's centre through Theo. On nights 1 and 2 it only
 // lurks (heard, glimpsed) and never attacks. Its movement and the Lodger model wait for N08/N09.
@@ -13,6 +13,7 @@ namespace Sleepwalker.Rules
         public SlammerState State = SlammerState.Dormant;
         public AttackData Current;
         int start, token = -1, until;
+        TokenPool heldFrom; // the pool our token came from, so a death mid-wind-up can hand it back
 
         public bool Alive => State != SlammerState.Dead;
 
@@ -37,15 +38,17 @@ namespace Sleepwalker.Rules
         /// <summary>One rules tick. Returns a landed push, or null.</summary>
         public (long dx, long dy, int steps, AttackData atk)? Step(int tick, int night, int tx, int ty, TokenPool pool, int teleMult, int timesSeen)
         {
-            if (!Alive) return null;
+            if (!Alive) { if (token >= 0) { heldFrom.Give(token, tick, Current.Heavy); token = -1; } return null; }
             if (!MayAttack(night)) { State = SlammerState.Lurk; return null; }
             long ddx = tx - X, ddy = ty - Y; long d2 = ddx * ddx + ddy * ddy;
             switch (State)
             {
                 case SlammerState.Dormant: case SlammerState.Lurk:
+                    if (d2 > (long)SlamRing * SlamRing) return null; // out of reach: keep lurking, hold no token
                     var a = d2 < (long)ShoveRange * ShoveRange ? Attacks.Home1[3] : Attacks.Home1[2];
                     token = pool.Take(tick, a.Heavy);
                     if (token < 0) return null;
+                    heldFrom = pool;
                     Current = a; start = tick; until = tick + Attacks.Windup(a, teleMult, timesSeen); State = SlammerState.WindingUp;
                     return null;
                 case SlammerState.WindingUp:
