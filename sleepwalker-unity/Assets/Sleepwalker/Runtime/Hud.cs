@@ -570,24 +570,26 @@ namespace Sleepwalker
                     foreach (var n in D.Nightmares) if (n && n.Attacking) { Teach(TeachEvent.Dodge); break; }
                     break;
                 case Cue.Chime: ShowChime(); break;
-                case Cue.StirPip: Once(c, "Stir", "She turned over. Shoves that come close together set a pip on the eye, bottom left. Three wake her.", true); break;
+                case Cue.StirPip when D.Script == null: Once(c, "Stir", "She turned over. Shoves that come close together set a pip on the eye, bottom left. Three wake her.", true); break;
             }
-            bool taught = D.Script != null; // night 1 teaches with cards, so the older prompts stay quiet
+            // night 1 teaches with ch12's cards and prompt table only (one thing at a time), so the older first-time
+            // lines stay quiet there; only "Wren grabs the rail" (a ch12 caption) and the drift murmur still show
+            bool taught = D.Script != null;
             switch (c)
             {
-                case Cue.MiteArrives:
+                case Cue.MiteArrives when !taught:
                     Once(c, "The Unsent", "They circle you, glow amber, then dive in a straight line. {Swing} to swing first, or {Dash} to dash through.");
                     break;
                 case Cue.Push when !taught:
                     Once(c, "She moved", "That hit shoved her a step, the way the blow was travelling. Turn so hits push her away from the red.", true);
                     break;
-                case Cue.Hurt:
+                case Cue.Hurt when !taught:
                     if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold {Block} to halve the damage. Tap it just before a hit lands to parry.");
                     break;
                 case Cue.Parry when !taught:
                     Once(c, "Parry!", "You stunned it and gained lucidity. Perfect timing stops the shove completely.");
                     break;
-                case Cue.Kill:
+                case Cue.Kill when !taught:
                     Once(c, "Gone", "Every nightmare you destroy builds lucidity.");
                     break;
                 case Cue.LucidityFull when !taught:
@@ -610,14 +612,14 @@ namespace Sleepwalker
                         pushCaption.style.opacity = 1; pushCaptionLeft = 3f;
                     }
                     break;
-                case Cue.NearHazard when dangerCooldown <= 0:
+                case Cue.NearHazard when dangerCooldown <= 0 && !taught:
                     dangerCooldown = 8;
                     Once(c, "Danger", "She's close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes her away.", true);
                     break;
                 case Cue.Caught:
                     queue.Clear(); Once(c, "Wren grabs the rail", D.Script != null ? "She stopped at the edge. Tonight the dream catches her. From tomorrow night, a push into the red wakes her." : "The dream caught her this once. Next time a shove into the red ends the night. Keep the red in front of you.", true);
                     break;
-                case Cue.Peek:
+                case Cue.Peek when !taught:
                     Once(c, "The real house", "Red is where she gets hurt. The blue trail is her safe way back to bed: let hits push her along it.");
                     break;
                 case Cue.Dawn:
