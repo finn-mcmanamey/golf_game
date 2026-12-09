@@ -1,108 +1,118 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md), with a reason.
-Last night's note is still in the project history if you want it.*
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–75),
+each with a reason.*
 
 ## The short version
 
-I worked through the new build plan in the pack (chapter 14, "Tonight" items **T01 to T12**). The goal of that
-list is simple: **a new player should understand what to do on night 1 without anyone explaining it.** That was
-the thing you said felt weird ("no real understanding of what to do yet").
+I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: **T01 to T16**), then a few
+"Next" items that fitted. The goal of that list is one thing: **a new player understands night 1 without anyone
+explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
-- Every item is saved as its own commit on this PC. Nothing is pushed: I'll ask the project's Claude to handle that.
-- **117 automatic tests pass.**
+- Every step is saved as its own commit on this PC. Nothing is pushed.
+- **179 automatic tests pass** (175 quick ones, plus 4 that load the real game and play it).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
-## How to play (night 1)
+## How to play
+
+**The one idea:** you are Theo, inside your sister Wren's dream. When something hits **you**, **she** gets
+shoved one step the same way in the real house. Keep her away from the red (stairs, stove, hearth, front door)
+until the clock strikes three times.
 
 | Key | Pad | What it does |
 |---|---|---|
 | WASD / mouse | sticks | move and look |
 | Left mouse | RT | swing |
 | Right mouse | LT | block (tap it just as a hit lands to **parry**) |
-| Space | A | dash |
-| Shift | L3 | sprint |
+| Space | A | dash (a dodged hit moves no one) |
+| Shift | L3 | hurry |
 | R | LB | peek at the real house |
-| Q | RB | use lucidity (Steer) |
-| E | B | interact / close a card |
-| Tab | Select | your journal |
+| Q | RB | Steer: pull her one step toward bed |
+| E | B | carry on / close a card |
+| Tab | View | your journal |
 | Esc | Start | pause |
 
-**The one idea:** you are Theo, inside his sister Wren's dream. When something hits **you**, **she** gets
-shoved one step the same way in the real house. Keep her away from the red (stairs, stove, hearth, front door)
-until the clock strikes three times.
+The game shows PlayStation names (CROSS, L2…) if you plug in a PlayStation pad.
 
-## What changed, in plain words
+## What's new since last night, in plain words
 
-**Night 1 teaches you, one idea at a time**
-- It opens on a "Lights out" card: who Wren is and what tonight's goal is.
-- The night runs in **three short hours**. The first 40 seconds are quiet, and only one Unsent attacks at a time.
-  A clock chimes between hours and tells you how she's doing.
-- The first time something happens (a hit, a wind-up, a dash, a parry), a **paper rule card** slides in with a
-  little diagram. The dream slows down while you read it, so you can't be punished for reading.
+**A real title screen.** The game opens looking at Wren, candle-lit by the red stairs, with the menu on the left:
+**Begin** the first time, then **Continue** ("Wren · Night 2 · Hour 1 of 3", and what comes next). There's
+New game, Settings and Quit, and a small **Last time** note: how your last night ended and one thing to try.
+One press of Space (or A) starts the night.
 
-**You can see what's about to happen**
-- Before an Unsent dives, it **glows amber** and winds up. At the very end (0.15 s), its aim locks, so what you
-  see is what you get.
-- A small **ring at your crosshair** shows which way Wren will go if the hit lands. Red notches mark danger,
-  gold marks a rug that catches her. Words underneath say it plainly: "1 STEP · INTO THE STAIRS".
-- Red **hatching on the floor** shows danger all the time, not only while peeking. Rugs have a **gold dotted
-  edge**, and chalk arrows on the floor trace the coming push.
-- The glowing **thread** to Wren turns orange when she's one step from danger and red when a locked hit will
-  push her into it.
-- **Wren is drawn about twice as big**, with her own candle-like light, and she stumbles step by step instead
-  of sliding. Every shove shows a line like "THUD · WREN STUMBLES 2 STEPS".
+**Night 1 teaches one thing at a time.**
+- Five **rule cards**, each with a little diagram, in order: *When you're hit, she moves* → *Red is where she gets
+  hurt* → *You aim the push* → *A parry stops the push* → *Hits close together stir her.* The dream slows while
+  you read; nothing can punish you for reading.
+- **Prompts come one at a time** and only when they matter: move, then dash (hour 2), step round the red, parry
+  on the white flash, Steer when you have a full diamond. If you keep making the same mistake, the right prompt
+  comes back once. You can set prompts to Full, Reduced or Off.
+- The old pop-up tips no longer pile up on night 1.
 
-**When she wakes, you find out why**
-- A **"How it happened"** card: a headline ("She fell on the stairs."), then WHAT, WHY and one thing to try
-  NEXT TIME, plus a map of the house with every shove numbered.
-- **Try again** restarts just that hour, not the whole night. **Let morning come** moves the story on.
+**Stir: Wren's sleep has three pips now.** Bottom left there's an **eye**. Hits that come close together fill it.
+Every 100 points sets a pip and the eye opens a little; the third pip wakes her. Calm for 3 seconds and it drains.
+The chime empties the part-filled pip. On night 1 she can't wake (she turns over at two pips instead).
+Running out of nerve no longer ends the night; it jolts her a whole pip instead.
 
-**Other things**
-- Esc opens a paper **journal**: your goals from "tonight" down to "right now", the rules you've learned, and a
-  map of the house from above. Settings live on its second tab.
-- The camera now sits at a child's eye height (Theo is nine) and never rolls when she's shoved.
-- Saves are crash-safe: a power cut mid-save can't lose your progress.
-- A **playtest log**: every session writes a small spreadsheet file (CSV) of what happened: when you first saw a
-  wind-up, got hit, parried, each push and how the night ended. It's at
-  `C:\Users\61403\AppData\LocalLow\DefaultCompany\Sleepwalker\playtests\`. It never leaves your PC.
+**When she wakes, you find out exactly why.** The "How it happened" card says what happened in one plain
+sentence ("The red was behind you, so the hit pushed her toward it"), then one thing to try. The map now plays a
+**4-second overhead replay** of the last shoves, and **Watch again** plays it again. If you lose the same hour
+twice, it tells you assists are in the journal.
+
+**From night 3 she sleepwalks**, and now she **murmurs 3 seconds before every step**: you hear a hum, a caption
+says which way she's going, an amber arrow breathes on the floor and the ring ticks toward it.
+
+**Settings** (Esc → Settings, or from the title): mouse and pad sensitivity separately, invert Y, field of view
+(90°), camera shake (60%), head-bob (50%), tutorial prompts, and **caption size S / M / L / XL**.
+
+**Under the hood**
+- The pack's own rules core (`src/09`) is now inside the project and its tests run with ours. Its Stir uses the
+  same three-pip rules as the game.
+- The playtest log (a small spreadsheet per session, in
+  `C:\Users\61403\AppData\LocalLow\DefaultCompany\Sleepwalker\playtests\`) now records much more: when you first
+  had control and first moved, each rule card and how long it was open, each prompt, dashes, parries, Stir pips,
+  retries, settings you changed. It never leaves your PC.
 
 ## New screenshots (in `Docs/shots/`)
 
 | File | What it shows |
 |---|---|
+| `36-title.png` | the title screen over the room, Wren on the right |
+| `38-settings.png` | Settings from the title |
 | `24-lights-out.png` | the opening card |
-| `25-rule-card.png` | a paper rule card with its diagram |
-| `26-chime.png` | the clock chime between hours |
-| `22-journal.png` | the pause journal with the house map |
-| `27-lull-ring.png` | the ring at the crosshair with its words |
-| `28-how-it-happened.png` | the end card with the numbered map |
-| `29-dawn.png` | the dawn card: "Wren slept through." |
-| `30-ghost-lite.png` | red hatching over the stairwell, gold rug edges |
-| `31-sleeper.png`, `31b-push.png` | the bigger, candle-lit Wren and a push caption |
+| `35-prompt.png` | a prompt, one at a time ("MOUSE look · WASD walk") |
+| `27-lull-ring.png` | the first wind-up: the ring and its words, nothing else in the way |
+| `25-rule-card.png` | a rule card with its diagram |
+| `26-chime.png` | the clock striking between hours |
+| `33-stir.png` | the Stir eye, bottom left |
+| `28-how-it-happened.png` | the end card with the replay map and Watch again |
+| `29-dawn.png` | "Wren slept through." |
 
 ## What to watch for when you play
 
-These are the "human tests" in the plan. I can't play the game myself, so they're all **awaiting playtest**:
+I can't play it myself, so these "human tests" are all **awaiting playtest**:
 
-1. Can you tell, within the first minute, what you're meant to do?
-2. When a rule card appears, do you read it, or does it get in the way?
-3. When Wren gets pushed, can you tell which way she'll go *before* the hit lands?
-4. After she wakes, does the "How it happened" card tell you something you didn't know?
-5. Is anything too loud, too dark or too busy on screen?
+1. Within the first minute, can you tell what you're meant to do?
+2. Do you read the rule cards, or do they get in the way?
+3. Can you tell which way Wren will go *before* a hit lands?
+4. Does the Stir eye make sense once Rule 5 explains it?
+5. After she wakes, does the end card tell you something you didn't know? Is the replay useful?
+6. On night 3, do you notice her murmur before she walks?
+7. Is anything too loud, too dark or too busy?
 
-Tell the project's Claude what you notice, even small things like "the ring is hard to see".
+Tell the project's Claude what you notice, even small things.
 
 ## Known gaps (honest list)
 
-- The menus can be clicked with a mouse, but moving through them with a gamepad isn't finished.
-- "Watch again" (a replay of the last few seconds) isn't built yet. It needs the deterministic night from the
-  next part of the plan (the N items).
-- The plan asks for some tests that run the game for real ("PlayMode" tests). I wrote fast pure tests for the same
-  rules instead; the real-play versions are still to do.
-- Rules 3 and 4 in the journal trigger in a simpler way than the pack describes.
-- The sounds are made by code and I couldn't listen to them, so please play with sound on.
-- The pack is still a draft. When the final version lands, some numbers may change.
+- **dotnet tests (N01/N02 in the plan)** need the .NET SDK installed, which means accepting Microsoft's licence. I
+  won't do that for you, so the pack's core tests run inside Unity instead (they all pass).
+- **Continue always restarts a night at hour 1** after you close the game. Saving mid-night needs a save change
+  I didn't want to make unasked.
+- The title uses Unity's built-in font. The pack's fonts (Gloock, Instrument Serif) would need downloading.
+- Night Replay and Accessibility on the title wait for Home 1 (the next part of the plan).
+- The game still runs on the older greybox rules; switching it to the pack's core is the "Next" list (N08 on).
+- Sounds are made by code and I couldn't listen to them, including Wren's new murmur. Please play with sound on.
 
 ## What I need from you
 
