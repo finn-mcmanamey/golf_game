@@ -512,7 +512,7 @@ namespace Sleepwalker
             Row("Tonight", $"Keep Wren asleep until dawn. <i>{hoursLeft} hour{(hoursLeft == 1 ? "" : "s")} left.</i>");
             var learned = new List<string>();
             foreach (var r in RuleBook.All) if (r.Number <= RuleBook.Taught && Progress.HasSeenRule(r.Number)) learned.Add("✓ " + r.Headline);
-            if (teach.TeachAtChime()) Row("Rule 1", "<b>When you're hit, she moves.</b> One hit shoves her one step, the way the blow was going."); // a quiet hour still teaches it (B8)
+            if (teach.TeachAtChime()) Row("Rule 1", "<b>They want her.</b> Whatever reaches her drags her one step toward the nearest red."); // a quiet hour still teaches it (B8)
             if (learned.Count > 0) Row("You learned", string.Join("   ", learned));
             bool badHour = !D.House.Body.Equals(House.LoftBed);
             Row("Next hour", badHour ? "Spend the quiet getting between her and the red."
@@ -689,7 +689,7 @@ namespace Sleepwalker
                     queue.Clear(); Once(c, "Wren grabs the rail", D.Script != null ? "She stopped at the edge. Tonight the dream catches her. From tomorrow night, a push into the red wakes her." : "The dream caught her this once. Next time a shove into the red ends the night. Keep the red in front of you.", true);
                     break;
                 case Cue.Peek when !taught:
-                    Once(c, "The real house", "Red is where she gets hurt. The blue trail is her safe way back to bed: let hits push her along it.");
+                    Once(c, "The real house", "Red is where she gets hurt. The blue trail is her safe way back to bed.");
                     break;
                 case Cue.Dawn:
                 case Cue.Lost:

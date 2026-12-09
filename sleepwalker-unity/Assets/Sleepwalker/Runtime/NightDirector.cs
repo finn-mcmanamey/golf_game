@@ -438,6 +438,19 @@ namespace Sleepwalker
         }
 
         /// <summary>Distance field from the player's tile, rebuilt when the player changes tile. Nightmares walk down it.</summary>
+        /// <summary>experiment/bodyguard: nightmares go for Wren herself and shove her when they reach her; hits on Theo
+        /// hurt him but never move her. Off, the night plays by the old rule (a hit on Theo shoves her).</summary>
+        public static bool Bodyguard = true;
+
+        int[,] flowWren; Tile flowWrenFrom = new(-1, -1);
+        /// <summary>Distance field from Wren's tile: in bodyguard mode the nightmares walk down this one.</summary>
+        public int[,] FlowToWren()
+        {
+            var at = House.Body;
+            if (flowWren == null || !at.Equals(flowWrenFrom)) { flowWren = House.Distances(at, t => !House.Solid(t)); flowWrenFrom = at; }
+            return flowWren;
+        }
+
         public int[,] Flow()
         {
             var at = Grid.ToTile(player.transform.position);

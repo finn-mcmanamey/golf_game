@@ -14,14 +14,15 @@ namespace Sleepwalker
         /// <summary>Rules 1-5 are numbered cards (ch12 v1.3: Rule 5 is Stir). The Steer note (B11) is a reward, not a rule.</summary>
         public static readonly Rule[] All =
         {
-            new(1, "When you're hit, she moves.", "One step, the way the blow was going.",
-                "One hit shoves her one step, the way the blow was going."),
-            new(2, "Red is where she gets hurt. Gold catches her.", "Keep the red in front of you.",
-                "Keep the red in front of you."),
-            new(3, "You aim the push.", "Where you stand decides where she goes.",
-                "Where you stand decides where she goes. Dash, or step round, before the arrow turns solid."),
-            new(4, "A parry stops the push.", "No hit, no step, and it fills half a diamond.",
-                "No hit, no step, and it fills half a diamond."),
+            // experiment/bodyguard: the same five lessons, for the rule where the nightmares go for her
+            new(1, "They want her.", "Whatever reaches her drags her a step toward the red.",
+                "Whatever reaches her drags her one step toward the nearest red. Stand in its way."),
+            new(2, "Red is where she gets hurt. Gold catches her.", "A rug on her way to the red stops the drag.",
+                "A rug on her way to the red catches her there."),
+            new(3, "Hit them first.", "A hit knocks them out of their wind-up.",
+                "A hit knocks them out of their wind-up. Get there before the glow turns solid."),
+            new(4, "Hits on you never move her.", "Block them, or parry for half a diamond.",
+                "Take the hit for her. Block it, or parry it for half a diamond."),
             new(5, "Hits close together stir her.", "Three open eyes and she wakes.",
                 "Three open eyes and she wakes. Space them out: a dodge or a parry lets her settle."),
         };
@@ -31,6 +32,6 @@ namespace Sleepwalker
         /// <summary>B11's small note beside the diamonds (no slow-down).</summary>
         public const string SteerNote = "{Lucid}  Steer: pull her one step toward bed. Diamonds come from parries. Spend one to bring her back.";
         /// <summary>B7's side note during the live wind-up (no slow-down).</summary>
-        public const string DangerNote = "Red is where she gets hurt. Step round until the red is in front of you. Hits then push her away from it.";
+        public const string DangerNote = "Red is where she gets hurt. Keep them off her: each one that reaches her drags her a step closer.";
     }
 }
