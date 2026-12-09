@@ -54,6 +54,10 @@ namespace Sleepwalker
             stingers[Cue.Dawn] = Clip("Dawn", 4.5f, (t, _) => (Tone(t, 261.6f, 0.4f, 4f) + Tone(t, 329.6f, 0.9f, 3.5f) + Tone(t, 392, 1.4f, 3f) + Tone(t, 523.3f, 1.9f, 2.5f)) * 0.2f);
             stingers[Cue.Lost] = Clip("Lost", 3.5f, (t, n) => (Tone(t, 110 * (1 - t * 0.12f), 0.05f, 3.3f) + Tone(t, 116.5f * (1 - t * 0.12f), 0.05f, 3.3f)) * 0.3f + Thump(t, 0, 40) + n * 0.1f * Env(t, 0.02f, 1.5f));
 
+            // she sleepwalks a step: a bare foot dragging on boards, soft and close (it should feel wrong, not loud)
+            { float lp = 0; stingers[Cue.Drift] = Clip("Shuffle", 0.7f, (t, n) => { lp += (n - lp) * 0.12f; return lp * 1.5f * Env(t, 0.12f, 0.35f) + Thump(t, 0.38f, 80) * 0.25f; }); }
+            // falling asleep: a slow chord that sinks a tone as the dream takes over
+            stingers[Cue.Begin] = Clip("Sleep", 3.2f, (t, _) => { float s = 1 - 0.11f * Mathf.Clamp01(t / 2.5f); return (Tone(t, 293.7f * s, 0.6f, 2.6f) + Tone(t, 349.2f * s, 0.8f, 2.4f) + Tone(t, 440 * s, 1.0f, 2.2f) * 0.6f) * 0.16f; });
             // a Stir pip: a held breath, then a creak of the bed (ch02 §15)
             { // N25: Wren murmurs 3 s before she sleepwalks: a hummed two-note "mm-mm", falling, under the breath
                 float ph = 0;

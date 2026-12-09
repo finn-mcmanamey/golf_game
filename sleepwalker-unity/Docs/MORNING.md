@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–78),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–80),
 each with a reason.*
 
 ## The short version
@@ -120,7 +120,9 @@ Tell the project's Claude what you notice, even small things.
 - The title uses Unity's built-in font. The pack's fonts (Gloock, Instrument Serif) would need downloading.
 - Night Replay and Accessibility on the title wait for Home 1 (the next part of the plan).
 - The game still runs on the older greybox rules; switching it to the pack's core is the "Next" list (N08 on).
-- Sounds are made by code and I couldn't listen to them, including Wren's new murmur. Please play with sound on.
+- Sounds are made by code and I couldn't listen to them. New tonight: Wren's murmur, the **clock bell** at each
+  chime, a **breath before each wind-up** (from its side), her **sleepwalking step** and a falling-asleep chord at
+  Begin. Please play with sound on and tell me which ones are wrong.
 
 ## What I need from you
 
