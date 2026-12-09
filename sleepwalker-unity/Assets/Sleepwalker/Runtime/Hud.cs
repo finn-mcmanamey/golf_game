@@ -164,7 +164,7 @@ namespace Sleepwalker
             if (!night || !sleeper || !cam) { wrenTag.style.display = DisplayStyle.None; return; }
             var head = sleeper.transform.position + Vector3.up * sleeper.drawScale * 0.35f; // across her chest: she is tall enough that her head is often off-screen
             var vp = cam.WorldToViewportPoint(head);
-            bool inView = vp.z > 0 && vp.x > 0.04f && vp.x < 0.96f && vp.y > 0.05f && vp.y < 0.95f;
+            bool inView = vp.z > 0 && vp.x > 0.04f && vp.x < 0.96f && vp.y > 0.12f && vp.y < 0.8f; // clear of the top banner and the dial
             wrenTag.style.display = inView ? DisplayStyle.Flex : DisplayStyle.None;
             if (!inView) return;
             var at = RuntimePanelUtils.CameraTransformWorldToPanel(wrenTag.panel, head, cam);
@@ -172,7 +172,7 @@ namespace Sleepwalker
             var h = D.House; var near = D.Nearest;
             bool danger = near is { steps: <= 2 } && !h.Body.Equals(House.LoftBed);
             wrenTag.text = h.Body.Equals(House.LoftBed) ? "WREN · ASLEEP"
-                : danger ? $"WREN · {near.Value.steps} STEP{(near.Value.steps == 1 ? "" : "S")} FROM THE {EndCardText.HazardWord(near.Value.hazard).ToUpperInvariant()}"
+                : danger ? $"WREN · {near.Value.steps} STEP{(near.Value.steps == 1 ? "" : "S")} FROM THE {Name(near.Value.hazard)}"
                 : "WREN · OFF HER BED";
             wrenTag.EnableInClassList("wren-tag--red", danger);
         }
@@ -633,8 +633,8 @@ namespace Sleepwalker
                     if (D.DriftNext is { } nd)
                     {
                         if (pushCaption == null) { pushCaption = new Label { pickingMode = PickingMode.Ignore }; pushCaption.AddToClassList("push-caption"); root.Q<VisualElement>("hud").Add(pushCaption); }
-                        var toward = House.HazardAt(nd) != Hazard.None ? $" · TOWARD THE {EndCardText.HazardWord(House.HazardAt(nd)).ToUpperInvariant()}"
-                            : D.Nearest is { } nh ? $" · THE {EndCardText.HazardWord(nh.hazard).ToUpperInvariant()} IS {nh.steps} STEP{(nh.steps == 1 ? "" : "S")} AWAY" : "";
+                        var toward = House.HazardAt(nd) != Hazard.None ? $" · TOWARD THE {Name(House.HazardAt(nd))}"
+                            : D.Nearest is { } nh ? $" · THE {Name(nh.hazard)} IS {nh.steps} STEP{(nh.steps == 1 ? "" : "S")} AWAY" : "";
                         pushCaption.text = $"[WREN MURMURS]  ·  SHE'S ABOUT TO WALK{toward}";
                         pushCaption.EnableInClassList("push-caption--red", D.Nearest is { steps: <= 2 });
                         pushCaption.style.opacity = 1; pushCaptionLeft = 3f;
