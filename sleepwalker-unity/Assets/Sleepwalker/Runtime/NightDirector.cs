@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, NearHazard, Dawn, Lost }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, NearHazard, Dawn, Lost }
 
     public class NightDirector : MonoBehaviour
     {
@@ -42,6 +42,8 @@ namespace Sleepwalker
 
         /// <summary>Raised for every gameplay moment worth reacting to.</summary>
         public event Action<Cue> Cued;
+        /// <summary>Where the latest cue happened (a kill, a parry, a spawn), for effects that need a place.</summary>
+        public Vector3 CueAt { get; set; }
 
         // run stats, for the end screen
         public int Kills { get; private set; }
@@ -168,6 +170,7 @@ namespace Sleepwalker
         {
             var before = Nearest;
             Nearest = House.NearestHazard();
+            CueAt = Grid.ToWorld(at, 0.05f);
             if (why == "drift") Raise(Cue.Drift);
             else if (why == "bump") Raise(Cue.Bump);
             else if (why == "rug") Raise(Cue.Rug);
@@ -182,6 +185,7 @@ namespace Sleepwalker
             var dir = Grid.Dir(travel);
             House.Push(dir, push);
             LastPush = (dir, House.Pushes - before);
+            CueAt = sleeper ? sleeper.transform.position : Vector3.zero;
             Raise(Cue.Push);
             StartCoroutine(Hitstop(heavy ? tune.hitstopHeavy : tune.hitstopLight));
             if (House.Outcome != Outcome.None) EndNight();
@@ -221,6 +225,8 @@ namespace Sleepwalker
             var n = Instantiate(prefab, pos, Quaternion.identity);
             n.gameObject.SetActive(true);
             Nightmares.Add(n);
+            CueAt = pos;
+            Raise(Cue.Spawned);
         }
 
         /// <summary>Distance field from the player's tile, rebuilt when the player changes tile. Nightmares walk down it.</summary>

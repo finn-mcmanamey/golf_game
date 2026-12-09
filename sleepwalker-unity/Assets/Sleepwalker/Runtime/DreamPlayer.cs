@@ -16,6 +16,7 @@ namespace Sleepwalker
         public float Hp { get; private set; }
         public float Lucidity { get; private set; }
         public bool Peeking { get; private set; }
+        public bool Dashing => dashT > 0;
 
         CharacterController body;
         Vector3 dashDir;
@@ -109,6 +110,7 @@ namespace Sleepwalker
                 {
                     GainLucidity(Tn.lucidityPerKill);
                     D.CountKill();
+                    D.CueAt = n.transform.position;
                     D.Raise(Cue.Kill);
                 }
             }
@@ -123,12 +125,14 @@ namespace Sleepwalker
                 GainLucidity(Tn.lucidityPerParry);
                 from.Stun(from.kind == Nightmare.Kind.Bill ? 0.6f : 1f);
                 D.CountParry();
+                D.CueAt = from.transform.position;
                 D.Raise(Cue.Parry);
                 return;
             }
             Hp -= blocking ? damage / 2 : damage;
             iframes = 0.25f; shake = heavy ? 1 : 0.5f;
             if (arms) arms.Hit();
+            D.CueAt = from.transform.position;
             D.Raise(Cue.Hurt);
             var travel = transform.position - from.transform.position; travel.y = 0;
             NightDirector.I.BlowLanded(travel, push, heavy);

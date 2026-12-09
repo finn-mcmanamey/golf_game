@@ -28,6 +28,7 @@ namespace Sleepwalker
             if (rig) rig.SetSpeed((transform.position - before).magnitude / Mathf.Max(Time.unscaledDeltaTime, 1e-4f));
 
             var hand = director.player.hand.position;
+            tether.enabled = director.Phase == Phase.Night; // the thread only exists while you're dreaming, not behind the cards
             tether.SetPosition(0, hand);
             tether.SetPosition(1, Vector3.Lerp(hand, transform.position, 0.5f) + Vector3.up * 0.4f); // a slack thread
             tether.SetPosition(2, transform.position + Vector3.up * 0.5f);

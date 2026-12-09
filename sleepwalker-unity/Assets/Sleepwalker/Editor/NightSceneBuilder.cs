@@ -39,6 +39,7 @@ namespace Sleepwalker.EditorTools
             director.rugMaterial = Mat("Rug", Palette.Dream * 0.3f, emission: 0.25f);
             director.lockedDoorMaterial = Mat("LockedDoor", Palette.Wood);
             director.gameObject.AddComponent<DevShot>();
+            director.gameObject.AddComponent<DreamAudio>();
             BuildHud();
 
             EditorSceneManager.SaveScene(scene, ScenePath);
@@ -65,40 +66,67 @@ namespace Sleepwalker.EditorTools
         {
             RenderSettings.fog = true;
             RenderSettings.fogMode = FogMode.ExponentialSquared;
-            RenderSettings.fogDensity = 0.07f;
+            RenderSettings.fogDensity = 0.045f;
             RenderSettings.fogColor = Palette.Night;
             RenderSettings.ambientMode = AmbientMode.Flat;
-            RenderSettings.ambientLight = Palette.Moon * 0.09f;
+            RenderSettings.ambientLight = Palette.Moon * 0.24f;
             RenderSettings.skybox = null;
 
             var moon = new GameObject("Moonlight").AddComponent<Light>();
-            moon.type = LightType.Directional; moon.intensity = 0.15f; moon.color = Palette.Moon;
+            moon.type = LightType.Directional; moon.intensity = 0.12f; moon.color = Palette.Moon;
+            moon.shadows = LightShadows.Soft;
             moon.transform.rotation = Quaternion.Euler(50, -30, 0);
 
-            // one dim, warm lamp per room: the dream remembers the house's own light
-            foreach (var (x, y) in new[] { (3, 2), (11, 2), (4, 7), (11, 7) })
+            // the dream's grade: cold shadows, warm lights, soft bloom, grain, a lens that never quite holds still
+            var post = Profile("NightPost", p =>
             {
-                var lamp = new GameObject("Lamp").AddComponent<Light>();
-                lamp.type = LightType.Point; lamp.range = 9; lamp.intensity = 2.5f; lamp.color = Palette.Lamp;
-                lamp.shadows = LightShadows.Soft;
-                lamp.transform.position = Grid.ToWorld(new Tile(x, y), 2.6f);
-            }
+                p.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
+                var bloom = p.Add<Bloom>(true); bloom.intensity.Override(1.1f); bloom.threshold.Override(0.85f); bloom.scatter.Override(0.72f); bloom.tint.Override(Color.Lerp(Color.white, Palette.Lamp, 0.25f));
+                var v = p.Add<Vignette>(true); v.intensity.Override(0.42f); v.smoothness.Override(0.5f); v.color.Override(Palette.Night);
+                var g = p.Add<FilmGrain>(true); g.type.Override(FilmGrainLookup.Medium3); g.intensity.Override(0.32f); g.response.Override(0.7f);
+                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-22f); ca.contrast.Override(14f); ca.postExposure.Override(0.55f);
+                var st = p.Add<SplitToning>(true); st.shadows.Override(Color.Lerp(Color.gray, Palette.Moon, 0.55f)); st.highlights.Override(Color.Lerp(Color.gray, Palette.Lamp, 0.45f)); st.balance.Override(-15f);
+                p.Add<ChromaticAberration>(true).intensity.Override(0.12f);
+                p.Add<LensDistortion>(true).intensity.Override(-0.08f);
+                var wb = p.Add<WhiteBalance>(true); wb.temperature.Override(-8f); wb.tint.Override(6f);
+            });
+            Volume("Post", post, 0, 1);
 
-            var path = $"{Root}/Materials/NightPost.asset";
+            // near a hazard: red edges that the camera script pulses with a heartbeat
+            Volume("DangerVolume", Profile("DangerPost", p =>
+            {
+                var v = p.Add<Vignette>(true); v.intensity.Override(0.62f); v.smoothness.Override(0.8f); v.color.Override(Palette.Danger * 0.6f);
+                p.Add<ChromaticAberration>(true).intensity.Override(0.45f);
+                var ca = p.Add<ColorAdjustments>(true); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Danger, 0.12f));
+            }), 1, 0);
+
+            // peeking at the real house: cold, still, washed out, as if waking
+            Volume("PeekVolume", Profile("PeekPost", p =>
+            {
+                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-75f); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Dream, 0.35f)); ca.postExposure.Override(0.35f);
+                var v = p.Add<Vignette>(true); v.intensity.Override(0.55f); v.color.Override(Palette.Dream * 0.25f);
+                p.Add<FilmGrain>(true).intensity.Override(0.6f);
+            }), 2, 0);
+        }
+
+        static VolumeProfile Profile(string name, System.Action<VolumeProfile> fill)
+        {
+            var path = $"{Root}/Materials/{name}.asset";
             AssetDatabase.DeleteAsset(path);
             var profile = ScriptableObject.CreateInstance<VolumeProfile>();
             AssetDatabase.CreateAsset(profile, path);
-            profile.Add<Tonemapping>(true).mode.Override(TonemappingMode.ACES);
-            profile.Add<Bloom>(true).intensity.Override(0.8f);
-            profile.Add<Vignette>(true).intensity.Override(0.45f);
-            profile.Add<FilmGrain>(true).intensity.Override(0.35f);
-            profile.Add<ColorAdjustments>(true).saturation.Override(-35f);
+            fill(profile);
             foreach (var c in profile.components) AssetDatabase.AddObjectToAsset(c, profile); // overrides are sub-assets, or they vanish on save
             AssetDatabase.SaveAssets();
-            var volume = new GameObject("Post").AddComponent<Volume>();
-            volume.isGlobal = true; volume.sharedProfile = profile;
+            return profile;
         }
 
+        static Volume Volume(string name, VolumeProfile profile, float priority, float weight)
+        {
+            var volume = new GameObject(name).AddComponent<Volume>();
+            volume.isGlobal = true; volume.sharedProfile = profile; volume.priority = priority; volume.weight = weight;
+            return volume;
+        }
         static Material Mat(string name, Color c, bool ghost = false, float emission = 0)
         {
             var path = $"{Root}/Materials/{name}.mat";
@@ -133,49 +161,7 @@ namespace Sleepwalker.EditorTools
         }
 
         // ---- The dream house -------------------------------------------------------------------------
-        static void BuildHouse()
-        {
-            var root = new GameObject("DreamHouse").transform;
-            float s = Grid.Size, w = House.W * s, h = House.H * s;
-            var centre = new Vector3(w / 2, 0, -h / 2);
-            Box("Floor", root, centre + Vector3.down * 0.05f, new Vector3(w, 0.1f, h), Mat("Floor", Palette.Floor));
-            Box("Ceiling", root, centre + Vector3.up * (WallHeight + 0.05f), new Vector3(w, 0.1f, h), Mat("Ceiling", Palette.Night * 1.5f));
-            var wall = Mat("Wallpaper", Palette.Wall);
-            var table = Mat("Table", Palette.Wood);
-            var furnace = Mat("Furnace", Palette.Danger, emission: 2f);
-            var glow = Mat("DangerGlow", Palette.Danger * 0.22f, emission: 0.55f);
-            var hazards = new Dictionary<Hazard, List<Renderer>>();
-            for (int y = 0; y < House.H; y++)
-                for (int x = 0; x < House.W; x++)
-                {
-                    var t = new Tile(x, y);
-                    var hz = House.HazardAt(t);
-                    if (hz != Hazard.None)
-                    {
-                        // the floor itself glows where the Sleeper would get hurt
-                        var slab = Box("Danger " + hz, root, Grid.ToWorld(t, 0.012f), new Vector3(s * 0.96f, 0.02f, s * 0.96f), glow, false);
-                        if (!hazards.TryGetValue(hz, out var list)) hazards[hz] = list = new List<Renderer>();
-                        list.Add(slab.GetComponent<Renderer>());
-                    }
-                    switch (House.At(t))
-                    {
-                        case '#': Box("Wall", root, Grid.ToWorld(t, WallHeight / 2), new Vector3(s, WallHeight, s), wall); break;
-                        case 'f': Box("FrontDoor", root, Grid.ToWorld(t, WallHeight / 2), new Vector3(s, WallHeight, s * 0.3f), table); break;
-                        case 't': Box("Table", root, Grid.ToWorld(t, 0.4f), new Vector3(s * 0.9f, 0.8f, s * 0.9f), table); break;
-                        case 'k': case 'h': hazards[hz].Add(Box("Fire", root, Grid.ToWorld(t, 0.45f), new Vector3(s * 0.9f, 0.9f, s * 0.9f), furnace, false).GetComponent<Renderer>()); break;
-                    }
-                }
-            foreach (var (hz, renderers) in hazards.Select(kv => (kv.Key, kv.Value)))
-            {
-                var centre2 = renderers.Aggregate(Vector3.zero, (a, r) => a + r.transform.position) / renderers.Count;
-                var light = new GameObject("Glow " + hz).AddComponent<Light>();
-                light.type = LightType.Point; light.color = Palette.Danger; light.range = 4.5f;
-                light.transform.position = new Vector3(centre2.x, 0.6f, centre2.z);
-                light.transform.SetParent(root);
-                var pulse = light.gameObject.AddComponent<HazardGlow>();
-                pulse.hazard = hz; pulse.glows = renderers.ToArray(); pulse.glowLight = light;
-            }
-        }
+        static void BuildHouse() => DreamDresser.Build();
 
         /// <summary>The real house's dangers, drawn faintly. Shown while you peek (hold Q).</summary>
         static GameObject BuildGhostHouse()
@@ -222,7 +208,7 @@ namespace Sleepwalker.EditorTools
         static DreamPlayer BuildPlayer()
         {
             var go = new GameObject("Theo");
-            go.transform.position = Grid.ToWorld(new Tile(3, 2), 0.1f);
+            go.transform.position = Grid.ToWorld(new Tile(5, 3), 0.1f); // beside the stairwell, not in it
             var cc = go.AddComponent<CharacterController>();
             cc.height = 1.7f; cc.radius = 0.3f; cc.center = Vector3.up * 0.85f;
 
@@ -241,6 +227,19 @@ namespace Sleepwalker.EditorTools
 
             var p = go.AddComponent<DreamPlayer>();
             p.view = cam.transform; p.hand = hand;
+
+            var feel = cam.AddComponent<ViewFeel>();
+            feel.player = p;
+            feel.post = GameObject.Find("Post").GetComponent<Volume>();
+            feel.danger = GameObject.Find("DangerVolume").GetComponent<Volume>();
+            feel.peek = GameObject.Find("PeekVolume").GetComponent<Volume>();
+
+            var fx = new GameObject("Fx").AddComponent<Fx>();
+            fx.view = cam.transform;
+            fx.glowMaterial = DreamDresser.Fx("FxGlow", "fx_dot", Color.white, additive: true, particles: true);
+            fx.ringMaterial = DreamDresser.Fx("FxRing", "fx_ring", Color.white, additive: true, particles: true);
+            fx.scrapMaterial = DreamDresser.Fx("FxScrap", "fx_scrap", Color.white, additive: false, particles: true);
+            fx.smokeMaterial = DreamDresser.Fx("FxSmoke", "fx_mist", Color.white, additive: false, particles: true);
             return p;
         }
 

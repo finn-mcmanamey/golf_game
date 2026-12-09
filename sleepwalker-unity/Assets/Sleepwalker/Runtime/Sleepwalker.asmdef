@@ -1,6 +1,11 @@
 {
     "name": "Sleepwalker",
     "rootNamespace": "Sleepwalker",
-    "references": ["Sleepwalker.Rules", "Unity.InputSystem"],
+    "references": [
+        "Sleepwalker.Rules",
+        "Unity.InputSystem",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime"
+    ],
     "autoReferenced": true
 }
