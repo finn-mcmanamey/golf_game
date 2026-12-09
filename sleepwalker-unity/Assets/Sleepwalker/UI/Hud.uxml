@@ -60,6 +60,11 @@
             <ui:VisualElement class="card-inner">
                 <ui:Label class="title" text="PAUSED" />
                 <ui:Label class="subtitle" text="THE HOUSE HOLDS ITS BREATH" />
+                <ui:VisualElement class="settings">
+                    <ui:Slider name="sensitivity" class="setting" label="Mouse sensitivity" low-value="0.25" high-value="3" value="1" />
+                    <ui:Slider name="volume" class="setting" label="Volume" low-value="0" high-value="1" value="0.8" />
+                    <ui:Toggle name="invertY" class="setting" label="Invert mouse Y" />
+                </ui:VisualElement>
                 <ui:Label class="begin" text="ESC  RESUME     ·     R  RESTART THE NIGHT" />
             </ui:VisualElement>
         </ui:VisualElement>

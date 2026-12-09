@@ -34,6 +34,11 @@ namespace Sleepwalker
             lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip"); endNight = Q<Label>("endNight");
             statTime = Q<Label>("statTime"); statPushes = Q<Label>("statPushes"); statKills = Q<Label>("statKills"); statParries = Q<Label>("statParries");
             dial = new DawnDial(); dial.StretchToParentSize(); Q<VisualElement>("dawnDial").Add(dial);
+
+            // settings on the pause card, saved as soon as they change
+            var sens = Q<Slider>("sensitivity"); sens.SetValueWithoutNotify(Settings.Sensitivity); sens.RegisterValueChangedCallback(e => Settings.Sensitivity = e.newValue);
+            var vol = Q<Slider>("volume"); vol.SetValueWithoutNotify(Settings.Volume); vol.RegisterValueChangedCallback(e => Settings.Volume = e.newValue);
+            var inv = Q<Toggle>("invertY"); inv.SetValueWithoutNotify(Settings.InvertY); inv.RegisterValueChangedCallback(e => Settings.InvertY = e.newValue);
             root.schedule.Execute(() => fade.AddToClassList("fade--out")).ExecuteLater(50); // fade in from the night colour
         }
 

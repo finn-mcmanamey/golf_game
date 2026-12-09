@@ -88,8 +88,9 @@ namespace Sleepwalker
 
         void Look(Vector2 delta)
         {
-            transform.Rotate(0, delta.x * lookSpeed, 0);
-            pitch = Mathf.Clamp(pitch - delta.y * lookSpeed, -85, 85);
+            float speed = lookSpeed * Settings.Sensitivity;
+            transform.Rotate(0, delta.x * speed, 0);
+            pitch = Mathf.Clamp(pitch - delta.y * speed * (Settings.InvertY ? -1 : 1), -85, 85);
             shake = Mathf.MoveTowards(shake, 0, Time.unscaledDeltaTime * 4);
             view.localRotation = Quaternion.Euler(pitch, 0, 0) * Quaternion.Euler(Random.insideUnitSphere * shake * 4); // camera only
         }
