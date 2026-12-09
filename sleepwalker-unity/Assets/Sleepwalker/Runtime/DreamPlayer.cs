@@ -182,8 +182,11 @@ namespace Sleepwalker
             if (arms) arms.Hit();
             D.CueAt = from.transform.position;
             D.Raise(Cue.Hurt);
-            var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
-            D.BlowLanded(travel, push, heavy, from);
+            if (!NightDirector.Bodyguard) // bodyguard: a hit on you hurts you, never her
+            {
+                var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
+                D.BlowLanded(travel, push, heavy, from);
+            }
             // T15: "dream health -> woke screaming" goes. Running out of nerve jolts her instead: one whole Stir pip,
             // and your nerve comes back. Only Stir (or a hazard) ends a night now.
             if (Hp <= 0) { Hp = Tn.maxHp; D.Stir.Add(StirCause.Noise); }

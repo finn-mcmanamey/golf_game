@@ -28,6 +28,8 @@ namespace Sleepwalker
         public Vector3 Travel(Vector3 player)
         {
             if (Locked) return lockedTravel;
+            if (Guard) // bodyguard: whatever reaches her drags her toward the nearest red (her drift path), so the forecast is that step
+                return NightDirector.I.House.DriftStep() is { } s ? Grid.ToWorldDir(s) : Vector3.zero;
             if (kind == Kind.Bill && Attacking) return diveDir; // the Unsent pushes along its dive line
             var v = player - transform.position; v.y = 0;    // the Wardrobe: from the slam centre through Theo
             return v;
@@ -42,6 +44,11 @@ namespace Sleepwalker
         float flash, flinch; // a white flash and a squash when hit (FEEL_AUDIT #1), drawing only
         static Tune Tn => NightDirector.I.tune;
         Transform Target => NightDirector.I.player.transform;
+        static bool Guard => NightDirector.Bodyguard && NightDirector.I; // no director (unit tests): the old rule
+        /// <summary>Where Wren stands in the dream (her body in the real house, drawn here).</summary>
+        Vector3 WrenPos => Grid.ToWorld(NightDirector.I.House.Body, transform.position.y);
+        /// <summary>Who this nightmare is after: Theo (the old rule) or Wren (bodyguard).</summary>
+        Vector3 AimPos => Guard ? WrenPos : Target.position;
 
         void Start()
         {
@@ -80,7 +87,7 @@ namespace Sleepwalker
             Feel(dt);
             if (state == State.Dead) { deadT += dt; if (glow) glow.material.color = Color.Lerp(Color.white * 2f, baseColor, deadT * 4); return; }
             t -= dt;
-            var to = Target.position - transform.position; to.y = 0;
+            var to = AimPos - transform.position; to.y = 0;
             float d = to.magnitude / Grid.Size; // in tiles
             if (state == State.Stun) { if (t <= 0) { state = State.Move; cd = 1; } }
             else if (kind == Kind.Bill) Bill(to, d, dt);
@@ -100,12 +107,19 @@ namespace Sleepwalker
                 cd -= dt;
                 if (cd <= 0 && d < Tn.billOrbit + 1.2f && NightDirector.I.MayWindUp(this)) { Begin(State.Windup, Tn.billWindup * NightDirector.I.TakeWindupScale()); diveDir = to.normalized; } // dive line locks now: sidestep it
             }
-            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(Target.position);
+            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(AimPos);
             else if (state == State.Windup && t <= 0) Begin(State.Dive, Tn.billDiveTime);
             else if (state == State.Dive)
             {
                 Slide(diveDir * Tn.billDiveSpeed * Grid.Size * dt);
-                if (d < 0.5f) { NightDirector.I.player.TakeBlow(this, Tn.billDamage, Tn.billPush, false); if (state == State.Dive) Begin(State.Recover, Tn.billRecover); }
+                float dTheo = Flat(Target.position - transform.position).magnitude / Grid.Size;
+                if (Guard && dTheo < 0.5f) { NightDirector.I.player.TakeBlow(this, Tn.billDamage, 0, false); if (state == State.Dive) Begin(State.Recover, Tn.billRecover); } // Theo stood in the way
+                else if (d < (Guard ? 0.9f : 0.5f)) // her bed sits in a corner: reaching her is touching her tile's edge
+                {
+                    if (Guard) NightDirector.I.BlowLanded(Travel(Target.position), Tn.billPush, false, this); // it reached her
+                    else NightDirector.I.player.TakeBlow(this, Tn.billDamage, Tn.billPush, false);
+                    if (state == State.Dive) Begin(State.Recover, Tn.billRecover);
+                }
                 else if (t <= 0) Begin(State.Recover, Tn.billRecover);
             }
             else if (state == State.Recover && t <= 0) { state = State.Move; cd = 1.2f + NightDirector.I.Rng.Next() * 1.2f; }
@@ -114,10 +128,16 @@ namespace Sleepwalker
         void Wardrobe(Vector3 to, float d, float dt)
         {
             if (state == State.Move) { Steer(to, d, Tn.wardrobeSpeed, 0, dt); if (d < Tn.wardrobeReach && NightDirector.I.MayWindUp(this)) Begin(State.Windup, Tn.wardrobeWindup * NightDirector.I.TakeWindupScale()); }
-            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(Target.position);
+            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(AimPos);
             else if (state == State.Windup && t <= 0)
             {
-                if (d < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, Tn.wardrobePush, true);
+                float dTheo = Flat(Target.position - transform.position).magnitude / Grid.Size;
+                if (Guard)
+                {
+                    if (dTheo < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, 0, true); // caught in the slam
+                    if (state == State.Windup && d < Tn.wardrobeRadius) NightDirector.I.BlowLanded(Travel(Target.position), Tn.wardrobePush, true, this);
+                }
+                else if (d < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, Tn.wardrobePush, true);
                 if (state == State.Windup) Begin(State.Recover, Tn.wardrobeRecover);
             }
             else if (state == State.Recover && t <= 0) state = State.Move;
@@ -139,7 +159,7 @@ namespace Sleepwalker
         {
             State.Windup => t + (kind == Kind.Bill ? 0.15f : 0),
             State.Dive => 0,
-            _ => 1 + Vector3.Distance(player, transform.position) / Grid.Size / 3,
+            _ => 1 + Vector3.Distance(Guard ? WrenPos : player, transform.position) / Grid.Size / 3,
         };
 
         public void Stun(float seconds) { state = State.Stun; t = seconds; Locked = false; if (rig) rig.Stagger(); }
@@ -152,6 +172,7 @@ namespace Sleepwalker
             if (rig) rig.Hit();
             if (hp > 0)
             {
+                if (Guard && state == State.Windup) Stun(0.5f); // bodyguard: a hit knocks it out of its wind-up
                 Knock(from, kind == Kind.Wardrobe ? 0.3f : 0.9f); // the Wardrobe barely gives; the Unsent are paper
                 return false;
             }
@@ -174,7 +195,7 @@ namespace Sleepwalker
             }
             else
             {
-                var flow = NightDirector.I.Flow(); var here = Grid.ToTile(transform.position);
+                var flow = Guard ? NightDirector.I.FlowToWren() : NightDirector.I.Flow(); var here = Grid.ToTile(transform.position);
                 int best = Dist(flow, here);
                 if (best > 1)
                     foreach (var s in Tile.Dirs)
@@ -186,6 +207,8 @@ namespace Sleepwalker
             if (rig) rig.SetSpeed(speed);
             Slide(dir * speed * Grid.Size * dt);
         }
+
+        static Vector3 Flat(Vector3 v) { v.y = 0; return v; }
 
         static int Dist(int[,] f, Tile t) => t.X < 0 || t.Y < 0 || t.X >= House.W || t.Y >= House.H ? -1 : f[t.X, t.Y];
 
