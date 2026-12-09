@@ -150,6 +150,33 @@ namespace Sleepwalker
             });
         }
 
+        // ---- the tag over Wren (ch12 §4.2: "WREN · ASLEEP" when she is first in view, then how she stands) ----
+        Label wrenTag; SleeperView sleeper;
+        void WrenTag(bool night)
+        {
+            if (wrenTag == null)
+            {
+                wrenTag = new Label { pickingMode = PickingMode.Ignore }; wrenTag.AddToClassList("wren-tag");
+                root.Q<VisualElement>("hud").Add(wrenTag);
+                sleeper = FindAnyObjectByType<SleeperView>();
+            }
+            var cam = D.player ? D.player.view.GetComponent<Camera>() : null;
+            if (!night || !sleeper || !cam) { wrenTag.style.display = DisplayStyle.None; return; }
+            var head = sleeper.transform.position + Vector3.up * sleeper.drawScale * 0.35f; // across her chest: she is tall enough that her head is often off-screen
+            var vp = cam.WorldToViewportPoint(head);
+            bool inView = vp.z > 0 && vp.x > 0.04f && vp.x < 0.96f && vp.y > 0.05f && vp.y < 0.95f;
+            wrenTag.style.display = inView ? DisplayStyle.Flex : DisplayStyle.None;
+            if (!inView) return;
+            var at = RuntimePanelUtils.CameraTransformWorldToPanel(wrenTag.panel, head, cam);
+            wrenTag.style.left = at.x - 150; wrenTag.style.top = at.y - 28;
+            var h = D.House; var near = D.Nearest;
+            bool danger = near is { steps: <= 2 } && !h.Body.Equals(House.LoftBed);
+            wrenTag.text = h.Body.Equals(House.LoftBed) ? "WREN · ASLEEP"
+                : danger ? $"WREN · {near.Value.steps} STEP{(near.Value.steps == 1 ? "" : "S")} FROM THE {EndCardText.HazardWord(near.Value.hazard).ToUpperInvariant()}"
+                : "WREN · OFF HER BED";
+            wrenTag.EnableInClassList("wren-tag--red", danger);
+        }
+
         /// <summary>Captions, prompts and side notes follow the Text size setting (S / M / L / XL).</summary>
         void ApplyTextSize()
         {
@@ -350,6 +377,7 @@ namespace Sleepwalker
 
             UpdateCards(dt);
             if (phase == Phase.Night) { ring.Show(D); stirEye.Show(D); }
+            WrenTag(phase == Phase.Night);
             // on the teaching night the Stir eye stays hidden until Rule 5 (B12); other nights it is always there
             bool eyeOn = D.Script == null || stirShown || Progress.HasSeenRule(5);
             stirEye.style.opacity = Mathf.MoveTowards(stirEye.resolvedStyle.opacity, eyeOn ? 1 : 0, dt * 1.5f);
