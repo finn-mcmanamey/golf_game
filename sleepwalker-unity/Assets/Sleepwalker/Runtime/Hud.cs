@@ -45,6 +45,11 @@ namespace Sleepwalker
             var sens = Q<Slider>("sensitivity"); sens.SetValueWithoutNotify(Settings.Sensitivity); sens.RegisterValueChangedCallback(e => Settings.Sensitivity = e.newValue);
             var vol = Q<Slider>("volume"); vol.SetValueWithoutNotify(Settings.Volume); vol.RegisterValueChangedCallback(e => Settings.Volume = e.newValue);
             var inv = Q<Toggle>("invertY"); inv.SetValueWithoutNotify(Settings.InvertY); inv.RegisterValueChangedCallback(e => Settings.InvertY = e.newValue);
+            // comfort (pack P007): the FOV label shows whole degrees so players can tell each other what they use
+            var fov = Q<Slider>("fov"); fov.SetValueWithoutNotify(Settings.Fov); fov.label = $"Field of view  {Settings.Fov:0}°";
+            fov.RegisterValueChangedCallback(e => { Settings.Fov = Mathf.Round(e.newValue); fov.label = $"Field of view  {Settings.Fov:0}°"; });
+            var shake = Q<Slider>("shake"); shake.SetValueWithoutNotify(Settings.Shake); shake.RegisterValueChangedCallback(e => Settings.Shake = e.newValue);
+            var bob = Q<Toggle>("headBob"); bob.SetValueWithoutNotify(Settings.HeadBob); bob.RegisterValueChangedCallback(e => Settings.HeadBob = e.newValue);
             root.schedule.Execute(() => fade.AddToClassList("fade--out")).ExecuteLater(50); // fade in from the night colour
         }
 

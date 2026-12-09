@@ -25,6 +25,27 @@ namespace Sleepwalker
             set { PlayerPrefs.SetInt("invertY", value ? 1 : 0); PlayerPrefs.Save(); }
         }
 
+        /// <summary>Horizontal field of view in degrees, 70 to 110 (pack ch02 / P007: default 90).</summary>
+        public static float Fov
+        {
+            get => PlayerPrefs.GetFloat("fov", 90f);
+            set { PlayerPrefs.SetFloat("fov", Mathf.Clamp(value, 70f, 110f)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>How much the camera lurches, kicks and pulses, 0 to 1 (pack default 60 %; 0 removes every kick).</summary>
+        public static float Shake
+        {
+            get => PlayerPrefs.GetFloat("shake", 0.6f);
+            set { PlayerPrefs.SetFloat("shake", Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Walking head-bob. Off by default: the pack's comfort rule (P007, QG-13).</summary>
+        public static bool HeadBob
+        {
+            get => PlayerPrefs.GetInt("headBob", 0) == 1;
+            set { PlayerPrefs.SetInt("headBob", value ? 1 : 0); PlayerPrefs.Save(); }
+        }
+
         [RuntimeInitializeOnLoadMethod]
         static void Apply() => AudioListener.volume = Volume;
     }

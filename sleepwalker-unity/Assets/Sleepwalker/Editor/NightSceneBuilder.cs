@@ -221,7 +221,7 @@ namespace Sleepwalker.EditorTools
             cam.transform.SetParent(go.transform, false);
             cam.transform.localPosition = Vector3.up * 1.6f;
             var camera = cam.GetComponent<Camera>();
-            camera.nearClipPlane = 0.05f; camera.fieldOfView = 75;
+            camera.nearClipPlane = 0.05f; camera.fieldOfView = 59; // ≈ 90° horizontal at 16:9; ViewFeel applies the player's FOV setting
             camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = RenderSettings.fogColor;
             camera.GetUniversalAdditionalCameraData().renderPostProcessing = true;
 

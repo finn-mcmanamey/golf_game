@@ -11,7 +11,6 @@ namespace Sleepwalker
     {
         public DreamPlayer player;
         public Volume post, danger, peek;
-        public float baseFov = 75f;
 
         [Header("Tuning")]
         public float bobHeight = 0.035f, bobSway = 0.025f, bobRate = 1.9f, dashFov = 10f, peekFov = -7f, pushRoll = 5f;
@@ -44,7 +43,7 @@ namespace Sleepwalker
                     // lurch the way the Sleeper went, so the shove is felt, not just seen
                     var dir = Grid.ToWorldDir(d.LastPush.dir);
                     float side = Vector3.Dot(transform.right, dir);
-                    rollVel += -Mathf.Sign(side == 0 ? 1 : side) * pushRoll * 14 * Mathf.Max(1, d.LastPush.steps);
+                    rollVel += -Mathf.Sign(side == 0 ? 1 : side) * pushRoll * 14 * Mathf.Max(1, d.LastPush.steps) * Settings.Shake;
                     break;
                 case Cue.Hurt: hurt = 1; break;
                 case Cue.Parry: hurt = Mathf.Max(hurt, 0.25f); break;
@@ -60,7 +59,7 @@ namespace Sleepwalker
             // head-bob from real walking speed
             var v = body ? body.velocity : Vector3.zero; v.y = 0;
             float speed = playing ? v.magnitude : 0;
-            bobAmp = Mathf.MoveTowards(bobAmp, Mathf.Clamp01(speed / 6f), dt * 4);
+            bobAmp = Mathf.MoveTowards(bobAmp, Settings.HeadBob ? Mathf.Clamp01(speed / 6f) : 0f, dt * 4); // off unless chosen (P007)
             bobPhase += speed * bobRate * Time.deltaTime;
             transform.localPosition = rest + new Vector3(Mathf.Cos(bobPhase) * bobSway, Mathf.Abs(Mathf.Sin(bobPhase)) * bobHeight * 2 - bobHeight, 0) * bobAmp;
 
@@ -75,8 +74,10 @@ namespace Sleepwalker
                 transform.localRotation = Quaternion.Euler(4 + Mathf.Sin(t * 0.13f) * 5, Mathf.Sin(t * 0.09f) * 22, Mathf.Sin(t * 0.21f) * 1.5f);
             }
 
-            // FOV: wider in a dash, narrower when you look through to the real house
-            float fov = baseFov + (player.Dashing ? dashFov : 0) + (player.Peeking ? peekFov : 0);
+            // FOV: the player's horizontal choice turned into Unity's vertical angle for this screen shape; wider in a
+            // dash (a motion pulse, so it follows the shake setting), narrower when you look through to the real house
+            float baseFov = Camera.HorizontalToVerticalFieldOfView(Settings.Fov, cam.aspect);
+            float fov = baseFov + (player.Dashing ? dashFov * Settings.Shake : 0) + (player.Peeking ? peekFov : 0);
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 10));
 
             // danger: red edges that breathe with a heartbeat that quickens as they near a hazard

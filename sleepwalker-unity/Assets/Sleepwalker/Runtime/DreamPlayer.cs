@@ -92,7 +92,7 @@ namespace Sleepwalker
             transform.Rotate(0, delta.x * speed, 0);
             pitch = Mathf.Clamp(pitch - delta.y * speed * (Settings.InvertY ? -1 : 1), -85, 85);
             shake = Mathf.MoveTowards(shake, 0, Time.unscaledDeltaTime * 4);
-            view.localRotation = Quaternion.Euler(pitch, 0, 0) * Quaternion.Euler(Random.insideUnitSphere * shake * 4); // camera only
+            view.localRotation = Quaternion.Euler(pitch, 0, 0) * Quaternion.Euler(Random.insideUnitSphere * shake * 4 * Settings.Shake); // camera only; the shake setting scales it
         }
 
         /// <summary>A wide swing in front of you. Each kill banks lucidity.</summary>

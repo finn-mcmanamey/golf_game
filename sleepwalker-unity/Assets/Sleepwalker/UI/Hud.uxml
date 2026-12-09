@@ -66,6 +66,9 @@
                     <ui:Slider name="sensitivity" class="setting" label="Mouse sensitivity" low-value="0.25" high-value="3" value="1" />
                     <ui:Slider name="volume" class="setting" label="Volume" low-value="0" high-value="1" value="0.8" />
                     <ui:Toggle name="invertY" class="setting" label="Invert mouse Y" />
+                    <ui:Slider name="fov" class="setting" label="Field of view" low-value="70" high-value="110" value="90" show-input-field="false" />
+                    <ui:Slider name="shake" class="setting" label="Camera shake" low-value="0" high-value="1" value="0.6" />
+                    <ui:Toggle name="headBob" class="setting" label="Head bob" />
                 </ui:VisualElement>
                 <ui:Label class="begin" text="ESC  RESUME     ·     R  RESTART THE NIGHT" />
             </ui:VisualElement>

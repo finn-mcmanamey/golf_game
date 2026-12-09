@@ -117,6 +117,7 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/HouseTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/LedgerTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/PushRulesTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/SettingsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/Sleepwalker.Tests.asmdef","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Textures/brick.png","painted in code by Editor/TextureForge.cs","own work","Sleepwalker project"
 "Assets/Sleepwalker/Textures/brick_n.png","painted in code by Editor/TextureForge.cs","own work","Sleepwalker project"
