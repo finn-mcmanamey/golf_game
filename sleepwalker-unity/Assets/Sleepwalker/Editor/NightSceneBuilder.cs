@@ -50,6 +50,7 @@ namespace Sleepwalker.EditorTools
                 target = BuildTarget.StandaloneWindows64,
             });
             Debug.Log("Sleepwalker build: " + report.summary.result);
+            if (report.summary.result != UnityEditor.Build.Reporting.BuildResult.Succeeded) EditorApplication.Exit(1); // so CI sees the failure
         }
 
         // ---- Look ------------------------------------------------------------------------------------

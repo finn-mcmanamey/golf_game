@@ -16,7 +16,7 @@ namespace Sleepwalker
         public int Push => kind == Kind.Bill ? Tn.billPush : Tn.wardrobePush;
 
         State state;
-        float t, cd, hp;
+        float t, cd, hp, orbitSide;
         Vector3 diveDir;
         Color baseColor;
         static Tune Tn => NightDirector.I.tune;
@@ -26,6 +26,7 @@ namespace Sleepwalker
         {
             hp = kind == Kind.Bill ? Tn.billHp : Tn.wardrobeHp;
             cd = 0.8f + NightDirector.I.Rng.Next() * 1.2f;
+            orbitSide = NightDirector.I.Rng.Next() < 0.5f ? 1 : -1; // seeded, so a replayed night circles the same way
             if (glow) baseColor = glow.material.color;
         }
 
@@ -111,8 +112,8 @@ namespace Sleepwalker
             var dir = to.normalized;
             if (orbit > 0 && d < orbit + 0.6f)
             {
-                float side = GetInstanceID() % 2 == 0 ? 1 : -1, outward = d < orbit ? -0.7f : 0;
-                dir = (Vector3.Cross(Vector3.up, dir) * side + dir * outward).normalized;
+                float outward = d < orbit ? -0.7f : 0;
+                dir = (Vector3.Cross(Vector3.up, dir) * orbitSide + dir * outward).normalized;
             }
             else
             {
