@@ -37,6 +37,7 @@ namespace Sleepwalker
             var progress = Q<Label>("introProgress");
             progress.text = Progress.BestNight > 0 ? $"NIGHT {NightDirector.NightNumber}   ·   BEST: SURVIVED NIGHT {Progress.BestNight}" : NightDirector.NightNumber > 1 ? $"NIGHT {NightDirector.NightNumber}" : "";
             progress.style.display = progress.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            Q<Label>("buildStamp").text = BuildInfo.Current.Label; // T-BLD-002-2: every build names its version and commit
 
             dial = new DawnDial(); dial.StretchToParentSize(); Q<VisualElement>("dawnDial").Add(dial);
 

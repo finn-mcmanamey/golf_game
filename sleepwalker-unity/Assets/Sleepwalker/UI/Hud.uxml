@@ -55,6 +55,7 @@
                 <ui:Label name="introProgress" class="intro-progress" />
                 <ui:Label name="beginText" class="begin" text="CLICK OR PRESS SPACE TO FALL ASLEEP" />
             </ui:VisualElement>
+            <ui:Label name="buildStamp" class="build-stamp" />
         </ui:VisualElement>
 
         <ui:VisualElement name="pause" class="card">
