@@ -17,8 +17,8 @@ keep to it in your chapter and add a "Challenge to canon" box at the end with yo
 | Asset budget | *Assumed:* free CC0 models + procedural/code-made art. Paid packs or a freelance artist are costed as an option. OPEN DECISION. |
 
 ## The one-line game
-A first-person surreal horror game where you enter the nightmares of sleeping strangers. Every hit you take in the dream
-**shoves the dreamer's sleeping body through their real house**, toward stairs, stoves, open windows and the front door.
+A first-person surreal horror game where you enter the nightmares of sleeping strangers. Every nightmare that reaches the dreamer
+**drags their sleeping body through their real house** (v1.4: the bodyguard rule), toward stairs, stoves, open windows and the front door.
 Fight to keep them asleep and safe until dawn, learn why they can't rest, and follow the thread home to your own bed.
 
 ## Story seed (story chapter expands it; others must not contradict it)
@@ -31,7 +31,7 @@ Fight to keep them asleep and safe until dawn, learn why they can't rest, and fo
 - **Emotion:** each home ends with you helping one person rest, not just surviving. Horror on the surface, grief underneath.
 
 ## Core rules carried from the greybox (keep, re-express for first person)
-- A hit pushes the **Sleeper** (the dreamer's real body) one step in the hit's direction; heavy hits push further.
+- ~~A hit pushes the **Sleeper** one step in the hit's direction~~ (replaced by v1.4 ruling 18): a nightmare that reaches the **Sleeper** drags her toward the nearest hazard; heavy attacks drag further. Hits on you never move her.
 - Hazards in the real house (stairs, stove, hearth, windows, front door, bath) injure or wake the Sleeper. Rugs, pillows, locked doors
   prepared by day change the night. Drift: the body wanders toward hazards on its own unless anchored.
 - Lucidity: earned by perfect parries/kills, spent to steer the Sleeper or bend the dream.
@@ -89,8 +89,21 @@ Fight to keep them asleep and safe until dawn, learn why they can't rest, and fo
     end screen with tips, dressed dream house, head-bob, particles, synth audio, settings, saves) and does not redo it.
 17. Steam capsules in 06c are art-direction comps; the shipped capsule is commissioned from a human artist (ch10 §10.2).
 
-## Glossary
-Sleeper (the dreamer's real body) · Dreamer (the person) · Ghost house (the real house drawn faintly inside the dream) ·
+## v1.4 canon change: the bodyguard rule (USER DECISION, 2026-12-09, binding)
+18. **The bodyguard rule replaces the hit-on-you push.** linus chose "Nightmares shove her directly" after playtesting
+    ("not knowing what to do and the sleeping body getting pushed"). From now on:
+    - Nightmares go for the **Sleeper**, not for Theo. One that reaches her drags her toward the nearest hazard
+      (one step for an Unsent, three for the Wardrobe's slam), along her drift path, so the forecast shows exactly where.
+    - **Hits on Theo hurt him but never move her.** Theo is a bodyguard: he stands in the way, blocks, parries and hits
+      them first (a hit knocks a nightmare out of its wind-up).
+    - Unchanged: hazards, rugs, pillows, locked doors, drift, Stir, lucidity and Steer, the Tether, the ghost house, peeking,
+      and the dawn goal.
+    - This overrides "The one-line game" and the first bullet of "Core rules carried from the greybox" above: where any
+      chapter says a hit on you pushes her, read it as "a nightmare that reaches her drags her". Chapters are not rewritten
+      line by line; this ruling wins. Why the drag goes toward the red and not straight through her: her bed is in a corner,
+      so a straight-through shove only pushed her into the wall and the threat never landed (DECISIONS rows 104-105).
+
+## GlossarySleeper (the dreamer's real body) · Dreamer (the person) · Ghost house (the real house drawn faintly inside the dream) ·
 Tether · Lucidity · Drift · Waking Hour (the day/prep layer) · Undertow (the antagonist force) · Home (one chapter of the campaign).
 
 ## Pack format rules (all chapters)

@@ -89,7 +89,7 @@ namespace Sleepwalker
             var next = d.NextPush();
             if (next is { } n && n.from && n.from.Attacking) return $"An Unsent is winding up {Side(n.from.transform.position)}.";
             int count = 0; foreach (var m in d.Nightmares) if (m) count++;
-            if (count > 0) return count == 1 ? "An Unsent is circling you. Keep the red in front of you." : $"{count} Unsent are circling you. Keep the red in front of you.";
+            if (count > 0) return count == 1 ? "An Unsent is after her. Stand in its way." : $"{count} Unsent are after her. Stand in their way.";
             return "Keep her asleep.";
         }
 

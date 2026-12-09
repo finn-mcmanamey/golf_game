@@ -50,9 +50,9 @@
         <ui:VisualElement name="ruleCard" class="rule-card" picking-mode="Ignore">
             <ui:VisualElement class="rule-card-inner" picking-mode="Ignore">
                 <ui:Label name="ruleKicker" class="rule-kicker" text="RULE 1 · NEW" />
-                <ui:Label name="ruleHeadline" class="rule-headline" text="When you're hit, she moves." />
+                <ui:Label name="ruleHeadline" class="rule-headline" text="They want her." />
                 <ui:VisualElement name="ruleDiagram" class="rule-diagram" picking-mode="Ignore" />
-                <ui:Label name="ruleBody" class="rule-body" text="One hit shoves her one step, the way the blow was going." />
+                <ui:Label name="ruleBody" class="rule-body" text="Whatever reaches her drags her one step toward the nearest red. Stand in its way." />
                 <ui:Label name="ruleFooter" class="rule-footer" text="the dream slows while you read · any key to carry on · kept in your journal" />
             </ui:VisualElement>
         </ui:VisualElement>
@@ -72,7 +72,7 @@
                 <ui:Label class="tagline" text="Keep them asleep. Keep them safe. Find your way home." />
                 <ui:Label class="subtitle" text="A NIGHT INSIDE SOMEONE ELSE'S DREAM" />
                 <ui:Label class="story" text="Your sister Wren is sleepwalking through the house. You are inside her dream." />
-                <ui:Label class="story story--dream" text="Every blow that lands on you shoves her real body one step, the way the blow was travelling." />
+                <ui:Label class="story story--dream" text="The nightmares want her. Each one that reaches her drags her real body a step toward danger. Hits on you never move her." />
                 <ui:Label class="story story--danger" text="Red marks where she gets hurt: the stairs, the stove, the hearth, the front door." />
                 <ui:Label class="story" text="Fight the nightmares. Keep her safe until dawn." />
                 <ui:VisualElement class="controls">

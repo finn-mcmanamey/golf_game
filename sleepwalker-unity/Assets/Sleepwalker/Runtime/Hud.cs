@@ -650,13 +650,13 @@ namespace Sleepwalker
                     Once(c, "The Unsent", "They circle you, glow amber, then dive in a straight line. {Swing} to swing first, or {Dash} to dash through.");
                     break;
                 case Cue.Push when !taught:
-                    Once(c, "She moved", "That hit shoved her a step, the way the blow was travelling. Turn so hits push her away from the red.", true);
+                    Once(c, "She moved", "It reached her and dragged her a step toward the red. Get between them and her.", true);
                     break;
                 case Cue.Hurt when !taught:
                     if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold {Block} to halve the damage. Tap it just before a hit lands to parry.");
                     break;
                 case Cue.Parry when !taught:
-                    Once(c, "Parry!", "You stunned it and gained lucidity. Perfect timing stops the shove completely.");
+                    Once(c, "Parry!", "You stunned it and gained lucidity. Hits on you never move her: block them for her.");
                     break;
                 case Cue.Kill when !taught:
                     Once(c, "Gone", "Every nightmare you destroy builds lucidity.");
@@ -665,7 +665,7 @@ namespace Sleepwalker
                     Once(c, "Lucid", "Press {Lucid} to walk her one step back toward bed.");
                     break;
                 case Cue.LodgerArrives:
-                    Once(c, "The Lodger", "It winds up slowly, then slams. Its hit shoves her three steps. Parry it, or get out of reach.", true);
+                    Once(c, "The Lodger", "It winds up slowly, then slams. If she is in the ring, she is dragged three steps. Hit it first.", true);
                     break;
                 case Cue.Drift:
                     Once(c, "Sleepwalking", "Left alone, she drifts toward danger. A rug stops her.");
@@ -683,7 +683,7 @@ namespace Sleepwalker
                     break;
                 case Cue.NearHazard when dangerCooldown <= 0 && !taught:
                     dangerCooldown = 8;
-                    Once(c, "Danger", "She's close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes her away.", true);
+                    Once(c, "Danger", "She's close to getting hurt. Keep them off her: one more that reaches her drags her into the red.", true);
                     break;
                 case Cue.Caught:
                     queue.Clear(); Once(c, "Wren grabs the rail", D.Script != null ? "She stopped at the edge. Tonight the dream catches her. From tomorrow night, a push into the red wakes her." : "The dream caught her this once. Next time a shove into the red ends the night. Keep the red in front of you.", true);

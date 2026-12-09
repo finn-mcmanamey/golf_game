@@ -372,7 +372,7 @@ namespace Sleepwalker
             if (Nearest is { steps: <= 2 } n && (before == null || n.steps < before.Value.steps)) Raise(Cue.NearHazard);
         }
 
-        /// <summary>A blow that landed on you shoves the Sleeper the way the blow travelled.</summary>
+        /// <summary>A nightmare reached her (bodyguard rule): she is dragged `push` steps along `travel`.</summary>
         public void BlowLanded(Vector3 travel, int push, bool heavy, Nightmare from = null)
         {
             BlowsTaken++;
@@ -383,7 +383,8 @@ namespace Sleepwalker
             Stir.Pushed(House.Pushes - before);
             // remember it for "How it happened": who, from which side of you, and where she went
             var fwd = player.transform.forward; fwd.y = 0;
-            float a = Vector3.SignedAngle(fwd, -travel, Vector3.up);
+            var toIt = from ? from.transform.position - player.transform.position : -travel; toIt.y = 0; // where it was, seen from you
+            float a = Vector3.SignedAngle(fwd, toIt, Vector3.up);
             string side = Mathf.Abs(a) < 45 ? "from in front" : Mathf.Abs(a) > 135 ? "from behind" : a > 0 ? "from your right" : "from your left";
             string who = from && from.kind == Nightmare.Kind.Wardrobe ? "The Wardrobe" : "An Unsent";
             var cam = player.view ? player.view.GetComponent<Camera>() : null; // could you see it coming? (the cause table asks)
@@ -495,13 +496,13 @@ namespace Sleepwalker
                 _ => House.HitHazard switch
                 {
                     Hazard.Stairs => (House.Prep.Pillows ? "She tumbled down the stairs onto the pillows." : "She fell down the stairs.",
-                        "Every blow shoves her the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
+                        "Whatever reaches her drags her toward the nearest red. Stand between her and them, and hit them before they get there."),
                     Hazard.Stove => ("She burned a hand on the stove.",
                         "The kitchen is a trap. Spend lucidity ({Lucid}) to walk her home before the drift reaches it."),
                     Hazard.Hearth => ("She stumbled into the hearth.",
                         "Hold {Peek} to peek at the real house: you'll see exactly how close she is to the fire."),
                     _ => ("She woke up on the front lawn.",
-                        "The front door is far, so this took many shoves. Parry the Lodger: its slam pushes three steps."),
+                        "The front door is far, so many got through to her. Hit the Wardrobe first: its slam drags her three steps."),
                 },
             };
             Time.timeScale = 0;

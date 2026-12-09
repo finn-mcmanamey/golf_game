@@ -20,7 +20,7 @@ public class EndCardTextTests
     {
         var c = EndCardText.For(Outcome.Hazard, Hazard.Stairs, Hit, 2, 1, 3);
         Assert.AreEqual("She fell on the stairs.", c.Headline);
-        Assert.AreEqual("An Unsent hit you from behind. She went 1 step, into the stairs.", c.What);
+        Assert.AreEqual("An Unsent got to her from behind. She was dragged 1 step, into the stairs.", c.What);
         StringAssert.StartsWith("WREN WOKE · NIGHT 2 · HOUR 2 OF 3", c.Kicker);
     }
 
@@ -34,11 +34,11 @@ public class EndCardTextTests
     [Test] public void TheCauseTableOrder()
     {
         var slam = new PushRecord(5, 0, new Tile(2, 2), new Tile(3, 3), 3, "The Wardrobe", "from your left", Hazard.Stairs, heavy: true);
-        StringAssert.Contains("The slam pushed her 3 steps", EndCardText.For(Outcome.Hazard, Hazard.Stairs, slam, 2, 0, 3).Why);
+        StringAssert.Contains("The slam reached her and dragged her 3 steps", EndCardText.For(Outcome.Hazard, Hazard.Stairs, slam, 2, 0, 3).Why);
         var unseen = new PushRecord(5, 0, new Tile(2, 2), new Tile(3, 2), 1, "An Unsent", "from behind", Hazard.Stairs, onScreen: false);
         StringAssert.Contains("amber chevron", EndCardText.For(Outcome.Hazard, Hazard.Stairs, unseen, 2, 0, 3).Next);
         var front = new PushRecord(5, 0, new Tile(2, 2), new Tile(3, 2), 1, "An Unsent", "from in front", Hazard.Stairs);
-        Assert.AreEqual("The red was behind you, so the hit pushed her toward it.", EndCardText.For(Outcome.Hazard, Hazard.Stairs, front, 2, 0, 3).Why);
+        Assert.AreEqual("Nothing stood between it and her.", EndCardText.For(Outcome.Hazard, Hazard.Stairs, front, 2, 0, 3).Why);
     }
 
     [Test] public void StirAndNerveNameTheirCause()
@@ -47,7 +47,4 @@ public class EndCardTextTests
         StringAssert.Contains("hit 14 times", EndCardText.For(Outcome.Panic, Hazard.None, null, 2, 1, 3, new EndFacts(14, 0, 0)).Why);
     }
 
-    [TestCase("from in front", "behind you")] [TestCase("from behind", "in front of you")]
-    [TestCase("from your left", "on your right")] [TestCase("from your right", "on your left")]
-    public void ABlowPushesAwayFromWhereItCame(string side, string red) => Assert.AreEqual(red, EndCardText.SideOfRed(side));
 }

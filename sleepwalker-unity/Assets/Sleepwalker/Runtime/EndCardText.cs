@@ -69,25 +69,15 @@ namespace Sleepwalker
                     "Steer her back, or lay a rug on her path tomorrow.");
 
             string steps = p.Steps == 1 ? "1 step" : $"{p.Steps} steps";
-            string what = $"{p.Who} hit you {p.Side}. She went {steps}, into {HazardWord(hazard)}.";
+            // the bodyguard rule: whatever reaches her drags her toward the nearest red; hits on you never move her
+            string what = $"{p.Who} got to her {p.Side}. She was dragged {steps}, into {HazardWord(hazard)}.";
             // the first row of the cause table that applies
             if (p.Heavy && p.Steps >= 2)
-                return new Card(kicker, headline, what, $"The slam pushed her {steps}.", "Get out of the ring, or parry it.");
+                return new Card(kicker, headline, what, $"The slam reached her and dragged her {steps}.", "Hit the Wardrobe before its glow turns solid, or keep it out of reach of her.");
             if (!p.OnScreen)
                 return new Card(kicker, headline, what, $"It came {p.Side}. The amber chevron at the edge of the screen warned you.", "When you see an amber chevron, turn to it.");
-            return new Card(kicker, headline, what, $"The red was {SideOfRed(p.Side)}, so the hit pushed her toward it.",
-                p.Side == "from in front" ? "Step round until the red is in front of you, or dash through the dive."
-                    : "Turn to face the Unsent, with the red in front of you, or dash through the dive.");
+            return new Card(kicker, headline, what, "Nothing stood between it and her.",
+                "Stand between them and her. A hit knocks them out of their wind-up.");
         }
-
-        /// <summary>A blow travels away from where it came: from in front, it pushes her the way your back faces.</summary>
-        public static string SideOfRed(string side) => side switch
-        {
-            "from in front" => "behind you",
-            "from behind" => "in front of you",
-            "from your left" => "on your right",
-            "from your right" => "on your left",
-            _ => "behind you",
-        };
     }
 }

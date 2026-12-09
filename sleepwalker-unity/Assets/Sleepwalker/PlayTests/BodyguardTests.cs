@@ -1,10 +1,11 @@
-﻿// experiment/bodyguard: nightmares go for Wren and shove her when they reach her; hits on Theo hurt him, never her.
+// experiment/bodyguard: nightmares go for Wren and shove her when they reach her; hits on Theo hurt him, never her.
 using System.Collections;
 using System.IO;
 using NUnit.Framework;
 using Sleepwalker;
 using UnityEngine;
 using UnityEngine.TestTools;
+using Grid = Sleepwalker.Grid;
 
 public class BodyguardTests
 {
@@ -58,5 +59,21 @@ public class BodyguardTests
         while (d.House.Pushes == 0 && d.Phase == Phase.Night && Time.realtimeSinceStartup < until) { if (d.DreamSpeed > 0) Time.timeScale = 8f; yield return null; }
         Time.timeScale = 1;
         Assert.Greater(d.House.Pushes, 0, "a nightmare reached her and shoved her");
+    }
+
+    [UnityTest] public IEnumerator TheThreatIsMeasuredToHerNotToYou()
+    {
+        yield return Night();
+        var d = NightDirector.I;
+        float until = Time.realtimeSinceStartup + 15f;
+        while (d.Nightmares.Count == 0 && Time.realtimeSinceStartup < until) { if (d.DreamSpeed > 0) Time.timeScale = 8f; yield return null; }
+        Time.timeScale = 1;
+        var n = d.Nightmares[0];
+        var her = Grid.ToWorld(d.House.Body, n.transform.position.y);
+        n.transform.position = her + Vector3.right * Grid.Size;
+        float near = n.Eta(her + Vector3.right * 20f);
+        Assert.AreEqual(near, n.Eta(her), 1e-4f, "where you stand doesn't change how close it is to her");
+        n.transform.position = her + Vector3.right * Grid.Size * 8;
+        Assert.Less(near, n.Eta(her), "the one beside her is the bigger threat");
     }
 }

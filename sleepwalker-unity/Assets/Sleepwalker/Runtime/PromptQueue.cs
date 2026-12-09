@@ -21,8 +21,8 @@ namespace Sleepwalker
         public static readonly Def[] Table =
         {
             new(PromptId.Move, "{Look} look · {Move} walk", 1, null),
-            new(PromptId.Dash, "{Dash} dash through it: a dodged hit moves no one", 2, "{Dash} dash through it: a dodged hit moves no one"),
-            new(PromptId.Aim, "Or step round: swing the arrow away from the red", 2, "Or step round: swing the arrow away from the red"),
+            new(PromptId.Dash, "{Dash} dash to cut it off before it reaches her", 2, "{Dash} dash to cut it off before it reaches her"),
+            new(PromptId.Aim, "Get between it and her: it can't reach her through you", 2, "Get between it and her: it can't reach her through you"),
             new(PromptId.Parry, "{Block} on the white flash: parry", 2, "Wait for the white. Then block."),
             new(PromptId.Steer, "{Lucid} Steer: pull her one step toward bed", 1, "{Lucid} Steer: pull her one step toward bed"),
             new(PromptId.Peek, "Hold {Peek}: shut your eyes, see the real room", 2, null),

@@ -155,12 +155,23 @@ namespace Sleepwalker
         }
 
         /// <summary>Seconds until this one could land a blow. The Tether shows the soonest.</summary>
-        public float Eta(Vector3 player) => state switch
+        public float Eta(Vector3 player) => Guard ? EtaToHer() : state switch
         {
             State.Windup => t + (kind == Kind.Bill ? 0.15f : 0),
             State.Dive => 0,
-            _ => 1 + Vector3.Distance(Guard ? WrenPos : player, transform.position) / Grid.Size / 3,
+            _ => 1 + Vector3.Distance(player, transform.position) / Grid.Size / 3,
         };
+
+        /// <summary>Bodyguard rule: seconds until this one could reach her, so the ring and the Tether pick the
+        /// nightmare that is really closest to getting her, not the one winding up across the house.</summary>
+        float EtaToHer()
+        {
+            float cells = Flat(WrenPos - transform.position).magnitude / Grid.Size;
+            if (kind == Kind.Wardrobe) // its slam only matters with her inside the ring
+                return cells < Tn.wardrobeRadius ? (state == State.Windup ? t : 1 + cells / 3) : 3 + cells / 3;
+            float reach = cells / Mathf.Max(0.1f, Tn.billDiveSpeed);
+            return state switch { State.Windup => t + 0.15f + reach, State.Dive => reach, _ => 1 + cells / 3 };
+        }
 
         public void Stun(float seconds) { state = State.Stun; t = seconds; Locked = false; if (rig) rig.Stagger(); }
 
