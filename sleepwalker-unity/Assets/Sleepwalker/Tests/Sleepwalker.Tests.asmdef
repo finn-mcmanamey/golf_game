@@ -1,6 +1,6 @@
 {
     "name": "Sleepwalker.Tests",
-    "references": ["Sleepwalker.Rules", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
+    "references": ["Sleepwalker.Rules", "Sleepwalker.Rules.Bots", "UnityEngine.TestRunner", "UnityEditor.TestRunner"],
     "includePlatforms": ["Editor"],
     "overrideReferences": true,
     "precompiledReferences": ["nunit.framework.dll"],

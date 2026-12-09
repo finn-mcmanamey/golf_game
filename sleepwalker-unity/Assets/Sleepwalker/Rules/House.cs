@@ -113,6 +113,24 @@ namespace Sleepwalker
             }
         }
 
+        /// <summary>Where a push would leave the body, without moving it: the landing tile, the hazard it would hit
+        /// (or None), and whether a rug would catch it. The push-preview marker and the bots read this (pack P019).
+        /// It ignores graces on purpose: the warning should show the fall the dream would have to rescue.</summary>
+        public (Tile landing, Hazard hazard, bool caught, int moved) Preview(Tile dir, int steps, Tile? fallback = null)
+        {
+            var at = Body; int moved = 0;
+            for (int i = 0; i < steps; i++)
+            {
+                var step = StepFor(at, dir, fallback);
+                if (step == null) break;
+                at = at.Step(step.Value); moved++;
+                var hz = HazardAt(at);
+                if (hz != Hazard.None) return (at, hz, false, moved);
+                if (Prep.Rugs.Contains(at)) return (at, Hazard.None, true, moved);
+            }
+            return (at, Hazard.None, false, moved);
+        }
+
         /// <summary>Breadth-first distances from a tile. Paths stop at hazards when asked: the body never walks through one.</summary>
         public int[,] Distances(Tile from, Func<Tile, bool> open, bool stopAtHazards = false)
         {
