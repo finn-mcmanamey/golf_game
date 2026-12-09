@@ -14,7 +14,7 @@ namespace Sleepwalker
 
         readonly Dictionary<Cue, AudioClip> stingers = new();
         AudioSource drone, beat, oneShots;
-        AudioClip heartbeat;
+        AudioClip heartbeat, bell, windup;
         AudioClip[] steps, creaks;
         AudioSource feet, house;
         float beatTimer, walked, creakTimer = 6;
@@ -69,6 +69,12 @@ namespace Sleepwalker
             }
             stingers[Cue.StirPip] = Clip("StirPip", 2.0f, (t, n) => n * 0.22f * Env(t, 0.35f, 0.5f) * Mathf.Clamp01(1.1f - t) + (t > 0.9f ? Mathf.Sin((t - 0.9f) * 180 * Mathf.PI * 2 * (1 + 0.2f * Mathf.Sin(t * 9))) * Env(t - 0.9f, 0.05f, 0.7f) * 0.18f * Mathf.Abs(Mathf.Sin(t * 41)) : 0));
 
+            // the hall clock: one low bell with a clock's out-of-tune partials, struck once per hour gone
+            bell = Clip("Bell", 2.6f, (t, n) => (Tone(t, 196, 0.002f, 2.4f) + Tone(t, 392.8f, 0.002f, 1.4f) * 0.55f + Tone(t, 470, 0.002f, 1.0f) * 0.4f
+                + Tone(t, 588, 0.002f, 0.7f) * 0.3f + Tone(t, 830, 0.001f, 0.35f) * 0.25f) * 0.32f + n * 0.25f * Env(t, 0.001f, 0.012f));
+            // a wind-up: a short in-drawn breath that rises, heard from where the blow will come (B2: the tell has a sound)
+            { float lp = 0; windup = Clip("Windup", 0.55f, (t, n) => { lp += (n - lp) * (0.03f + t * 0.25f); return lp * 1.4f * Mathf.Clamp01(t / 0.45f) * Mathf.Clamp01((0.55f - t) * 12) + Tone(t, 220 + 300 * t, 0.3f, 0.3f) * 0.08f; }); }
+
             if (NightDirector.I) NightDirector.I.Cued += OnCue;
         }
 
@@ -77,7 +83,15 @@ namespace Sleepwalker
         void OnCue(Cue c)
         {
             if (stingers.TryGetValue(c, out var clip)) oneShots.PlayOneShot(clip, volume);
+            if (c == Cue.Chime) StartCoroutine(Strike(Mathf.Max(1, NightDirector.I.Hour)));
+            if (c == Cue.Telegraph) AudioSource.PlayClipAtPoint(windup, NightDirector.I.CueAt + Vector3.up * 1.2f, volume * 0.7f);
             if (c is Cue.Dawn or Cue.Lost) drone.Stop();
+        }
+
+        /// <summary>The clock strikes once per hour gone, in real time: the dream waits under the chime card.</summary>
+        System.Collections.IEnumerator Strike(int times)
+        {
+            for (int i = 0; i < times; i++) { oneShots.PlayOneShot(bell, volume * 0.85f); yield return new WaitForSecondsRealtime(1.15f); }
         }
 
         void Update()
