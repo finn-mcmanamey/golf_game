@@ -19,6 +19,7 @@ namespace Sleepwalker
         readonly Notch[] notches = new Notch[8];
         readonly List<Vector2> chevrons = new();
         Notch outcome;
+        bool driftOn; float driftAngle; // N25: a single amber tick on a faint ring, the way she is about to walk
 
         public LullRing()
         {
@@ -48,6 +49,12 @@ namespace Sleepwalker
             }
 
             on = next is { } soon && soon.from && soon.from.Attacking;
+            driftOn = d.DriftNext is { } dn && d.Phase == Phase.Night;
+            if (driftOn)
+            {
+                var dn2 = d.DriftNext.Value;
+                driftAngle = Vector3.SignedAngle(fwd, Grid.ToWorldDir(new Tile(dn2.X - d.House.Body.X, dn2.Y - d.House.Body.Y)), Vector3.up);
+            }
             if (on)
             {
                 var nx = next.Value;
@@ -102,6 +109,14 @@ namespace Sleepwalker
                 var tip = c + dir * k; var side = new Vector2(-dir.y, dir.x);
                 p.strokeColor = Palette.Tell; p.lineWidth = 5; p.lineCap = LineCap.Round; p.lineJoin = LineJoin.Round;
                 p.BeginPath(); p.MoveTo(tip - dir * 18 + side * 16); p.LineTo(tip); p.LineTo(tip - dir * 18 - side * 16); p.Stroke();
+            }
+            if (!on && driftOn)
+            {
+                float pulse = 0.5f + 0.5f * Mathf.Sin(Time.unscaledTime * Mathf.PI * 3);
+                p.strokeColor = Palette.Bone.With(0.25f + 0.2f * pulse); p.lineWidth = 1.5f;
+                p.BeginPath(); p.Arc(c, Radius, Angle.Degrees(0), Angle.Degrees(360)); p.Stroke();
+                p.strokeColor = Palette.Tell.With(0.6f + 0.4f * pulse); p.lineWidth = 5; p.lineCap = LineCap.Round;
+                p.BeginPath(); p.MoveTo(OnRing(c, driftAngle, Radius - 7)); p.LineTo(OnRing(c, driftAngle, Radius + 7)); p.Stroke();
             }
             if (!on) return;
 

@@ -55,6 +55,18 @@ namespace Sleepwalker
             stingers[Cue.Lost] = Clip("Lost", 3.5f, (t, n) => (Tone(t, 110 * (1 - t * 0.12f), 0.05f, 3.3f) + Tone(t, 116.5f * (1 - t * 0.12f), 0.05f, 3.3f)) * 0.3f + Thump(t, 0, 40) + n * 0.1f * Env(t, 0.02f, 1.5f));
 
             // a Stir pip: a held breath, then a creak of the bed (ch02 §15)
+            { // N25: Wren murmurs 3 s before she sleepwalks: a hummed two-note "mm-mm", falling, under the breath
+                float ph = 0;
+                stingers[Cue.DriftWarn] = Clip("Murmur", 1.5f, (t, n) =>
+                {
+                    float f0 = (t < 0.62f ? 205f : 172f) * (1 - 0.06f * t) + 5f * Mathf.Sin(t * 31f);
+                    ph += f0 / Rate;
+                    float w = ph * Mathf.PI * 2;
+                    float voice = Mathf.Sin(w) + 0.45f * Mathf.Sin(2 * w) + 0.2f * Mathf.Sin(3 * w);
+                    float hump = Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.04f) / 0.5f)) + 0.8f * Mathf.Sin(Mathf.PI * Mathf.Clamp01((t - 0.62f) / 0.8f));
+                    return (voice * 0.11f + n * 0.015f) * hump;
+                });
+            }
             stingers[Cue.StirPip] = Clip("StirPip", 2.0f, (t, n) => n * 0.22f * Env(t, 0.35f, 0.5f) * Mathf.Clamp01(1.1f - t) + (t > 0.9f ? Mathf.Sin((t - 0.9f) * 180 * Mathf.PI * 2 * (1 + 0.2f * Mathf.Sin(t * 9))) * Env(t - 0.9f, 0.05f, 0.7f) * 0.18f * Mathf.Abs(Mathf.Sin(t * 41)) : 0));
 
             if (NightDirector.I) NightDirector.I.Cued += OnCue;
