@@ -389,7 +389,7 @@ phases played as a recoil-and-reshape clip (no tokens, no attacks; ch05). The Re
 | B2 The Final Notice | Generic: jaw flap (3), stamp arm (3 + IK), 8 receipt tendrils (springs) | stamp 1.2 s: arm rises with its shadow, hold, slam; seal-eye opens 2 s (double damage) | envelope folds in on itself, receipts whip | the envelope opens; a handwritten letter rises |
 | B3 The Long Smile | jaw bones in a stair-mouth set piece | stair-mouth snaps a 3 m arc (1.0 s) | the smile stretches along the walls | she remembers a name: the smile softens |
 | B4 The Oncoming | none (lights, volumetrics) | charge 2.0 s: horn swells, lights flare; dream slows to 60 % in phase 3 | lights dip and steady | the lights dip; the driver sleeps |
-| B5 The Deep End | Generic bath + 2 heron legs (IK stilt walk) + GPU hair | hair lash 0.6 s; undertow pull cue 0.8 s; eyes shut 1.5 s every 5 s (plug-chain window) | water pours over the rim | the water drains; the swimmer surfaces |
+| B5 The Deep End | Generic bath + 2 heron legs (IK stilt walk) + GPU hair | hair lash 0.65 s; undertow pull cue 0.8 s; eyes shut 1.5 s every 5 s (rear-window strike window) | water pours over the rim | the water clears to the sunk car's rear window, then drains |
 | B6 The Vanity | 3 hinge panels + 3 Mirror You | copies at 1.0 / 0.5 s delays; panels crack (25 HP each) | panels fold shut | a cloth drops over the mirror |
 | B7 The Gate | Generic gate (bulge, 3 bolts, wheel) in a set piece | knock 1.2 s: the gate bulges, seams jet, the knock rolls out; the wheel's three pulses | bolts shudder; water drains back through the seams | the wheel turns a crack with Neville's hands on it |
 | B8 The Undertow | water volume + boss silhouettes; Theo_Ward | echoes of each earlier signature (15 s each); phase 3 has no fail state: Theo's own body takes the pushes | the tide rises one level | ch01's ending |
@@ -600,7 +600,7 @@ Meshy's free plan is optional and never on the critical path.
 ### 11.6 What exists today (sibling thread, checked on branch `claude/project-thread-404h4r`)
 
 The Unity project already has six **code-made** stand-ins from the generator in `characters/src/` (Blender Python, free and original), which canon ruling 9 makes the production pipeline: Theo, Sleeper, Reacher, Mite, Lodger and Bailiff,
-with an importer (`Editor/MeshyAnimators.cs`) that names takes `Armature|<clip>`, sets Humanoid for Theo, Sleeper and Bailiff and Generic for the rest,
+with an importer (`Editor/MeshyAnimators.cs`: the `MeshyImport` post-processor plus `MeshyAnimators`) that names takes `Armature|<clip>`, sets Humanoid for Theo, Sleeper and Bailiff and Generic for the rest,
 and locks root XZ; and a `CharacterRig.cs` bridge that fires `Telegraph / Attack / Hit / Stagger / Die` triggers. This chapter keeps its clip
 names and folder layout. Changes it asks for:
 

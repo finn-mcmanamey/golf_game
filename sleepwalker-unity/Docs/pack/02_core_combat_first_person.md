@@ -909,5 +909,5 @@ action maps (`Dream`, `Day`, `UI`); the day layer's keys (ch03 §2.2) live in th
 4. **Two weapons or three?** Recommendation: two, so the swap is a decision; revisit if the Home 7 combine nights feel thin.
 5. **Grabs and falls can never be parried, even with the steel rule.** Recommendation: keep it as a universal rule players can trust.
 6. ~~**For 05:** adopt "lock 0.15 s before impact".~~ **Resolved:** ch05 v1.1 adopted it and canon ruling 12 binds it; ch05 §1.3's step overrides are adopted in §6.1 (`pushOverride`).
-7. **For 01:** confirm the seven weapon objects (tray, reading lamp, tyre iron, mooring rope, police whistle, steel rule) fit each house, and whether a later home should ever have two sleepers (switches on §7.2's dormant rules).
+7. **For 01:** confirm the six home weapons (tray, reading lamp, tyre iron, mooring rope, police whistle, steel rule; plus the starter stick, seven in all) fit each house, and whether a later home should ever have two sleepers (switches on §7.2's dormant rules).
 8. **Gold threads in the finale (01 open question 4):** one once-per-fight help per rested dreamer is a good fit (e.g. Mo's bell clears a wave, Wren's lantern catches one push). Recommendation: spec them in v1.2 once Home 8's encounter (04, 05) is drafted.

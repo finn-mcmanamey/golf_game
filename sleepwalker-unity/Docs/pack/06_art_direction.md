@@ -1,6 +1,6 @@
 # 06 · Art Direction: the visual bible
 
-*SLEEPWALKER master development pack, chapter 06, **v1.1**. Agrees with `00_CANON.md` v1.1. Home titles, dreamers and nightmares follow chapter 01 (story).
+*SLEEPWALKER master development pack, chapter 06, **v1.1** with the v1.2 consistency pass (chapter 13). Agrees with `00_CANON.md` v1.2. Home titles, dreamers and nightmares follow chapter 01 (story).
 HUD content, telegraphs and Tether states follow chapter 02 (combat). Budgets match chapters 07, 09 and 10. Character bodies and motion follow chapter 11
 (characters and animation); finished showcase frames live in chapter 06b (visual showcase). This chapter owns how all of it **looks**.*
 
@@ -10,7 +10,7 @@ HUD content, telegraphs and Tether states follow chapter 02 (combat). Budgets ma
 |---|---|---|
 | Engine | Godot 4 (glTF into Godot, Godot shaders, Material Maker) | **Unity 6 LTS, URP, C#** (canon v1.1). Materials are URP Shader Graph; import settings, texture compression and Addressables are in the new section 13.2 |
 | Characters | MakeHuman/MPFB bodies + Quaternius clips | **Meshy** generates characters, enemies and some hero props; Blender cleans them; Unity imports them as Humanoid or Generic rigs. New section 13.3 says how Meshy output is made to fit Soft Ruin. Motion is chapter 11's |
-| Home list and order | Followed ch01, with a conflict logged against ch02/ch04 | Ruling 1: **ch01 owns it**. The conflict is closed; per-home budgets drop the Twins (two Sleepers only in Home 7, and only if ch01 supports it) |
+| Home list and order | Followed ch01, with a conflict logged against ch02/ch04 | Ruling 1: **ch01 owns it**. The conflict is closed; per-home budgets drop v1.0's two-Sleeper home (ch01 gives no home two Sleepers; the rule is dormant in ch02) |
 | Geometry | ×2 footprint | Same, now stated as canon: real grid **0.8 m**, dream ×2 (1 step = **1.6 m** of dream floor), rooms rotate only in quarter turns. The architecture kit snaps to 1.6 m |
 | Nights | "Night 2/3" on the HUD sheet | Nights per home 3,3,4,4,4,4,4,3; each night 3–5 dream hours. The HUD sheet is re-rendered for Home 5 (*Six Minutes*, 4 nights) |
 | Wake meter | "Stir eye" on the HUD | One meter, **Stir** (3 pips), as canon ruling 4 |
@@ -18,9 +18,11 @@ HUD content, telegraphs and Tether states follow chapter 02 (combat). Budgets ma
 | Water reflections | SSR at Medium | URP has no built-in SSR: **box-projected reflection probes** on Low/Medium, a planar reflection pass on the one main water plane at High/Ultra |
 | Images | `06_hud_type.png` showed a placeholder home name ("The Boathouse") | Re-rendered as *Six Minutes*. No other image names Godot or a placeholder dreamer; all others are unchanged |
 
+**v1.2 consistency pass (chapter 13):** characters are **code-built in Blender plus CC0** (canon ruling 9), not generated on a paid Meshy plan, so sections 9, 10, 13 and 14 now say so; the editor is **Unity 6000.6.12f1** (ruling 10, with 6.3 LTS as the fallback); Theo's ageing follows ch01; the dream weapons follow ch02 §4.
+
 ![Key art. Home 1, The Unsent. Theo reaches for Wren's sleeping body with the Tether while the Wardrobe winds up a slam in a doorway seven metres tall. Its teeth glow amber, which is the attack tell. The real stairs show through the water as chalk lines, and their top edge is red.](img/06_key_art.jpg)
 
-*All images in this chapter are three.js stand-in renders and PIL boards. They fix intent, not final quality. The game itself is built in **Unity 6 (URP)** (canon v1.1); the first in-engine frames are chapter 06b's job.*
+*All images in this chapter are three.js stand-in renders and PIL boards. They fix intent, not final quality. The game itself is built in **Unity 6000.6.12f1 (URP)** (canon ruling 10; 6.3 LTS is the fallback); the first in-engine frames are chapter 06b's job.*
 
 ## Decisions first
 
@@ -36,13 +38,13 @@ HUD content, telegraphs and Tether states follow chapter 02 (combat). Budgets ma
 | Materials | The real house uses **realistic PBR** from CC0 scans (Poly Haven, ambientCG) and free Megascans, through one URP Shader Graph master material. The dream uses the **same shader pushed**: wetter, softer, sagging, with stain decals. Characters and enemies are **stylised simplified forms** on realistic materials. |
 | Theo's hands | Child hands in a flannel pyjama sleeve, with a hospital ID band on the wrist. **They age from 9 to 12 over the campaign** (chapter 01), and a gold thread is wound on the wrist after each rested home. |
 | HUD | Chapter 02 decides what the HUD shows. It looks like chalk lines and mono capitals, with nothing in boxes and four signal colours. Fonts are all OFL: **Gloock** (display), **Instrument Sans** (UI), **DM Mono** (data), **Nothing You Could Do** (Theo's notes), and **Instrument Serif Italic** (dream whispers). |
-| Asset source | Budget option **B+** (canon ruling 8, chapter 10): CC0 + free Megascans + **Meshy** (paid plan) for characters and enemies + ~$1–2k of paid packs + one commissioned capsule art. A **procedural surreal-architecture kit** (P072) makes the dream geometry, so the impossible part of the look is made in code and owned by us. Meshy makes bodies, never rooms. |
+| Asset source | Budget option **B+** (canon ruling 8, chapter 10): CC0 + free Megascans + **code-built characters** (the Blender generator, canon ruling 9) + ~$1–2k of paid packs + one commissioned capsule art. A **procedural surreal-architecture kit** (P072) makes the dream geometry, so the impossible part of the look is made in code and owned by us. The character generator makes bodies, never rooms. |
 | Budgets | Medium at 1080p on a GTX 1060: **≤ 2,000 draw calls (URP batches), ≤ 3.5 GB VRAM** (10b P055), a kit room ≤ 300 draw calls (P072), and **≤ 1.2 M visible triangles**. Low (Steam Deck, 800p/40) and High/Ultra are in section 14. |
 
 ## Contents
 1. The look in one page · 2. Day and night · 3. Dream logic toolkit · 4. The Undertow's visual grammar · 5. Shape language ·
 6. Colour and the colour script · 7. Lighting moods · 8. Readability palette · 9. Materials and textures · 10. Characters and the viewmodel ·
-11. UI, HUD and typography · 12. VFX language · 13. Asset pipeline (sources, Unity import, Meshy) · 14. LOD and budgets · 15. Do and don't · 16. Art review checklist ·
+11. UI, HUD and typography · 12. VFX language · 13. Asset pipeline (sources, Unity import, code-built characters) · 14. LOD and budgets · 15. Do and don't · 16. Art review checklist ·
 17. Image index · Decisions made · Open questions
 
 ---
@@ -279,7 +281,7 @@ The look is **realistic surfaces on simplified forms**. A wardrobe has real wood
 | Wetness (dream) | One shared "wet" parameter on the master material: roughness × 0.6, albedo × 0.75, plus a puddle mask by height |
 | Stains | Decals from a 12-stain atlas (procedural, tide-ringed) plus a drip-streak atlas; placed by script toward hazards |
 | De-tiling | Every tiling texture uses stochastic or hex de-tiling, plus a macro variation map |
-| Palette remap | Every imported asset (CC0, packs and **Meshy**) passes a home-palette LUT check, so mixed sources sit in one world |
+| Palette remap | Every imported asset (CC0, packs and **code-built characters**) passes a home-palette LUT check, so mixed sources sit in one world |
 | Emissive | Only signals, practicals and the Sleeper. Nothing else glows |
 
 ### Procedural vs CC0, per surface
@@ -292,15 +294,15 @@ The look is **realistic surfaces on simplified forms**. A wardrobe has real wood
 | Paper (letters, envelopes, ledgers, reports) | **Procedural** texture atlas with real handwriting scans we make ourselves | Handwriting is story (01: Wren's letters), so we own it |
 | Water | **Shader Graph**: reflection probes (planar pass at High/Ultra), thin-film sheen, ripple normals, depth darkening | One water material, per-home tint |
 | Teeth, enamel | Clearcoat PBR, procedural | |
-| Dream architecture geometry | **Procedural kit** (P072): stretch, sag, lean, bow and float as vertex functions on modular pieces snapped to the 1.6 m dream grid | Our unique silhouette (chapter 10 risk R03). Never Meshy |
-| Furniture and props | Kenney (CC0), Quaternius (CC0), Poly Haven models (CC0), free Megascans, paid packs (B+) | One hero prop per home made, bought or generated in Meshy to match |
-| Characters, enemies, bosses | **Meshy** (paid plan), cleaned in Blender (section 13.3) | Theo's viewmodel hands are the exception: built by hand |
+| Dream architecture geometry | **Procedural kit** (P072): stretch, sag, lean, bow and float as vertex functions on modular pieces snapped to the 1.6 m dream grid | Our unique silhouette (chapter 10 risk R03). Never generated |
+| Furniture and props | Kenney (CC0), Quaternius (CC0), Poly Haven models (CC0), free Megascans, paid packs (B+) | One hero prop per home made in Blender or bought to match |
+| Characters, enemies, bosses | **Code-built** in the Blender generator plus CC0 bases, detailed in Blender (section 13.3) | Theo's viewmodel hands are the exception: built by hand |
 
 ### Shader list (art requirements; chapter 07 owns the implementation in URP)
 
 All of these are **URP Shader Graph** shaders or URP Renderer Features. There is one master surface graph (`SW_Surface`) instead of URP Lit, so the wet parameter, stain receiver and palette tint behave the same on every asset, whatever its source.
 
-1. **Master surface** (`SW_Surface`, Shader Graph, Lit target) with a wet parameter, URP decal receiving, palette tint and dream-deform vertex functions. Reads glTF-style **ORM** (R occlusion, G roughness, B metallic), which is also what Meshy and Blender export.
+1. **Master surface** (`SW_Surface`, Shader Graph, Lit target) with a wet parameter, URP decal receiving, palette tint and dream-deform vertex functions. Reads glTF-style **ORM** (R occlusion, G roughness, B metallic), which is also what Blender and glTF exports use.
 2. **Dream deform**: stretch, sag, lean and bow on vertices, driven by per-object parameters and a slow breathing time. Presentation only (canon: rules never read it).
 3. **Water**: mirror reflections, depth darkening to Mere black, ripples where drips land.
 4. **Ghost-lite lines**: screen-space-width lines in a Renderer Feature drawn after transparents, chalk colour, with a soft flicker at 0.2 Hz.
@@ -319,7 +321,7 @@ All of these are **URP Shader Graph** shaders or URP Renderer Features. There is
 - **Glow:** candle white #FFE9C4, emissive 0.2–0.3 with a 1.0–1.4 m soft light. It is the only warm white in a dream.
 - **Pose language:** head bowed, arms loose, slow steps, feet bare. At Brink one arm dangles (02).
 - **In the day** the same person appears awake, realistic, in daylight, never glowing.
-- **Source (v1.1):** **Meshy** image-to-3D from a front/side reference sheet per dreamer, remeshed and cleaned in Blender (section 13.3), imported as a **Humanoid** rig so chapter 11's shared sleepwalk and push library plays on every body. The dream version gets mitten hands and closed eyes in Blender; the day version keeps fingers and open eyes. Fallback if Meshy output fails the checks: MakeHuman/MPFB **core** assets (CC0) and the Quaternius Universal Animation Library (CC0).
+- **Source (v1.2):** **code-built** in the Blender generator from a front/side reference sheet per dreamer (an MPFB CC0 body where a realistic base helps), detailed in Blender (section 13.3), imported as a **Humanoid** rig so chapter 11's shared sleepwalk and push library plays on every body. The dream version gets mitten hands and closed eyes in Blender; the day version keeps fingers and open eyes. Clip fallback: the Quaternius Universal Animation Library (CC0). Meshy's free plan is optional for look tests only (CC BY).
 - **Cast (ch01):** Wren Ashby 12, Mo Pike 63, Edith Saltonstall 84, Gordon Dace 51, Marta Kowal 38, Sgt Frank Ibbotson 58, Neville Crane 44, Ruth Marsh 41, and in Ward 3 Theo's own body, 12. The **Walkers** in Home 8 are copies of Ruth in white nightdresses, kept cooler-white than her Sleeper glow.
 
 ### Nightmares (art rules for chapter 05)
@@ -331,13 +333,13 @@ All of these are **URP Shader Graph** shaders or URP Renderer Features. There is
 5. Materials: the real object's material, wet.
 6. Distinct flat-black silhouette at 8 m (T-ART-056-1). Reads "unsettling, not goofy" with 4 of 5 testers (T-ART-056-2).
 7. Death and dispersal: back into the Undertow (it collapses into water, ink or paper; section 12). No gore.
-8. **Made in Meshy, then broken on purpose by hand.** Meshy gives a clean household object; the one wrong property (legs, height, emptiness) is added in Blender so it is deliberate and the silhouette is ours (section 13.3).
+8. **Modelled true, then broken on purpose.** Model the clean household object in Blender (or start from a CC0 model); the one wrong property (legs, height, emptiness) is added deliberately so the silhouette is ours (section 13.3).
 
 ### Theo's hands (the viewmodel)
 
 | Item | Decision |
 |---|---|
-| Style | Small, rounded, slightly soft child hands. Realistic skin shading with a subtle subsurface (Shader Graph wrap lighting; URP has no true SSS), simplified knuckles, short nails. **Built by hand in Blender, not Meshy**: they are on screen every second and must age on cue |
+| Style | Small, rounded, slightly soft child hands. Realistic skin shading with a subtle subsurface (Shader Graph wrap lighting; URP has no true SSS), simplified knuckles, short nails. **Built by hand in Blender, not from the body generator**: they are on screen every second and must age on cue |
 | Ageing (01) | Homes 1–3 age 9, Homes 4–5 age 10, Homes 6–7 age 11, Home 8 age 12. Hand length [start] 14.5 → 15.2 → 16.0 → 16.8 cm; knuckles get more defined; the sleeve cuff rides up as he grows |
 | Sleeve | Blue flannel pyjama #3B5A7A with a cream check, a soft rolled cuff. It never changes, because it's what he wore in hospital |
 | Wrist | A white hospital ID band (Ward 3, Bed 4). Its window glows lavender per Lucidity pip. **Gold threads wound above the band, one per rested home** (01). By Home 8 the wrist holds seven |
@@ -428,14 +430,15 @@ Effects follow the same grammar: **paper, ink, water, light**. No fire-and-spark
 | **ambientCG** | PBR textures (wood, plaster, tile, metal, fabric) | CC0 | Yes. Primary texture source |
 | **Kenney** | Furniture and interior kits, UI bits | CC0 | Yes, as blockout and background props, re-materialed |
 | **Quaternius** | Characters, animals, the Universal Animation Library (120+ clips, one rig) | CC0 (free tiers) | Yes. Use the free CC0 files, not the paid source tiers |
-| **Meshy** (paid plan) | Characters, enemies, bosses, some hero props; auto-rig and base animation | Paid plans: private licence, full commercial use, we own the output. Free plan: **CC BY 4.0** (credit required, output public) | **Yes, paid plan only** for anything that ships. Log plan tier, prompt or reference image, and date per asset (section 13.3) |
-| **MakeHuman / MPFB core assets** | Base human bodies | Core assets CC0 (code is GPL/AGPL, which we don't ship) | Fallback bodies if a Meshy character fails its checks |
+| **Character generator** (ours, `characters/src/`) | Skeletons, bodies and base clips for every person-shaped character | Our own code and output | **Yes: the primary character source** (canon ruling 9). Log the generator commit per asset |
+| **MakeHuman / MPFB core assets** | Base human bodies | Core assets CC0 (code is GPL/AGPL, which we don't ship) | Yes: realistic bases for dreamers, bound to the generator's skeleton |
+| **Meshy** (free plan only) | Optional look tests or a one-off prop | Free plan: **CC BY 4.0** (credit "Model created with Meshy", output public); no paid plan (ruling 9) | Optional, never on the critical path; credit in the game and the ledger |
 | **Free Megascans on Fab** | Photoreal surfaces and props | Fab Standard License (commercial use, no redistribution) | Yes in the game, **not** in a public repo. Keep them in the private asset bucket (09 LFS note) |
 | **Paid packs** (B+) | 4–8 interior, prop or creature packs | Each EULA; Unity Asset Store packs use the Asset Store EULA (fine for a Unity game, no source redistribution) | The Unity switch removes v1.0's worry about Unity-only EULAs. Still no raw pack files in a public repo |
-| Mixamo | Rigged humans and animations | Free for use in games, but raw files can't be redistributed | **Not used**: Meshy and chapter 11 cover motion. If ever used, raw files stay out of the public repo |
+| Mixamo | Rigged humans and animations | Free for use in games, but raw files can't be redistributed | **Not used**: the generator, Quaternius and chapter 11 cover motion. If ever used, raw files stay out of the public repo |
 | ShareTextures | Textures | "Custom CC0" with redistribution limits | **Do not use** |
 
-Every file gets a row in the licence ledger (ID, source URL, author, licence, date; for Meshy also plan tier and prompt or reference). CI fails on any gap (10: QG-15).
+Every file gets a row in the licence ledger (ID, source URL, author, licence, date; for generator output the commit; for Meshy free output the task id and its CC BY credit). CI fails on any gap (10: QG-15).
 
 ### Workflow per home (fits chapter 10's 18 art and audio days per home)
 
@@ -446,12 +449,12 @@ Every file gets a row in the licence ledger (ID, source URL, author, licence, da
 | 3. Dream kit pass | Procedural kit (P072) applied: stretch, sag, float and fold, with registration kept | 3 |
 | 4. Hero props and material swap | The home's fear material (letters, ledger, chalk...) and 1–2 hero props | 3 |
 | 5. Undertow pass | Stains toward hazards, drips, water levels for each night | 1.5 |
-| 6. Characters | The dreamer's Sleeper, Walkers and the home's enemy variants from Meshy (with 05 and 11). In the v1.1 roadmap this step moved to the batch phases P079a and P126a, so the per-home art pass is 3 days shorter | (3, in P079a/P126a) |
+| 6. Characters | The dreamer's Sleeper, Walkers and the home's enemy variants from the character generator (with 05 and 11). In the v1.1 roadmap this step moved to the batch phases P079a and P126a, so the per-home art pass is 3 days shorter | (3, in P079a/P126a) |
 | 7. Lighting and grade | Final lights, fog and exposure table, dawn | 2 |
 | 8. Readability captures | Greyscale, blur, colour-blind and silhouette checks; art checklist (section 16) | 1 |
 | 9. Performance | LODs, occlusion culling bake, draw-call (Frame Debugger) and VRAM (Memory Profiler) check | 0.5 |
 
-**Tools:** Blender (modelling, retopology, Meshy clean-up, rigging checks), Unity Shader Graph for procedural surfaces, Material Maker (free) for baked procedural textures, Krita for decals and handwriting, and Meshy (paid plan) for character generation. FBX into Unity for rigged meshes; glTF through glTFast for static props where that is simpler.
+**Tools:** Blender (the character generator, modelling, retopology, rigging checks), Unity Shader Graph for procedural surfaces, Material Maker (free) for baked procedural textures, Krita for decals and handwriting. FBX into Unity for rigged meshes; glTF through glTFast for static props where that is simpler.
 
 **Naming:** `H{n}_{room}_{object}_{variant}` (for example `H1_bedroom_wardrobe_dream`), with textures suffixed `_A` albedo, `_N` normal, `_ORM` and `_E` emissive. Materials are `M_` + the asset name; characters are `CH_{name}_{day|dream}` (for example `CH_Wren_dream`). Folders: `Assets/Art/H{n}/{Models,Textures,Materials,Prefabs}`, `Assets/Art/Characters/{name}`, `Assets/Art/Shared`.
 
@@ -462,59 +465,61 @@ Import is automatic: an `AssetPostprocessor` applies these presets by folder and
 | Asset | Setting | Value | Why |
 |---|---|---|---|
 | Albedo `_A` | sRGB, compression | sRGB on; **BC7** (Windows platform override); max 2K env / 1K standard / 512 props; mipmaps + **mipmap streaming** on; aniso 4 | BC7 keeps the subtle wallpaper gradients that DXT1 bands |
-| ORM `_ORM` | sRGB, compression | sRGB **off**; **BC7**; packed R occlusion, G roughness, B metallic | Matches `SW_Surface`, glTF, Blender and Meshy exports |
-| Normal `_N` | Type, compression | Texture Type **Normal map**; **BC5**; OpenGL (+Y) convention, as Blender and Meshy export | Two-channel normals compress best in BC5 |
+| ORM `_ORM` | sRGB, compression | sRGB **off**; **BC7**; packed R occlusion, G roughness, B metallic | Matches `SW_Surface`, glTF and Blender exports |
+| Normal `_N` | Type, compression | Texture Type **Normal map**; **BC5**; OpenGL (+Y) convention, as Blender exports | Two-channel normals compress best in BC5 |
 | Emissive `_E` | sRGB, compression | sRGB on, BC7, 1K max | Only signals, practicals and the Sleeper glow (section 9) |
 | Decal atlases | Compression | BC7 with alpha; 2K | Stains and drips need soft alpha |
 | UI and fonts | Compression | Uncompressed or BC7; TextMeshPro SDF font assets | Text must stay sharp at 200 % scale |
 | Static meshes | Model | Scale factor 1 (1 unit = 1 m), Read/Write **off**, mesh compression **Off**, **Generate Lightmap UVs** on unless UV2 is authored, import cameras/lights off, materials **remapped** to project materials (no embedded ones) | Baked lighting needs clean UV2; embedded materials break the palette pass |
-| Characters (Meshy and others) | Rig | **Humanoid** with a project Avatar for people (all Sleepers, Walkers, Ruth, Theo's body); **Generic** for household-object enemies (the Wardrobe, Unpaid Bills); root motion **off** for Sleepers (rules drive position) | Chapter 11's clip library retargets across all Humanoid bodies |
+| Characters (generator and others) | Rig | **Humanoid** with a project Avatar for people (all Sleepers, Walkers, Ruth, Theo's body); **Generic** for household-object enemies (the Wardrobe, Unpaid Bills); root motion **off** for Sleepers (rules drive position) | Chapter 11's clip library retargets across all Humanoid bodies |
 | Animation clips | Compression | Optimal, errors 0.5 / 0.5 / 0.5; loop pose checked on cycles | Saves memory without foot pop |
 | LODs | LOD Group | Screen-relative heights 0.30 / 0.10 / 0.03, cross-fade off (dither on High+) | Matches section 14 |
 | Addressables | Groups | One group **per home** (its textures, meshes and audio banks are loaded with the home and released after), one **Shared** group (Theo, UI, Undertow, VFX), local only (no remote content) | Keeps texture memory ≤ 900 MB per home on Medium (section 14) |
 
 **Quality tiers** (canon ruling 6) as URP Asset + Renderer pairs: **Low** (Steam Deck 800p/40: no realtime shadows beyond the key, shadow map 1K, screen-space decals, render scale 0.85 with upscaling), **Medium** (GTX 1060 1080p/60, the art target), **High** (RTX 3070 1440p/60: planar water, VFX Graph storms, soft shadows), **Ultra** (higher shadow resolution and fog samples). Art is approved on **Medium**; every home also gets a Low capture on Deck before its art checklist (section 16) counts.
 
-### 13.3 Meshy: making AI-generated characters look like Soft Ruin
+### 13.3 Code-built characters: making the generator's bodies look like Soft Ruin
 
-**What Meshy is for.** Bodies that are hard for one developer to sculpt: the eight dreamers (dream and day versions), the Walkers, Theo's body in Ward 3 and Theo aged nine in the car, the household-object enemies and bosses (chapter 05), and an occasional hero prop. **What it is not for:** rooms and dream architecture (the procedural kit owns the silhouette), Theo's hands (hand-built), tiling surfaces (CC0 scans), and anything that must look like a real, named person.
+**Canon ruling 9 (v1.2).** No paid Meshy. Characters are **code-built in Blender** by the generator in `/mnt/project-files/sleepwalker/characters/src/`
+(chapter 11 §11.1: a shared skeleton with Unity Humanoid bone names, parametric bodies, base clips, FBX and GLB export), with CC0 bases
+(MakeHuman/MPFB core assets) and CC0 clips (Quaternius). Meshy's free plan is optional; its output is **CC BY 4.0** (credit "Model created with Meshy",
+and the output is public), and nothing on the critical path depends on it.
+
+**What the generator is for.** The eight dreamers (dream and day versions), the Walkers, Theo's body in Ward 3 and Theo aged nine in the car, the household
+kit and the person-shaped enemies (chapter 05). Household-object enemies and bosses are modelled in Blender from the real object. **What it is not for:**
+rooms and dream architecture (the procedural kit owns the silhouette), Theo's hands (hand-built), tiling surfaces (CC0 scans), and anything that must
+look like a real, named person.
 
 **The pipeline, one character** (10b P011a proves it; P056, P079a and P126a use it):
 
 | Step | Tool | Rule |
 |---|---|---|
-| 1. Reference sheet | Krita (our own drawing or a blockout render) | Front and side views in the home palette, proportions from the table below. **Image-to-3D from our own sheet**, not loose text prompts: it is the main lever for consistency |
-| 2. Generate | Meshy, paid plan | 3–4 candidates; keep prompt, reference, settings and date in the ledger. Pick by flat-black silhouette at thumbnail size first |
-| 3. Remesh | Meshy remesh, then Blender | Quad topology, to the section 14 budget (Sleeper 25k, small enemy 4–8k, large 20–35k) |
-| 4. Clean | Blender | Fix non-manifold and floating parts; symmetrise; **remove baked lighting** from the albedo (Meshy textures often have shading painted in, which fights our lights); simplify: no modelled fingers on dream Sleepers (mittens), eyes closed, no fine wrinkles |
-| 5. Re-surface | Blender + `SW_Surface` | Bake normals from the high mesh; pack ORM; where a real material exists (cotton, wool, oak, enamel) **replace Meshy's texture with our CC0 scan** and keep Meshy's only for unique detail. Desaturate to the home palette and check it under the LUT |
-| 6. Add the wrong property | Blender | For enemies: the one wrong proportion (legs, height, emptiness, teeth) is modelled by hand after generation, sharp only on the striking part, tagged for the tell glow |
-| 7. Rig | Meshy auto-rig for humanoids, checked in Blender; hand rig for objects | Humanoid bone naming; weights checked at the shoulders and hips, where sleepwalk poses bend most |
-| 8. Import and test | Unity | Import validator (P011a), Humanoid Avatar valid, chapter 11 clips play, flat-black silhouette at 8 m (enemies) and 12 m through ghost-lite (Sleepers) |
+| 1. Reference sheet | Krita (our own drawing or a blockout render) | Front and side views in the home palette, proportions from the table below. One sheet style per home: it is the main lever for consistency |
+| 2. Build the base | Blender generator (`cast.py`, `build.py`) | One function per character, proportions as parameters; realistic people may start from an MPFB core-asset body bound to the shared skeleton. Pick by flat-black silhouette at thumbnail size first |
+| 3. Detail | Blender | Sculpt and retopologise over the base to the section 14 budget (Sleeper 25k, small enemy 4–8k, large 20–35k); simplify: no modelled fingers on dream Sleepers (mittens), eyes closed, no fine wrinkles |
+| 4. Surface | Blender + `SW_Surface` | Real materials (cotton, wool, oak, enamel) come from our CC0 scans; bake normals from the sculpt; pack ORM. Desaturate to the home palette and check it under the LUT |
+| 5. Add the wrong property | Blender | For enemies: the one wrong proportion (legs, height, emptiness, teeth) is a generator parameter or modelled by hand, sharp only on the striking part, tagged for the tell glow |
+| 6. Rig | Generator skeleton for people; hand rig for objects | Humanoid bone naming; weights checked at the shoulders and hips, where sleepwalk poses bend most |
+| 7. Import and test | Unity | Import validator (P011a), Humanoid Avatar valid, chapter 11 clips play, flat-black silhouette at 8 m (enemies) and 12 m through ghost-lite (Sleepers) |
 
-**Texture prompts** (when Meshy's texturing is used, for example on a hero prop). Template, filled per home:
-
-> *"[object], real worn domestic material, matte, diffuse even light, no baked shadows, no highlights, muted palette [the home's six hex colours], damp edges, PBR"*
-> Avoid: *cartoon, toon, cel-shaded, glossy plastic, neon, glow, text, logo, gore, skull, tentacles, in the style of [any named artist]*
-
-Never name an artist, film or game in a prompt. Never use a photo of a real person as a reference.
+If Meshy's free plan is used for a look test, the same rules hold: our own reference sheet, never an artist, film or game named in a prompt, never a photo
+of a real person as a reference.
 
 **Consistency rules** (the checklist item 11 in section 16 scores these):
 
-1. **One reference sheet set per home**, drawn before any generation, with the home palette on it. Every character in that home is generated from sheets in the same style.
-2. **Shared proportions.** Sleepers are real proportions simplified to ovals and a tapered column (section 5); head size, hand mitten size and eye treatment are the same across all eight.
+1. **One reference sheet set per home**, drawn before any modelling, with the home palette on it. Every character in that home is built from sheets in the same style.
+2. **Shared proportions.** Sleepers are real proportions simplified to ovals and a tapered column (section 5); head size, hand mitten size and eye treatment are the same across all eight. In the generator these are shared parameters.
 3. **Same surface rules as everything else:** `SW_Surface`, the wet parameter, palette LUT, no emissive except the Sleeper glow and tells.
-4. **Silhouette before detail.** A Meshy result that fails the flat-black test is regenerated, not repainted.
-5. **Rule of one** for enemies (section 3) is added by hand after generation, never left to the generator.
+4. **Silhouette before detail.** A base that fails the flat-black test is re-parameterised in `cast.py`, not repainted.
+5. **Rule of one** for enemies (section 3) is a deliberate parameter or a hand-modelled change, never left to chance.
 6. **Line-up check** after every batch: all Sleepers side by side in greyscale (10b T-ART-079a-2). Anyone who reads as from "another game" is redone.
 
 **Licence and disclosure.**
 
-- Generate shipping assets **only on a paid Meshy plan** (Pro was $20 a month, or $16 a month billed yearly, for 1,000 credits; checked 9 Dec 2026). Paid output is a private licence with full commercial use and we own it. Free-plan output is **CC BY 4.0**: usable commercially, but it needs a credit and is public, so free-plan tests never ship.
-- Record the plan tier at the time of generation in the ledger, because the licence follows the plan you were on when you made it.
-- **Steam requires AI disclosure.** Pre-generated AI content must be described in the Steamworks content survey. The store page will say that character models were generated with AI tools and then modelled, textured and animated by the developer.
-- Purely AI-generated output may get little or no copyright protection in some countries (the US Copyright Office's current position). The hand work in steps 4–7 is what makes our characters ours; keep the Blender files as evidence.
-- Re-check Meshy's terms before G2 and before launch. Plans and terms change.
+- The generator is our own code and its output is ours; record the generator commit in each ledger row. MPFB core assets and Quaternius clips are CC0.
+- Optional Meshy free-plan output is **CC BY 4.0**: usable commercially with the credit "Model created with Meshy" in the game's credits and the ledger, and public. Use it only where losing it costs nothing.
+- **Steam AI disclosure** is needed only if AI-generated content ships (for example a Meshy free-plan prop). With the code-built pipeline the default is none; confirm in the Steamworks content survey at G3.
+- Re-check MPFB, Quaternius and (if used) Meshy terms before G2 and before launch. Terms change.
 
 ### What an artist would add if the budget allows
 
@@ -522,7 +527,7 @@ Never name an artist, film or game in a prompt. Never use a photo of a real pers
 |---|---|---|
 | **B+ key art** (recommended) | One painted capsule and hero image that sets the target, from the key-art composition above | 1 |
 | Concept painter, 8–10 pieces (C) | One finished keyframe per home, done before step 3, to lock each home's mood | 2 |
-| Character artist | Polish passes on the Meshy bodies (faces, hands, cloth) and the bosses; v1.0's full sculpting job is mostly covered by Meshy now | 3 |
+| Character artist | Polish passes on the code-built bodies (faces, hands, cloth) and the bosses; the generator covers the base bodies | 3 |
 | Animator | Hand-keyed tells, the Walkers and Ruth's recognition scene, on top of chapter 11's library | 4 |
 | Hand-made handwriting and paper | Wren's 156 letters and Edith's diary, written by a person (cheap, and big for the story) | Do it anyway |
 
@@ -553,7 +558,7 @@ Targets from canon and chapters 07, 09 and 10: **GTX 1060 6 GB, 1080p, Medium, p
 | Hero props | 1–2 per home (made or bought) |
 | Unique materials | ≤ 60 |
 | Texture memory | ≤ 900 MB per home at Medium (one Addressables group, mipmap streaming), ≤ 600 MB at Low, ≤ 1.6 GB at High |
-| Characters | 1 Sleeper (2 only in Home 7, and only if ch01 supports it: canon ruling 1), ≤ 8 enemies on screen; Home 8 adds up to 6 Walkers (shared mesh, instanced) |
+| Characters | 1 Sleeper (ch02 keeps the two-Sleeper rule dormant: no home uses it), ≤ 8 enemies on screen; Home 8 adds up to 6 Walkers (shared mesh, instanced) |
 
 ### Per asset
 
@@ -561,7 +566,7 @@ Targets from canon and chapters 07, 09 and 10: **GTX 1060 6 GB, 1080p, Medium, p
 |---|---|---|---|
 | Theo's hands + sleeve | 18 k | None (always close) | 2K texture set |
 | Weapon | 3–6 k | None | 1K |
-| Sleeper (Meshy, remeshed) | 25 k | 3 (25k / 10k / 3k) | Readable through ghost-lite at 12 m (T-ART-056-3); ≤ 2 materials, one 2K set |
+| Sleeper (code-built, detailed) | 25 k | 3 (25k / 10k / 3k) | Readable through ghost-lite at 12 m (T-ART-056-3); ≤ 2 materials, one 2K set |
 | Enemy, small | 4–8 k | 2 | Swarms are instanced |
 | Enemy, large / boss | 20–35 k | 3 | Bosses up to 50k at LOD0 if alone on screen |
 | Furniture | 1–8 k | 2–3 | Screen-size switches at 30% / 10% / 3% |
@@ -609,7 +614,7 @@ Score each item 0 or 1 on a capture sweep of the home. **v1.1: eleven items; pas
 8. Day and night of the same room are recognisable side by side (the split test, as in section 2).
 9. No repeated hero prop twice in one frame (T-ART-055-2); no visible texture tiling at 2 m.
 10. Performance: draw calls, VRAM and frame time within section 14 on min spec, and the Low tier holds 40 fps on Steam Deck.
-11. Meshy consistency: every generated character passes the section 13.3 rules (line-up, silhouette, palette, rule of one) and has its ledger row.
+11. Character consistency: every code-built character passes the section 13.3 rules (line-up, silhouette, palette, rule of one) and has its ledger row.
 
 ---
 
@@ -647,27 +652,27 @@ Render sources: `/home/user/render/scenes/06_*.js` (three.js, shared harness) an
 9. **Theo's viewmodel:** child hands that age 9 → 12, a flannel sleeve, a hospital ID band with a lavender Lucidity window, gold threads wound per rested home, never emissive, viewmodel FOV 70°.
 10. **HUD look:** chalk lines, mono capitals, no boxes. Fonts are Gloock, Instrument Sans, DM Mono, Nothing You Could Do and Instrument Serif Italic (all OFL).
 11. **VFX** use paper, ink, water and light only. Enemies die back into their material. Photosensitivity limits apply.
-12. **Sources:** Poly Haven, ambientCG, Kenney, Quaternius, MPFB core (CC0), free Megascans (Fab Standard License, kept out of the public repo), Asset Store packs, and **Meshy on a paid plan** for characters and enemies. ShareTextures is banned; Mixamo is not used. Every asset goes in the ledger, Meshy ones with plan tier and prompt.
+12. **Sources:** Poly Haven, ambientCG, Kenney, Quaternius, MPFB core (CC0), free Megascans (Fab Standard License, kept out of the public repo), Asset Store packs, and **code-built characters** from the Blender generator (canon ruling 9); Meshy only on the free plan for optional tests, with CC BY credit. ShareTextures is banned; Mixamo is not used. Every asset goes in the ledger.
 13. **Budgets:** ≤ 1.2 M triangles, ≤ 2,000 draw calls, ≤ 3.5 GB VRAM, ≤ 4 realtime shadow casters at Medium; Low tier for the Steam Deck; per-home and per-asset budgets in section 14.
 14. An eleven-item **art review checklist** (pass at 9) defines chapter 10's art gate.
 15. **Unity pipeline (v1.1):** import presets applied by script (BC7 albedo/ORM, BC5 normals, mipmap streaming, Humanoid rigs for people), one Addressables group per home, baked lightmaps + Adaptive Probe Volumes on every tier, URP Neutral tone map + per-home LUT.
-16. **Meshy rules (v1.1):** image-to-3D from our own reference sheets, remesh to budget, strip baked lighting, our CC0 surfaces where a real material exists, the wrong property added by hand, paid plan only, AI use disclosed on Steam.
+16. **Character rules (v1.2):** code-built bases from our own reference sheets, detailed to budget, our CC0 surfaces where a real material exists, the wrong property added on purpose, no paid generation; Steam AI disclosure only if AI content ships.
 
 ## Open questions
 
 | # | Question | Owner | Recommendation |
 |---|---|---|---|
-| 1 | ~~Home list and order~~ **Closed in v1.1** by canon ruling 1: chapter 01 owns it. Chapters 02 and 04 still name "the Twins" and other v1.0 homes in places. | 02, 04 | Those chapters update to ch01's cast. Nothing in this chapter depends on the Twins any more |
+| 1 | ~~Home list and order~~ **Closed** by canon ruling 1: chapter 01 owns it, and chapters 02 and 04 now use ch01's cast (ch13 log). | — | — |
 | 2 | Chapter 03 says hazard landmarks are "the only saturated warm colour in the dream", but 02 uses amber tells and gold catches, and the Sleeper is warm white. | 03, 02 | Read 03's rule as "the only saturated warm colour in the **environment**". Signals are exempt (section 8) |
 | 3 | Tell amber (#FFA23A) and brink orange (#FF7A2E) are close. | 02 | Keep both, split by place (amber on enemies and the ring, orange only on the thread), and test in the G1 readability playtest. Fallback: make brink a dashed thread |
 | 4 | Lucidity colour: 02 doesn't set one. Lavender is proposed here because blue-green, gold, amber and red are taken. | 02 | Adopt lavender #CDB8FF |
 | 5 | Does Home 4's Causeway get snow, or only freezing fog (01 says fog)? The keyframe shows both. | 01 | Fog always, snow on the climax night only |
-| 6 | The boathouse keyframe's empty coat and the letter hall's paper figure are mood placeholders, not designed enemies. | 05, 06b, 11 | Replace them with 05's designs made through the Meshy pipeline; 06b shows the in-engine versions |
+| 6 | The boathouse keyframe's empty coat and the letter hall's paper figure are mood placeholders, not designed enemies. | 05, 06b, 11 | Replace them with 05's designs made through the code-built pipeline (section 13.3); 06b shows the in-engine versions |
 | 7 | Viewmodel FOV 70° and hand sizes per age are starting guesses. | 02, 07 | Test at G1 alongside the push read |
 | 8 | Megascans under the Fab Standard License can't sit in a public repo. | 09, 10 | Keep them in the private asset bucket; ship only cooked exports |
 | 9 | Dream-water reflections in URP (no built-in SSR). | 07 | Box-projected reflection probes on Low/Medium, a planar pass on the main water plane only at High/Ultra; chapter 07 confirms the cost |
 | 10 | Should the commissioned key art (B+) use this chapter's key-art composition? | 10 | Yes: brief the artist with `06_key_art.png`, the palettes and the do/don't list. The capsule artist must not use AI tools, so the store's first impression is a human hand |
-| 11 | Can Meshy hold one look across eight dreamers, or will they read as "from different games"? | 11, this chapter | Prove it at P011a with two dreamers from the same sheet style; if the line-up check fails twice, use MPFB bases for bodies and keep Meshy for enemies and props |
-| 12 | How much of each Meshy texture survives? Baked-in lighting is common. | This chapter | Default: keep Meshy's albedo only for unique detail; real materials come from CC0 scans through `SW_Surface` |
-| 13 | Steam's AI-content disclosure wording, and how players in the horror niche react to it. | 10 (marketing) | Disclose plainly on the page; say what was hand-made (hands, architecture, lighting, all writing and voice) |
-| 14 | The sibling Unity project (`sleepwalker-unity/`) may already hold Meshy characters made before these rules. | 10 (P000), 11 | Audit them at P000 against section 13.3; regenerate any without a ledger row or a paid-plan record |
+| 11 | Can code-built bodies reach the look across eight dreamers without a sculptor? | 11, this chapter | Prove it at P011a with two dreamers from the same sheet style; if the line-up check fails twice, start every dreamer from an MPFB CC0 base, or commission a character polish pass (option C) |
+| 12 | ~~How much of each Meshy texture survives?~~ **Closed by canon ruling 9:** no Meshy textures on the critical path; real materials come from CC0 scans through `SW_Surface` | — | — |
+| 13 | Steam's AI-content disclosure: needed only if AI-generated content ships (ruling 9 makes the default none). | 10 (marketing) | Ship no AI-generated assets; if a CC BY Meshy prop ever ships, disclose it plainly |
+| 14 | The sibling Unity project (`sleepwalker-unity/`) holds six code-made stand-ins from the generator (ch11 §11.6). | 10 (P000), 11 | Audit them at P000 against section 13.3 and keep them as the pipeline's first test cases |
