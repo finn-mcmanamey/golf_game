@@ -33,6 +33,11 @@ namespace Sleepwalker
             objectiveText = Q<Label>("objectiveText"); hourLeft = Q<Label>("hourLeft");
             for (int i = 0; i < 3; i++) diamondFill[i] = Q<VisualElement>("diamond" + i);
             journal = new Journal(root);
+            lightsOut = Q<VisualElement>("lightsOut"); ruleCard = Q<VisualElement>("ruleCard"); chimeCard = Q<VisualElement>("chimeCard");
+            ruleKicker = Q<Label>("ruleKicker"); ruleHeadline = Q<Label>("ruleHeadline"); ruleBody = Q<Label>("ruleBody");
+            chimeKicker = Q<Label>("chimeKicker"); chimeKeys = Q<Label>("chimeKeys"); chimeRows = Q<VisualElement>("chimeRows");
+            diagram = new RuleDiagram(); diagram.StretchToParentSize(); Q<VisualElement>("ruleDiagram").Add(diagram);
+            teach = new Teaching(Progress.HasSeenRule, Progress.SeeRule);
             nightText = Q<Label>("nightText"); dawnText = Q<Label>("dawnText"); dangerText = Q<Label>("dangerText");
             promptTitle = Q<Label>("promptTitle"); promptText = Q<Label>("promptText"); beginText = Q<Label>("beginText");
             lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip"); endNight = Q<Label>("endNight");
@@ -176,12 +181,101 @@ namespace Sleepwalker
                 promptBox.EnableInClassList("prompt-box--danger", isDanger);
                 promptLeft = 4.5f + text.Length * 0.02f;
             }
-            prompt.EnableInClassList("prompt--on", promptLeft > 0 && phase == Phase.Night);
+            prompt.EnableInClassList("prompt--on", promptLeft > 0 && phase == Phase.Night && !chimeOpen && teach.Showing == 0);
 
+            UpdateCards(dt);
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
         }
 
         Journal journal;
+
+        // ---- Teaching cards (pack T07): lights-out, rule cards that slow the dream, chime cards that pause it ----
+        VisualElement lightsOut, ruleCard, chimeCard, chimeRows;
+        Label ruleKicker, ruleHeadline, ruleBody, chimeKicker, chimeKeys;
+        RuleDiagram diagram;
+        Teaching teach;
+        float lightsOutLeft, cardOpenedAt;
+        bool chimeOpen;
+
+        void Teach(TeachEvent e)
+        {
+            if (chimeOpen) return;
+            int r = teach.On(e, D.Hour);
+            if (r == 0) return;
+            var rule = RuleBook.All[r - 1];
+            ruleKicker.text = r <= RuleBook.Taught ? $"RULE {r} · NEW" : "NEW · A REWARD";
+            ruleHeadline.text = rule.Headline;
+            ruleBody.text = Controls.Fill(rule.Card);
+            diagram.Rule = r;
+            ruleCard.AddToClassList("rule-card--on");
+            cardOpenedAt = Time.unscaledTime;
+            queue.Clear(); promptLeft = 0; // the card says it; no coaching prompt on top
+            D.SetDreamSpeed(0.25f);    // the dream slows while you read
+        }
+
+        void CloseRule()
+        {
+            teach.Close();
+            ruleCard.RemoveFromClassList("rule-card--on");
+            if (!chimeOpen) D.SetDreamSpeed(1);
+        }
+
+        static string Ordinal(int n) => n switch { 1 => "ONE", 2 => "TWO", 3 => "THREE", 4 => "FOUR", _ => n.ToString() };
+
+        void ShowChime()
+        {
+            if (teach.Showing != 0) CloseRule();
+            chimeOpen = true;
+            D.SetDreamSpeed(0); // the dream waits under the card
+            int struck = D.Hour; // the hour just begun, from 0: the clock struck that many
+            int night = NightDirector.NightNumber, hoursLeft = D.Hours - struck;
+            chimeKicker.text = $"THE CLOCK STRIKES {Ordinal(struck)}";
+            chimeRows.Clear();
+            Row("This home", $"Help Wren rest. <i>Night {night} of 3.</i>");
+            Row("Tonight", $"Keep Wren asleep until dawn. <i>{hoursLeft} hour{(hoursLeft == 1 ? "" : "s")} left.</i>");
+            var learned = new List<string>();
+            foreach (var r in RuleBook.All) if (r.Number <= RuleBook.Taught && Progress.HasSeenRule(r.Number)) learned.Add("✓ " + r.Headline);
+            if (learned.Count > 0) Row("You learned", string.Join("   ", learned));
+            Row("Next hour", struck == 1 ? "Two of them. <i>Watch for the white flash: that is your moment to block.</i>"
+                                         : "Three of them, still one at a time. <i>Keep the red in front of you.</i>");
+            Row("Wren", WrenNow());
+            chimeKeys.text = $"{Controls.Key(Act.Interact)}  CARRY ON     ·     {Controls.Key(Act.Journal)}  JOURNAL";
+            chimeCard.AddToClassList("card--on");
+        }
+
+        void Row(string key, string text)
+        {
+            var row = new VisualElement(); row.AddToClassList("chime-row");
+            var k = new Label(key); k.AddToClassList("chime-key");
+            var t = new Label(text) { enableRichText = true }; t.AddToClassList("chime-text");
+            row.Add(k); row.Add(t); chimeRows.Add(row);
+        }
+
+        string WrenNow()
+        {
+            var h = D.House;
+            if (h.Body.Equals(House.LoftBed)) return "Asleep on her bed · unhurt";
+            var near = D.Nearest;
+            string where = h.Prep.Rugs.Contains(h.Body) ? "On the rug" : "Off her bed";
+            return near is { } n ? $"{where} · {n.steps} step{(n.steps == 1 ? "" : "s")} from the {HouseMap.HazardName(n.hazard).ToLowerInvariant()}" : where + " · unhurt";
+        }
+
+        void CloseChime()
+        {
+            chimeOpen = false;
+            chimeCard.RemoveFromClassList("card--on");
+            D.SetDreamSpeed(1);
+        }
+
+        void UpdateCards(float dt)
+        {
+            bool night = D.Phase == Phase.Night;
+            lightsOutLeft -= dt;
+            lightsOut.EnableInClassList("lights-out--on", night && lightsOutLeft > 0 && !chimeOpen);
+            if (chimeOpen && night && Controls.Pressed(Act.Interact)) CloseChime();
+            bool anyKey = Controls.Pressed(Act.Interact) || Controls.Pressed(Act.Begin) || Controls.Pressed(Act.Swing) || Controls.Pressed(Act.Block);
+            if (teach.Showing != 0 && night && Time.unscaledTime - cardOpenedAt > 1f && (anyKey || Time.unscaledTime - cardOpenedAt > 14f)) CloseRule();
+        }
         public static string Mmss(float seconds) => $"{(int)seconds / 60}:{(int)seconds % 60:00}";
 
         static string Name(Hazard h) => h switch
@@ -198,27 +292,40 @@ namespace Sleepwalker
 
         void OnCue(Cue c)
         {
+            switch (c) // the teaching moments first (ch12): each may raise a rule card once per save
+            {
+                case Cue.Begin when NightDirector.NightNumber <= 3:
+                    root.Q<Label>("loNight").text = $"Night {NightDirector.NightNumber} of 3";
+                    lightsOutLeft = 5.5f;
+                    break;
+                case Cue.Push: Teach(TeachEvent.Hit); break;
+                case Cue.Telegraph: Teach(TeachEvent.Telegraph); break;
+                case Cue.Parry: Teach(TeachEvent.Parry); break;
+                case Cue.LucidityFull: Teach(TeachEvent.LucidityFull); break;
+                case Cue.Dash:
+                    foreach (var n in D.Nightmares) if (n && n.Attacking) { Teach(TeachEvent.Dodge); break; }
+                    break;
+                case Cue.Chime: ShowChime(); break;
+            }
+            bool taught = D.Script != null; // night 1 teaches with cards, so the older prompts stay quiet
             switch (c)
             {
-                case Cue.Begin when NightDirector.NightNumber == 1:
-                    Once(c, "The first night", "Something is coming. Swing with left mouse when it gets close. The red arrow above them shows which way the next hit would shove them.");
-                    break;
                 case Cue.MiteArrives:
-                    Once(c, "Mites", "They circle you, flash red, then dive in a straight line. Sidestep the dive, or swing first.");
+                    Once(c, "The Unsent", "They circle you, glow amber, then dive in a straight line. {Swing} to swing first, or {Dash} to dash through.");
                     break;
-                case Cue.Push:
+                case Cue.Push when !taught:
                     Once(c, "They moved", "That hit shoved them a step, the way the blow was travelling. Turn so hits push them away from the red.", true);
                     break;
                 case Cue.Hurt:
                     if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold {Block} to halve the damage. Tap it just before a hit lands to parry.");
                     break;
-                case Cue.Parry:
+                case Cue.Parry when !taught:
                     Once(c, "Parry!", "You stunned it and gained lucidity. Perfect timing stops the shove completely.");
                     break;
                 case Cue.Kill:
                     Once(c, "Gone", "Every nightmare you destroy builds lucidity.");
                     break;
-                case Cue.LucidityFull:
+                case Cue.LucidityFull when !taught:
                     Once(c, "Lucid", "Press {Lucid} to walk them one step back toward bed.");
                     break;
                 case Cue.LodgerArrives:
@@ -232,7 +339,7 @@ namespace Sleepwalker
                     Once(c, "Danger", "They're close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes them away.", true);
                     break;
                 case Cue.Caught:
-                    queue.Clear(); Once(c, "Caught at the edge", "The dream caught them this once. Next time a shove into the red ends the night. Fight from the side that pushes them away.", true);
+                    queue.Clear(); Once(c, "Wren grabs the rail", D.Script != null ? "She stopped at the edge. Tonight the dream catches her. From tomorrow night, a push into the red wakes her." : "The dream caught her this once. Next time a shove into the red ends the night. Keep the red in front of you.", true);
                     break;
                 case Cue.Peek:
                     Once(c, "The real house", "Red is where they get hurt. The blue trail is their safe way back to bed: let hits push them along it.");

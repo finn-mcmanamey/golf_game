@@ -102,6 +102,7 @@ namespace Sleepwalker
         {
             state = s; t = time;
             if (s != State.Dive) Locked = false; // a new wind-up, a recovery or a stun clears the old lock
+            if (s == State.Windup) { NightDirector.I.CueAt = transform.position; NightDirector.I.Raise(Cue.Telegraph); }
             if (!rig) return;
             if (s == State.Windup) rig.Telegraph(); // the readable wind-up pose
             else if (s == State.Dive) rig.Attack();

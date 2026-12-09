@@ -723,3 +723,166 @@
     color: rgba(255, 176, 112, 0.8);
     margin-top: 8px;
 }
+/* ---- Lights-out card (ch12 B5): bottom centre, a few seconds ------------------------------------ */
+.lights-out {
+    position: absolute;
+    bottom: 260px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    translate: 0 10px;
+    transition-duration: 0.6s;
+}
+
+.lights-out--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.lo-kicker {
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: rgba(255, 176, 112, 0.9);
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+
+.lo-who {
+    font-size: 30px;
+    color: rgb(255, 233, 196);
+    -unity-font-style: bold;
+}
+
+.lo-goal {
+    font-size: 22px;
+    color: rgb(240, 232, 214);
+    margin-top: 4px;
+}
+
+.lo-night {
+    font-size: 18px;
+    -unity-font-style: italic;
+    color: rgba(143, 227, 255, 0.85);
+    margin-top: 4px;
+}
+
+/* ---- Rule cards (ch12 B6-B11): letter paper over a slowed dream --------------------------------- */
+.rule-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 110px;
+    align-items: center;
+    opacity: 0;
+    translate: 0 16px;
+    transition-duration: 0.3s;
+}
+
+.rule-card--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.rule-card-inner {
+    width: 620px;
+    background-color: rgb(230, 220, 198);
+    padding: 20px 30px 16px 30px;
+    border-radius: 2px;
+    border-left-width: 5px;
+    border-color: rgb(255, 162, 58);
+    rotate: -0.4deg;
+}
+
+.rule-kicker {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgb(58, 90, 138);
+    -unity-font-style: bold;
+}
+
+.rule-headline {
+    font-size: 30px;
+    color: rgb(28, 32, 56);
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 4px 0 6px 0;
+}
+
+.rule-diagram {
+    height: 70px;
+    margin: 4px 0;
+}
+
+.rule-body {
+    font-size: 20px;
+    color: rgb(42, 46, 70);
+    white-space: normal;
+}
+
+.rule-footer {
+    font-size: 13px;
+    color: rgba(58, 90, 138, 0.8);
+    margin-top: 12px;
+    -unity-font-style: italic;
+}
+
+/* ---- Chime card (ch12 B8): the dream pauses at each hour --------------------------------------- */
+.chime {
+    background-color: rgba(10, 12, 26, 0.72);
+}
+
+.chime-inner {
+    width: 760px;
+    background-color: rgb(230, 220, 198);
+    padding: 28px 40px 22px 40px;
+    border-radius: 2px;
+    rotate: 0.4deg;
+}
+
+.chime-kicker {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: rgb(58, 90, 138);
+    -unity-font-style: bold;
+}
+
+.chime-title {
+    font-size: 38px;
+    -unity-font-style: bold;
+    color: rgb(28, 32, 56);
+    margin: 4px 0 16px 0;
+}
+
+.chime-rows {
+    margin-bottom: 14px;
+}
+
+.chime-row {
+    flex-direction: row;
+    margin: 5px 0;
+}
+
+.chime-key {
+    width: 140px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(58, 90, 138);
+    padding-top: 3px;
+}
+
+.chime-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.chime-keys {
+    font-size: 15px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    color: rgb(190, 110, 40);
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+}

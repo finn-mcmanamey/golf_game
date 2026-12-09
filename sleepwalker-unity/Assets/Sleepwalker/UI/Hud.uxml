@@ -40,6 +40,31 @@
             </ui:VisualElement>
         </ui:VisualElement>
 
+        <ui:VisualElement name="lightsOut" class="lights-out" picking-mode="Ignore">
+            <ui:Label class="lo-kicker" text="LIGHTS OUT" />
+            <ui:Label name="loWho" class="lo-who" text="Wren Ashby, 12 · asleep in her room" />
+            <ui:Label class="lo-goal" text="Keep her asleep and safe till dawn" />
+            <ui:Label name="loNight" class="lo-night" text="Night 1 of 3" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ruleCard" class="rule-card" picking-mode="Ignore">
+            <ui:VisualElement class="rule-card-inner" picking-mode="Ignore">
+                <ui:Label name="ruleKicker" class="rule-kicker" text="RULE 1 · NEW" />
+                <ui:Label name="ruleHeadline" class="rule-headline" text="When you're hit, she moves." />
+                <ui:VisualElement name="ruleDiagram" class="rule-diagram" picking-mode="Ignore" />
+                <ui:Label name="ruleBody" class="rule-body" text="One hit shoves her one step, the way the blow was going." />
+                <ui:Label name="ruleFooter" class="rule-footer" text="the dream slows while you read · any key to carry on · kept in your journal" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="chimeCard" class="card chime">
+            <ui:VisualElement class="chime-inner">
+                <ui:Label name="chimeKicker" class="chime-kicker" text="THE CLOCK STRIKES ONE" />
+                <ui:Label class="chime-title" text="She slept through the hour" />
+                <ui:VisualElement name="chimeRows" class="chime-rows" />
+                <ui:Label name="chimeKeys" class="chime-keys" text="E  CARRY ON     ·     TAB  JOURNAL" />
+            </ui:VisualElement>
+        </ui:VisualElement>
         <ui:VisualElement name="intro" class="card">
             <ui:VisualElement class="card-inner">
                 <ui:Label class="title" text="SLEEPWALKER" />

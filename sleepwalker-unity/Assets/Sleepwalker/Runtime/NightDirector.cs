@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph }
 
     public class NightDirector : MonoBehaviour
     {
@@ -86,7 +86,9 @@ namespace Sleepwalker
             Script = NightScript.For(NightNumber);
             if (Script != null) prep.Rugs.Add(TeachingRug);
             House = new House(prep, House.LoftBed);
-            House.Graces = NightNumber <= 1 ? 1 : 0; // the teaching night forgives one fall
+            // ch12 teach-night guard: on the first night a push into the red always stops one step short. It is the same
+            // for everyone and doesn't react to skill; the dawn card says "From tonight, she can wake."
+            House.Graces = Script != null ? int.MaxValue : 0;
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
@@ -107,12 +109,21 @@ namespace Sleepwalker
             if (Phase != Phase.Intro) return;
             introSeen = true;
             Phase = Phase.Night;
-            Time.timeScale = 1;
+            Time.timeScale = DreamSpeed;
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
             Raise(Cue.Begin);
         }
 
         public void Raise(Cue c) => Cued?.Invoke(c);
+
+        /// <summary>How fast the dream runs while playing: 1 normally, slower under a rule card, 0 under a chime card
+        /// (pack T07; the greybox uses Time.timeScale until the rules runner of N08).</summary>
+        public float DreamSpeed { get; private set; } = 1;
+        public void SetDreamSpeed(float speed)
+        {
+            DreamSpeed = speed;
+            if (Phase == Phase.Night) Time.timeScale = speed;
+        }
 
         /// <summary>Shows the day's prep in the dream: locked doors become walls, rugs lie on the floor.</summary>
         void DressPrep(Prep prep)
@@ -220,6 +231,9 @@ namespace Sleepwalker
             }
         }
 
+        /// <summary>Screenshots only (-shotTick): jump the night clock, e.g. to just before a chime.</summary>
+        public void DebugJumpTo(int tick) => Tick = tick;
+
         public void Pause()
         {
             if (Phase != Phase.Night) return;
@@ -230,7 +244,7 @@ namespace Sleepwalker
         public void Resume()
         {
             if (Phase != Phase.Paused) return;
-            Phase = Phase.Night; Time.timeScale = 1;
+            Phase = Phase.Night; Time.timeScale = DreamSpeed;
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
 
@@ -329,7 +343,7 @@ namespace Sleepwalker
         {
             Time.timeScale = 0.05f;
             yield return new WaitForSecondsRealtime(seconds);
-            if (Phase == Phase.Night) Time.timeScale = 1;
+            if (Phase == Phase.Night) Time.timeScale = DreamSpeed;
         }
 
         // ---- Ending ---------------------------------------------------------------------------------

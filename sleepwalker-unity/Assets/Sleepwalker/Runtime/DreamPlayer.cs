@@ -130,6 +130,7 @@ namespace Sleepwalker
                 return;
             }
             Hp -= blocking ? damage / 2 : damage;
+            if (D.Script != null) Hp = Mathf.Max(1, Hp); // teach-night guard (ch12): nerve stops at 1 on the first night
             iframes = 0.25f; shake = heavy ? 1 : 0.5f;
             if (arms) arms.Hit();
             D.CueAt = from.transform.position;
