@@ -64,7 +64,7 @@ namespace Sleepwalker
             if (Controls.Pressed(Act.Block)) blockAt = Time.time;
             blocking = Controls.Held(Act.Block) && dashT <= 0;
 
-            float speed = dashT > 0 ? Tn.dashSpeed : Tn.moveSpeed * (blocking ? 0.5f : 1f);
+            float speed = dashT > 0 ? Tn.dashSpeed : Tn.moveSpeed * (blocking ? 0.5f : Controls.Held(Act.Sprint) ? 1.35f : 1f);
             var move = (dashT > 0 ? dashDir : wish) * speed * Grid.Size;
             dashT -= dt;
             body.Move((move + Vector3.down * 9f) * dt);

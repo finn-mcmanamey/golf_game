@@ -8,7 +8,7 @@ using UnityEngine.InputSystem;
 
 namespace Sleepwalker
 {
-    public enum Act { Move, Look, Swing, Block, Dash, Peek, Lucid, Pause, Restart, Begin }
+    public enum Act { Move, Look, Swing, Block, Dash, Sprint, Peek, Lucid, Interact, Journal, Pause, Restart, Begin }
 
     public static class Controls
     {
@@ -16,7 +16,7 @@ namespace Sleepwalker
         const string SaveKey = "bindings";
 
         /// <summary>The actions a player may rebind, in the order the pause card lists them.</summary>
-        public static readonly Act[] Rebindable = { Act.Swing, Act.Block, Act.Dash, Act.Peek, Act.Lucid };
+        public static readonly Act[] Rebindable = { Act.Swing, Act.Block, Act.Dash, Act.Sprint, Act.Peek, Act.Lucid, Act.Interact };
 
         static InputActionMap map;
         static readonly Dictionary<Act, InputAction> acts = new();
@@ -54,10 +54,15 @@ namespace Sleepwalker
             Both(Act.Swing, "<Mouse>/leftButton", "<Gamepad>/rightTrigger");
             Both(Act.Block, "<Mouse>/rightButton", "<Gamepad>/leftTrigger");
             Both(Act.Dash, "<Keyboard>/space", "<Gamepad>/buttonSouth");
-            Both(Act.Peek, "<Keyboard>/q", "<Gamepad>/leftShoulder");
-            Both(Act.Lucid, "<Keyboard>/e", "<Gamepad>/buttonNorth");
+            // ch02 §17: R peeks, Q spends lucidity, E interacts (pack T02)
+            Both(Act.Sprint, "<Keyboard>/leftShift", "<Gamepad>/leftStickPress");
+            Both(Act.Peek, "<Keyboard>/r", "<Gamepad>/leftShoulder");
+            Both(Act.Lucid, "<Keyboard>/q", "<Gamepad>/rightShoulder");
+            Both(Act.Interact, "<Keyboard>/e", "<Gamepad>/buttonEast");
+            Both(Act.Journal, "<Keyboard>/tab", "<Gamepad>/select");
             Both(Act.Pause, "<Keyboard>/escape", "<Gamepad>/start");
-            Both(Act.Restart, "<Keyboard>/r", "<Gamepad>/select");
+            // restart lives on the pause and end cards only, never on a key used mid-fight
+            Both(Act.Restart, "<Keyboard>/enter", "<Gamepad>/buttonWest");
             var begin = Add(Act.Begin);
             begin.AddBinding("<Keyboard>/space", groups: Kbm); begin.AddBinding("<Keyboard>/enter", groups: Kbm);
             begin.AddBinding("<Mouse>/leftButton", groups: Kbm);

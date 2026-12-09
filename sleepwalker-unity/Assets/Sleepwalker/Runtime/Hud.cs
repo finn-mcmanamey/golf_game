@@ -66,7 +66,7 @@ namespace Sleepwalker
         static string ActName(Act a) => a switch
         {
             Act.Swing => "Swing", Act.Block => "Block · parry", Act.Dash => "Dash",
-            Act.Peek => "See the real house", Act.Lucid => "Guide them home", _ => a.ToString(),
+            Act.Sprint => "Sprint", Act.Peek => "See the real house", Act.Lucid => "Guide them home", Act.Interact => "Use · carry on", _ => a.ToString(),
         };
 
         /// <summary>Pause card: one row per action with its button; click it, then press the new button (pack P008).</summary>

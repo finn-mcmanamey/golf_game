@@ -132,11 +132,11 @@ namespace Sleepwalker
                     if (Controls.Pressed(Act.Restart)) Restart();
                     return;
                 case Phase.Paused:
-                    if (Controls.Pressed(Act.Pause)) Resume();
+                    if (Controls.Pressed(Act.Pause) || Controls.Pressed(Act.Journal)) Resume();
                     else if (Controls.Pressed(Act.Restart)) Restart();
                     return;
             }
-            if (Controls.Pressed(Act.Pause)) { Pause(); return; }
+            if (Controls.Pressed(Act.Pause) || Controls.Pressed(Act.Journal)) { Pause(); return; }
 
             // turn this frame's time into whole rules ticks; a long hitch runs at most 6 ticks (0.1 s), as ch09 says
             tickClock = Mathf.Min(tickClock + Time.deltaTime, 0.1f);
