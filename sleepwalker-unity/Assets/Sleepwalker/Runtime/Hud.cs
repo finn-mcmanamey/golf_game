@@ -278,8 +278,12 @@ namespace Sleepwalker
                     break;
                 case Cue.Parry: prompts.Did(PromptId.Parry); parryMisses = 0; break;
                 case Cue.Hurt:
-                    if (Controls.Held(Act.Block) && ++parryMisses >= 4 && Time.unscaledTime - firstMiss < 60f) prompts.Evidence(PromptId.Parry);
-                    if (parryMisses == 1) firstMiss = Time.unscaledTime;
+                    if (Controls.Held(Act.Block))
+                    {
+                        // four blocked-but-unparried hits inside a minute: the window restarts once a minute has gone
+                        if (parryMisses == 0 || Time.unscaledTime - firstMiss >= 60f) { parryMisses = 0; firstMiss = Time.unscaledTime; }
+                        if (++parryMisses >= 4) prompts.Evidence(PromptId.Parry);
+                    }
                     break;
                 case Cue.LucidityFull: prompts.Trigger(PromptId.Steer, night); break;
                 case Cue.Guide: prompts.Did(PromptId.Steer); break;
@@ -315,7 +319,7 @@ namespace Sleepwalker
                 var hint = root.Q<Label>("pauseHint");
                 if (hint != null) hint.text = fromTitle ? $"{Controls.Key(Act.Pause)}  BACK" : $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
             }
-            if (phase == Phase.Intro) UpdateTitleMenu(); // fresh each time it opens; a pad starts on Resume
+            if (phase == Phase.Intro) UpdateTitleMenu(); else titleWasOn = false; // back from Settings: focus Begin again // fresh each time it opens; a pad starts on Resume
             pause.EnableInClassList("card--on", phase == Phase.Paused);
             hud.visible = phase == Phase.Night;
 
@@ -460,7 +464,12 @@ namespace Sleepwalker
 
         void ShowChime()
         {
-            if (teach.Showing != 0) CloseRule();
+            if (teach.Showing != 0)
+            {
+                // a card still waiting to open is kept for after the chime: its rule is already marked seen
+                int waiting = ruleCard.ClassListContains("rule-card--on") ? 0 : pendingRule;
+                CloseRule(); pendingRule = waiting;
+            }
             chimeOpen = true; rampLeft = 0;
             D.SetDreamSpeed(0); // the dream waits under the card
             int struck = D.Hour; // the hour just begun, from 0: the clock struck that many

@@ -42,4 +42,12 @@ public class TextSizeTests
         Sleepwalker.Settings.TextSize = 9; NUnit.Framework.Assert.AreEqual(3, Sleepwalker.Settings.TextSize);
         Sleepwalker.Settings.TextSize = keep;
     }
+
+    [Test] public void AStrayPromptValueReadsInRange()
+    {
+        var keep = PlayerPrefs.GetInt("sw.prompts", 0);
+        PlayerPrefs.SetInt("sw.prompts", 9); Assert.AreEqual(PromptMode.Off, Settings.Prompts);
+        PlayerPrefs.SetInt("sw.prompts", -3); Assert.AreEqual(PromptMode.Full, Settings.Prompts);
+        PlayerPrefs.SetInt("sw.prompts", keep);
+    }
 }

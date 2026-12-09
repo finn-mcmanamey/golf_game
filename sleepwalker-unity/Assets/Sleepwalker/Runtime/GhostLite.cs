@@ -96,6 +96,7 @@ namespace Sleepwalker
             for (int i = shown; i < chevrons.Count; i++) if (chevrons[i].gameObject.activeSelf) chevrons[i].gameObject.SetActive(false);
         }
         Material chevronDrift;
+        void OnDestroy() { if (chevronDrift) Destroy(chevronDrift); } // its own copy: freed with the scene
 
         /// <summary>How many chevrons are showing: the forecast path's length (tests and the playtest probe).</summary>
         public int ChevronCount { get { int k = 0; foreach (var c in chevrons) if (c.gameObject.activeSelf) k++; return k; } }

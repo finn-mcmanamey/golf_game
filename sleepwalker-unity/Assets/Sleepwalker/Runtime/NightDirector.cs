@@ -268,12 +268,15 @@ namespace Sleepwalker
             if (Script != null ? Script.Drift : DriftWarn.DriftOn(NightNumber)) // ch04 §5.1: she sleepwalks from night 3
             {
                 int period = Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond);
-                if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
-                if (DriftWarn.Due(driftTicks, period) && House.DriftStep() is { } next)
+                bool anchored = House.Prep.Rugs.Contains(House.Body); // a rug anchors them: the drift clock waits
+                if (!anchored) driftTicks++;
+                if (anchored) DriftNext = null; // no step is coming while she stands on a rug
+                else if (DriftWarn.Due(driftTicks, period) && House.DriftStep() is { } next) // Due only on the tick the clock reaches it
                 {
                     DriftNext = next; CueAt = Grid.ToWorld(House.Body, 0.05f);
                     Raise(Cue.DriftWarn); // N25: she murmurs 3 s before she walks
                 }
+                else if (DriftNext != null) DriftNext = House.DriftStep(); // shoved mid-warning: point where she'll really step
                 if (driftTicks >= period) { driftTicks = 0; DriftNext = null; House.Drift(); }
             }
             else DriftNext = null;
@@ -350,7 +353,7 @@ namespace Sleepwalker
         /// <summary>Back to the title card (the journal's Quit to title). Progress is already saved.</summary>
         public void QuitToTitle()
         {
-            introSeen = false;
+            introSeen = false; progressLoaded = false; // reload from the save, so Continue offers the last chime's hour
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }

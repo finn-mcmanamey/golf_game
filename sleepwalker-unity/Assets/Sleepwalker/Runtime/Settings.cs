@@ -64,7 +64,7 @@ namespace Sleepwalker
         /// <summary>Tutorial prompts: full, reduced (only re-shows on evidence) or off (ch12 §5.3).</summary>
         public static PromptMode Prompts
         {
-            get => (PromptMode)PlayerPrefs.GetInt("sw.prompts", 0);
+            get => (PromptMode)Mathf.Clamp(PlayerPrefs.GetInt("sw.prompts", 0), 0, 2); // a stray stored value never breaks the menu
             set { PlayerPrefs.SetInt("sw.prompts", (int)value); PlayerPrefs.Save(); Changed(); }
         }
 
