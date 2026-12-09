@@ -82,6 +82,7 @@ namespace Sleepwalker
                 case Cue.Parry: rows.First(t, "parry"); rows.Add(t, "parry", "success"); break;
                 case Cue.Guide: rows.First(t, "steer"); rows.Add(t, "steer", "", 1, $"{d.House.Body.X}:{d.House.Body.Y}"); break;
                 case Cue.Dash: rows.Add(t, "dash"); break;
+                case Cue.DriftWarn: rows.Add(t, "drift_warned", d.DriftNext is { } w ? $"{w.X}:{w.Y}" : ""); break;
                 case Cue.StirPip: rows.Add(t, "stir_pip", "", d.Stir.Set); break;
                 case Cue.NearHazard: rows.Add(t, "hazard_near_miss", d.Nearest is { } n ? n.hazard.ToString() : ""); break;
                 case Cue.Chime: rows.Add(t, "hour_end", "", d.Hour); break;

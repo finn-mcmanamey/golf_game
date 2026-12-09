@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph, StirPip }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph, StirPip, DriftWarn }
 
     public class NightDirector : MonoBehaviour
     {
@@ -83,6 +83,8 @@ namespace Sleepwalker
 
         readonly Queue<Wave> plan = new();
         int driftTicks;
+        /// <summary>The way she is about to sleepwalk, for the 3 s between the murmur and the step (N25).</summary>
+        public Tile? DriftNext { get; private set; }
         float tickClock; // real time not yet turned into ticks
         int[,] flow; Tile flowFrom = new(-1, -1);
 
@@ -258,11 +260,18 @@ namespace Sleepwalker
                 Raise(w.Foe == Foe.Lodger ? Cue.LodgerArrives : Cue.MiteArrives);
             }
             if (Script != null) ScriptTick();
-            if (Script == null || Script.Drift)
+            if (Script != null ? Script.Drift : DriftWarn.DriftOn(NightNumber)) // ch04 §5.1: she sleepwalks from night 3
             {
+                int period = Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond);
                 if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
-                if (driftTicks >= Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond)) { driftTicks = 0; House.Drift(); }
+                if (DriftWarn.Due(driftTicks, period) && House.DriftStep() is { } next)
+                {
+                    DriftNext = next; CueAt = Grid.ToWorld(House.Body, 0.05f);
+                    Raise(Cue.DriftWarn); // N25: she murmurs 3 s before she walks
+                }
+                if (driftTicks >= period) { driftTicks = 0; DriftNext = null; House.Drift(); }
             }
+            else DriftNext = null;
             Stir.Tick();
             if (Stir.Woke) House.Finish(Outcome.Stirred);
             if (Tick >= NightTicks) House.Finish(Outcome.Dawn);

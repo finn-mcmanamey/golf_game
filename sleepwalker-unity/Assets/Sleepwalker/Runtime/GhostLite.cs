@@ -81,8 +81,21 @@ namespace Sleepwalker
                     if (hurt || caught) break;
                 }
             }
+            // N25: 3 s before a sleepwalk step, an amber chevron breathes on the floor where she is about to go
+            if (shown == 0 && d.DriftNext is { } drift && d.Phase == Phase.Night && !drift.Equals(d.House.Body))
+            {
+                var c = chevrons[shown++];
+                var dir = new Tile(drift.X - d.House.Body.X, drift.Y - d.House.Body.Y);
+                c.transform.SetPositionAndRotation(Vector3.Lerp(Grid.ToWorld(d.House.Body, FloorY + 0.02f), Grid.ToWorld(drift, FloorY + 0.02f), 0.6f),
+                    Quaternion.LookRotation(Vector3.down, Grid.ToWorldDir(dir)));
+                if (!chevronDrift) chevronDrift = new Material(chevron);
+                chevronDrift.color = Palette.Tell.With(0.55f + 0.4f * Mathf.Sin(Time.time * Mathf.PI * 3));
+                c.sharedMaterial = chevronDrift;
+                c.gameObject.SetActive(true);
+            }
             for (int i = shown; i < chevrons.Count; i++) if (chevrons[i].gameObject.activeSelf) chevrons[i].gameObject.SetActive(false);
         }
+        Material chevronDrift;
 
         /// <summary>How many chevrons are showing: the forecast path's length (tests and the playtest probe).</summary>
         public int ChevronCount { get { int k = 0; foreach (var c in chevrons) if (c.gameObject.activeSelf) k++; return k; } }

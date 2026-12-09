@@ -577,6 +577,17 @@ namespace Sleepwalker
                 case Cue.Drift:
                     Once(c, "Sleepwalking", "Left alone, she drifts toward danger. A rug stops her.");
                     break;
+                case Cue.DriftWarn: // N25: the murmur, captioned
+                    if (D.DriftNext is { } nd)
+                    {
+                        if (pushCaption == null) { pushCaption = new Label { pickingMode = PickingMode.Ignore }; pushCaption.AddToClassList("push-caption"); root.Q<VisualElement>("hud").Add(pushCaption); }
+                        var toward = House.HazardAt(nd) != Hazard.None ? $" · TOWARD THE {EndCardText.HazardWord(House.HazardAt(nd)).ToUpperInvariant()}"
+                            : D.Nearest is { } nh ? $" · THE {EndCardText.HazardWord(nh.hazard).ToUpperInvariant()} IS {nh.steps} STEP{(nh.steps == 1 ? "" : "S")} AWAY" : "";
+                        pushCaption.text = $"[WREN MURMURS]  ·  SHE'S ABOUT TO WALK{toward}";
+                        pushCaption.EnableInClassList("push-caption--red", D.Nearest is { steps: <= 2 });
+                        pushCaption.style.opacity = 1; pushCaptionLeft = 3f;
+                    }
+                    break;
                 case Cue.NearHazard when dangerCooldown <= 0:
                     dangerCooldown = 8;
                     Once(c, "Danger", "She's close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes her away.", true);
