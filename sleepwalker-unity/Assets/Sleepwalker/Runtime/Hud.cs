@@ -16,7 +16,7 @@ namespace Sleepwalker
         VisualElement hud, intro, pause, end, fade, danger, prompt, promptBox, healthFill, nerve, hourFill;
         readonly VisualElement[] diamondFill = new VisualElement[3];
         Label objectiveText, hourLeft, nightText, dawnText, dangerText, promptTitle, promptText, beginText, lucidReady, verdict, tip, endKicker, endWhat, endWhy, endStats, endHits;
-        HouseMap endMap;
+        HouseMap endMap; float replayTime; Label endAssist;
         DawnDial dial;
 
         readonly Queue<(string title, string text, bool danger)> queue = new();
@@ -48,6 +48,8 @@ namespace Sleepwalker
             endMap = new HouseMap(); endMap.StretchToParentSize(); Q<VisualElement>("endMap").Add(endMap);
             Q<Button>("btnTryAgain").clicked += () => { if (D.House.Outcome == Outcome.Dawn) D.Restart(); else D.TryAgain(); };
             Q<Button>("btnMorning").clicked += () => D.LetMorningCome();
+            Q<Button>("btnWatch").clicked += () => replayTime = 0; // play the overhead replay again from the top
+            endAssist = Q<Label>("endAssist");
             // returning players see where they are
             var progress = Q<Label>("introProgress");
             progress.text = Progress.BestNight > 0 ? $"NIGHT {NightDirector.NightNumber}   ·   BEST: SURVIVED NIGHT {Progress.BestNight}" : NightDirector.NightNumber > 1 ? $"NIGHT {NightDirector.NightNumber}" : "";
@@ -198,6 +200,7 @@ namespace Sleepwalker
             bool eyeOn = D.Script == null || stirShown || Progress.HasSeenRule(5);
             stirEye.style.opacity = Mathf.MoveTowards(stirEye.resolvedStyle.opacity, eyeOn ? 1 : 0, dt * 1.5f);
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
+            if (end.ClassListContains("card--on")) { replayTime += dt; endMap.SetReplay(replayTime); }
         }
 
         Journal journal;
@@ -465,7 +468,10 @@ namespace Sleepwalker
             bool won = D.House.Outcome == Outcome.Dawn;
             PushRecord? last = D.History.Count > 0 ? D.History[^1] : null;
             if (last is { } l && l.Hazard == Hazard.None) last = null; // the night ended some other way (a drift)
-            var card = EndCardText.For(D.House.Outcome, D.House.HitHazard, last, NightDirector.NightNumber, D.Hour, D.Hours);
+            int hitsThisHour = 0, cluster = 0; float clusterFrom = D.T;
+            foreach (var h in D.History) { if (h.Hour == D.Hour) hitsThisHour++; if (D.T - h.Time <= 8f) { cluster++; clusterFrom = Mathf.Min(clusterFrom, h.Time); } }
+            var card = EndCardText.For(D.House.Outcome, D.House.HitHazard, last, NightDirector.NightNumber, D.Hour, D.Hours,
+                new EndFacts(hitsThisHour, cluster, Mathf.Max(1, D.T - clusterFrom)));
             endKicker.text = card.Kicker + (D.NewBest ? "   ·   NEW BEST" : "");
             endKicker.EnableInClassList("end-kicker--won", won);
             verdict.text = card.Headline;
@@ -477,11 +483,14 @@ namespace Sleepwalker
             // the map: her path, each shove numbered, the last one in red if it hurt her
             endMap.Show(D.House.Body, Grid.ToTile(D.player.transform.position), D.player.transform.eulerAngles.y, D.House.Prep);
             endMap.ShowPath(D.History);
+            replayTime = 0; // the 4-second overhead replay starts at once and loops
+            endAssist.style.display = !won && NightDirector.HourLosses >= 2 ? DisplayStyle.Flex : DisplayStyle.None;
             var hits = new List<string>();
             for (int i = Mathf.Max(0, D.History.Count - 4); i < D.History.Count; i++) hits.Add($"HIT {i + 1} AT {Mmss(D.History[i].Time)}");
-            endHits.text = hits.Count > 0 ? string.Join("   ·   ", hits) : "NO HITS LANDED";
+            endHits.text = (hits.Count > 0 ? string.Join("   ·   ", hits) : "NO HITS LANDED") + (D.History.Count > 0 ? "\nREPLAY LOOPS · SAME SEED: IT WILL GO THE SAME WAY" : "");
             root.Q<Button>("btnTryAgain").text = won ? "Next night" : D.Script != null ? $"Try again from {Mmss(D.HourStart.tick / (float)Sleepwalker.Clock.TicksPerSecond)}" : "Try again";
             root.Q<Button>("btnMorning").style.display = won ? DisplayStyle.None : DisplayStyle.Flex;
+            root.Q<Button>("btnWatch").style.display = won || D.History.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;
             RefreshKeys();
             end.EnableInClassList("card--dawn", won); // a lighter, warmer veil so the sunrise in the house shows through
             end.AddToClassList("card--on");

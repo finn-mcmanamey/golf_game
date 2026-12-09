@@ -1099,3 +1099,10 @@
     white-space: normal;
     border-radius: 3px;
 }
+.end-assist {
+    font-size: 15px;
+    color: rgba(230, 220, 198, 0.8);
+    -unity-font-style: italic;
+    margin-top: 12px;
+    -unity-text-align: middle-center;
+}

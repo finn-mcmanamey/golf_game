@@ -159,8 +159,10 @@
             </ui:VisualElement>
             <ui:VisualElement class="end-buttons">
                 <ui:Button name="btnTryAgain" class="end-button end-button--main" text="Try again" />
+                <ui:Button name="btnWatch" class="end-button" text="Watch again" />
                 <ui:Button name="btnMorning" class="end-button" text="Let morning come" />
             </ui:VisualElement>
+            <ui:Label name="endAssist" class="end-assist" text="Want it gentler? Assists are in the journal (Tab). Nothing is locked." />
             <ui:Label name="againText" class="end-hint" text="ENTER  TRY AGAIN     ·     E  LET MORNING COME" />
         </ui:VisualElement>
         <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />

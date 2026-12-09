@@ -15,6 +15,35 @@ namespace Sleepwalker
         Tile you, wren; float youYaw;
         HashSet<Tile> rugs = new(), locked = new();
         List<PushRecord> path = new();
+        readonly List<Label> numLabels = new();
+
+        // the end card's 4-second overhead replay (ch12 §5.5 REPLAY_LEN): the last few shoves play out in order
+        public const float ReplayLen = 4f;
+        float replay = -1;
+        int ReplayFrom => Mathf.Max(0, path.Count - 6);
+        float Slot => (ReplayLen - 0.8f) / Mathf.Max(1, path.Count - ReplayFrom);
+
+        /// <summary>Moves the replay to <paramref name="seconds"/> (looping); a negative value shows the whole night still.</summary>
+        public void SetReplay(float seconds)
+        {
+            replay = seconds < 0 ? -1 : seconds % ReplayLen;
+            int shown = Revealed;
+            for (int i = 0; i < numLabels.Count; i++) numLabels[i].style.display = (int)numLabels[i].userData < shown ? DisplayStyle.Flex : DisplayStyle.None;
+            MarkDirtyRepaint();
+        }
+
+        /// <summary>How many shoves have landed in the replay so far.</summary>
+        int Revealed => replay < 0 ? path.Count : ReplayFrom + Mathf.Min(path.Count - ReplayFrom, Mathf.FloorToInt(replay / Slot + 0.6f));
+
+        /// <summary>Where Wren is in the replay right now.</summary>
+        Vector2 ReplayWren()
+        {
+            int n = path.Count - ReplayFrom;
+            float k = replay / Slot; int i = Mathf.Min(n - 1, Mathf.FloorToInt(k));
+            var r = path[ReplayFrom + i];
+            float f = i < n - 1 || k < n ? Mathf.SmoothStep(0, 1, Mathf.Clamp01((k - i) * 1.7f)) : 1;
+            return Vector2.Lerp(Centre(r.From), Centre(r.To), f);
+        }
 
         /// <summary>The end card's map: every shove of the night as a numbered step, the last in red if it hurt her.</summary>
         public void ShowPath(List<PushRecord> pushes)
@@ -86,8 +115,9 @@ namespace Sleepwalker
                     }
                 }
 
-            // her path through the night: each shove a line, numbered where it landed
-            for (int i = 0; i < path.Count; i++)
+            // her path through the night: each shove a line, numbered where it landed (in the replay, as each lands)
+            int revealed = Revealed;
+            for (int i = 0; i < revealed; i++)
             {
                 var r = path[i]; bool hurt = r.Hazard != Hazard.None;
                 Line(Centre(r.From), Centre(r.To), hurt ? Palette.Hazard : Ink.With(0.55f), hurt ? 3 : 2);
@@ -96,20 +126,32 @@ namespace Sleepwalker
             }
 
             // the Tether from you to her, Wren as a gold oval, you as a blue dot with the way you face
-            var w = Centre(wren); var yv = Centre(you);
+            var w = replay >= 0 && path.Count > 0 ? ReplayWren() : Centre(wren); var yv = Centre(you);
             Line(yv, w, Palette.Tether, 2);
             float yaw = youYaw * Mathf.Deg2Rad; var fwd = new Vector2(Mathf.Sin(yaw), -Mathf.Cos(yaw)); var side = new Vector2(-fwd.y, fwd.x);
             p.fillColor = Blue.With(0.18f); p.BeginPath(); p.MoveTo(yv); p.LineTo(yv + (fwd * 1.8f + side * 0.9f) * c); p.LineTo(yv + (fwd * 1.8f - side * 0.9f) * c); p.ClosePath(); p.Fill();
             p.fillColor = Blue; p.BeginPath(); p.Arc(yv, c * 0.22f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill();
             p.strokeColor = new Color(0.72f, 0.52f, 0.12f); p.lineWidth = 2.5f; p.fillColor = Palette.Catch.With(0.55f);
             p.BeginPath(); p.Arc(w, c * 0.36f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); p.Stroke();
+
+            if (replay >= 0 && path.Count > 0) // the scrub bar: a tick per shove, the fatal one in red
+            {
+                float y0 = contentRect.height - 3, x0 = Origin.x, x1 = Origin.x + House.W * c;
+                Line(new Vector2(x0, y0), new Vector2(x1, y0), Ink.With(0.25f), 3);
+                Line(new Vector2(x0, y0), new Vector2(Mathf.Lerp(x0, x1, replay / ReplayLen), y0), Palette.Sleeper.With(0.9f), 3);
+                for (int i = ReplayFrom; i < path.Count; i++)
+                {
+                    float x = Mathf.Lerp(x0, x1, ((i - ReplayFrom) * Slot + Slot * 0.6f) / ReplayLen);
+                    Line(new Vector2(x, y0 - 6), new Vector2(x, y0 + 3), path[i].Hazard != Hazard.None ? Palette.Hazard : Palette.Sleeper, 2);
+                }
+            }
         }
 
         /// <summary>Hand-lettered names over the hazards, her bed, Wren and you.</summary>
         void PlaceLabels()
         {
             foreach (var l in labels) l.RemoveFromHierarchy();
-            labels.Clear();
+            labels.Clear(); numLabels.Clear();
             float c = Cell; if (c < 2) return;
             void Put(string text, Vector2 at, string cls)
             {
@@ -126,7 +168,10 @@ namespace Sleepwalker
                 }
             int first = Mathf.Max(0, path.Count - 9); // the last few shoves get numbers; older ones stay as lines
             for (int i = first; i < path.Count; i++)
+            {
                 Put((i + 1).ToString(), Centre(path[i].To) + new Vector2(-c * 0.14f, -c * 0.24f), path[i].Hazard != Hazard.None ? "map-label--num-hurt" : "map-label--num");
+                labels[^1].userData = i; numLabels.Add(labels[^1]);
+            }
             Put("HER BED", Corner(House.LoftBed.X, House.LoftBed.Y) + new Vector2(c * 1.05f, c * 0.1f), "map-label--ink");
             Put("WREN", Centre(wren) + new Vector2(-c * 0.5f, c * 0.45f), "map-label--gold");
             Put("YOU", Centre(you) + new Vector2(c * 0.35f, c * 0.05f), "map-label--blue");

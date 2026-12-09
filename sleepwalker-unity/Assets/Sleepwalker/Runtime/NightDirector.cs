@@ -65,6 +65,10 @@ namespace Sleepwalker
         public readonly Stir Stir = new();
         int hourStartPips; static int? retryPips;
 
+        /// <summary>Losses of the same hour in a row: after the second, the end card mentions the assists.</summary>
+        public static int HourLosses;
+        static int lastLossKey = -1;
+
         /// <summary>Every shove this night, for the end card.</summary>
         public readonly List<PushRecord> History = new();
         /// <summary>Where things stood when the clock last struck: Try again starts the hour from here.</summary>
@@ -336,7 +340,10 @@ namespace Sleepwalker
             float a = Vector3.SignedAngle(fwd, -travel, Vector3.up);
             string side = Mathf.Abs(a) < 45 ? "from in front" : Mathf.Abs(a) > 135 ? "from behind" : a > 0 ? "from your right" : "from your left";
             string who = from && from.kind == Nightmare.Kind.Wardrobe ? "The Wardrobe" : "An Unsent";
-            History.Add(new PushRecord(T, Hour, startedAt, House.Body, House.Pushes - before, who, side, House.HitHazard));
+            var cam = player.view ? player.view.GetComponent<Camera>() : null; // could you see it coming? (the cause table asks)
+            bool onScreen = true;
+            if (cam && from) { var vp = cam.WorldToViewportPoint(from.transform.position); onScreen = vp.z > 0 && vp.x > 0 && vp.x < 1 && vp.y > 0 && vp.y < 1; }
+            History.Add(new PushRecord(T, Hour, startedAt, House.Body, House.Pushes - before, who, side, House.HitHazard, heavy, onScreen));
             CueAt = sleeper ? sleeper.transform.position : Vector3.zero;
             Raise(Cue.Push);
             StartCoroutine(Hitstop(heavy ? tune.hitstopHeavy : tune.hitstopLight));
@@ -408,8 +415,13 @@ namespace Sleepwalker
         {
             if (Phase == Phase.Over) return;
             Phase = Phase.Over;
-            if (House.Outcome == Outcome.Dawn) NewBest = Progress.RecordDawn(NightNumber);
-            else Progress.RecordLoss();
+            if (House.Outcome == Outcome.Dawn) { NewBest = Progress.RecordDawn(NightNumber); HourLosses = 0; lastLossKey = -1; }
+            else
+            {
+                Progress.RecordLoss();
+                int key = NightNumber * 100000 + HourStart.tick; // the same hour lost again?
+                HourLosses = key == lastLossKey ? HourLosses + 1 : 1; lastLossKey = key;
+            }
             (Verdict, Tip) = House.Outcome switch
             {
                 Outcome.Dawn => ("Morning. She slept through.",
