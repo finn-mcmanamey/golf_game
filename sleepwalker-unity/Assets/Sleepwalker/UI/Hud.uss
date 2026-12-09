@@ -1137,3 +1137,17 @@
 .card--title .begin { -unity-text-align: middle-left; }
 .card--title .menu-comfort { -unity-text-align: middle-left; }
 .card--title .intro-progress { -unity-text-align: middle-left; }
+/* ---- caption size setting (S / M / L / XL) ---- */
+.text-s .prompt-text { font-size: 15px; }  .text-s .push-caption { font-size: 13px; }  .text-s .side-note { font-size: 13px; }
+.text-l .prompt-text { font-size: 22px; }  .text-l .push-caption { font-size: 19px; }  .text-l .side-note { font-size: 18px; }
+.text-xl .prompt-text { font-size: 27px; } .text-xl .push-caption { font-size: 23px; } .text-xl .side-note { font-size: 21px; }
+/* dropdowns in Settings: dark field, light text, so the choice is readable */
+.setting .unity-base-popup-field__input {
+    background-color: rgba(14, 16, 32, 0.9);
+    border-color: rgba(143, 227, 255, 0.5);
+    border-width: 1px;
+    border-radius: 3px;
+}
+.setting .unity-base-popup-field__text { color: rgb(230, 220, 198); font-size: 16px; }
+.setting .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(143, 227, 255); }
+.settings { background-color: rgba(14, 16, 32, 0.78); }

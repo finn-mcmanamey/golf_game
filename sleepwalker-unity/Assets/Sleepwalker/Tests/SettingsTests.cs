@@ -30,3 +30,16 @@ public class SettingsTests
         Settings.Prompts = PromptMode.Off; Assert.AreEqual(2, PlayerPrefs.GetInt("sw.prompts"));
     }
 }
+
+public class TextSizeTests
+{
+    // ch12 §5.8: subtitles S / M / L / XL, default M; stored and clamped
+    [NUnit.Framework.Test] public void DefaultIsMediumAndClamps()
+    {
+        int keep = Sleepwalker.Settings.TextSize;
+        UnityEngine.PlayerPrefs.DeleteKey("textSize");
+        NUnit.Framework.Assert.AreEqual("M", Sleepwalker.Settings.TextSizes[Sleepwalker.Settings.TextSize]);
+        Sleepwalker.Settings.TextSize = 9; NUnit.Framework.Assert.AreEqual(3, Sleepwalker.Settings.TextSize);
+        Sleepwalker.Settings.TextSize = keep;
+    }
+}

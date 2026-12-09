@@ -102,7 +102,7 @@
 
         <ui:VisualElement name="pause" class="card journal">
             <ui:VisualElement class="journal-top">
-                <ui:Label class="journal-kicker" text="PAUSED · THE DREAM WAITS" />
+                <ui:Label name="pauseKicker" class="journal-kicker" text="PAUSED · THE DREAM WAITS" />
                 <ui:VisualElement class="journal-tabs">
                     <ui:Button name="tabTonight" class="journal-tab journal-tab--on" text="Tonight" />
                     <ui:Button name="tabSettings" class="journal-tab" text="Settings" />
@@ -142,6 +142,7 @@
                     <ui:Slider name="headBob" class="setting" label="Head bob" low-value="0" high-value="1" value="0.5" />
                     <ui:Slider name="padSensitivity" class="setting" label="Pad look sensitivity" low-value="0.25" high-value="3" value="1" />
                     <ui:DropdownField name="promptMode" class="setting" label="Tutorial prompts" />
+                    <ui:DropdownField name="textSize" class="setting" label="Caption size" />
                 </ui:VisualElement>
                 <ui:VisualElement name="controlsList" class="settings rebinds" />
                 </ui:VisualElement>

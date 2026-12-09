@@ -53,6 +53,14 @@ namespace Sleepwalker
             set { PlayerPrefs.SetFloat("padSensitivity", Mathf.Clamp(value, 0.25f, 3f)); PlayerPrefs.Save(); Changed(); }
         }
 
+        /// <summary>Caption and prompt text size: 0 S, 1 M (default), 2 L, 3 XL (ch12 §5.8 Text row).</summary>
+        public static int TextSize
+        {
+            get => Mathf.Clamp(PlayerPrefs.GetInt("textSize", 1), 0, 3);
+            set { PlayerPrefs.SetInt("textSize", Mathf.Clamp(value, 0, 3)); PlayerPrefs.Save(); Changed(); }
+        }
+        public static readonly string[] TextSizes = { "S", "M", "L", "XL" };
+
         /// <summary>Tutorial prompts: full, reduced (only re-shows on evidence) or off (ch12 §5.3).</summary>
         public static PromptMode Prompts
         {

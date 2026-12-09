@@ -22,7 +22,7 @@ namespace Sleepwalker
 
             yield return null;
             var d = NightDirector.I;
-            if (mode != "intro") d.Begin();
+            if (mode != "intro" && mode != "settings") d.Begin();
             if (Arg("-shotTile") is { } tile)
             {
                 var xy = tile.Split(',');
@@ -71,6 +71,7 @@ namespace Sleepwalker
             if (mode == "dawn") d.House.Finish(Outcome.Dawn);
             if (mode == "lost") d.Panic();
             if (mode == "pause") d.Pause();
+            if (mode == "settings") d.OpenSettingsFromTitle(); // the journal's Settings page, opened from the title menu
             yield return new WaitForSecondsRealtime(mode is "dawn" or "lost" ? 2f : 0.6f);
 
             ScreenCapture.CaptureScreenshot(path);

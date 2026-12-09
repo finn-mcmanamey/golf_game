@@ -68,12 +68,16 @@ namespace Sleepwalker
             var shake = Q<Slider>("shake"); shake.SetValueWithoutNotify(Settings.Shake); shake.RegisterValueChangedCallback(e => Settings.Shake = e.newValue);
             var bob = Q<Slider>("headBob"); bob.SetValueWithoutNotify(Settings.HeadBob); bob.RegisterValueChangedCallback(e => Settings.HeadBob = e.newValue);
             var padSens = Q<Slider>("padSensitivity"); padSens.SetValueWithoutNotify(Settings.PadSensitivity); padSens.RegisterValueChangedCallback(e => Settings.PadSensitivity = e.newValue);
+            var size = Q<DropdownField>("textSize"); size.choices = new List<string>(Settings.TextSizes);
+            size.SetValueWithoutNotify(Settings.TextSizes[Settings.TextSize]);
+            size.RegisterValueChangedCallback(e => { Settings.TextSize = size.choices.IndexOf(e.newValue); ApplyTextSize(); });
             var tips = Q<DropdownField>("promptMode"); tips.choices = new List<string> { "Full", "Reduced", "Off" };
             tips.SetValueWithoutNotify(tips.choices[(int)Settings.Prompts]);
             tips.RegisterValueChangedCallback(e => { Settings.Prompts = (PromptMode)tips.choices.IndexOf(e.newValue); prompts.Mode = Settings.Prompts; });
             root.schedule.Execute(() => fade.AddToClassList("fade--out")).ExecuteLater(50); // fade in from the night colour
 
             this.root = root;
+            ApplyTextSize();
             BuildTitleMenu();
             BuildControlsList(Q<VisualElement>("controlsList"));
             Controls.SchemeChanged += RefreshKeys; Controls.BindingsChanged += RefreshKeys;
@@ -141,6 +145,13 @@ namespace Sleepwalker
                 UnityEditor.EditorApplication.isPlaying = false;
 #endif
             });
+        }
+
+        /// <summary>Captions, prompts and side notes follow the Text size setting (S / M / L / XL).</summary>
+        void ApplyTextSize()
+        {
+            if (root == null) return;
+            for (int i = 0; i < 4; i++) root.EnableInClassList("text-" + Settings.TextSizes[i].ToLowerInvariant(), i == Settings.TextSize);
         }
 
         /// <summary>A night-blue fade from nearly solid on the left to clear (USS has no gradients).</summary>
@@ -265,6 +276,14 @@ namespace Sleepwalker
                 journal.Open(D); FocusSoon("btnResume"); PlaytestLog.Note(D.SettingsFromTitle ? "settings_open" : "journal_open");
                 if (D.SettingsFromTitle) journal.ShowSettings();
                 root.Q<Button>("btnRestart").style.display = D.SettingsFromTitle ? DisplayStyle.None : DisplayStyle.Flex;
+                bool fromTitle = D.SettingsFromTitle; // opened from the title menu: there is no night to resume yet
+                root.Q<Button>("btnResume").text = fromTitle ? "Back" : "Resume";
+                root.Q<Label>("pauseKicker").text = fromTitle ? "SETTINGS · CHANGE ANY OF THESE AT ANY TIME" : "PAUSED · THE DREAM WAITS";
+                root.Q<Button>("btnSettings").style.display = fromTitle ? DisplayStyle.None : DisplayStyle.Flex;
+                root.Q<Button>("btnQuit").style.display = fromTitle ? DisplayStyle.None : DisplayStyle.Flex;
+                root.Q<VisualElement>("tabTonight").style.display = fromTitle ? DisplayStyle.None : DisplayStyle.Flex;
+                var hint = root.Q<Label>("pauseHint");
+                if (hint != null) hint.text = fromTitle ? $"{Controls.Key(Act.Pause)}  BACK" : $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
             }
             if (phase == Phase.Intro) UpdateTitleMenu(); // fresh each time it opens; a pad starts on Resume
             pause.EnableInClassList("card--on", phase == Phase.Paused);
