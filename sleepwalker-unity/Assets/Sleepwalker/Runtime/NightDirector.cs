@@ -39,7 +39,11 @@ namespace Sleepwalker
 
         public House House { get; private set; }
         public Phase Phase { get; private set; }
-        public float T { get; private set; }
+        /// <summary>Seconds into the night, for the HUD and effects. The rules count whole ticks (<see cref="Tick"/>).</summary>
+        public float T => Tick / (float)Clock.TicksPerSecond;
+        /// <summary>Rules ticks since the night began: a fixed 60 Hz clock of our own (pack P004), so waves, drift and
+        /// dawn land on the same tick at 30, 60 or 144 fps.</summary>
+        public int Tick { get; private set; }
         public readonly List<Nightmare> Nightmares = new();
         public Rng Rng { get; private set; }
 
@@ -58,7 +62,8 @@ namespace Sleepwalker
         public (Hazard hazard, int steps)? Nearest { get; private set; }
 
         readonly Queue<Wave> plan = new();
-        float drift;
+        int driftTicks;
+        float tickClock; // real time not yet turned into ticks
         int[,] flow; Tile flowFrom = new(-1, -1);
 
         void Awake()
@@ -75,7 +80,7 @@ namespace Sleepwalker
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
-            foreach (var w in NightPlan.For(NightNumber, tune.nightLength)) plan.Enqueue(w);
+            foreach (var w in NightPlan.For(NightNumber, NightSeconds)) plan.Enqueue(w);
 
             Phase = Phase.Intro;
             Time.timeScale = 0;
@@ -135,17 +140,32 @@ namespace Sleepwalker
             }
             if (kb != null && kb.escapeKey.wasPressedThisFrame) { Pause(); return; }
 
-            T += Time.deltaTime;
-            while (plan.Count > 0 && plan.Peek().T <= T)
+            // turn this frame's time into whole rules ticks; a long hitch runs at most 6 ticks (0.1 s), as ch09 says
+            tickClock = Mathf.Min(tickClock + Time.deltaTime, 0.1f);
+            const float tickSeconds = 1f / Clock.TicksPerSecond;
+            while (tickClock >= tickSeconds && House.Outcome == Outcome.None)
+            {
+                tickClock -= tickSeconds;
+                StepTick();
+            }
+            if (House.Outcome != Outcome.None) EndNight();
+        }
+
+        int NightSeconds => Mathf.RoundToInt(tune.nightLength);
+
+        /// <summary>One rules tick: due waves arrive, the sleepwalk creeps on, dawn comes on its tick.</summary>
+        void StepTick()
+        {
+            Tick++;
+            while (plan.Count > 0 && plan.Peek().Tick <= Tick)
             {
                 var w = plan.Dequeue();
                 for (int i = 0; i < w.Count; i++) Spawn(w.Foe == Foe.Lodger ? wardrobePrefab : billPrefab);
                 Raise(w.Foe == Foe.Lodger ? Cue.LodgerArrives : Cue.MiteArrives);
             }
-            if (!House.Prep.Rugs.Contains(House.Body)) drift += Time.deltaTime;
-            if (drift >= tune.driftPeriod) { drift = 0; House.Drift(); }
-            if (T >= tune.nightLength) House.Finish(Outcome.Dawn);
-            if (House.Outcome != Outcome.None) EndNight();
+            if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
+            if (driftTicks >= Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond)) { driftTicks = 0; House.Drift(); }
+            if (Tick >= Clock.Ticks(NightSeconds)) House.Finish(Outcome.Dawn);
         }
 
         public void Pause()
@@ -189,7 +209,7 @@ namespace Sleepwalker
             BlowsTaken++;
             int before = House.Pushes;
             var dir = Grid.Dir(travel);
-            House.Push(dir, push);
+            House.Push(dir, push, "push", Grid.Fallback(travel)); // a corner turns a diagonal shove straight
             LastPush = (dir, House.Pushes - before);
             CueAt = sleeper ? sleeper.transform.position : Vector3.zero;
             Raise(Cue.Push);

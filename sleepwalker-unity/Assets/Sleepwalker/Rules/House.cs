@@ -82,20 +82,28 @@ namespace Sleepwalker
         /// <summary>The body can shuffle out of the front door, but never through walls, tables or locked doors.</summary>
         public bool BodyBlocked(Tile t) => At(t) != 'f' && Solid(t);
 
-        /// <summary>Snaps a direction to one of 4 grid steps: how a hit's angle becomes one step of the body.</summary>
-        public static Tile Snap(float dx, float dy)
+        /// <summary>The step a push really takes from `from`. A diagonal needs both straight neighbours open (no corner
+        /// cutting, ch02 §14.5); otherwise it falls back to `fallback` (the larger axis of the blow), or null for a bump.</summary>
+        public Tile? StepFor(Tile from, Tile dir, Tile? fallback)
         {
-            if (dx == 0 && dy == 0) return new Tile(0, 1);
-            return Math.Abs(dx) >= Math.Abs(dy) ? new Tile(Math.Sign(dx), 0) : new Tile(0, Math.Sign(dy));
+            if (PushRules.IsDiagonal(dir) &&
+                (BodyBlocked(new Tile(from.X + dir.X, from.Y)) || BodyBlocked(new Tile(from.X, from.Y + dir.Y))))
+            {
+                if (fallback is Tile alt && !PushRules.IsDiagonal(alt) && !BodyBlocked(from.Step(alt))) return alt;
+                return null;
+            }
+            return BodyBlocked(from.Step(dir)) ? null : dir;
         }
 
-        /// <summary>Pushes the body up to `steps` tiles. Walls stop it, a rug catches it, a hazard ends the night.</summary>
-        public void Push(Tile dir, int steps, string why = "push")
+        /// <summary>Pushes the body up to `steps` tiles. Walls stop it, a rug catches it, a hazard ends the night.
+        /// `fallback` is where a diagonal goes when a corner is in the way; without one, the corner stops it.</summary>
+        public void Push(Tile dir, int steps, string why = "push", Tile? fallback = null)
         {
             for (int i = 0; i < steps && Outcome == Outcome.None; i++)
             {
-                var next = Body.Step(dir);
-                if (BodyBlocked(next)) { BodyMoved?.Invoke(Body, "bump"); return; }
+                var step = StepFor(Body, dir, fallback);
+                if (step == null) { BodyMoved?.Invoke(Body, "bump"); return; }
+                var next = Body.Step(step.Value);
                 if (Graces > 0 && HazardAt(next) != Hazard.None) { Graces--; BodyMoved?.Invoke(Body, "caught"); GuideHome(LoftBed); return; } // stopped at the edge and pulled back a step, once
                 Body = next; Pushes++;
                 BodyMoved?.Invoke(Body, why);
@@ -185,21 +193,30 @@ namespace Sleepwalker
         public void Finish(Outcome o) { if (Outcome == Outcome.None) Outcome = o; }
     }
 
-    /// <summary>mulberry32: the same seeded random numbers on every machine.</summary>
+    /// <summary>mulberry32 (pack ch09 SwRng): the same seeded random numbers on every machine. Integers only;
+    /// the game turns them into fractions outside the rules (Runtime/RngExtensions.cs).</summary>
     public sealed class Rng
     {
-        int s;
-        public Rng(int seed) { s = seed; }
-        public float Next()
+        uint s;
+        public Rng(int seed) { s = unchecked((uint)seed); }
+        public uint State => s;
+
+        public uint NextU32()
         {
             unchecked
             {
                 s += 0x6d2b79f5;
-                uint t = (uint)s;
+                uint t = s;
                 t = (t ^ (t >> 15)) * (t | 1);
                 t ^= t + (t ^ (t >> 7)) * (t | 61);
-                return ((t ^ (t >> 14))) / 4294967296f;
+                return t ^ (t >> 14);
             }
         }
+
+        /// <summary>A whole number in [0, n), without modulo bias.</summary>
+        public int Range(int n) => (int)(((ulong)NextU32() * (ulong)n) >> 32);
+
+        /// <summary>One stream per night (ch09): seed runSeed·7919 + night·104729.</summary>
+        public static Rng ForNight(int runSeed, int night) => new Rng(unchecked(runSeed * 7919 + night * 104729));
     }
 }

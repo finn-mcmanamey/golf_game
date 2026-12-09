@@ -62,8 +62,8 @@ public class HouseTests
 
     [Test] public void SnapPicksTheStrongerAxis()
     {
-        Assert.AreEqual(new Tile(1, 0), House.Snap(0.9f, 0.3f));
-        Assert.AreEqual(new Tile(0, -1), House.Snap(0.2f, -0.8f));
+        Assert.AreEqual(new Tile(1, 0), PushRules.Snap4(900, 300));
+        Assert.AreEqual(new Tile(0, -1), PushRules.Snap4(200, -800));
     }
 
     [Test] public void NearestHazardCountsSteps()
@@ -78,9 +78,9 @@ public class HouseTests
         Assert.AreEqual(Foe.Mite, waves[0].Foe);
         Assert.AreEqual(1, waves[0].Count);
         var lodger = waves.Find(w => w.Foe == Foe.Lodger);
-        Assert.Greater(lodger.T, 40f, "the Lodger waits until Mites have been learned");
-        Assert.IsTrue(waves.TrueForAll(w => w.T < 75));
-        for (int i = 1; i < waves.Count; i++) Assert.LessOrEqual(waves[i - 1].T, waves[i].T);
+        Assert.Greater(lodger.Tick, Clock.Ticks(40), "the Lodger waits until Mites have been learned");
+        Assert.IsTrue(waves.TrueForAll(w => w.Tick < Clock.Ticks(75)));
+        for (int i = 1; i < waves.Count; i++) Assert.LessOrEqual(waves[i - 1].Tick, waves[i].Tick);
     }
 
     [Test] public void LaterNightsAreHarder()
@@ -90,13 +90,13 @@ public class HouseTests
         Assert.Greater(Count(3), Count(2), "every night after the second keeps ramping");
         Assert.Greater(Count(6), Count(4));
         var late = NightPlan.For(50, 75); // the ramp levels off instead of growing forever
-        Assert.IsTrue(late.TrueForAll(w => w.Count <= 5 && w.T < 75));
+        Assert.IsTrue(late.TrueForAll(w => w.Count <= 5 && w.Tick < Clock.Ticks(75)));
         Assert.Less(Count(50), 80);
     }
 
     [Test] public void SameSeedSameNumbers()
     {
         var a = new Rng(42); var b = new Rng(42);
-        for (int i = 0; i < 100; i++) Assert.AreEqual(a.Next(), b.Next());
+        for (int i = 0; i < 100; i++) Assert.AreEqual(a.NextU32(), b.NextU32());
     }
 }
