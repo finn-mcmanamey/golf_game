@@ -18,6 +18,42 @@ namespace Sleepwalker.Rules
 
     public sealed class HouseMap
     {
+        /// <summary>The rows of a house.txt: one line per row, ';' comments and blank lines skipped (N06).</summary>
+        public static string[] RowsFromText(string text)
+        {
+            var rows = new List<string>();
+            foreach (var raw in text.Replace("\r", "").Split('\n'))
+            {
+                var line = raw.TrimEnd();
+                if (line.Length == 0 || line[0] == ';') continue;
+                rows.Add(line);
+            }
+            return rows.ToArray();
+        }
+
+        /// <summary>Every hazard hurts her except a drop (the ladder gap wakes her, no injury: ch03 §8.3).</summary>
+        public static bool Injures(HazardKind k) => k != HazardKind.None && k != HazardKind.Drop;
+
+        public const int BedHazardMin = 3, BedHazardMax = 6; // ch04 §8.1: injuring hazards at least 3 steps, some hazard within 6
+
+        /// <summary>The bed invariant: some hazard within 6 steps (no night is unlosable), none that injures closer than 3.</summary>
+        public List<string> CheckBed(Cell bed)
+        {
+            var errs = new List<string>();
+            var dist = DriftPlanner.Distances(this, new Prep(), bed);
+            int any = -1, hurt = -1;
+            for (int i = 0; i < dist.Length; i++)
+            {
+                if (dist[i] <= 0) continue;
+                var k = HazardAt(new Cell(i % W, i / W));
+                if (k == HazardKind.None) continue;
+                if (any < 0 || dist[i] < any) any = dist[i];
+                if (Injures(k) && (hurt < 0 || dist[i] < hurt)) hurt = dist[i];
+            }
+            if (any < 0 || any > BedHazardMax) errs.Add($"no hazard within {BedHazardMax} steps of the bed at {bed}");
+            if (hurt >= 0 && hurt < BedHazardMin) errs.Add($"an injuring hazard is {hurt} steps from the bed at {bed} (min {BedHazardMin})");
+            return errs;
+        }
         // # wall  . floor  b bed  c couch (a bed too)  s stairs  k stove  h hearth  f front door
         // d door  w window  ~ bath  t table  = slippery floor (ice, wet tiles)
         public const int CellMillimetres = 800; // presentation converts; rules only count cells (no floats in Rules/)

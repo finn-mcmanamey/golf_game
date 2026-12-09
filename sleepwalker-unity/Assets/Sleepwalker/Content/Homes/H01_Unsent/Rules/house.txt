@@ -1,0 +1,17 @@
+﻿; 14 Gull Lane, upper floor (pack ch04 §5.1, N06). One character per 0.8 m cell; ';' starts a comment.
+; # wall  . floor  b bed  t furniture  d door  s stairs (down: ends the night)  L bunk-ladder gap (a drop)
+; Wren's bed is at (11,3). The ground floor is only reachable down the stairs, which already end the night.
+#############
+#.....#tL..t#
+#.t...#t....#
+#.t...#t...b#
+#.....#....b#
+#.....#.....#
+#.....#.....#
+###d####d####
+#..#.......##
+#..d.......##
+#..####s#d###
+#..####s#...#
+#..####s#...#
+#############
