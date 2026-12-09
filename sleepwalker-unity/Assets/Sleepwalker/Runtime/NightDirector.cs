@@ -123,22 +123,20 @@ namespace Sleepwalker
 
         void Update()
         {
-            var kb = Keyboard.current;
             switch (Phase)
             {
                 case Phase.Intro:
-                    if (kb != null && (kb.spaceKey.wasPressedThisFrame || kb.enterKey.wasPressedThisFrame) ||
-                        Mouse.current != null && Mouse.current.leftButton.wasPressedThisFrame) Begin();
+                    if (Controls.Pressed(Act.Begin)) Begin();
                     return;
                 case Phase.Over:
-                    if (kb != null && kb.rKey.wasPressedThisFrame) Restart();
+                    if (Controls.Pressed(Act.Restart)) Restart();
                     return;
                 case Phase.Paused:
-                    if (kb != null && kb.escapeKey.wasPressedThisFrame) Resume();
-                    else if (kb != null && kb.rKey.wasPressedThisFrame) Restart();
+                    if (Controls.Pressed(Act.Pause)) Resume();
+                    else if (Controls.Pressed(Act.Restart)) Restart();
                     return;
             }
-            if (kb != null && kb.escapeKey.wasPressedThisFrame) { Pause(); return; }
+            if (Controls.Pressed(Act.Pause)) { Pause(); return; }
 
             // turn this frame's time into whole rules ticks; a long hitch runs at most 6 ticks (0.1 s), as ch09 says
             tickClock = Mathf.Min(tickClock + Time.deltaTime, 0.1f);
@@ -292,9 +290,9 @@ namespace Sleepwalker
                     Hazard.Stairs => (House.Prep.Pillows ? "They tumbled down the stairs onto the pillows." : "They fell down the stairs.",
                         "Every blow shoves them the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
                     Hazard.Stove => ("They burned a hand on the stove.",
-                        "The kitchen is a trap. Spend lucidity (E) to walk them home before the drift reaches it."),
+                        "The kitchen is a trap. Spend lucidity ({Lucid}) to walk them home before the drift reaches it."),
                     Hazard.Hearth => ("They stumbled into the hearth.",
-                        "Hold Q to peek at the real house: you'll see exactly how close they are to the fire."),
+                        "Hold {Peek} to peek at the real house: you'll see exactly how close they are to the fire."),
                     _ => ("They woke up on the front lawn.",
                         "The front door is far, so this took many shoves. Parry the Lodger: its slam pushes three steps."),
                 },

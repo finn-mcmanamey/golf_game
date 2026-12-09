@@ -51,6 +51,68 @@ namespace Sleepwalker
             var shake = Q<Slider>("shake"); shake.SetValueWithoutNotify(Settings.Shake); shake.RegisterValueChangedCallback(e => Settings.Shake = e.newValue);
             var bob = Q<Toggle>("headBob"); bob.SetValueWithoutNotify(Settings.HeadBob); bob.RegisterValueChangedCallback(e => Settings.HeadBob = e.newValue);
             root.schedule.Execute(() => fade.AddToClassList("fade--out")).ExecuteLater(50); // fade in from the night colour
+
+            this.root = root;
+            BuildControlsList(Q<VisualElement>("controlsList"));
+            Controls.SchemeChanged += RefreshKeys; Controls.BindingsChanged += RefreshKeys;
+            RefreshKeys();
+        }
+
+        void OnDisable() { Controls.SchemeChanged -= RefreshKeys; Controls.BindingsChanged -= RefreshKeys; }
+
+        VisualElement root;
+        readonly Dictionary<Act, (Button key, Label clash)> bindRows = new();
+
+        static string ActName(Act a) => a switch
+        {
+            Act.Swing => "Swing", Act.Block => "Block · parry", Act.Dash => "Dash",
+            Act.Peek => "See the real house", Act.Lucid => "Guide them home", _ => a.ToString(),
+        };
+
+        /// <summary>Pause card: one row per action with its button; click it, then press the new button (pack P008).</summary>
+        void BuildControlsList(VisualElement list)
+        {
+            if (list == null) return;
+            list.Add(new Label("CONTROLS") { name = "controlsTitle" });
+            foreach (var a in Controls.Rebindable)
+            {
+                var row = new VisualElement(); row.AddToClassList("bind-row");
+                var label = new Label(ActName(a)); label.AddToClassList("bind-name");
+                var key = new Button(); key.AddToClassList("bind-key");
+                var clash = new Label(); clash.AddToClassList("bind-clash");
+                key.clicked += () =>
+                {
+                    key.text = "PRESS…"; key.AddToClassList("bind-key--waiting");
+                    Controls.Rebind(a, () => { key.RemoveFromClassList("bind-key--waiting"); RefreshKeys(); });
+                };
+                row.Add(label); row.Add(key); list.Add(row); list.Add(clash);
+                bindRows[a] = (key, clash);
+            }
+            var reset = new Button(() => Controls.ResetAll()) { text = "RESET TO DEFAULTS" };
+            reset.AddToClassList("bind-reset");
+            list.Add(reset);
+        }
+
+        /// <summary>Puts the current device's button names everywhere a key is shown. Runs when the player switches
+        /// between keyboard and gamepad, and after a rebind.</summary>
+        void RefreshKeys()
+        {
+            if (root == null) return;
+            void Cap(string n, Act a) { var l = root.Q<Label>(n); if (l != null) l.text = Controls.Key(a); }
+            Cap("capMove", Act.Move); Cap("capSwing", Act.Swing); Cap("capBlock", Act.Block); Cap("capDash", Act.Dash);
+            Cap("capPeek", Act.Peek); Cap("capLucid", Act.Lucid); Cap("capPause", Act.Pause);
+            beginText.text = Controls.UsingGamepad ? $"PRESS {Controls.Key(Act.Begin)} TO FALL ASLEEP" : "CLICK OR PRESS SPACE TO FALL ASLEEP";
+            var ph = root.Q<Label>("pauseHint");
+            if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THE NIGHT";
+            var again = root.Q<Label>("againText");
+            if (again != null) again.text = $"{Controls.Key(Act.Restart)}  ·  DREAM AGAIN";
+            foreach (var kv in bindRows)
+            {
+                kv.Value.key.text = Controls.Key(kv.Key);
+                var clash = Controls.Conflicts(kv.Key);
+                kv.Value.clash.text = clash.Count > 0 ? "also used for " + string.Join(", ", clash.ConvertAll(ActName)).ToLowerInvariant() : "";
+                kv.Value.clash.style.display = clash.Count > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+            }
         }
 
         void Start() { if (D) D.Cued += OnCue; }
@@ -92,7 +154,7 @@ namespace Sleepwalker
             if (promptLeft <= 0 && queue.Count > 0 && phase == Phase.Night)
             {
                 var (title, text, isDanger) = queue.Dequeue();
-                promptTitle.text = title; promptText.text = text;
+                promptTitle.text = title; promptText.text = Controls.Fill(text); // button names follow the device in use
                 promptBox.EnableInClassList("prompt-box--danger", isDanger);
                 promptLeft = 4.5f + text.Length * 0.02f;
             }
@@ -127,7 +189,7 @@ namespace Sleepwalker
                     Once(c, "They moved", "That hit shoved them a step, the way the blow was travelling. Turn so hits push them away from the red.", true);
                     break;
                 case Cue.Hurt:
-                    if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold right mouse to halve the damage. Tap it just before a hit lands to parry.");
+                    if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold {Block} to halve the damage. Tap it just before a hit lands to parry.");
                     break;
                 case Cue.Parry:
                     Once(c, "Parry!", "You stunned it and gained lucidity. Perfect timing stops the shove completely.");
@@ -136,7 +198,7 @@ namespace Sleepwalker
                     Once(c, "Gone", "Every nightmare you destroy builds lucidity.");
                     break;
                 case Cue.LucidityFull:
-                    Once(c, "Lucid", "Press E to walk them one step back toward bed.");
+                    Once(c, "Lucid", "Press {Lucid} to walk them one step back toward bed.");
                     break;
                 case Cue.LodgerArrives:
                     Once(c, "The Lodger", "It winds up slowly, then slams. Its hit shoves them three steps. Parry it, or get out of reach.", true);
@@ -146,7 +208,7 @@ namespace Sleepwalker
                     break;
                 case Cue.NearHazard when dangerCooldown <= 0:
                     dangerCooldown = 8;
-                    Once(c, "Danger", "They're close to getting hurt. Hold Q to see the real house, then fight from the side that pushes them away.", true);
+                    Once(c, "Danger", "They're close to getting hurt. Hold {Peek} to see the real house, then fight from the side that pushes them away.", true);
                     break;
                 case Cue.Caught:
                     queue.Clear(); Once(c, "Caught at the edge", "The dream caught them this once. Next time a shove into the red ends the night. Fight from the side that pushes them away.", true);
@@ -169,7 +231,7 @@ namespace Sleepwalker
             verdict.text = D.Verdict;
             verdict.EnableInClassList("verdict--won", won);
             verdict.EnableInClassList("verdict--lost", !won);
-            tip.text = D.Tip;
+            tip.text = Controls.Fill(D.Tip);
             statTime.text = $"{(int)D.T / 60}:{(int)D.T % 60:00}";
             statPushes.text = D.House.Pushes.ToString();
             statKills.text = D.Kills.ToString();

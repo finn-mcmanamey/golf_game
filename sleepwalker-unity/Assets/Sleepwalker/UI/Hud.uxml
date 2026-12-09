@@ -44,13 +44,13 @@
                 <ui:Label class="story story--danger" text="Red glow marks where they get hurt: the stairs, the stove, the hearth, the front door." />
                 <ui:Label class="story" text="Fight the nightmares. Keep them safe until dawn." />
                 <ui:VisualElement class="controls">
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="WASD" /><ui:Label class="key-text" text="move" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="LMB" /><ui:Label class="key-text" text="swing" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="RMB" /><ui:Label class="key-text" text="block · tap just before a hit to parry" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="SPACE" /><ui:Label class="key-text" text="dash" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="Q" /><ui:Label class="key-text" text="hold to see the real house" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="E" /><ui:Label class="key-text" text="spend lucidity: guide them home" /></ui:VisualElement>
-                    <ui:VisualElement class="key"><ui:Label class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capMove" class="key-cap" text="WASD" /><ui:Label class="key-text" text="move" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capSwing" class="key-cap" text="LMB" /><ui:Label class="key-text" text="swing" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capBlock" class="key-cap" text="RMB" /><ui:Label class="key-text" text="block · tap just before a hit to parry" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capDash" class="key-cap" text="SPACE" /><ui:Label class="key-text" text="dash" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capPeek" class="key-cap" text="Q" /><ui:Label class="key-text" text="hold to see the real house" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capLucid" class="key-cap" text="E" /><ui:Label class="key-text" text="spend lucidity: guide them home" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capPause" class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="introProgress" class="intro-progress" />
                 <ui:Label name="beginText" class="begin" text="CLICK OR PRESS SPACE TO FALL ASLEEP" />
@@ -62,6 +62,7 @@
             <ui:VisualElement class="card-inner">
                 <ui:Label class="title" text="PAUSED" />
                 <ui:Label class="subtitle" text="THE HOUSE HOLDS ITS BREATH" />
+                <ui:VisualElement class="pause-columns">
                 <ui:VisualElement class="settings">
                     <ui:Slider name="sensitivity" class="setting" label="Mouse sensitivity" low-value="0.25" high-value="3" value="1" />
                     <ui:Slider name="volume" class="setting" label="Volume" low-value="0" high-value="1" value="0.8" />
@@ -70,7 +71,9 @@
                     <ui:Slider name="shake" class="setting" label="Camera shake" low-value="0" high-value="1" value="0.6" />
                     <ui:Toggle name="headBob" class="setting" label="Head bob" />
                 </ui:VisualElement>
-                <ui:Label class="begin" text="ESC  RESUME     ·     R  RESTART THE NIGHT" />
+                <ui:VisualElement name="controlsList" class="settings rebinds" />
+                </ui:VisualElement>
+                <ui:Label name="pauseHint" class="begin" text="ESC  RESUME     ·     R  RESTART THE NIGHT" />
             </ui:VisualElement>
         </ui:VisualElement>
 

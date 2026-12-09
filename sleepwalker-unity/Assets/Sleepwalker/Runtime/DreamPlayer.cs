@@ -43,27 +43,26 @@ namespace Sleepwalker
         void Update()
         {
             if (Time.timeScale == 0) return;
-            var kb = Keyboard.current; var mouse = Mouse.current;
             float dt = Time.deltaTime;
             dashCd -= dt; iframes -= dt; swingCd -= dt;
 
-            Look(mouse.delta.ReadValue());
+            Look(Controls.LookDelta());
             bool wasPeeking = Peeking;
-            Peeking = kb.qKey.isPressed || debugPeek;
+            Peeking = Controls.Held(Act.Peek) || debugPeek;
             if (Peeking && !wasPeeking) D.Raise(Cue.Peek);
 
-            var wish = transform.right * ((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0))
-                     + transform.forward * ((kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
+            var m = Controls.Move; // keys or the left stick (an analogue stick walks slower when pushed gently)
+            var wish = transform.right * m.x + transform.forward * m.y;
             wish = Vector3.ClampMagnitude(wish, 1);
 
-            if (kb.spaceKey.wasPressedThisFrame && dashCd <= 0)
+            if (Controls.Pressed(Act.Dash) && dashCd <= 0)
             {
                 dashT = Tn.dashTime; dashCd = Tn.dashCooldown; iframes = Tn.dashIframes;
                 dashDir = wish.sqrMagnitude > 0 ? wish : transform.forward;
                 D.Raise(Cue.Dash);
             }
-            if (mouse.rightButton.wasPressedThisFrame) blockAt = Time.time;
-            blocking = mouse.rightButton.isPressed && dashT <= 0;
+            if (Controls.Pressed(Act.Block)) blockAt = Time.time;
+            blocking = Controls.Held(Act.Block) && dashT <= 0;
 
             float speed = dashT > 0 ? Tn.dashSpeed : Tn.moveSpeed * (blocking ? 0.5f : 1f);
             var move = (dashT > 0 ? dashDir : wish) * speed * Grid.Size;
@@ -71,8 +70,8 @@ namespace Sleepwalker
             body.Move((move + Vector3.down * 9f) * dt);
             if (arms) arms.SetSpeed(wish.magnitude * speed);
 
-            if (mouse.leftButton.wasPressedThisFrame && swingCd <= 0 && !blocking) Swing();
-            if (kb.eKey.wasPressedThisFrame && Lucidity >= Tn.lucidityCost && D.House.GuideHome(House.LoftBed))
+            if (Controls.Pressed(Act.Swing) && swingCd <= 0 && !blocking) Swing();
+            if (Controls.Pressed(Act.Lucid) && Lucidity >= Tn.lucidityCost && D.House.GuideHome(House.LoftBed))
             {
                 Lucidity -= Tn.lucidityCost;
                 D.Raise(Cue.Guide);
