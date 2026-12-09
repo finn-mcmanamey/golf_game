@@ -13,7 +13,8 @@ explaining it.** That was what you said felt weird ("no real understanding of wh
 - Every step is saved as its own commit on this PC. Nothing is pushed.
 - **252 automatic tests pass** (246 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
-- The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
+- The game was rebuilt at 04:10: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
+- The project is open in the Unity Editor too, if you want to look around (you don't need to).
 
 ## How to play
 
