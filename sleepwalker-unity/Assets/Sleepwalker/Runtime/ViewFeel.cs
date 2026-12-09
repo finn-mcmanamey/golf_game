@@ -13,12 +13,12 @@ namespace Sleepwalker
         public Volume post, danger, peek;
 
         [Header("Tuning")]
-        public float bobHeight = 0.035f, bobSway = 0.025f, bobRate = 1.9f, dashFov = 10f, peekFov = -7f, pushRoll = 5f;
+        public float bobHeight = 0.035f, bobSway = 0.025f, bobRate = 1.9f, dashFov = 10f, peekFov = -7f, pushRoll = 0f, lurchFov = -2f; // ch02 §8: no roll; a shove is a short FOV lurch instead
 
         Camera cam;
         CharacterController body;
         Vector3 rest;
-        float bobPhase, bobAmp, roll, rollVel, hurt, beat;
+        float bobPhase, bobAmp, roll, rollVel, hurt, beat, lurch;
         LensDistortion lens;
         float lensBase;
 
@@ -43,6 +43,7 @@ namespace Sleepwalker
                     // lurch the way the Sleeper went, so the shove is felt, not just seen
                     var dir = Grid.ToWorldDir(d.LastPush.dir);
                     float side = Vector3.Dot(transform.right, dir);
+                    lurch = 1;
                     rollVel += -Mathf.Sign(side == 0 ? 1 : side) * pushRoll * 14 * Mathf.Max(1, d.LastPush.steps) * Settings.Shake;
                     break;
                 case Cue.Hurt: hurt = 1; break;
@@ -76,8 +77,9 @@ namespace Sleepwalker
 
             // FOV: the player's horizontal choice turned into Unity's vertical angle for this screen shape; wider in a
             // dash (a motion pulse, so it follows the shake setting), narrower when you look through to the real house
-            float baseFov = Camera.HorizontalToVerticalFieldOfView(Settings.Fov, cam.aspect);
-            float fov = baseFov + (player.Dashing ? dashFov * Settings.Shake : 0) + (player.Peeking ? peekFov : 0);
+            float baseFov = PlayerCamera.VerticalFov(Settings.Fov, cam.aspect);
+            lurch = Mathf.MoveTowards(lurch, 0, dt / 0.12f);
+            float fov = baseFov + (player.Dashing ? dashFov * Settings.Shake : 0) + (player.Peeking ? peekFov : 0) + lurchFov * lurch * Settings.Shake;
             cam.fieldOfView = Mathf.Lerp(cam.fieldOfView, fov, 1 - Mathf.Exp(-dt * 10));
 
             // danger: red edges that breathe with a heartbeat that quickens as they near a hazard

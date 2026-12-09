@@ -214,12 +214,12 @@ namespace Sleepwalker.EditorTools
             var go = new GameObject("Theo");
             go.transform.position = Grid.ToWorld(new Tile(5, 3), 0.1f); // beside the stairwell, not in it
             var cc = go.AddComponent<CharacterController>();
-            cc.height = 1.7f; cc.radius = 0.3f; cc.center = Vector3.up * 0.85f;
+            cc.height = PlayerCamera.EyeHeight + 0.15f; cc.radius = 0.3f; cc.center = Vector3.up * (PlayerCamera.EyeHeight + 0.15f) / 2; // Theo is nine
 
             var cam = new GameObject("View", typeof(Camera), typeof(AudioListener));
             cam.tag = "MainCamera";
             cam.transform.SetParent(go.transform, false);
-            cam.transform.localPosition = Vector3.up * 1.6f;
+            cam.transform.localPosition = Vector3.up * PlayerCamera.EyeHeight; // a child's eye: the x2 house looms (ch02 §8)
             var camera = cam.GetComponent<Camera>();
             camera.nearClipPlane = 0.05f; camera.fieldOfView = 59; // ≈ 90° horizontal at 16:9; ViewFeel applies the player's FOV setting
             camera.clearFlags = CameraClearFlags.SolidColor; camera.backgroundColor = RenderSettings.fogColor;
