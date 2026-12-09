@@ -39,6 +39,7 @@ namespace Sleepwalker.EditorTools
             director.rugMaterial = Mat("Rug", Palette.Dream * 0.3f, emission: 0.25f);
             director.lockedDoorMaterial = Mat("LockedDoor", Palette.Wood);
             director.gameObject.AddComponent<DevShot>();
+            director.gameObject.AddComponent<PlaytestLog>(); // pack T12: a CSV per session for reading playtests later
             director.gameObject.AddComponent<DreamAudio>();
             BuildHud();
 
