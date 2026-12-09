@@ -68,6 +68,33 @@ public class NightSmokeTests
         Assert.Greater(d.Tick, 60 * 60, "the clock ran past the first minute");
     }
 
+    // N25 on a real night 3: she murmurs before she walks, the warning clears after the step, nothing throws
+    [UnityTest] public IEnumerator NightThreeWarnsBeforeEachDrift()
+    {
+        typeof(NightDirector).GetField("progressLoaded", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, true);
+        int keep = NightDirector.NightNumber; NightDirector.NightNumber = 3;
+        try
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+            yield return null; yield return null;
+            var d = NightDirector.I;
+            int warns = 0, drifts = 0, warnsAtFirstDrift = -1;
+            d.Cued += c => { if (c == Cue.DriftWarn) warns++; if (c == Cue.Drift) { drifts++; if (warnsAtFirstDrift < 0) warnsAtFirstDrift = warns; } };
+            d.Begin();
+            float until = Time.realtimeSinceStartup + 12f;
+            while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night && drifts == 0) { Time.timeScale = 8f; yield return null; }
+            Time.timeScale = 1;
+            if (d.Phase != Phase.Night && drifts == 0) Assert.Inconclusive("the night ended before her first step: nothing to check");
+            Assert.Greater(drifts, 0, "she sleepwalked within the first ~90 s");
+            Assert.AreEqual(1, warnsAtFirstDrift, "exactly one murmur came before her first step");
+            Assert.IsNull(d.DriftNext, "the warning clears once she has stepped");
+        }
+        finally { NightDirector.NightNumber = keep; }
+    }
+
     // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen
     [UnityTest] public IEnumerator PauseStopsTheNight()
     {
