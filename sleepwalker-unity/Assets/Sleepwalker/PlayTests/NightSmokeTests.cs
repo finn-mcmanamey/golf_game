@@ -85,7 +85,11 @@ public class NightSmokeTests
             d.Cued += c => { if (c == Cue.DriftWarn) warns++; if (c == Cue.Drift) { drifts++; if (warnsAtFirstDrift < 0) warnsAtFirstDrift = warns; } };
             d.Begin();
             float until = Time.realtimeSinceStartup + 12f;
-            while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night && drifts == 0) { Time.timeScale = 8f; yield return null; }
+            while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night && drifts == 0)
+            {
+                foreach (var n in d.Nightmares) if (n) Object.Destroy(n.gameObject); // nobody hits her: this test is about the drift alone
+                Time.timeScale = 8f; yield return null;
+            }
             Time.timeScale = 1;
             if (d.Phase != Phase.Night && drifts == 0) Assert.Inconclusive("the night ended before her first step: nothing to check");
             Assert.Greater(drifts, 0, "she sleepwalked within the first ~90 s");
