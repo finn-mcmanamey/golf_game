@@ -87,6 +87,11 @@ public class HouseTests
     {
         int Count(int night) { int n = 0; foreach (var w in NightPlan.For(night, 75)) n += w.Count; return n; }
         Assert.Greater(Count(2), Count(1));
+        Assert.Greater(Count(3), Count(2), "every night after the second keeps ramping");
+        Assert.Greater(Count(6), Count(4));
+        var late = NightPlan.For(50, 75); // the ramp levels off instead of growing forever
+        Assert.IsTrue(late.TrueForAll(w => w.Count <= 5 && w.T < 75));
+        Assert.Less(Count(50), 80);
     }
 
     [Test] public void SameSeedSameNumbers()

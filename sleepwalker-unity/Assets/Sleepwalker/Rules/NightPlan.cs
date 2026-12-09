@@ -1,5 +1,5 @@
 // When nightmares arrive. The first night teaches: one Mite, then pairs, then trios, and only then the Lodger.
-// Later nights use the full greybox schedule. Pure C# so tests can check the ramp.
+// Night 2 uses the full greybox schedule, and each night after it is harder. Pure C# so tests can check the ramp.
 using System.Collections.Generic;
 
 namespace Sleepwalker
@@ -33,9 +33,15 @@ namespace Sleepwalker
             }
             else
             {
-                for (float t = 5; t < nightLength - 5; t += 14) waves.Add(new Wave(t, Foe.Mite, 3));
+                // night 2 is the old full schedule; every night after it comes faster, in bigger packs, with more Lodgers
+                int extra = night - 2;
+                float gap = System.Math.Max(9f, 14f - extra * 1.5f);
+                int pack = System.Math.Min(5, 3 + extra / 2);
+                for (float t = 5; t < nightLength - 5; t += gap) waves.Add(new Wave(t, Foe.Mite, pack));
                 waves.Add(new Wave(10, Foe.Lodger, 1));
                 waves.Add(new Wave(45, Foe.Lodger, 1));
+                if (extra >= 1) waves.Add(new Wave(28, Foe.Lodger, 1));
+                if (extra >= 3) waves.Add(new Wave(60, Foe.Lodger, 1));
             }
             waves.RemoveAll(w => w.T >= nightLength);
             waves.Sort((a, b) => a.T.CompareTo(b.T));
