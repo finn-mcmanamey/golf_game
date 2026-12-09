@@ -22,7 +22,7 @@ The questions are in [MORNING.md](MORNING.md#what-to-watch-for-when-you-play).
 | N08 NightRunner | `TickPump` clock | the runner itself; the game switches onto the core | N05 |
 | N09 DreamerSim | Defence timings (dash, parry, block) | movement on the Q10 plane, swing, Nerve | N08 |
 | N10 enemy brains | Attack data, wind-up floor, tokens | the state machine; `LockedForecastEqualsRealisedPath` | N09 |
-| N11–N13 enemies | none | the Unsent, the Wardrobe, Crossings-Out | N10 |
+| N11–N13 enemies | The Unsent's dive brain (N11) | its movement and view; the Wardrobe, Crossings-Out | N10 |
 | N14 rules director | Push budget, hazard mercy, spawn rules | hour phases, waves: Home 1's director (replaces the old wave plan; fixes the night-2 jump) | N10 |
 | N15 hours and guard | Hours, chimes, guard flag, 1,000-night test | checkpoints by re-simulation, Nerve refill | N08, N09 |
 | N16 views read the core | `PreviewTruth` (10,000 hits) | ring, ghost-lite, Tether and maps read the core | N06, N10 |

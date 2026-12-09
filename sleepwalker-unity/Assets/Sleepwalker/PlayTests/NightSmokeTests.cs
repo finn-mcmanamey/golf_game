@@ -162,7 +162,8 @@ public class NightSmokeTests
         var count = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>("rulesCount");
         Assert.AreEqual($"{seen} OF {RuleBook.Taught} TONIGHT", count.text);
         d.Resume();
-        for (int i = 0; i < 10; i++) yield return null;
+        float until = Time.realtimeSinceStartup + 2f; // wait on real time, not a frame count: fast frames may not reach a tick
+        while (d.Tick <= tick && Time.realtimeSinceStartup < until) yield return null;
         Assert.Greater(d.Tick, tick, "and runs again on resume");
     }
 
