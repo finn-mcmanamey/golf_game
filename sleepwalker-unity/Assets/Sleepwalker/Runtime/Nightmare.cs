@@ -48,7 +48,28 @@ namespace Sleepwalker
         /// <summary>Where Wren stands in the dream (her body in the real house, drawn here).</summary>
         Vector3 WrenPos => Grid.ToWorld(NightDirector.I.House.Body, transform.position.y);
         /// <summary>Who this nightmare is after: Theo (the old rule) or Wren (bodyguard).</summary>
-        Vector3 AimPos => Guard ? WrenPos : Target.position;
+        Vector3 AimPos => Guard && !OnTheo ? WrenPos : Target.position;
+
+        // ---- the bodyguard rule, ch02 Â§6.0 (numbers in Bodyguard.cs) ----
+        static int nextId;
+        /// <summary>Spawn order (ties for a pursue token go to the lower id, so a replayed night hands them out the same way).</summary>
+        public int Id { get; private set; }
+        void Awake() => Id = ++nextId;
+        float aggroT;            // a Seeker hit by Theo goes for him this long (AGGRO_TIME), then back for her
+        bool engaged;            // a loiterer Theo walked up to (LOITER_ENGAGE): it fights him
+        bool diveAtHer;          // what the current dive was aimed at when it began
+        bool knockedByTheo;      // a knockback from Theo's hit is still sliding: a hazard stain swallows it
+        float maxHp;
+        /// <summary>Holds a pursue token and is going for her (not turned on Theo).</summary>
+        public bool Pursuing => Guard && state != State.Dead && aggroT <= 0 && NightDirector.I.Pursuit.Holds(Id);
+        /// <summary>Could take a free pursue token: alive, not turned on Theo, and (the Wardrobe) allowed to attack tonight.</summary>
+        public bool CanPursue => state != State.Dead && aggroT <= 0 &&
+            (kind != Kind.Wardrobe || NightDirector.I.Script == null || NightDirector.I.Script.WardrobeAttacks);
+        /// <summary>Fighting Theo right now (turned by a hit, or a loiterer he came close to).</summary>
+        bool OnTheo => aggroT > 0 || engaged;
+        /// <summary>Waiting its turn at `LOITER_DIST`: no token, not fighting Theo. It draws no want-line and shoves no one.</summary>
+        bool Loitering => Guard && !Pursuing && !OnTheo;
+        public bool WindingUp => state == State.Windup;
 
         void Start()
         {
@@ -57,6 +78,8 @@ namespace Sleepwalker
             orbitSide = NightDirector.I.Rng.Next() < 0.5f ? 1 : -1; // seeded, so a replayed night circles the same way
             if (glow) baseColor = glow.material.color;
             baseScale = transform.localScale;
+            maxHp = hp;
+            if (Guard) gameObject.AddComponent<WantLine>().owner = this;
         }
 
         /// <summary>Shoves this enemy across the floor (drawing and spacing only; it never moves Wren).</summary>
@@ -69,7 +92,15 @@ namespace Sleepwalker
         /// <summary>Feel that runs whatever the state, even while dying.</summary>
         void Feel(float dt)
         {
-            if (knock.sqrMagnitude > 0.01f) { Slide(knock * dt); knock = Vector3.MoveTowards(knock, Vector3.zero, knock.magnitude / 0.15f * dt * 1.5f); }
+            if (knock.sqrMagnitude > 0.01f)
+            {
+                // ch02 "never through her": a knocked enemy that meets her body stops there
+                if (Guard && Flat(WrenPos - (transform.position + knock * dt)).magnitude < Grid.Size * 0.6f) knock = Vector3.zero;
+                else Slide(knock * dt);
+                knock = Vector3.MoveTowards(knock, Vector3.zero, knock.magnitude / 0.15f * dt * 1.5f);
+                if (Guard && knockedByTheo && state != State.Dead && House.HazardAt(Grid.ToTile(transform.position)) != Hazard.None) Swallowed();
+            }
+            else knockedByTheo = false;
             flash = Mathf.MoveTowards(flash, 0, dt / 0.12f);
             flinch = Mathf.MoveTowards(flinch, 0, dt / 0.18f);
             // the tell: it swells as it draws back (up to +22%), and a hit squashes it for a moment
@@ -79,7 +110,7 @@ namespace Sleepwalker
         }
         float deadT;
 
-        void OnDestroy() { if (NightDirector.I) NightDirector.I.Nightmares.Remove(this); }
+        void OnDestroy() { if (NightDirector.I) { NightDirector.I.Nightmares.Remove(this); NightDirector.I.Pursuit.Release(Id); } }
 
         void Update()
         {
@@ -87,6 +118,13 @@ namespace Sleepwalker
             Feel(dt);
             if (state == State.Dead) { deadT += dt; if (glow) glow.material.color = Color.Lerp(Color.white * 2f, baseColor, deadT * 4); return; }
             t -= dt;
+            if (Guard)
+            {
+                aggroT -= dt;
+                if (aggroT <= 0 && !Pursuing && state == State.Move) // a waiting one fights Theo if he comes close
+                    engaged = Flat(Target.position - transform.position).magnitude < Bodyguard.LoiterEngageM;
+                else if (Pursuing) engaged = false;
+            }
             var to = AimPos - transform.position; to.y = 0;
             float d = to.magnitude / Grid.Size; // in tiles
             if (state == State.Stun) { if (t <= 0) { state = State.Move; cd = 1; } }
@@ -103,21 +141,34 @@ namespace Sleepwalker
         {
             if (state == State.Move)
             {
-                Steer(to, d, Tn.billSpeed, Tn.billOrbit, dt);
+                if (Loitering) { Steer(to, d, Tn.billSpeed, Bodyguard.LoiterDistM / Grid.Size, dt); return; } // waits its turn, in view
+                // a pursuer flies to her bedside and winds up within SHOVE_REACH of her body; one on Theo circles him as before
+                bool atHer = Guard && !OnTheo;
+                float orbit = atHer ? Bodyguard.ShoveReachM / Grid.Size * 0.75f : Tn.billOrbit;
+                float startAt = atHer ? Bodyguard.ShoveReachM / Grid.Size + 0.5f : Tn.billOrbit + 1.2f; // + her body's half-width
+                Steer(to, d, Tn.billSpeed, orbit, dt);
                 cd -= dt;
-                if (cd <= 0 && d < Tn.billOrbit + 1.2f && NightDirector.I.MayWindUp(this)) { Begin(State.Windup, Tn.billWindup * NightDirector.I.TakeWindupScale()); diveDir = to.normalized; } // dive line locks now: sidestep it
+                if (cd <= 0 && d < startAt && NightDirector.I.MayWindUp(this)) { Begin(State.Windup, Tn.billWindup * NightDirector.I.TakeWindupScale()); diveDir = to.normalized; diveAtHer = atHer; } // dive line locks now: sidestep it
             }
             else if (state == State.Windup && !Locked && t <= LockLead) LockNow(AimPos);
             else if (state == State.Windup && t <= 0) Begin(State.Dive, Tn.billDiveTime);
             else if (state == State.Dive)
             {
                 Slide(diveDir * Tn.billDiveSpeed * Grid.Size * dt);
-                float dTheo = Flat(Target.position - transform.position).magnitude / Grid.Size;
-                if (Guard && dTheo < 0.5f) { NightDirector.I.player.TakeBlow(this, Tn.billDamage, 0, false); if (state == State.Dive) Begin(State.Recover, Tn.billRecover); } // Theo stood in the way
-                else if (d < (Guard ? 0.9f : 0.5f)) // her bed sits in a corner: reaching her is touching her tile's edge
+                var player = NightDirector.I.player;
+                float dTheo = Flat(Target.position - transform.position).magnitude;
+                float dHer = Flat(WrenPos - transform.position).magnitude / Grid.Size;
+                // body-block: Theo (TheoRadiusM) in the dive's path takes it; a dash's i-frames let it through to her
+                if (Guard && dTheo < Bodyguard.TheoRadiusM && !player.Dodging)
+                {
+                    player.TakeBlow(this, Tn.billDamage, 0, false);
+                    if (diveAtHer) player.GainGuardLucidity(Bodyguard.LucIntercept); // stopping a shove with your body pays
+                    if (state == State.Dive) Begin(State.Recover, Tn.billRecover);
+                }
+                else if (Guard ? diveAtHer && dHer < 0.9f : d < 0.5f) // her bed sits in a corner: reaching her is touching her tile's edge
                 {
                     if (Guard) NightDirector.I.BlowLanded(Travel(Target.position), Tn.billPush, false, this); // it reached her
-                    else NightDirector.I.player.TakeBlow(this, Tn.billDamage, Tn.billPush, false);
+                    else player.TakeBlow(this, Tn.billDamage, Tn.billPush, false);
                     if (state == State.Dive) Begin(State.Recover, Tn.billRecover);
                 }
                 else if (t <= 0) Begin(State.Recover, Tn.billRecover);
@@ -127,7 +178,12 @@ namespace Sleepwalker
 
         void Wardrobe(Vector3 to, float d, float dt)
         {
-            if (state == State.Move) { Steer(to, d, Tn.wardrobeSpeed, 0, dt); if (d < Tn.wardrobeReach && NightDirector.I.MayWindUp(this)) Begin(State.Windup, Tn.wardrobeWindup * NightDirector.I.TakeWindupScale()); }
+            if (state == State.Move)
+            {
+                if (Loitering) { Steer(to, d, Tn.wardrobeSpeed, Bodyguard.LoiterDistM / Grid.Size, dt); return; } // Fixated, but waits for a token
+                Steer(to, d, Tn.wardrobeSpeed, 0, dt);
+                if (d < Tn.wardrobeReach && NightDirector.I.MayWindUp(this)) Begin(State.Windup, Tn.wardrobeWindup * NightDirector.I.TakeWindupScale());
+            }
             else if (state == State.Windup && !Locked && t <= LockLead) LockNow(AimPos);
             else if (state == State.Windup && t <= 0)
             {
@@ -135,7 +191,7 @@ namespace Sleepwalker
                 if (Guard)
                 {
                     if (dTheo < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, 0, true); // caught in the slam
-                    if (state == State.Windup && d < Tn.wardrobeRadius) NightDirector.I.BlowLanded(Travel(Target.position), Tn.wardrobePush, true, this);
+                    if (state == State.Windup && Pursuing && Flat(WrenPos - transform.position).magnitude / Grid.Size < Tn.wardrobeRadius) NightDirector.I.BlowLanded(Travel(Target.position), Tn.wardrobePush, true, this);
                 }
                 else if (d < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, Tn.wardrobePush, true);
                 if (state == State.Windup) Begin(State.Recover, Tn.wardrobeRecover);
@@ -181,18 +237,48 @@ namespace Sleepwalker
             hp -= amount;
             flash = 1; flinch = 1;
             if (rig) rig.Hit();
+            if (Guard)
+            {
+                knockedByTheo = true;
+                float turn = Bodyguard.AggroAfterHit(Bodyguard.TagOf(kind)); // a Seeker turns on Theo; the Wardrobe doesn't
+                if (turn > 0 && hp > 0) { aggroT = turn; NightDirector.I.Pursuit.Release(Id); }
+            }
             if (hp > 0)
             {
-                if (Guard && state == State.Windup) Stun(0.5f); // bodyguard: a hit knocks it out of its wind-up
+                // hit-stagger: a light hit cancels a light wind-up; the Wardrobe's Slam needs a heavy swing or a parry
+                if (Guard && state == State.Windup && Bodyguard.HitCancelsWindup(kind, false)) Stun(Bodyguard.EnemyStagger);
                 Knock(from, kind == Kind.Wardrobe ? 0.3f : 0.9f); // the Wardrobe barely gives; the Unsent are paper
                 return false;
             }
             Knock(from, kind == Kind.Wardrobe ? 0.6f : 2.2f); // a kill sends it flying
+            Die();
+            return true;
+        }
+
+        void Die()
+        {
             if (rig) rig.Die();
             NightDirector.I.Nightmares.Remove(this); // can't be hit twice while it crumples
+            if (Guard) NightDirector.I.Pursuit.Release(Id);
             state = State.Dead; Locked = false;
             Destroy(gameObject, 0.5f);
-            return true;
+        }
+
+        /// <summary>ch02 "Swallowed": knocked onto a hazard's stain, the house takes it (+`LUC_HAZARD_KILL` on top of the
+        /// kill). The Wardrobe, a bruiser, only staggers and loses a quarter of its health.</summary>
+        void Swallowed()
+        {
+            var d = NightDirector.I; knockedByTheo = false;
+            d.CueAt = transform.position;
+            if (kind == Kind.Wardrobe)
+            {
+                hp -= maxHp * Bodyguard.HazardBossDamage; flash = 1;
+                if (hp > 0) { Stun(Bodyguard.EnemyStagger); d.Raise(Cue.Strike); return; }
+            }
+            Die();
+            d.player.GainGuardLucidity(Bodyguard.LucHazardKill + Tn.lucidityPerKill);
+            d.CountKill();
+            d.Raise(Cue.Kill);
         }
 
         /// <summary>Walks down the director's distance field through doorways; circles at `orbit` once close.</summary>

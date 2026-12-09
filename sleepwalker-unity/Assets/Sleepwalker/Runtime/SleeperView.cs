@@ -17,9 +17,6 @@ namespace Sleepwalker
         public float secondsPerCell = 0.30f;
         public Light candle;
         Color tetherColour = Color.clear; Material tetherMat;
-        /// <summary>Bodyguard rule: a second thread from the nightmare closest to reaching her, to her. It thickens and
-        /// glows as that one closes in, and goes red when its drag would end in the red.</summary>
-        LineRenderer threat; Material threatMat;
 
         void Start()
         {
@@ -72,7 +69,6 @@ namespace Sleepwalker
             {
                 doomed = Forecast.Describe(director.House, nl.dir, nl.steps, Grid.Fallback(nl.from.Travel(director.player.transform.position))).kind == Notch.Hazard;
             }
-            if (NightDirector.Bodyguard) DrawThreat(director, next, doomed);
             int steps = director.Nearest is { } near ? near.steps : 99;
             var want = Palette.TetherColourFor(steps, doomed);
             if (want != tetherColour)
@@ -81,30 +77,6 @@ namespace Sleepwalker
                 if (!tetherMat) tetherMat = tether.material; // its own copy, so the shared asset stays teal
                 tetherMat.SetColor("_BaseColor", want); tetherMat.SetColor("_EmissionColor", want * 1.6f);
             }
-        }
-
-        const float ThreatShowEta = 2.5f; // seconds out: closer than this, the threat line appears
-
-        void DrawThreat(NightDirector director, (Tile dir, int steps, float eta, bool locked, Nightmare from)? next, bool doomed)
-        {
-            if (!threat)
-            {
-                var go = new GameObject("ThreatLine");
-                threat = go.AddComponent<LineRenderer>();
-                threatMat = new Material(tether.sharedMaterial);
-                threat.sharedMaterial = threatMat; threat.positionCount = 2;
-                threat.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; threat.receiveShadows = false;
-            }
-            bool show = director.Phase == Phase.Night && next is { from: { } f } && f && (f.Attacking || next.Value.eta < ThreatShowEta);
-            threat.enabled = show;
-            if (!show) return;
-            var n = next.Value;
-            float urgent = Mathf.Clamp01(1 - n.eta / ThreatShowEta);
-            var col = doomed ? Palette.Hazard : Color.Lerp(Palette.Tell, Color.white, n.locked ? 0.35f : 0);
-            threatMat.SetColor("_BaseColor", col); threatMat.SetColor("_EmissionColor", col * (0.8f + 2.2f * urgent));
-            threat.widthMultiplier = 0.015f + 0.05f * urgent;
-            threat.SetPosition(0, n.from.transform.position + Vector3.up * 0.6f);
-            threat.SetPosition(1, transform.position + Vector3.up * 0.5f);
         }
     }
 }

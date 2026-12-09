@@ -57,6 +57,9 @@ namespace Sleepwalker
         public int Kills { get; private set; }
         public int Parries { get; private set; }
         public int BlowsTaken { get; private set; }
+        /// <summary>Blows that landed on Theo (not parried): the Nerve wake's end card counts these, not the shoves on her.</summary>
+        public int HitsOnTheo { get; private set; }
+        public void CountHitOnTheo() => HitsOnTheo++;
         /// <summary>The direction and size of the last shove, for prompts and effects.</summary>
         public (Tile dir, int steps) LastPush { get; private set; }
         /// <summary>The closest hazard the Sleeper could reach, and how many steps away.</summary>
@@ -201,6 +204,7 @@ namespace Sleepwalker
 
         void Update()
         {
+            if (Bodyguard && Phase == Phase.Night) TickPursuit(Time.deltaTime);
             switch (Phase)
             {
                 case Phase.Intro:
@@ -245,6 +249,12 @@ namespace Sleepwalker
         /// <summary>May this nightmare start a wind-up now? Night 1 allows one attacker at a time.</summary>
         public bool MayWindUp(Nightmare who)
         {
+            if (Bodyguard && who.Pursuing) // ch02 `SHOVE_TOKENS`: one shove wind-up on her at a time
+            {
+                int onHer = 0;
+                foreach (var n in Nightmares) if (n && n != who && n.Attacking && n.Pursuing) onHer++;
+                if (onHer >= Sleepwalker.Bodyguard.ShoveTokens) return false;
+            }
             if (Script == null) return true;
             if (who.kind == Nightmare.Kind.Wardrobe && !Script.WardrobeAttacks) return false;
             int busy = 0;
@@ -409,7 +419,7 @@ namespace Sleepwalker
             (Tile, int, float, bool, Nightmare)? best = null;
             foreach (var n in Nightmares)
             {
-                if (!n) continue;
+                if (!n || (Bodyguard && !n.Pursuing)) continue; // bodyguard: the ring shows the shove on her, so only a pursuer counts
                 float eta = n.Eta(player.transform.position);
                 // the same direction the blow will use (Nightmare.Travel), so the forecast can't lie
                 if (best == null || eta < best.Value.Item3) best = (Grid.Dir(n.Travel(player.transform.position)), n.Push, eta, n.Locked, n);
@@ -442,6 +452,20 @@ namespace Sleepwalker
         /// <summary>experiment/bodyguard: nightmares go for Wren herself and shove her when they reach her; hits on Theo
         /// hurt him but never move her. Off, the night plays by the old rule (a hit on Theo shoves her).</summary>
         public static bool Bodyguard = true;
+
+        /// <summary>ch02 Â§6.0's pursue tokens: at most `Sleepwalker.Bodyguard.Pursuers(night)` go for her; the rest loiter.</summary>
+        public PursuitTokens Pursuit = new(1);
+        readonly List<(int, float)> waitingForToken = new();
+
+        void TickPursuit(float dt)
+        {
+            Pursuit.Cap = Sleepwalker.Bodyguard.Pursuers(NightNumber);
+            waitingForToken.Clear();
+            var her = Grid.ToWorld(House.Body, 0);
+            foreach (var n in Nightmares)
+                if (n && n.CanPursue) { var v = n.transform.position - her; v.y = 0; waitingForToken.Add((n.Id, v.magnitude)); }
+            Pursuit.Tick(dt, waitingForToken);
+        }
 
         int[,] flowWren; Tile flowWrenFrom = new(-1, -1);
         /// <summary>Distance field from Wren's tile: in bodyguard mode the nightmares walk down this one.</summary>

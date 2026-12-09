@@ -7,7 +7,7 @@ using UnityEngine;
 using UnityEngine.TestTools;
 using Grid = Sleepwalker.Grid;
 
-public class BodyguardTests
+public class BodyguardPlayTests
 {
     string folder;
 
@@ -46,6 +46,7 @@ public class BodyguardTests
         int pushes = d.House.Pushes; var body = d.House.Body; float hp = d.player.Hp;
         d.player.TakeBlow(d.Nightmares[0], 4, 1, false);
         Assert.Less(d.player.Hp, hp, "it hurts you");
+        for (int i = 0; i < 100; i++) { d.player.DebugClearIframes(); d.player.TakeBlow(d.Nightmares[0], 4, 1, i % 2 == 0); } // T17: 100 blows, light and heavy
         Assert.AreEqual(pushes, d.House.Pushes, "but she doesn't move");
         Assert.AreEqual(body, d.House.Body);
     }
@@ -59,6 +60,33 @@ public class BodyguardTests
         while (d.House.Pushes == 0 && d.Phase == Phase.Night && Time.realtimeSinceStartup < until) { if (d.DreamSpeed > 0) Time.timeScale = 8f; yield return null; }
         Time.timeScale = 1;
         Assert.Greater(d.House.Pushes, 0, "a nightmare reached her and shoved her");
+    }
+
+    // T17: every pursuer draws a want-line to her; loiterers and ones fighting Theo draw none; never more than the cap go for her
+    [UnityTest] public IEnumerator EveryPursuerHasAWantLineAndNoLoitererDoes()
+    {
+        yield return Night();
+        var d = NightDirector.I;
+        bool sawPursuer = false;
+        float until = Time.realtimeSinceStartup + 12f;
+        while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night)
+        {
+            if (d.DreamSpeed > 0) Time.timeScale = 4f;
+            yield return null;
+            int pursuing = 0;
+            foreach (var n in d.Nightmares)
+            {
+                if (!n) continue;
+                var line = n.GetComponent<WantLine>();
+                Assert.IsNotNull(line, "every nightmare carries a want-line");
+                if (n.Pursuing) { pursuing++; sawPursuer = true; }
+            }
+            Assert.LessOrEqual(pursuing, Sleepwalker.Bodyguard.Pursuers(NightDirector.NightNumber), "the pursuit cap");
+            yield return null; // LateUpdate has drawn this frame's lines
+            foreach (var n in d.Nightmares) if (n) Assert.AreEqual(n.Pursuing, n.GetComponent<WantLine>().Showing, "a line exactly when it goes for her");
+        }
+        Time.timeScale = 1;
+        Assert.IsTrue(sawPursuer, "one went for her");
     }
 
     [UnityTest] public IEnumerator TheThreatIsMeasuredToHerNotToYou()

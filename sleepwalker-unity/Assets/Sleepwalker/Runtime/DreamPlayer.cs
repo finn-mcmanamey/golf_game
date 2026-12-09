@@ -38,6 +38,12 @@ namespace Sleepwalker
 
         /// <summary>Try again from the hour (pack T09) puts lucidity back as it was when the clock struck.</summary>
         public void RestoreLucidity(float value) => Lucidity = value;
+        /// <summary>Dash i-frames: a dive passes straight through you (ch02: i-frames never intercept).</summary>
+        public bool Dodging => iframes > 0;
+        /// <summary>Tests only: lets the next blow land at once.</summary>
+        public void DebugClearIframes() => iframes = 0;
+        /// <summary>Lucidity from the bodyguard rule: a body-block (`LUC_INTERCEPT`) or the house swallowing one (`LUC_HAZARD_KILL`).</summary>
+        public void GainGuardLucidity(float amount) => GainLucidity(amount);
 
         /// <summary>Lucidity tops out at one guide's worth; filling it is worth telling the player.</summary>
         void GainLucidity(float amount)
@@ -175,6 +181,7 @@ namespace Sleepwalker
                 return;
             }
             Hp -= blocking ? damage / 2 : damage;
+            D.CountHitOnTheo();
             if (D.Script != null) Hp = Mathf.Max(1, Hp); // teach-night guard (ch12): nerve stops at 1 on the first night
             iframes = 0.25f;
             Kick(heavy ? 4f : 2f, -side * (heavy ? 4f : 2f)); // knocked back and turned away from the blow
@@ -187,9 +194,9 @@ namespace Sleepwalker
                 var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
                 D.BlowLanded(travel, push, heavy, from);
             }
-            // T15: "dream health -> woke screaming" goes. Running out of nerve jolts her instead: one whole Stir pip,
-            // and your nerve comes back. Only Stir (or a hazard) ends a night now.
-            if (Hp <= 0) { Hp = Tn.maxHp; D.Stir.Add(StirCause.Noise); }
+            // T15 made running out of nerve add a Stir pip. ch02 v1.4: Stir is fed only by shoves on her (hits on Theo
+            // add nothing), and an empty Nerve is its own wake ("Nerve wake"), so it ends the night instead.
+            if (Hp <= 0) { if (NightDirector.Bodyguard) D.Panic(); else { Hp = Tn.maxHp; D.Stir.Add(StirCause.Noise); } }
         }
     }
 }

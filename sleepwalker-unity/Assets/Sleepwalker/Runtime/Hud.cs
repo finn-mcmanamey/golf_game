@@ -713,7 +713,7 @@ namespace Sleepwalker
             int hitsThisHour = 0, cluster = 0; float clusterFrom = D.T;
             foreach (var h in D.History) { if (h.Hour == D.Hour) hitsThisHour++; if (D.T - h.Time <= 8f) { cluster++; clusterFrom = Mathf.Min(clusterFrom, h.Time); } }
             var card = EndCardText.For(D.House.Outcome, D.House.HitHazard, last, NightDirector.NightNumber, D.Hour, D.Hours,
-                new EndFacts(hitsThisHour, cluster, Mathf.Max(1, D.T - clusterFrom)));
+                new EndFacts(NightDirector.Bodyguard && D.House.Outcome == Outcome.Panic ? D.HitsOnTheo : hitsThisHour, cluster, Mathf.Max(1, D.T - clusterFrom)));
             endKicker.text = card.Kicker + (D.NewBest ? "   ·   NEW BEST" : "");
             endKicker.EnableInClassList("end-kicker--won", won);
             verdict.text = card.Headline;
@@ -722,7 +722,7 @@ namespace Sleepwalker
             tip.text = Controls.Fill(card.Next);
             Progress.LastTime = TitleText.LastTime(NightDirector.NightNumber, D.Script != null ? D.Hour + 1 : 0, card.Headline, card.Next);
             float asleep = D.Script != null && !won ? D.HourT : D.T;
-            endStats.text = $"SHE WAS ASLEEP {Mmss(asleep)}{(D.Script != null && !won ? " OF THIS HOUR" : "")}   ·   {D.BlowsTaken} HIT{(D.BlowsTaken == 1 ? "" : "S")}   ·   {D.Parries} PARR{(D.Parries == 1 ? "Y" : "IES")}   ·   {D.House.Pushes} STEP{(D.House.Pushes == 1 ? "" : "S")} MOVED";
+            endStats.text = $"SHE WAS ASLEEP {Mmss(asleep)}{(D.Script != null && !won ? " OF THIS HOUR" : "")}   ·   {(NightDirector.Bodyguard ? $"{D.BlowsTaken} GOT TO HER" : $"{D.BlowsTaken} HIT{(D.BlowsTaken == 1 ? "" : "S")}")}   ·   {D.Parries} PARR{(D.Parries == 1 ? "Y" : "IES")}   ·   {D.House.Pushes} STEP{(D.House.Pushes == 1 ? "" : "S")} MOVED";
             // the map: her path, each shove numbered, the last one in red if it hurt her
             endMap.Show(D.House.Body, Grid.ToTile(D.player.transform.position), D.player.transform.eulerAngles.y, D.House.Prep);
             endMap.ShowPath(D.History);
