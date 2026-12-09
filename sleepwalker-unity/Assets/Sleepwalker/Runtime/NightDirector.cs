@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph, StirPip }
 
     public class NightDirector : MonoBehaviour
     {
@@ -61,6 +61,10 @@ namespace Sleepwalker
         /// <summary>The closest hazard the Sleeper could reach, and how many steps away.</summary>
         public (Hazard hazard, int steps)? Nearest { get; private set; }
 
+        /// <summary>Stir, the one wake meter (pack N03): clustered shoves set pips; the third wakes her.</summary>
+        public readonly Stir Stir = new();
+        int hourStartPips; static int? retryPips;
+
         /// <summary>Every shove this night, for the end card.</summary>
         public readonly List<PushRecord> History = new();
         /// <summary>Where things stood when the clock last struck: Try again starts the hour from here.</summary>
@@ -95,6 +99,8 @@ namespace Sleepwalker
             // ch12 teach-night guard: on the first night a push into the red always stops one step short. It is the same
             // for everyone and doesn't react to skill; the dawn card says "From tonight, she can wake."
             House.Graces = Script != null ? int.MaxValue : 0;
+            Stir.Limit = Script != null ? Stir.Pips - 1 : Stir.Pips; // the teaching night can warn but never wake her
+            Stir.PipSet += () => { CueAt = sleeper ? sleeper.transform.position : Vector3.zero; Raise(Cue.StirPip); };
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
@@ -112,6 +118,7 @@ namespace Sleepwalker
             {
                 retry = null;
                 Tick = r.tick; HourStart = r; House.Body = r.body; player.RestoreLucidity(r.lucidity);
+                if (retryPips is { } pips) { Stir.Restore(pips); hourStartPips = pips; retryPips = null; }
                 Nearest = House.NearestHazard();
                 nextSpawnTick = Tick;
             }
@@ -121,6 +128,7 @@ namespace Sleepwalker
         public void TryAgain()
         {
             retry = Script != null ? HourStart : (0, House.LoftBed, 0f);
+            retryPips = Script != null ? hourStartPips : 0;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -243,6 +251,8 @@ namespace Sleepwalker
                 if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
                 if (driftTicks >= Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond)) { driftTicks = 0; House.Drift(); }
             }
+            Stir.Tick();
+            if (Stir.Woke) House.Finish(Outcome.Stirred);
             if (Tick >= NightTicks) House.Finish(Outcome.Dawn);
         }
 
@@ -252,6 +262,7 @@ namespace Sleepwalker
             if (Script.IsChime(Tick))
             {
                 HourStart = (Tick, House.Body, player.Lucidity);
+                Stir.Chime(); hourStartPips = Stir.Set;
                 foreach (var n in Nightmares.ToArray()) if (n) { CueAt = n.transform.position; Destroy(n.gameObject); }
                 Nightmares.Clear();
                 Raise(Cue.Chime);
@@ -305,7 +316,7 @@ namespace Sleepwalker
             Nearest = House.NearestHazard();
             CueAt = Grid.ToWorld(at, 0.05f);
             if (why == "drift") Raise(Cue.Drift);
-            else if (why == "bump") Raise(Cue.Bump);
+            else if (why == "bump") { Stir.Add(StirCause.Bump); Raise(Cue.Bump); }
             else if (why == "rug") Raise(Cue.Rug);
             else if (why == "caught") Raise(Cue.Caught);
             if (Nearest is { steps: <= 2 } n && (before == null || n.steps < before.Value.steps)) Raise(Cue.NearHazard);
@@ -319,6 +330,7 @@ namespace Sleepwalker
             var dir = Grid.Dir(travel);
             House.Push(dir, push, "push", Grid.Fallback(travel)); // a corner turns a diagonal shove straight
             LastPush = (dir, House.Pushes - before);
+            Stir.Pushed(House.Pushes - before);
             // remember it for "How it happened": who, from which side of you, and where she went
             var fwd = player.transform.forward; fwd.y = 0;
             float a = Vector3.SignedAngle(fwd, -travel, Vector3.up);
@@ -402,6 +414,7 @@ namespace Sleepwalker
             {
                 Outcome.Dawn => ("Morning. She slept through.",
                     "The next night is longer and crueller. Lodgers come early, and Mites come in threes."),
+                Outcome.Stirred => ("The noise woke her.", "Three heavy shoves close together set a Stir pip. Spread the hits out."),
                 Outcome.Panic => ("She woke up screaming.",
                     "Your dream health ran out. Hold right mouse to block and halve the damage. Tap it just before a hit lands to parry."),
                 _ => House.HitHazard switch
@@ -410,7 +423,7 @@ namespace Sleepwalker
                         "Every blow shoves her the way it was travelling. Keep enemies on the stairs' side of you, so their hits push away from the drop."),
                     Hazard.Stove => ("She burned a hand on the stove.",
                         "The kitchen is a trap. Spend lucidity ({Lucid}) to walk her home before the drift reaches it."),
-                    Hazard.Hearth => ("They stumbled into the hearth.",
+                    Hazard.Hearth => ("She stumbled into the hearth.",
                         "Hold {Peek} to peek at the real house: you'll see exactly how close she is to the fire."),
                     _ => ("She woke up on the front lawn.",
                         "The front door is far, so this took many shoves. Parry the Lodger: its slam pushes three steps."),

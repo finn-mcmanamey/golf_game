@@ -7,7 +7,7 @@ public class EndCardTextTests
     static readonly PushRecord Hit = new(118f, 1, new Tile(2, 2), new Tile(3, 2), 1, "An Unsent", "from behind", Hazard.Stairs);
 
     [Test] public void EveryEndingSaysWhatWhyAndNext(
-        [Values(Outcome.Hazard, Outcome.Panic, Outcome.Dawn)] Outcome outcome,
+        [Values(Outcome.Hazard, Outcome.Panic, Outcome.Dawn, Outcome.Stirred)] Outcome outcome,
         [Values(Hazard.Stairs, Hazard.Stove, Hazard.Hearth, Hazard.FrontDoor)] Hazard hazard,
         [Values(true, false)] bool byAHit)
     {

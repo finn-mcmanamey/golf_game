@@ -33,6 +33,11 @@ namespace Sleepwalker
                     "The clock struck the last hour and the light came up. She never woke.",
                     night <= 1 ? "Tonight the dream caught her at every edge. From tonight, she can wake." : "Every hit you parried or aimed away from the red kept her asleep.",
                     "The next night is longer, and the Unsent come in numbers.");
+            if (outcome == Outcome.Stirred)
+                return new Card($"WREN WOKE · {when}", "The noise woke her.",
+                    "Three Stir pips were set. Shoves that come close together add up; the third pip wakes her.",
+                    "A push adds 10 a step and 15 more for a big one. After 3 calm seconds the current pip drains away.",
+                    "Give her a few calm seconds between hits: parry or dash one hit in a cluster.");
             if (outcome == Outcome.Panic)
                 return new Card($"THE DREAM BROKE · {when}", "Your nerve ran out.",
                     "Too many hits landed on you, and you woke before she did.",

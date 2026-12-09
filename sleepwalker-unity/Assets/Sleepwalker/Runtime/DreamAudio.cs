@@ -54,6 +54,9 @@ namespace Sleepwalker
             stingers[Cue.Dawn] = Clip("Dawn", 4.5f, (t, _) => (Tone(t, 261.6f, 0.4f, 4f) + Tone(t, 329.6f, 0.9f, 3.5f) + Tone(t, 392, 1.4f, 3f) + Tone(t, 523.3f, 1.9f, 2.5f)) * 0.2f);
             stingers[Cue.Lost] = Clip("Lost", 3.5f, (t, n) => (Tone(t, 110 * (1 - t * 0.12f), 0.05f, 3.3f) + Tone(t, 116.5f * (1 - t * 0.12f), 0.05f, 3.3f)) * 0.3f + Thump(t, 0, 40) + n * 0.1f * Env(t, 0.02f, 1.5f));
 
+            // a Stir pip: a held breath, then a creak of the bed (ch02 §15)
+            stingers[Cue.StirPip] = Clip("StirPip", 2.0f, (t, n) => n * 0.22f * Env(t, 0.35f, 0.5f) * Mathf.Clamp01(1.1f - t) + (t > 0.9f ? Mathf.Sin((t - 0.9f) * 180 * Mathf.PI * 2 * (1 + 0.2f * Mathf.Sin(t * 9))) * Env(t - 0.9f, 0.05f, 0.7f) * 0.18f * Mathf.Abs(Mathf.Sin(t * 41)) : 0));
+
             if (NightDirector.I) NightDirector.I.Cued += OnCue;
         }
 

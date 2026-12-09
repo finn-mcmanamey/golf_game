@@ -1058,3 +1058,29 @@
     border-color: rgb(255, 196, 107);
     border-width: 2px;
 }
+/* ---- Stir (pack N03): the eye and pips, bottom left; the dream dims while she surfaces -------------- */
+.stir-word {
+    position: absolute;
+    left: 70px;
+    top: 0;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255, 233, 196, 0.8);
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+.stir-word--warn {
+    color: rgb(255, 122, 46);
+}
+
+.surfacing-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(4, 2, 10);
+    opacity: 0;
+}

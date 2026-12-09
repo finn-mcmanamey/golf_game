@@ -6,7 +6,7 @@ using System.Collections.Generic;
 namespace Sleepwalker
 {
     public enum Hazard { None, Stairs, Stove, Hearth, FrontDoor }
-    public enum Outcome { None, Dawn, Hazard, Panic }
+    public enum Outcome { None, Dawn, Hazard, Panic, Stirred } // Stirred: the third Stir pip woke her (pack N03); appended so old values keep their numbers
 
     /// <summary>A tile position. x runs east, y runs south.</summary>
     public readonly struct Tile : IEquatable<Tile>

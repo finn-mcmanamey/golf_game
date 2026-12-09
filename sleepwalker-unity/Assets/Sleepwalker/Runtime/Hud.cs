@@ -34,6 +34,8 @@ namespace Sleepwalker
             for (int i = 0; i < 3; i++) diamondFill[i] = Q<VisualElement>("diamond" + i);
             journal = new Journal(root);
             ring = new LullRing(); hud.Add(ring);
+            var dim = new VisualElement { pickingMode = PickingMode.Ignore }; dim.AddToClassList("surfacing-dim"); hud.Insert(0, dim);
+            stirEye = new StirEye(dim); hud.Add(stirEye);
             lightsOut = Q<VisualElement>("lightsOut"); ruleCard = Q<VisualElement>("ruleCard"); chimeCard = Q<VisualElement>("chimeCard");
             ruleKicker = Q<Label>("ruleKicker"); ruleHeadline = Q<Label>("ruleHeadline"); ruleBody = Q<Label>("ruleBody");
             chimeKicker = Q<Label>("chimeKicker"); chimeKeys = Q<Label>("chimeKeys"); chimeRows = Q<VisualElement>("chimeRows");
@@ -191,12 +193,12 @@ namespace Sleepwalker
             prompt.EnableInClassList("prompt--on", promptLeft > 0 && phase == Phase.Night && !chimeOpen && teach.Showing == 0);
 
             UpdateCards(dt);
-            if (phase == Phase.Night) ring.Show(D);
+            if (phase == Phase.Night) { ring.Show(D); stirEye.Show(D); }
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
         }
 
         Journal journal;
-        LullRing ring;
+        LullRing ring; StirEye stirEye;
 
         // ---- Teaching cards (pack T07): lights-out, rule cards that slow the dream, chime cards that pause it ----
         VisualElement lightsOut, ruleCard, chimeCard, chimeRows;
@@ -341,6 +343,7 @@ namespace Sleepwalker
                     foreach (var n in D.Nightmares) if (n && n.Attacking) { Teach(TeachEvent.Dodge); break; }
                     break;
                 case Cue.Chime: ShowChime(); break;
+                case Cue.StirPip: Once(c, "Stir", "She turned over. Shoves that come close together set a pip on the eye, bottom left. Three wake her.", true); break;
             }
             bool taught = D.Script != null; // night 1 teaches with cards, so the older prompts stay quiet
             switch (c)
