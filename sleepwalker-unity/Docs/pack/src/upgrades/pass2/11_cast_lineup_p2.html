@@ -1,0 +1,137 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as THREE from 'three';
+import * as U from './05_up.js';
+import { boneOverlay } from './11_lib.js';
+import { wardrobe as upWardrobe, ctex } from './up_lib.js';
+const { V } = U;
+// v1.2 image pass: sculpted figures, textured set and the shared grade; labels, heights and bone colours unchanged
+const ctx = U.setup({ fov: 38, bg: 0x0a0910, fog: 0x0a0910, fogD: 0.0, env: 0.05, exposure: 1.0 });
+const { s, c, W, H } = ctx;
+c.position.set(0, 1.75, 9.2); c.lookAt(0, 1.32, 0);
+const add = (p, geo, mat, x = 0, y = 0, z = 0) => { const m = new THREE.Mesh(geo, mat); m.position.set(x, y, z); m.castShadow = m.receiveShadow = true; p.add(m); return m; };
+const em = (hex, k) => new THREE.MeshBasicMaterial({ color: new THREE.Color(hex).multiplyScalar(k), toneMapped: false });
+// set: damp sprig wallpaper with three tide lines (the Undertow memory), skirting, worn boards
+const fl = add(s, new THREE.PlaneGeometry(60, 30), new THREE.MeshPhysicalMaterial({ map: U.boards({ seed: 8, base: [50, 40, 46], n: 8, repeat: [14, 7], worn: 0.5 }), roughness: 0.78 }));
+fl.rotation.x = -Math.PI / 2;
+const wall = add(s, new THREE.PlaneGeometry(60, 14), new THREE.MeshStandardMaterial({ map: U.wallpaper({ seed: 12, base: '#1f2628', ink: '#3c4c4a', motif: 'sprig', damp: 1.2, repeat: [16, 4] }), roughness: 0.92 }), 0, 7, -2.6);
+const trim = new THREE.MeshPhysicalMaterial({ color: 0x22160f, roughness: 0.45, clearcoat: 0.4 });
+add(s, new U.RoundedBoxGeometry(60, 0.18, 0.06, 2, 0.01), trim, 0, 0.09, -2.57); add(s, new U.RoundedBoxGeometry(60, 0.05, 0.05, 2, 0.01), trim, 0, 0.92, -2.57);
+for (const [y, a] of [[0.55, 0.5], [0.62, 0.35], [0.71, 0.25]]) add(s, new THREE.PlaneGeometry(60, 0.03), new THREE.MeshStandardMaterial({ color: 0x1a140c, roughness: 1, transparent: true, opacity: a }), 0, y, -2.585);
+s.add(new THREE.HemisphereLight(0x3a4466, 0x140c08, 0.35));
+const key = U.keyLight(s, { dir: [0.5, -0.6, -0.65], color: 0xc8d4ff, intensity: 1.3, size: 7, target: V(0, 1, 0), dist: 14 });
+const rim = new THREE.DirectionalLight(0x6a8cff, 2.2); rim.position.set(-2, 5, -8); s.add(rim);
+const rim2 = new THREE.DirectionalLight(0xffa060, 0.9); rim2.position.set(6, 2, -6); s.add(rim2);
+function spot(x, k = 3, col = 0xffc890, y = 2.9) { const p = new THREE.PointLight(col, k, 4.8, 1.6); p.position.set(x, y, 1.3); s.add(p);
+  const pool = U.glowSprite(0xffb070, 1, 0.08); pool.position.set(x, 0.02, 0.1); pool.scale.set(1.8, 0.5, 1); s.add(pool); }
+const J = (g, p) => g.localToWorld(p.clone());
+const humanBones = (g) => { g.updateMatrixWorld(true); const j = g.userData.joints, w = (p) => J(g, p), P = [];
+  P.push([w(j.pelvis), w(j.chest)], [w(j.chest), w(j.neck)], [w(j.neck), w(j.head)], [w(j.head), w(j.head.clone().add(V(0, 0.12, 0)))]);
+  for (let i = 0; i < 2; i++) P.push([w(j.chest), w(j.shoulder[i])], [w(j.shoulder[i]), w(j.elbow[i])], [w(j.elbow[i]), w(j.wrist[i])], [w(j.pelvis), w(j.hip[i])], [w(j.hip[i]), w(j.knee[i])], [w(j.knee[i]), w(j.ankle[i])], [w(j.ankle[i]), w(j.toe[i])]);
+  return P; };
+// --- Theo, 9, in flannel pyjamas, odd socks, awake ---
+const theo = U.human({ h: 1.34, build: 'child', outfit: 'pyjamas', hair: 'short', seed: 3, res: 110, headRes: 84, eyesOpen: true, bare: false,
+  colors: { skin: 0xe9b99a, cloth: 0x3b5a7a, hair: 0x4a3020, shoe: 0x8a2a2a }, overrides: { elbow: [[0.23, 1.07, 0.02], [-0.22, 1.07, -0.02]], wrist: [[0.26, 0.84, 0.1], [-0.23, 0.82, 0.04]], tilt: 0.12 } });
+theo.position.set(-3.95, 0, 0.3); theo.rotation.y = 0.25; s.add(theo); spot(-3.95, 2.4, 0xd0dcff);
+// --- the Sleeper (Mo Pike, 63): candle-white, eyes shut, sleepwalking ---
+const mo = U.human({ h: 1.62, build: 'adult', outfit: 'gown', pose: 'walk', hair: 'bun', seed: 8, res: 116, headRes: 84, girth: 1.08, hem: 0.12,
+  colors: { skin: 0xf0dcc8, cloth: 0xe9dcc6, hair: 0xcfc8c0 }, glow: 0xffe9c4, glowAmt: 0.045, flatHem: true, flare: 0.85 });
+mo.position.set(-1.95, 0, 0.25); mo.rotation.y = 0.2; s.add(mo);
+{ const mg = new THREE.PointLight(0xffd9a0, 0.9, 2.6, 1.5); mg.position.set(-1.95, 1.2, 0.9); s.add(mg); spot(-1.95, 1.0);
+  const h = U.glowSprite(0xffd9a0, 1, 0.12); h.position.set(-1.95, 0.95, -0.15); h.scale.set(1.3, 2.3, 1); s.add(h); }
+// --- Seepling: a person-shape of black lake water, faceless but for a tether-teal ring ---
+const wet = new THREE.MeshPhysicalMaterial({ color: 0x05080a, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.03, emissive: 0x0a2a2a, emissiveIntensity: 0.25, transmission: 0, ior: 1.33 });
+const seep = U.human({ h: 1.82, build: 'adult', outfit: 'none', hair: 'bald', seed: 11, res: 104, headRes: 60, girth: 0.9, mat: wet,
+  overrides: { chest: [0, 1.27, 0.1], neck: [0, 1.42, 0.17], head: [0, 1.53, 0.23], elbow: [[0.3, 1.15, 0.18], [-0.31, 1.2, 0.2]], wrist: [[0.33, 1.0, 0.42], [-0.3, 1.28, 0.44]],
+    knee: [[0.12, 0.52, 0.1], [-0.12, 0.5, 0.0]], ankle: [[0.12, 0.08, -0.02], [-0.12, 0.08, -0.12]], toe: [[0.13, 0.03, 0.12], [-0.13, 0.03, 0.02]], tilt: 0.1 } });
+seep.position.set(0.05, 0, 0.15); seep.rotation.y = -0.15; s.add(seep); spot(0.05, 2.6);
+{ const j = seep.userData.joints, hd = j.head, sc = 1.82 / 1.7;
+  const ring = add(seep, new THREE.TorusGeometry(0.035 * sc, 0.006, 10, 32), em(0x5fd3d0, 3.5), hd.x, hd.y + 0.005, hd.z + 0.095 * sc); ring.rotation.x = -0.1;
+  // the wind-up: amber starting in both hands
+  for (const w of j.wrist) { const gl = U.glowSprite(0xffa23a, 0.2, 0.8); gl.position.copy(w).add(V(0, 0.0, 0.07)); seep.add(gl); add(seep, new THREE.SphereGeometry(0.03, 12, 8), em(0xffa23a, 3), w.x, w.y, w.z + 0.06); }
+  // drips, and the puddle it stands in
+  for (let i = 0; i < 7; i++) add(seep, new THREE.SphereGeometry(0.012 + 0.006 * (i % 3), 10, 8), wet, 0.25 * Math.sin(i * 2.1), 0.3 + 0.12 * i, 0.15 * Math.cos(i * 1.3) + 0.12).scale.y = 1.6;
+  const pud = add(s, new THREE.CircleGeometry(0.62, 48), new THREE.MeshPhysicalMaterial({ color: 0x020406, roughness: 0.02, clearcoat: 1, metalness: 0.4 }), 0.05, 0.004, 0.2); pud.rotation.x = -Math.PI / 2; pud.scale.y = 0.75; }
+// --- The Tab (ch05 v1.1, takes over the Bailiff Coat): a till receipt that never ends, coiling up from its roll, amber print ---
+const tabBones = [];
+{ const g = new THREE.Group(); g.position.set(1.95, 0, 0.05); g.rotation.y = -0.2; s.add(g);
+  // the paper: cream thermal roll, rows of amber print, a torn serrated end
+  const paper = ctex(256, 2048, (x, w, h) => { x.fillStyle = '#e9e1cf'; x.fillRect(0, 0, w, h);
+    for (let y = 18; y < h; y += 22) { const n = 3 + ((y * 7) % 5); let px = 16; for (let k = 0; k < n; k++) { const ww = 14 + ((y * 13 + k * 31) % 46); x.fillStyle = (k + y) % 4 === 0 ? 'rgba(255,162,58,0.95)' : 'rgba(120,96,70,0.55)'; x.fillRect(px, y, ww, 7); px += ww + 8; if (px > w - 20) break; } }
+    for (let y = 0; y < h; y += 400) { x.fillStyle = 'rgba(255,162,58,0.9)'; x.fillRect(16, y + 200, w - 32, 3); }
+    const gr = x.createLinearGradient(0, 0, w, 0); gr.addColorStop(0, 'rgba(90,70,40,0.25)'); gr.addColorStop(0.15, 'rgba(0,0,0,0)'); gr.addColorStop(0.85, 'rgba(0,0,0,0)'); gr.addColorStop(1, 'rgba(90,70,40,0.25)'); x.fillStyle = gr; x.fillRect(0, 0, w, h); });
+  const ink = ctex(256, 2048, (x, w, h) => { x.fillStyle = '#000'; x.fillRect(0, 0, w, h);
+    for (let y = 18; y < h; y += 22) { const n = 3 + ((y * 7) % 5); let px = 16; for (let k = 0; k < n; k++) { const ww = 14 + ((y * 13 + k * 31) % 46); if ((k + y) % 4 === 0) { x.fillStyle = '#fff'; x.fillRect(px, y, ww, 7); } px += ww + 8; if (px > w - 20) break; } }
+    for (let y = 0; y < h; y += 400) { x.fillStyle = '#fff'; x.fillRect(16, y + 200, w - 32, 3); } });
+  const pm = new THREE.MeshPhysicalMaterial({ map: paper, roughness: 0.55, sheen: 0.4, side: THREE.DoubleSide, emissive: 0xffa23a, emissiveMap: ink, emissiveIntensity: 1.4 });
+  // the coil: a curve that leaves the roll, loops once on the floor and rears up like a question mark toward Theo
+  const pts = [V(-0.45, 0.16, -0.2), V(-0.1, 0.02, 0.15), V(0.35, 0.02, 0.0), V(0.3, 0.02, -0.45), V(-0.15, 0.25, -0.35), V(-0.25, 0.8, -0.05), V(-0.05, 1.35, 0.1), V(0.2, 1.8, 0.0), V(0.32, 2.05, 0.25), V(0.18, 2.02, 0.55), V(-0.02, 1.82, 0.62)];
+  const cv = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.4), N = 360, wid = 0.15;
+  const pos = [], uv = [], idx = [];
+  for (let i = 0; i <= N; i++) { const t = i / N, p = cv.getPointAt(t), tg = cv.getTangentAt(t);
+    // the paper's width lies roughly horizontal, with a slow twist so it catches the light
+    // flat on the floor, then turning its printed face to Theo as it rears up, with a little flutter
+    const k = Math.min(1, Math.max(0, (p.y - 0.05) / 0.4)), pref = V(0, 1, 0).lerp(V(0.25, 0.1, 1).normalize(), k).normalize();
+    let side = new THREE.Vector3().crossVectors(tg, pref); if (side.lengthSq() < 1e-4) side.set(1, 0, 0); side.normalize();
+    const nrm = new THREE.Vector3().crossVectors(side, tg).normalize();
+    side.applyAxisAngle(tg, 0.35 * Math.sin(t * 9.0));
+    const curl = 0.012 * Math.sin(t * 90);
+    for (const sd of [-1, 1]) { const q = p.clone().addScaledVector(side, sd * wid / 2).addScaledVector(nrm, curl * (1 - sd * 0.5)); pos.push(q.x, q.y, q.z); uv.push(sd < 0 ? 0 : 1, t * 3); }
+    if (i < N) { const k = i * 2; idx.push(k, k + 1, k + 2, k + 1, k + 3, k + 2); } }
+  const rg = new THREE.BufferGeometry(); rg.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); rg.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); rg.setIndex(idx); rg.computeVertexNormals();
+  add(g, rg, pm);
+  // the roll at its root: a fat cylinder of paper on its side, a cardboard core
+  const roll = add(g, new THREE.CylinderGeometry(0.2, 0.2, wid + 0.004, 40), new THREE.MeshPhysicalMaterial({ map: paper, roughness: 0.6, sheen: 0.4 }), -0.55, 0.16, -0.25); roll.rotation.x = Math.PI / 2; roll.rotation.z = 0.5;
+  const core = add(g, new THREE.CylinderGeometry(0.05, 0.05, wid + 0.01, 24), new THREE.MeshStandardMaterial({ color: 0x6a4a2a, roughness: 0.9 }), -0.55, 0.16, -0.25); core.rotation.x = Math.PI / 2; core.rotation.z = 0.5;
+  // the head end glows amber: the grab is winding up
+  const tip = cv.getPointAt(1); const gl = U.glowSprite(0xffa23a, 0.35, 0.7); gl.position.copy(tip).add(V(0, 0, 0.03)); g.add(gl);
+  const tl = new THREE.PointLight(0xffa23a, 0.8, 1.6, 1.6); tl.position.copy(tip).add(V(0, 0.05, 0.2)); g.add(tl);
+  // bones: a chain of 24 along the paper, plus the roll
+  let prev = cv.getPointAt(0.0); tabBones.push([V(-0.55, 0.16, -0.25), prev]);
+  for (let k = 1; k <= 24; k++) { const q = cv.getPointAt(k / 24); tabBones.push([prev, q]); prev = q; }
+  var tabG = g; spot(1.95, 3.6);
+  const fillT = new THREE.SpotLight(0xffe0c0, 10, 7, 0.45, 0.6, 1.4); fillT.position.set(1.2, 2.8, 3.0); fillT.target.position.set(1.95, 1.1, 0); s.add(fillT, fillT.target); }
+// --- the Wardrobe: four heron legs, doors ajar ---
+const wd = { legs: 0.62, w: 1.1, h: 1.75, d: 0.6 };
+const ward = upWardrobe({ open: 0.3, ...wd, tell: 0xffa23a, tellK: 2.2, seed: 21, woodBase: [96, 62, 42] }); ward.position.set(3.95, 0, -0.2); ward.rotation.y = -0.45; s.add(ward); spot(3.95, 4, 0xffc890, 3.4);
+{ const fill = new THREE.SpotLight(0xffd0a0, 14, 7, 0.5, 0.6, 1.4); fill.position.set(2.6, 3.2, 2.5); fill.target = ward; s.add(fill); }
+const wardBones = [];
+{ const { legs, w, h, d } = wd, y0 = legs + 0.1;
+  wardBones.push([V(0, y0, 0), V(0, legs + h * 0.5, 0)], [V(0, legs + h * 0.5, 0), V(0, legs + h, 0)]);
+  const dy = legs + h * 0.18 + h * 0.4 + 0.02, dw = (w - 0.06) / 2;
+  for (const sd of [-1, 1]) { const hp = V(sd * (w / 2 - 0.03), dy, d / 2), a = sd * 0.3 * 1.9, edge = hp.clone().add(V(-sd * dw * Math.cos(a), 0, sd * dw * Math.sin(a) * sd));
+    wardBones.push([V(0, dy, 0), hp], [hp, edge]); }
+  for (const [x, z] of [[-1, -1], [1, -1], [-1, 1], [1, 1]]) { const top = V(x * (w / 2 - 0.12), legs + 0.02, z * (d / 2 - 0.1)), knee = V(x * (w / 2 + 0.18), legs * 0.55, z * (d / 2 + 0.12)), foot = V(x * (w / 2 + 0.05), 0.05, z * (d / 2 + 0.2));
+    wardBones.push([V(0, y0, 0), top], [top, knee], [knee, foot]); } }
+s.updateMatrixWorld(true);
+// --- bone overlays: cyan humanoid, green generic ---
+boneOverlay(s, humanBones(theo), 0x7fe8ff); boneOverlay(s, humanBones(mo), 0x7fe8ff); boneOverlay(s, humanBones(seep), 0x7fe8ff);
+boneOverlay(s, tabBones.map(([a, b]) => [J(tabG, a), J(tabG, b)]), 0x8dffb0);
+boneOverlay(s, wardBones.map(([a, b]) => [J(ward, a), J(ward, b)]), 0x8dffb0);
+// the bones are the point of this sheet: brighter lines, a little thickness, and a soft glow at each joint
+s.children.slice().forEach((o) => { if (o.renderOrder === 10 && o.isLineSegments) { o.material.color.multiplyScalar(2.2); o.material.opacity = 0.95;
+    for (const [dx, dy] of [[0.004, 0], [0, 0.004]]) { const c2 = o.clone(); c2.position.set(dx, dy, 0); s.add(c2); } }
+  if (o.renderOrder === 11 && o.isMesh) { o.scale.setScalar(1.25); const g = U.glowSprite(o.material.color.getHex(), 0.09, 0.5); g.material.depthTest = false; g.renderOrder = 12; g.position.copy(o.position); s.add(g); } });
+// ruler
+const tx = -4.8; for (let i = 0; i <= 20; i++) add(s, new THREE.BoxGeometry(i % 10 ? 0.06 : 0.16, 0.01, 0.01), em(0x9fdfff, 2), tx, i * 0.1, 0.4);
+add(s, new THREE.BoxGeometry(0.01, 2.0, 0.01), em(0x9fdfff, 1.5), tx - 0.03, 1.0, 0.4);
+U.pointMotes(s, { n: 500, min: [-6, 0.2, -2.4], max: [6, 4, 2], col: [0.9, 0.9, 1.0], size: 0.01, opacity: 0.3 });
+function label(pos, html, css = '') { c.updateMatrixWorld(); const v = pos.clone().project(c); const d = document.createElement('div');
+  d.style.cssText = `position:absolute;left:${(v.x + 1) / 2 * W}px;top:${(1 - v.y) / 2 * H}px;transform:translate(-50%,0);font:600 15px "DejaVu Sans",sans-serif;color:#e8dcd0;text-align:center;white-space:nowrap;text-shadow:0 1px 3px #000;${css}`;
+  d.innerHTML = html; document.body.appendChild(d); }
+label(V(tx, 2.12, 0.4), '2 m', 'font:600 12px DejaVu Sans;color:#9fdfff;transform:translate(-50%,-100%)');
+label(V(tx, 1.12, 0.4), '1 m', 'font:600 12px DejaVu Sans;color:#9fdfff;transform:translate(-50%,-100%)');
+const lab = (x, n, a, b, col) => label(V(x, -0.05, 1.0), `${n}<br><span style="font:600 12px Inter,DejaVu Sans;color:${col};letter-spacing:1px">${a}</span><br><span style="font:500 12px Inter,DejaVu Sans;color:#a89c98">${b}</span>`, 'font:700 16px Inter,DejaVu Sans');
+lab(-3.95, 'Theo (you) · 1.34 m', 'HUMANOID · generator rig', 'full body: mirrors, Mirror You, Home 8 · 25k tris', '#7fe8ff');
+lab(-1.95, 'Sleeper (Mo Pike) · 1.62 m', 'HUMANOID · generator rig', 'one model per dreamer, day + night · 25k', '#7fe8ff');
+lab(0.05, 'Seepling · 1.82 m', 'HUMANOID · generator rig', 'swarm, instanced pairs · 6k', '#7fe8ff');
+lab(1.95, 'The Tab · rears to 2.1 m', 'GENERIC · Blender bones', 'receipt chain (~24 bones) + roll · 8k', '#8dffb0');
+lab(3.95, 'Wardrobe · 2.6 m', 'GENERIC · Blender bones', 'leg IK, door hinges · 24k', '#8dffb0');
+const t = document.createElement('div'); t.style.cssText = 'position:absolute;left:40px;top:26px;font:700 30px Inter,DejaVu Sans;color:#efe2d2;letter-spacing:.5px;text-shadow:0 2px 6px #000';
+t.innerHTML = 'Who is rigged how' + `<div style="font:500 15px Inter,DejaVu Sans;color:#b8a8a0;margin-top:6px">Bones drawn on top: <span style="color:#7fe8ff">cyan = Unity Humanoid (the generator's skeleton, shared clips)</span> · <span style="color:#8dffb0">green = Generic (bones added in Blender)</span>. Amber = a wind-up starting (the Seepling's hands, the Tab's head).</div>`;
+document.body.appendChild(t);
+U.finish(ctx, { fogDensity: 0.03, box: [[-7, -0.5, -2.6], [7, 9, 3]], key: { cam: key.cam, dir: key.dir, color: [0.3, 0.32, 0.4], g: 0.5 },
+  lamps: [{ pos: V(-3.95, 2.9, 1.3), color: [0.5, 0.55, 0.7] }, { pos: V(-1.95, 1.2, 0.5), color: [1.0, 0.8, 0.5] }, { pos: V(1.95, 2.9, 1.3), color: [0.8, 0.6, 0.4] }, { pos: V(3.95, 3.4, 1.3), color: [0.9, 0.65, 0.4] }],
+  ambient: [0.006, 0.006, 0.01], expK: 1.1, vig: 0.9 });
+</script></body></html>

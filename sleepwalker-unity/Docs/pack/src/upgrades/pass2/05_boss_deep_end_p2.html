@@ -1,0 +1,135 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// Image pass 2: B5 The Deep End, phase 2 "Undertow", rebuilt on the shared v1.2 frame pipeline (05_up.js).
+// Canon fixes: the pull moves Theo (not the Sleeper), the pull rings are the amber tell, the Tether is held teal #5FD3D0.
+import * as L from './05_lib.js'; import * as U from './05_up.js'; import { ctex, rng } from './up_lib.js';
+const { THREE, V, glow, mk } = L;
+const R = rng(51);
+const ctx = U.setup({ fov: 70, fog: 0x06121a, bg: 0x06121a, fogD: 0.06, exposure: 1.2 }); const { s, c } = ctx; s.add(c);
+c.position.set(-0.9, 1.4, 6.3); c.lookAt(0.2, 2.5, -2);
+const TELL = 0xffa23a, TETHER = 0x5fd3d0;
+
+// --- the bathroom grown huge: glazed tiles with grout, damp blooms and a few cracked tiles
+const tiles = ctex(512, 512, (g, w, h) => {
+  const n = 4, t = w / n;
+  g.fillStyle = '#3a443e'; g.fillRect(0, 0, w, h);
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) {
+    const v = 0.9 + R() * 0.14, gr = g.createLinearGradient(i * t, j * t, i * t + t, j * t + t);
+    gr.addColorStop(0, `rgb(${168 * v | 0},${186 * v | 0},${176 * v | 0})`); gr.addColorStop(1, `rgb(${150 * v | 0},${168 * v | 0},${160 * v | 0})`);
+    g.fillStyle = gr; g.fillRect(i * t + 4, j * t + 4, t - 8, t - 8);
+    g.fillStyle = 'rgba(255,255,255,0.10)'; g.fillRect(i * t + 8, j * t + 8, t - 16, 6);
+  }
+  for (let k = 0; k < 9; k++) { const x = R() * w, y = h * (0.35 + R() * 0.65), r = 40 + R() * 110, gr = g.createRadialGradient(x, y, 0, x, y, r);
+    gr.addColorStop(0, 'rgba(24,40,30,0.28)'); gr.addColorStop(1, 'rgba(24,40,30,0)'); g.fillStyle = gr; g.fillRect(0, 0, w, h); }
+  g.strokeStyle = 'rgba(30,34,30,0.8)'; g.lineWidth = 1.5;
+  for (let k = 0; k < 3; k++) { let x = R() * w, y = R() * h; g.beginPath(); g.moveTo(x, y); for (let q = 0; q < 6; q++) { x += (R() - 0.5) * 40; y += 10 + R() * 18; g.lineTo(x, y); } g.stroke(); }
+}, { repeat: [10 / 1.2, 7 / 1.2] });
+U.room(s, { w: 10, d: 16, h: 7, wallTex: tiles, tileByLen: true, trim: 0x2c3a36, boardCol: [40, 48, 46] });
+s.add(new THREE.AmbientLight(0x1a3040, 0.35)); s.add(new THREE.HemisphereLight(0x3a6070, 0x040808, 0.4));
+
+// black water over the whole floor, rippling out from the bath
+const water = mk(new THREE.PlaneGeometry(10, 16, 160, 240), new THREE.MeshPhysicalMaterial({ color: 0x020507, roughness: 0.06, metalness: 0.1, clearcoat: 1, clearcoatRoughness: 0.05 }), 0, 0.12, 0, s, false);
+water.rotation.x = -Math.PI / 2;
+{ const p = water.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i), d = Math.hypot(x - 0.3, y - 2.2);
+  p.setZ(i, Math.sin(d * 4.2) * 0.018 * Math.exp(-d * 0.12) + Math.sin(x * 2.1 + y * 1.3) * 0.006); } water.geometry.computeVertexNormals(); }
+water.receiveShadow = true;
+
+// the pull rings: the amber tell, brightening 0.8 s before each pull (drawn at full brightness)
+for (let i = 0; i < 7; i++) { const r0 = 1.0 + i * 0.6;
+  const r = mk(new THREE.RingGeometry(r0, r0 + 0.035, 96), glow(TELL, 2.4 - i * 0.24, 0.85), 0.3, 0.145, -1.6, s, false); r.rotation.x = -Math.PI / 2;
+  const hz = mk(new THREE.RingGeometry(r0 - 0.08, r0 + 0.11, 96), glow(TELL, 0.5, 0.18 - i * 0.015), 0.3, 0.142, -1.6, s, false); hz.rotation.x = -Math.PI / 2; }
+
+// --- the Deep End: a claw-foot bath grown huge, on heron's legs, black water pouring over the rim
+const B = new THREE.Group(); B.position.set(0.3, 0, -2.2); B.rotation.y = -0.25; s.add(B);
+const rust = ctex(512, 256, (g, w, h) => { // enamel with rust runs from the rim and chips at the lip
+  g.fillStyle = '#e6e8df'; g.fillRect(0, 0, w, h);
+  for (let k = 0; k < 70; k++) { const x = R() * w, len = h * (0.15 + R() * 0.6), gr = g.createLinearGradient(0, h, 0, h - len);
+    gr.addColorStop(0, `rgba(${110 + R() * 40 | 0},${60 + R() * 20 | 0},30,${0.25 + R() * 0.4})`); gr.addColorStop(1, 'rgba(120,70,30,0)'); g.fillStyle = gr; g.fillRect(x, h - len, 1 + R() * 3, len); }
+  for (let k = 0; k < 40; k++) { g.fillStyle = 'rgba(30,26,24,0.8)'; g.beginPath(); g.ellipse(R() * w, h - R() * 14, 1 + R() * 4, 1 + R() * 2, 0, 0, 7); g.fill(); }
+});
+const enamel = new THREE.MeshPhysicalMaterial({ map: rust, roughness: 0.22, clearcoat: 1, clearcoatRoughness: 0.12, side: THREE.DoubleSide });
+const prof = [[0.0, -0.9], [1.1, -0.86], [1.42, -0.45], [1.53, 0.25], [1.6, 0.5]].map(([x, y]) => new THREE.Vector2(x, y));
+const tm = mk(L.wobble(new THREE.LatheGeometry(prof, 72), 0.02, 1.5), enamel, 0, 3.4, 0, B); tm.scale.set(1.9, 1, 0.95);
+const lip = mk(new THREE.TorusGeometry(1.6, 0.1, 18, 96), enamel, 0, 3.92, 0, B); lip.scale.set(1.9, 0.95, 1); lip.rotation.x = Math.PI / 2;
+const surf = mk(new THREE.CircleGeometry(1.55, 72), new THREE.MeshPhysicalMaterial({ color: 0x010304, roughness: 0.02, clearcoat: 1 }), 0, 3.86, 0, B); surf.scale.set(1.9, 1, 1); surf.rotation.x = -Math.PI / 2;
+const moonDisc = mk(new THREE.CircleGeometry(0.26, 40), glow(0xd8e8ff, 2.6), 0.7, 3.87, -0.25, B); moonDisc.rotation.x = -Math.PI / 2; // the moon in the bathwater
+const moonHalo = U.glowSprite(0xb8d0ff, 1.3, 0.5); moonHalo.position.set(0.7, 3.95, -0.25); B.add(moonHalo);
+// cast-iron claw-foot brackets under each corner, then heron legs: reversed joint, thin scaly shank, long splayed toes
+const iron = new THREE.MeshPhysicalMaterial({ color: 0x1c1a18, metalness: 0.8, roughness: 0.42, clearcoat: 0.3 });
+const scale = ctex(64, 256, (g, w, h) => { g.fillStyle = '#6b6560'; g.fillRect(0, 0, w, h); for (let y = 0; y < h; y += 8) { g.fillStyle = y % 16 ? '#5a544f' : '#77706a'; g.fillRect(0, y, w, 3); } }, { repeat: [3, 10] });
+const legM = new THREE.MeshPhysicalMaterial({ map: scale, color: 0xb0a4a0, roughness: 0.5, clearcoat: 0.4, clearcoatRoughness: 0.3 });
+function taperLeg(pts, r0, r1, joints, mat) { // a tapered tube with knobbly joints, like the Wardrobe's legs
+  const cv = new THREE.CatmullRomCurve3(pts, false, 'catmullrom', 0.2), n = 80, tg = new THREE.TubeGeometry(cv, n, 1, 12), p = tg.attributes.position;
+  for (let i = 0; i <= n; i++) { const t = i / n, ctr = cv.getPointAt(t); let rad = r0 + (r1 - r0) * t; for (const j of joints) rad += j[1] * Math.exp(-((t - j[0]) ** 2) / 0.0015);
+    for (let k = 0; k <= 12; k++) { const q = i * 13 + k, v = V(p.getX(q), p.getY(q), p.getZ(q)).sub(ctr).normalize().multiplyScalar(rad).add(ctr); p.setXYZ(q, v.x, v.y, v.z); } }
+  tg.computeVertexNormals(); const m = mk(tg, mat, 0, 0, 0, B); return m;
+}
+for (const sx of [-1, 1]) for (const sz of [-1, 1]) {
+  const top = V(sx * 2.05, 2.75, sz * 0.75), joint = V(sx * 2.7, 1.55, sz * 1.15), foot = V(sx * 2.45, 0.14, sz * 1.5);
+  const br = mk(new THREE.SphereGeometry(0.26, 24, 16), iron, top.x, top.y + 0.05, top.z, B); br.scale.set(1, 0.7, 1);
+  for (let t = 0; t < 3; t++) { const a = (t - 1) * 0.5 + (sx > 0 ? 0 : Math.PI); L.tube([V(top.x, top.y + 0.05, top.z), V(top.x + Math.cos(a) * 0.25, top.y - 0.12, top.z + Math.sin(a) * 0.18), V(top.x + Math.cos(a) * 0.32, top.y - 0.32, top.z + Math.sin(a) * 0.22)], 0.05, iron, B, 12, 8, true); }
+  taperLeg([top, top.clone().lerp(joint, 0.5).add(V(sx * 0.08, 0.1, 0)), joint, joint.clone().lerp(foot, 0.5).add(V(sx * 0.06, 0, 0)), foot], 0.11, 0.045, [[0.5, 0.06]], legM);
+  for (let t = 0; t < 4; t++) { const a = (t < 3 ? (t - 1) * 0.55 : Math.PI) + Math.atan2(sz, sx * 0.4), len = t < 3 ? 0.55 : 0.28;
+    L.tube([foot, foot.clone().add(V(Math.cos(a) * len * 0.5, 0.03, Math.sin(a) * len * 0.5)), foot.clone().add(V(Math.cos(a) * len, -0.02, Math.sin(a) * len))], 0.03, legM, B, 12, 8, true); }
+  for (let k = 0; k < 2; k++) { const rr = mk(new THREE.RingGeometry(0.2 + k * 0.22, 0.215 + k * 0.22, 40), glow(0xbfe8ff, 0.5 - k * 0.2, 0.5), foot.x, 0.135, foot.z, B, false); rr.rotation.x = -Math.PI / 2; }
+}
+// overflow: sheets of black water down the sides, catching the moon
+const sheetM = new THREE.MeshPhysicalMaterial({ color: 0x03090b, roughness: 0.04, clearcoat: 1, transparent: true, opacity: 0.6, side: THREE.DoubleSide, emissive: 0x041a17, emissiveIntensity: 0.35 });
+for (let k = 0; k < 5; k++) { const a = -0.8 + k * 0.4, x = Math.sin(a) * 3.0, z = 1.5 * Math.cos(a);
+  const sh = mk(new THREE.PlaneGeometry(0.22 + R() * 0.2, 3.8, 3, 40), sheetM, x, 2.05, z, B, false);
+  const p = sh.geometry.attributes.position; for (let i = 0; i < p.count; i++) { const y = p.getY(i); p.setZ(i, ((1.9 - y) / 3.8) ** 2 * 0.7 + Math.sin(y * 7 + k) * 0.025); } sh.geometry.computeVertexNormals(); sh.rotation.y = a;
+  const foam = U.glowSprite(0x9fd8d0, 0.7, 0.25); foam.position.set(x * 1.15, 0.2, z * 1.2 + 0.2); B.add(foam); }
+// hair from the plughole: over the front rim, down the enamel and out across the water toward Theo
+const hairM = new THREE.MeshPhysicalMaterial({ color: 0x0a0908, roughness: 0.35, clearcoat: 0.9, clearcoatRoughness: 0.2 });
+// strands come in wet clumps, parted in the middle so the eyes show between them
+for (let k = 0; k < 26; k++) { const side = k % 2 ? 1 : -1, a = side * (0.32 + (R() ** 0.7) * 0.85), len = 2.2 + R() * 2.6, lift = R() < 0.3 ? 0.9 + R() * 1.2 : 0, pts = [], sw = (R() - 0.5) * 0.5;
+  pts.push(V(Math.sin(a) * 0.6, 3.82, 0.4), V(Math.sin(a) * 1.4 + sw * 0.2, 4.02, 1.45 + R() * 0.05), V(Math.sin(a) * 1.75 + sw, 3.0 - R() * 0.4, 1.7 + R() * 0.15), V(Math.sin(a) * 2.1 + sw * 1.5, 1.3 + R() * 0.6, 2.0 + R() * 0.4));
+  for (let j = 1; j <= 5; j++) { const t = j / 5; pts.push(V(Math.sin(a) * (2.0 + t * 1.4) + Math.sin(t * 6 + k) * 0.25, 0.14 + lift * Math.sin(t * Math.PI) * (1 - t * 0.3), 2.3 + t * len)); }
+  L.tube(pts, 0.022 + R() * 0.012, hairM, B, 80, 6, true); }
+// two teal eyes under the rim
+for (const sx of [-1, 1]) { mk(new THREE.SphereGeometry(0.09, 16, 10), glow(0x5fffe0, 5), sx * 0.5, 3.4, 1.66, B).scale.set(1.5, 0.4, 0.4);
+  const sp = U.glowSprite(0x4affd8, 0.9, 0.55); sp.position.set(sx * 0.5, 3.4, 1.75); B.add(sp); }
+
+// --- the rest of the room: a towel rail with a sodden towel and a mirror cabinet, both grown huge
+const chrome = new THREE.MeshStandardMaterial({ color: 0xc8ccd0, metalness: 1, roughness: 0.18 });
+for (const y of [3.4, 2.6]) { const rail = mk(new THREE.CylinderGeometry(0.05, 0.05, 3.2, 16), chrome, 4.85, y, -3.6, s); rail.rotation.x = Math.PI / 2; }
+{ const tw = new THREE.PlaneGeometry(2.4, 2.6, 30, 30), p = tw.attributes.position; for (let i = 0; i < p.count; i++) { const x = p.getX(i), y = p.getY(i); p.setZ(i, Math.sin(x * 3.1) * 0.08 + (1.3 - y) * 0.05 * Math.sin(x * 7)); } tw.computeVertexNormals();
+  const towel = mk(tw, new THREE.MeshPhysicalMaterial({ color: 0x4a5c66, roughness: 1, sheen: 1, sheenColor: new THREE.Color(0x8ab0c0), side: THREE.DoubleSide }), 4.78, 2.1, -3.6, s); towel.rotation.y = -Math.PI / 2; }
+mk(new THREE.BoxGeometry(0.25, 2.2, 1.8), iron, -4.88, 4.4, -4.0, s);
+mk(new THREE.PlaneGeometry(1.5, 1.9), new THREE.MeshPhysicalMaterial({ color: 0x0a1418, metalness: 1, roughness: 0.05 }), -4.74, 4.4, -4.0, s).rotation.y = Math.PI / 2;
+
+// --- light: moon through a skylight, teal glow off the eyes, amber off the rings, cool rim behind the bath
+const moon = new THREE.SpotLight(0xa8c0ff, 170, 22, 0.55, 0.6, 1.3); moon.position.set(-1.5, 6.9, 1.5); moon.target.position.set(0.3, 3, -2.2); moon.castShadow = true; moon.shadow.mapSize.set(1024, 1024); s.add(moon, moon.target);
+mk(new THREE.PlaneGeometry(2, 2), glow(0x6a88c8, 0.9), -1, 6.98, 0, s).rotation.x = Math.PI / 2; // skylight: frosted glass in a cast frame
+for (const [w, d, x, z] of [[2.2, 0.08, -1, -1.04], [2.2, 0.08, -1, 1.04], [0.08, 2.2, -2.04, 0], [0.08, 2.2, 0.04, 0], [2.0, 0.05, -1, 0], [0.05, 2.0, -1, 0]]) mk(new THREE.BoxGeometry(w, 0.06, d), iron, x, 6.95, z, s);
+const teal = new THREE.PointLight(0x2affc0, 3, 6, 1.6); teal.position.set(-0.1, 3.0, -0.3); s.add(teal);
+const amber = new THREE.PointLight(TELL, 3.5, 7, 1.6); amber.position.set(0.3, 0.6, -0.6); s.add(amber);
+const rimL = new THREE.SpotLight(0x9fb8ff, 80, 18, 0.5, 0.8, 1.4); rimL.position.set(3.5, 6.5, -7); rimL.target.position.set(0.3, 3, -2.2); s.add(rimL, rimL.target);
+
+// --- the pull: white floor arrows in front of Theo pointing at the bath (he is moved 1 m; the Sleeper is not)
+for (let i = 0; i < 3; i++) { const ar = L.mk(new THREE.ShapeGeometry((() => { const sh = new THREE.Shape(); sh.moveTo(-0.08, 0); sh.lineTo(0.08, 0); sh.lineTo(0.08, 0.42); sh.lineTo(0.22, 0.42); sh.lineTo(0, 0.75); sh.lineTo(-0.22, 0.42); sh.lineTo(-0.08, 0.42); return sh; })()), glow(0xffffff, 1.3 + i * 0.4, 0.9), -0.38 + i * 0.12, 0.16, 3.1 - i * 0.85, s, false);
+  ar.rotation.x = -Math.PI / 2; ar.rotation.z = -0.16; }
+// a hair lash's sideways shove: a white arc clockwise round the bath
+{ const cx = 0.3, cz = -2.2, rr = 2.75; const arc = mk(new THREE.RingGeometry(rr - 0.05, rr + 0.05, 64, 1, -75 * Math.PI / 180, 62 * Math.PI / 180), glow(0xffffff, 1.4, 0.75), cx, 0.16, cz, s, false); arc.rotation.x = -Math.PI / 2;
+  const th = 165 * Math.PI / 180, ph = V(cx + rr * Math.sin(th), 0.16, cz - rr * Math.cos(th)), t = V(Math.cos(th), 0, Math.sin(th)), n = V(-t.z, 0, t.x);
+  const g = new THREE.BufferGeometry().setFromPoints([ph.clone().addScaledVector(n, 0.18), ph.clone().addScaledVector(t, 0.36), ph.clone().addScaledVector(n, -0.18)]); g.computeVertexNormals();
+  const head = new THREE.Mesh(g, glow(0xffffff, 1.4, 0.75)); head.material.side = THREE.DoubleSide; s.add(head); }
+
+// the real body: Marta, asleep in the shallows, drawn faint; the teal Tether runs to her from Theo's left hand
+U.ghostSleeper(s, -1.75, 0.12, 2.5, 1.75, { build: 'adult', h: 1.62, seed: 15 });
+function tealTether(to, o = {}) { // the held Tether (ch06 §8): blue-green #5FD3D0
+  c.updateMatrixWorld(); const from = V(o.fx ?? -0.42, o.fy ?? -0.36, -0.75).applyMatrix4(c.matrixWorld);
+  const mid = from.clone().lerp(to, 0.5); mid.y -= o.sag ?? 0.25;
+  const pts = [from, from.clone().lerp(mid, 0.5).add(V(0, 0.05, 0)), mid, mid.clone().lerp(to, 0.5), to];
+  L.tube(pts, 0.0035, glow(TETHER, 2.4), s, 80, 6); L.tube(pts, 0.01, glow(TETHER, 0.8, 0.22), s, 80, 6);
+}
+tealTether(V(-1.55, 0.4, 2.5), { sag: 0.12, fx: -0.5, fy: -0.42 });
+U.pointMotes(s, { n: 260, min: [-4, 0.3, -6], max: [4, 6.5, 4], col: [0.75, 0.95, 1.0], size: 0.014, opacity: 0.45 });
+U.arm(c, { x: 0.36, y: -0.36, rx: -0.5, ry: 0.3, rz: -0.45, blade: 0.42 });
+
+const tag = document.createElement('div'); tag.style.cssText = 'position:absolute;left:34px;bottom:26px;font:600 15px "DejaVu Sans";color:#efe2d2;text-shadow:0 1px 4px #000;letter-spacing:1px';
+tag.innerHTML = 'BOSS · THE DEEP END (Home 5, Marta Kowal) · phase 2 "Undertow"<br><span style="font:500 13px DejaVu Sans;color:#c0b0c0">Every 2.5 s the room pulls Theo 1 m toward the bath (amber rings brighten 0.8 s before). A dream effect: the Sleeper takes no step. Hair lashes push sideways, clockwise round it.</span>';
+document.body.appendChild(tag);
+U.finish(ctx, { fogDensity: 0.05, box: [[-5, -0.5, -8], [5, 7, 8]], lamps: [{ pos: V(0.6, 3.95, -2.6), color: [0.5, 0.6, 0.9] }, { pos: V(-0.1, 3.3, -0.6), color: [0.15, 0.9, 0.75] }, { pos: V(0.3, 0.5, -0.6), color: [1.1, 0.55, 0.12] }, { pos: V(-1.75, 0.5, 2.5), color: [0.5, 0.4, 0.28] }], ambient: [0.006, 0.012, 0.016], expK: 1.1 });
+</script></body></html>

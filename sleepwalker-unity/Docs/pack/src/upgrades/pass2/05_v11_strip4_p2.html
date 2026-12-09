@@ -1,0 +1,23 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as L from './05_lib_p2.js'; import * as N from './05_lib_v11_p2.js'; import { lineup } from './05_lineup_common_p2.js'; import * as UP from './05_lineup_up.js'; import { RoomEnvironment } from 'three/addons/environments/RoomEnvironment.js';
+const { THREE } = L;
+const st = (f, h) => () => { const g = new THREE.Group(); const o = f(); o.position.y += h; g.add(o);
+  L.mk(new THREE.CylinderGeometry(0.2, 0.24, h, 16), L.std(0x2a1a12, { r: 0.6 }), 0, h / 2, 0, g); return g; };
+const swarm = () => { const g = new THREE.Group(); [[0, 1.75, 0, 1], [-0.35, 1.35, 0.2, 0.9], [0.3, 1.1, -0.1, 0.8], [0.05, 0.7, 0.3, 0.85]].forEach(([x, y, z, s], i) => { const b = L.bill({ s, y }); b.position.x = x; b.position.z = z; b.rotation.set(0.5 - i * 0.2, i * 0.7 - 0.5, i * 0.25 - 0.3); g.add(b); }); return g; };
+const bedSl = () => { const g = new THREE.Group(); const o = L.otherSleeper(); g.add(o);
+  L.mk(new THREE.BoxGeometry(1.0, 0.3, 2.0), L.std(0x3a3a48, { r: 1 }), 0, 0.38, 0, g); L.mk(new THREE.BoxGeometry(1.05, 0.25, 2.05), L.std(0x1a1010), 0, 0.12, 0, g);
+  L.mk(new THREE.BoxGeometry(1.1, 0.9, 0.08), L.std(0x2a1a12), 0, 0.6, -1.03, g); return g; };
+const theo = { make: () => UP.theoUp(), name: 'Theo (you) · 1.50 m', role: 'SCALE', rc: '#7fe0ff', lc: 0xbfe8ff, li: 6 };
+lineup([
+  { ...theo, x: -5.45 },
+  { make: N.silt, x: -3.89, name: 'Silt', role: 'AREA DENIAL · HOME 7' },
+  { make: N.lanterns, x: -2.32, name: 'Drowned Lanterns', role: 'SWARM · HOME 7' },
+  { make: bedSl, x: -0.76, name: 'The Other Sleeper', role: 'MIMIC · HOME 7', ry: 0.5, z: -0.6, pool: 1.1 },
+  { make: UP.walkerUp, x: 0.81, name: 'The Walkers', role: 'BLOCKER · HOME 8', ry: 0.3 },
+  { make: N.tide, x: 2.37, name: 'The Tide', role: 'AREA DENIAL · HOME 8' },
+  { make: N.flatline, x: 3.94, name: 'Flatline', role: 'AREA DENIAL · HOME 8' },
+  { make: L.balloons, x: 5.5, name: 'Get Well Soon', role: 'SWARM · HOME 8', ry: -0.2 },
+], { Room: RoomEnvironment, rulerX: -6.25, rz: 0.2, fov: 30, cy: 1.25, cd: 7.4, ly: 1.15, wz: -2.0 });
+</script></body></html>

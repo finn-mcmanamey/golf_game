@@ -1,0 +1,42 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// image pass 2: same scene, the Tether drawn in its held colour #5FD3D0 (ch06 §8) instead of gold
+import * as L from './05_lib.js'; import * as F from './05_fp.js'; import * as U from './05_up.js';
+const { THREE, V, std, glow, mk } = L;
+const ctx = U.setup({ fov: 66, fog: 0x0c1018, bg: 0x0c1018, fogD: 0.075, exposure: 0.95 }); const { s, c } = ctx; s.add(c);
+c.position.set(-0.2, 1.4, 4.2); c.lookAt(0.05, 1.2, -6);
+U.room(s, { w: 2.2, d: 14, h: 2.5, base: '#2a2c30', ink: '#44484e', motif: 'sprig', damp: 1.1, trim: 0x1e1812, boardCol: [60, 48, 40], tileByLen: true });
+s.add(new THREE.AmbientLight(0x202838, 0.2)); s.add(new THREE.HemisphereLight(0x3a4458, 0x060606, 0.2));
+// the oncoming car: headlights in a car-shaped absence at the end of the hall
+const hl = L.headlights({ beams: false, k: 3.5 }); hl.position.set(0, 0, -6.3); s.add(hl);
+for (const sx of [-1, 1]) { const a = U.glowSprite(0xfff4e0, 1.1, 1.0); a.material.color.multiplyScalar(10); a.material.depthTest = false; a.renderOrder = 6; a.position.set(sx * 0.62, 0.7, -5.8); s.add(a); const b = U.glowSprite(0xffe8c8, 3.6, 0.5); b.material.color.multiplyScalar(3.5); b.material.depthTest = false; b.renderOrder = 5; b.position.set(sx * 0.62, 0.7, -5.7); s.add(b); }
+const beamMat = (op) => new THREE.MeshBasicMaterial({ color: 0xfff0d8, transparent: true, opacity: op, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide, toneMapped: false });
+for (const sx of [-1, 1]) for (let k = 0; k < 4; k++) { const len = 9, r = 0.4 + k * 0.35;
+  const cone = mk(new THREE.CylinderGeometry(0.15 + k * 0.03, r, len, 32, 1, true), beamMat((0.018 - k * 0.0035) * 0.55), sx * 0.62, 0.7 - k * 0.04, -6.2 + len / 2, s, false); cone.rotation.x = Math.PI / 2 - 0.02; }
+for (const sx of [-1, 1]) { const sp = new THREE.SpotLight(0xfff0d8, 9, 16, 0.32, 0.6, 1.3); sp.position.set(sx * 0.62, 0.7, -6.1); sp.target.position.set(sx * 0.3, 0.6, 4); sp.castShadow = sx > 0; sp.shadow.mapSize.set(1024, 1024); s.add(sp, sp.target); }
+// family photos along the walls, tilted
+for (let i = 0; i < 6; i++) { const sx = i % 2 ? 1 : -1, z = 2.4 - i * 1.4; const f = new THREE.Group(); f.position.set(sx * 1.09, 1.55 + (i % 3) * 0.1, z); f.rotation.y = -sx * Math.PI / 2; f.rotation.z = (i % 3 - 1) * 0.12; s.add(f);
+  const fm = new THREE.MeshPhysicalMaterial({ map: U.woodGrain({ seed: 30 + i, base: [52, 34, 22] }), roughness: 0.35, clearcoat: 0.6 });
+  mk(new U.RoundedBoxGeometry(0.42, 0.32, 0.035, 2, 0.01), fm, 0, 0, 0, f); mk(new THREE.PlaneGeometry(0.36, 0.26), new THREE.MeshStandardMaterial({ color: 0xd8ccb4, roughness: 0.9 }), 0, 0, 0.0185, f);
+  const ph = L.canvasTex(128, 96, (g) => { const gr = g.createLinearGradient(0, 0, 0, 96); gr.addColorStop(0, '#8a7458'); gr.addColorStop(1, '#4a3a2a'); g.fillStyle = gr; g.fillRect(0, 0, 128, 96);
+    const n = 2 + (i % 3); for (let k = 0; k < n; k++) { const x = 24 + k * (80 / Math.max(1, n - 1)) * (n > 1 ? 1 : 0) + (n === 1 ? 40 : 0), hh = k === n - 1 && i % 2 ? 20 : 34; g.fillStyle = '#2a2018'; g.beginPath(); g.arc(x, 90 - hh - 10, 7, 0, 7); g.fill(); g.fillRect(x - 9, 90 - hh, 18, hh); }
+    g.fillStyle = 'rgba(255,240,210,0.12)'; g.fillRect(0, 0, 128, 30); });
+  mk(new THREE.PlaneGeometry(0.28, 0.2), new THREE.MeshStandardMaterial({ map: ph, roughness: 0.8 }), 0, 0, 0.019, f);
+  mk(new THREE.PlaneGeometry(0.36, 0.26), new THREE.MeshPhysicalMaterial({ color: 0xffffff, roughness: 0.03, transmission: 0, transparent: true, opacity: 0.12, clearcoat: 1 }), 0, 0, 0.021, f); }
+// snow falling indoors, black ice on the floor
+for (let i = 0; i < 260; i++) mk(new THREE.SphereGeometry(0.008 + L.rnd() * 0.01, 4, 3), glow(0xe8f0ff, 0.3 + L.rnd() * 0.5), (L.rnd() - 0.5) * 2.1, L.rnd() * 2.5, -6 + L.rnd() * 8, s, false);
+const ice = mk(new THREE.PlaneGeometry(2.1, 5), new THREE.MeshPhysicalMaterial({ color: 0x8ab0d8, roughness: 0.05, metalness: 0.1, transparent: true, opacity: 0.55, clearcoat: 1 }), 0, 0.006, -2.5, s, false); ice.rotation.x = -Math.PI / 2; ice.receiveShadow = true;
+const cracks = L.canvasTex(256, 512, (g, w, h) => { g.strokeStyle = 'rgba(220,240,255,0.7)'; g.lineWidth = 1.2; for (let i = 0; i < 40; i++) { g.beginPath(); let x = Math.random() * w, y = Math.random() * h; g.moveTo(x, y); for (let k = 0; k < 6; k++) { x += (Math.random() - .5) * 40; y += (Math.random() - .5) * 40; g.lineTo(x, y); } g.stroke(); } });
+const ck = mk(new THREE.PlaneGeometry(2.1, 5), new THREE.MeshBasicMaterial({ map: cracks, transparent: true, opacity: 0.5, depthWrite: false }), 0, 0.008, -2.5, s, false); ck.rotation.x = -Math.PI / 2;
+// ghost Sleeper on the ice, push arrow along the beam (toward us, and the stairs behind us)
+U.ghostSleeper(s, 0.15, 0.02, -0.6, Math.PI / 2 - 0.2, { h: 1.8, build: 'broad', seed: 41 });
+{ const ar = F.pushArrow(s, 0.15, -0.1, Math.PI, { len: 1.0, k: 1.3, y: 0.3 }); ar.scale.x = 1.6; }
+{ const ar2 = F.pushArrow(s, 0.15, 0.95, Math.PI, { len: 0.8, k: 0.7, y: 0.3 }); ar2.scale.x = 1.4; }
+U.arm(c, { x: 0.32, y: -0.32, rx: -0.4, ry: 0.2, rz: -0.3, blade: 0.55 });
+F.tether(s, c, V(0.1, 0.3, -0.6), { col: 0x5fd3d0, k: 2.4, sag: 0.05, fx: -0.36 });
+const tag = document.createElement('div'); tag.style.cssText = 'position:absolute;left:34px;bottom:26px;font:600 15px "DejaVu Sans";color:#efe2d2;text-shadow:0 1px 4px #000;letter-spacing:1px';
+tag.innerHTML = 'HOME 4, GORDON DACE · HIGHBEAMS over BLACK ICE · lock-on 1.00 s · push 2 along the beam, and on ice the Sleeper slides until it hits something<br><span style="font:500 13px DejaVu Sans;color:#c0b0c0">Step out of the beam or shut a door across it. The two arrows show the slide: a combination the director only allows in Home 4, with a rug or wall within 4 steps behind.</span>';
+document.body.appendChild(tag);
+U.finish(ctx, { fogDensity: 0.07, box: [[-1.1, -0.2, -6.5], [1.1, 2.5, 4.5]], lamps: [{ pos: V(-0.62, 0.7, -5.9), color: [5, 4.6, 4] }, { pos: V(0.62, 0.7, -5.9), color: [5, 4.6, 4] }, { pos: V(0.15, 0.5, -0.6), color: [0.5, 0.4, 0.28] }], ambient: [0.006, 0.008, 0.014], expK: 1.0 });
+</script></body></html>
