@@ -886,3 +886,25 @@
     -unity-text-align: middle-center;
     margin-top: 6px;
 }
+/* ---- Lull ring words (pack T08): the outcome in words, never colour alone ------------------------ */
+.ring-tag {
+    position: absolute;
+    -unity-text-align: upper-center;
+    font-size: 17px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+    color: rgb(255, 196, 140);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.ring-tag--red { color: rgb(255, 110, 100); }
+.ring-tag--gold { color: rgb(255, 210, 120); }
+
+.ring-tag2 {
+    position: absolute;
+    -unity-text-align: upper-center;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: rgb(255, 110, 100);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}

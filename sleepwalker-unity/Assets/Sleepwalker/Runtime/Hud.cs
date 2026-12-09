@@ -33,6 +33,7 @@ namespace Sleepwalker
             objectiveText = Q<Label>("objectiveText"); hourLeft = Q<Label>("hourLeft");
             for (int i = 0; i < 3; i++) diamondFill[i] = Q<VisualElement>("diamond" + i);
             journal = new Journal(root);
+            ring = new LullRing(); hud.Add(ring);
             lightsOut = Q<VisualElement>("lightsOut"); ruleCard = Q<VisualElement>("ruleCard"); chimeCard = Q<VisualElement>("chimeCard");
             ruleKicker = Q<Label>("ruleKicker"); ruleHeadline = Q<Label>("ruleHeadline"); ruleBody = Q<Label>("ruleBody");
             chimeKicker = Q<Label>("chimeKicker"); chimeKeys = Q<Label>("chimeKeys"); chimeRows = Q<VisualElement>("chimeRows");
@@ -184,10 +185,12 @@ namespace Sleepwalker
             prompt.EnableInClassList("prompt--on", promptLeft > 0 && phase == Phase.Night && !chimeOpen && teach.Showing == 0);
 
             UpdateCards(dt);
+            if (phase == Phase.Night) ring.Show(D);
             if (endDelay > 0 && (endDelay -= dt) <= 0) ShowEnd();
         }
 
         Journal journal;
+        LullRing ring;
 
         // ---- Teaching cards (pack T07): lights-out, rule cards that slow the dream, chime cards that pause it ----
         VisualElement lightsOut, ruleCard, chimeCard, chimeRows;

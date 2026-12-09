@@ -34,7 +34,7 @@ namespace Sleepwalker
             tether.SetPosition(2, transform.position + Vector3.up * 0.5f);
 
             var next = director.NextPush();
-            arrow.gameObject.SetActive(next.HasValue);
+            arrow.gameObject.SetActive(false); // the Lull ring at the crosshair shows the push now (pack T08)
             if (next.HasValue)
             {
                 var dir = Grid.ToWorldDir(next.Value.dir);
