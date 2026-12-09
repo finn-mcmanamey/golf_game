@@ -46,6 +46,7 @@ namespace Sleepwalker.EditorTools
             Pictures();
             Lamps();
             Floaters();
+            Wrongness();
             Mist();
             Dust();
             HazardLights();
@@ -491,6 +492,31 @@ namespace Sleepwalker.EditorTools
                 f.bob = 0.08f + (float)rng.NextDouble() * 0.1f; f.period = 4 + (float)rng.NextDouble() * 4;
                 f.spin = new Vector3((float)rng.NextDouble() * 6 - 3, (float)rng.NextDouble() * 12 - 6, (float)rng.NextDouble() * 6 - 3);
             }
+        }
+
+        /// <summary>The room remembered wrong: a dinner laid upside down on the ceiling, and a door hung halfway up a wall.</summary>
+        static void Wrongness()
+        {
+            var g = Group("Wrongness");
+            // the dining table and chairs, fixed to the ceiling as if gravity flipped for them alone
+            var ceilingTile = W(new Tile(11, 8));
+            var flip = Group("UpsideDownDinner", g);
+            Table(new Tile(11, 8));
+            var table = root.GetChild(root.childCount - 1); // Table() just added it to the root
+            foreach (var b in table.GetComponentsInChildren<BoxCollider>()) UnityEngine.Object.DestroyImmediate(b.gameObject); // nothing up there to bump into
+            table.SetParent(flip, true);
+            table.RotateAround(ceilingTile + Vector3.up * DreamDresser.WallHeight / 2, Vector3.right, 180);
+            table.RotateAround(ceilingTile, Vector3.up, 23);
+
+            // a door to nowhere, high on the east wall of the living room
+            var wallFace = W(new Tile(15, 8)) + Vector3.left * (S / 2 + 0.03f);
+            Box("FrameHigh", g, wallFace + Vector3.up * 2.05f, new Vector3(0.06f, 1.5f, 0.95f), darkWood, rot: Quaternion.Euler(9, 0, 0));
+            Box("DoorHigh", g, wallFace + Vector3.up * 2.05f + Vector3.left * 0.02f, new Vector3(0.04f, 1.38f, 0.82f), wood, rot: Quaternion.Euler(9, 0, 0));
+            var lightUnder = new GameObject("NowhereLight").AddComponent<Light>(); // something is lit behind it
+            lightUnder.transform.SetParent(g, true);
+            lightUnder.transform.position = wallFace + Vector3.up * 1.3f + Vector3.left * 0.25f;
+            lightUnder.type = LightType.Point; lightUnder.color = Palette.Dream; lightUnder.range = 2.5f; lightUnder.intensity = 1.2f; lightUnder.shadows = LightShadows.None;
+            Box("Gap", g, wallFace + Vector3.up * 1.33f + Vector3.left * 0.02f, new Vector3(0.03f, 0.03f, 0.8f), Lit("DreamSlit", Palette.Dream * 0.3f, null, null, Vector2.one, emission: Palette.Dream * 2.5f));
         }
 
         static void Mist()
