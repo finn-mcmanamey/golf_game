@@ -6,6 +6,7 @@ using NUnit.Framework;
 using Sleepwalker;
 using UnityEngine;
 using UnityEngine.TestTools;
+using UnityEngine.UIElements;
 using Grid = Sleepwalker.Grid;
 
 public class NightSmokeTests
@@ -24,6 +25,32 @@ public class NightSmokeTests
         PlaytestLog.Folder = null;
         Time.timeScale = 1;
         try { Directory.Delete(folder, true); } catch (IOException) { }
+    }
+
+    // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen
+    [UnityTest] public IEnumerator PauseStopsTheNight()
+    {
+#if UNITY_EDITOR
+        yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+        yield return null; yield return null;
+        var d = NightDirector.I;
+        d.Begin();
+        for (int i = 0; i < 10; i++) yield return null;
+        d.Pause();
+        yield return null;
+        Assert.AreEqual(Phase.Paused, d.Phase);
+        int tick = d.Tick;
+        for (int i = 0; i < 60; i++) yield return null;
+        Assert.AreEqual(tick, d.Tick, "the night clock holds while paused");
+        Assert.AreNotEqual(CursorLockMode.Locked, UnityEngine.Cursor.lockState, "the cursor is free on the journal");
+        int seen = 0; for (int r = 1; r <= RuleBook.Taught; r++) if (Progress.HasSeenRule(r)) seen++;
+        var count = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Label>("rulesCount");
+        Assert.AreEqual($"{seen} OF {RuleBook.Taught} TONIGHT", count.text);
+        d.Resume();
+        for (int i = 0; i < 10; i++) yield return null;
+        Assert.Greater(d.Tick, tick, "and runs again on resume");
     }
 
     [UnityTest] public IEnumerator ANightWritesThePlaytestLog()
