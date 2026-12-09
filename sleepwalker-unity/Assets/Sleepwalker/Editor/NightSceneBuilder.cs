@@ -103,7 +103,7 @@ namespace Sleepwalker.EditorTools
             // peeking at the real house: cold, still, washed out, as if waking
             Volume("PeekVolume", Profile("PeekPost", p =>
             {
-                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-75f); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Dream, 0.35f)); ca.postExposure.Override(0.35f);
+                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-45f); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Dream, 0.3f)); ca.postExposure.Override(0.35f);
                 var v = p.Add<Vignette>(true); v.intensity.Override(0.55f); v.color.Override(Palette.Dream * 0.25f);
                 p.Add<FilmGrain>(true).intensity.Override(0.6f);
             }), 2, 0);
@@ -167,7 +167,7 @@ namespace Sleepwalker.EditorTools
         static GameObject BuildGhostHouse()
         {
             var root = new GameObject("GhostHouse");
-            var danger = Mat("GhostDanger", Palette.Danger.With(0.35f), ghost: true);
+            var danger = Mat("GhostDanger", Palette.Danger.With(0.2f), ghost: true);
             var safe = Mat("GhostBed", Palette.Dream.With(0.35f), ghost: true);
             for (int y = 0; y < House.H; y++)
                 for (int x = 0; x < House.W; x++)
@@ -177,6 +177,10 @@ namespace Sleepwalker.EditorTools
                     if (House.At(t) == 'b' || House.At(t) == 'c') Box("Bed", root.transform, Grid.ToWorld(t, 0.25f), new Vector3(Grid.Size, 0.5f, Grid.Size), safe, false);
                 }
             root.SetActive(false);
+
+            // the safe way home, drawn while peeking
+            var path = new GameObject("PeekPath").AddComponent<PeekPath>();
+            path.dotMaterial = DreamDresser.Fx("PeekDot", "fx_dot", (Palette.Dream * 2.5f).With(1f), additive: true);
             return root;
         }
 

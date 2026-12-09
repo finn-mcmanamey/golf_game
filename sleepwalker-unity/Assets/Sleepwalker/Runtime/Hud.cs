@@ -146,7 +146,7 @@ namespace Sleepwalker
                     queue.Clear(); Once(c, "Caught at the edge", "The dream caught them this once. Next time a shove into the red ends the night. Fight from the side that pushes them away.", true);
                     break;
                 case Cue.Peek:
-                    Once(c, "The real house", "Red is where they get hurt, blue is where they're safe. The glowing figure is them.");
+                    Once(c, "The real house", "Red is where they get hurt. The blue trail is their safe way back to bed: let hits push them along it.");
                     break;
                 case Cue.Dawn:
                 case Cue.Lost:

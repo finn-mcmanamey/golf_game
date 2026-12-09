@@ -32,6 +32,11 @@ namespace Sleepwalker
                 p.transform.position = Grid.ToWorld(new Tile(int.Parse(xy[0]), int.Parse(xy[1])), 0.1f);
                 cc.enabled = true;
             }
+            if (Arg("-shotBody") is { } body) // put the Sleeper somewhere specific
+            {
+                var xy = body.Split(',');
+                d.House.Body = new Tile(int.Parse(xy[0]), int.Parse(xy[1]));
+            }
             if (Arg("-shotLook") is { } look)
             {
                 var yp = look.Split(',');
