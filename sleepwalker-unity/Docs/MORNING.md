@@ -101,6 +101,8 @@ I can't play it myself, so these "human tests" are all **awaiting playtest**:
 5. After she wakes, does the end card tell you something you didn't know? Is the replay useful?
 6. On night 3, do you notice her murmur before she walks?
 7. Is anything too loud, too dark or too busy?
+8. **Night 2 jumps up a lot** after the gentle night 1 (three Unsent at 5 seconds, the Lodger at 10). It still uses
+   the older wave plan until the Home 1 director (N14) replaces it. Tell me if it feels like a wall.
 
 Tell the project's Claude what you notice, even small things.
 
