@@ -115,3 +115,11 @@ test('T-B-SOAK: 30 days of crossings and voyages keep money conserved, people pl
   assert.equal(F.FAR_IDS.reduce((n, w) => n + F.folk(w).length, 0) + 80 + 120, 600);
   const L = Sv.parse(JSON.stringify(s)); assert.ok(L.ok, L.reason);
 });
+test('T-B-PILOT: an early, clean run returns a share of the fare; money is conserved; scraped or late runs pay nothing', () => {
+  const s = S.newGame(7, 'P030'), total = S.totalMoney(s), w = 'overgrowth', before = s.accounts.player;
+  assert.match(F.pilotBonus(s, w, 0, 1), /on time/); assert.equal(s.accounts.player, before);
+  assert.match(F.pilotBonus(s, w, 3, 20), /keeps the fare/); assert.equal(s.accounts.player, before);
+  assert.match(F.pilotBonus(s, w, 1, 20), /splits the fare/);
+  assert.ok(s.accounts.player - before < F.FAR[w].fare, 'never more than the fare: no profit loop');
+  assert.equal(S.totalMoney(s), total);
+});

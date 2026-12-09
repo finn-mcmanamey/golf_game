@@ -86,6 +86,16 @@ export function board(s: State, w: FarId, home: boolean): string {
   s.far.voyage = {w, home, arrive: s.minute + d.minutes};
   return `${S.money(d.fare)} paid. The ${d.vehicle} ${({road: 'rolls out along the old road', boat: 'casts off into the river mist', air: 'lifts off the mast'})[d.mode]}. Arrival in ${d.minutes} minutes.`;
 }
+/** Pilots who bring a vehicle in early and clean get a share of the fare back (the crew's tip, not a profit). */
+export const PILOT_SHARE = 0.25, PILOT_EARLY = 3, PILOT_KNOCKS = 1;
+export function pilotBonus(s: State, w: FarId, knocks: number, early: number): string {
+  const d = FAR[w], mins = Math.round(early);
+  if (early < PILOT_EARLY) return `You bring the ${d.vehicle} in on time.`;
+  if (knocks > PILOT_KNOCKS) return `You bring the ${d.vehicle} in ${mins} minutes early, but with ${knocks} knocks. The crew keeps the fare.`;
+  const amt = Math.round(d.fare * PILOT_SHARE / 5) * 5;
+  if (!S.transfer(s, 'far', 'player', amt, `pilot share ${w}`)) return `A clean run, ${mins} minutes early.`;
+  return `A clean run, ${mins} minutes early. The crew splits the fare with you: +${S.money(amt)}.`;
+}
 export const hubSpawn = (w: FarId): [number, number] => [FAR[w].cx + 6, FAR[w].cz + 52];
 /** Advance a voyage; returns where to put the player on arrival, or null. */
 export function voyageTick(s: State): {x: number; z: number; msg: string} | null {
