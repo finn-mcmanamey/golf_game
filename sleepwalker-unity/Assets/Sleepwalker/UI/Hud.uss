@@ -908,3 +908,131 @@
     color: rgb(255, 110, 100);
     text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
 }
+/* ---- "How it happened" (pack T09, ch12): words on the left, the real house on the right ---------- */
+.end {
+    background-color: rgba(12, 8, 14, 0.88);
+}
+
+.end-columns {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.end-words {
+    width: 600px;
+    margin-right: 50px;
+}
+
+.end-kicker {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: rgb(255, 110, 100);
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.end-kicker--won {
+    color: rgb(255, 196, 120);
+}
+
+.end .verdict {
+    -unity-text-align: upper-left;
+    font-size: 52px;
+    margin-bottom: 20px;
+}
+
+.end-row {
+    flex-direction: row;
+    margin: 6px 0;
+}
+
+.end-key {
+    width: 120px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.55);
+    padding-top: 4px;
+}
+
+.end-text {
+    flex-shrink: 1;
+    font-size: 21px;
+    white-space: normal;
+    color: rgb(236, 228, 210);
+}
+
+.end-text--next {
+    color: rgb(255, 190, 110);
+}
+
+.end-stats {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.55);
+    margin-top: 18px;
+}
+
+.end-map-panel {
+    width: 620px;
+    background-color: rgb(20, 22, 34);
+    border-width: 1px;
+    border-color: rgba(230, 220, 198, 0.25);
+    border-radius: 6px;
+    padding: 16px 20px;
+}
+
+.end-map-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.7);
+    margin-bottom: 10px;
+}
+
+.end-map {
+    height: 430px;
+}
+
+.end-hits {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: rgba(230, 220, 198, 0.7);
+    margin-top: 10px;
+}
+
+.end-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 34px;
+}
+
+.end-button {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgba(230, 220, 198, 0.75);
+    font-size: 22px;
+    margin: 0 18px;
+}
+
+.end-button:hover {
+    color: rgb(255, 255, 255);
+}
+
+.end-button--main {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-width: 1.5px;
+    border-color: rgba(240, 232, 214, 0.6);
+    border-radius: 18px;
+    padding: 4px 24px;
+}
+
+.end-hint {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255, 176, 112, 0.8);
+    margin-top: 10px;
+}
+
+.map-label--num { color: rgb(30, 34, 54); font-size: 11px; }
+.map-label--num-hurt { color: rgb(255, 255, 255); font-size: 11px; }

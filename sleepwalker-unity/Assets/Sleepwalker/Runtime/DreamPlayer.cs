@@ -27,6 +27,9 @@ namespace Sleepwalker
         [HideInInspector] public bool debugPeek; // lets DevShot photograph the peek view
 
         /// <summary>Lucidity tops out at one guide's worth; filling it is worth telling the player.</summary>
+        /// <summary>Try again from the hour (pack T09) puts lucidity back as it was when the clock struck.</summary>
+        public void RestoreLucidity(float value) => Lucidity = value;
+
         void GainLucidity(float amount)
         {
             bool wasFull = Lucidity >= Tn.lucidityCost;
@@ -136,7 +139,7 @@ namespace Sleepwalker
             D.CueAt = from.transform.position;
             D.Raise(Cue.Hurt);
             var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
-            NightDirector.I.BlowLanded(travel, push, heavy);
+            NightDirector.I.BlowLanded(travel, push, heavy, from);
             if (Hp <= 0) NightDirector.I.Panic();
         }
     }

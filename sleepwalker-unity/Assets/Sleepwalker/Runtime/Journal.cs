@@ -25,7 +25,7 @@ namespace Sleepwalker
             tabSettings.clicked += () => Show(true);
             root.Q<Button>("btnSettings").clicked += () => Show(true);
             root.Q<Button>("btnResume").clicked += () => d?.Resume();
-            root.Q<Button>("btnRestart").clicked += () => d?.Restart();
+            root.Q<Button>("btnRestart").clicked += () => d?.TryAgain();
             root.Q<Button>("btnQuit").clicked += () => d?.QuitToTitle();
         }
 

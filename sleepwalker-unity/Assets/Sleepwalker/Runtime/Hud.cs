@@ -15,8 +15,8 @@ namespace Sleepwalker
         NightDirector D => NightDirector.I;
         VisualElement hud, intro, pause, end, fade, danger, prompt, promptBox, healthFill, nerve, hourFill;
         readonly VisualElement[] diamondFill = new VisualElement[3];
-        Label objectiveText, hourLeft, nightText, dawnText, dangerText, promptTitle, promptText, beginText, lucidReady, verdict, tip, endNight,
-            statTime, statPushes, statKills, statParries;
+        Label objectiveText, hourLeft, nightText, dawnText, dangerText, promptTitle, promptText, beginText, lucidReady, verdict, tip, endKicker, endWhat, endWhy, endStats, endHits;
+        HouseMap endMap;
         DawnDial dial;
 
         readonly Queue<(string title, string text, bool danger)> queue = new();
@@ -41,8 +41,11 @@ namespace Sleepwalker
             teach = new Teaching(Progress.HasSeenRule, Progress.SeeRule);
             nightText = Q<Label>("nightText"); dawnText = Q<Label>("dawnText"); dangerText = Q<Label>("dangerText");
             promptTitle = Q<Label>("promptTitle"); promptText = Q<Label>("promptText"); beginText = Q<Label>("beginText");
-            lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip"); endNight = Q<Label>("endNight");
-            statTime = Q<Label>("statTime"); statPushes = Q<Label>("statPushes"); statKills = Q<Label>("statKills"); statParries = Q<Label>("statParries");
+            lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip");
+            endKicker = Q<Label>("endKicker"); endWhat = Q<Label>("endWhat"); endWhy = Q<Label>("endWhy"); endStats = Q<Label>("endStats"); endHits = Q<Label>("endHits");
+            endMap = new HouseMap(); endMap.StretchToParentSize(); Q<VisualElement>("endMap").Add(endMap);
+            Q<Button>("btnTryAgain").clicked += () => { if (D.House.Outcome == Outcome.Dawn) D.Restart(); else D.TryAgain(); };
+            Q<Button>("btnMorning").clicked += () => D.LetMorningCome();
             // returning players see where they are
             var progress = Q<Label>("introProgress");
             progress.text = Progress.BestNight > 0 ? $"NIGHT {NightDirector.NightNumber}   ·   BEST: SURVIVED NIGHT {Progress.BestNight}" : NightDirector.NightNumber > 1 ? $"NIGHT {NightDirector.NightNumber}" : "";
@@ -116,7 +119,9 @@ namespace Sleepwalker
             if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
             lucidReady.text = $"{Controls.Key(Act.Lucid)}  ·  STEER HER ONE STEP HOME";
             var again = root.Q<Label>("againText");
-            if (again != null) again.text = $"{Controls.Key(Act.Restart)}  ·  DREAM AGAIN";
+            if (again != null) again.text = D && D.House != null && D.House.Outcome == Outcome.Dawn
+                ? $"{Controls.Key(Act.Restart)}  NEXT NIGHT"
+                : $"{Controls.Key(Act.Restart)}  TRY AGAIN     ·     {Controls.Key(Act.Interact)}  LET MORNING COME";
             foreach (var kv in bindRows)
             {
                 kv.Value.key.text = Controls.Key(kv.Key);
@@ -358,15 +363,26 @@ namespace Sleepwalker
         void ShowEnd()
         {
             bool won = D.House.Outcome == Outcome.Dawn;
-            endNight.text = $"NIGHT {NightDirector.NightNumber}" + (D.NewBest ? "   ·   NEW BEST" : "");
-            verdict.text = D.Verdict;
-            verdict.EnableInClassList("verdict--won", won);
-            verdict.EnableInClassList("verdict--lost", !won);
-            tip.text = Controls.Fill(D.Tip);
-            statTime.text = $"{(int)D.T / 60}:{(int)D.T % 60:00}";
-            statPushes.text = D.House.Pushes.ToString();
-            statKills.text = D.Kills.ToString();
-            statParries.text = D.Parries.ToString();
+            PushRecord? last = D.History.Count > 0 ? D.History[^1] : null;
+            if (last is { } l && l.Hazard == Hazard.None) last = null; // the night ended some other way (a drift)
+            var card = EndCardText.For(D.House.Outcome, D.House.HitHazard, last, NightDirector.NightNumber, D.Hour, D.Hours);
+            endKicker.text = card.Kicker + (D.NewBest ? "   ·   NEW BEST" : "");
+            endKicker.EnableInClassList("end-kicker--won", won);
+            verdict.text = card.Headline;
+            endWhat.text = Controls.Fill(card.What);
+            endWhy.text = Controls.Fill(card.Why);
+            tip.text = Controls.Fill(card.Next);
+            float asleep = D.Script != null && !won ? D.HourT : D.T;
+            endStats.text = $"SHE WAS ASLEEP {Mmss(asleep)}{(D.Script != null && !won ? " OF THIS HOUR" : "")}   ·   {D.BlowsTaken} HIT{(D.BlowsTaken == 1 ? "" : "S")}   ·   {D.Parries} PARR{(D.Parries == 1 ? "Y" : "IES")}   ·   {D.House.Pushes} STEP{(D.House.Pushes == 1 ? "" : "S")} MOVED";
+            // the map: her path, each shove numbered, the last one in red if it hurt her
+            endMap.Show(D.House.Body, Grid.ToTile(D.player.transform.position), D.player.transform.eulerAngles.y, D.House.Prep);
+            endMap.ShowPath(D.History);
+            var hits = new List<string>();
+            for (int i = Mathf.Max(0, D.History.Count - 4); i < D.History.Count; i++) hits.Add($"HIT {i + 1} AT {Mmss(D.History[i].Time)}");
+            endHits.text = hits.Count > 0 ? string.Join("   ·   ", hits) : "NO HITS LANDED";
+            root.Q<Button>("btnTryAgain").text = won ? "Next night" : D.Script != null ? $"Try again from {Mmss(D.HourStart.tick / (float)Sleepwalker.Clock.TicksPerSecond)}" : "Try again";
+            root.Q<Button>("btnMorning").style.display = won ? DisplayStyle.None : DisplayStyle.Flex;
+            RefreshKeys();
             end.EnableInClassList("card--dawn", won); // a lighter, warmer veil so the sunrise in the house shows through
             end.AddToClassList("card--on");
         }

@@ -14,6 +14,15 @@ namespace Sleepwalker
         readonly List<Label> labels = new();
         Tile you, wren; float youYaw;
         HashSet<Tile> rugs = new(), locked = new();
+        List<PushRecord> path = new();
+
+        /// <summary>The end card's map: every shove of the night as a numbered step, the last in red if it hurt her.</summary>
+        public void ShowPath(List<PushRecord> pushes)
+        {
+            path = new List<PushRecord>(pushes);
+            MarkDirtyRepaint();
+            PlaceLabels();
+        }
 
         public HouseMap()
         {
@@ -77,6 +86,15 @@ namespace Sleepwalker
                     }
                 }
 
+            // her path through the night: each shove a line, numbered where it landed
+            for (int i = 0; i < path.Count; i++)
+            {
+                var r = path[i]; bool hurt = r.Hazard != Hazard.None;
+                Line(Centre(r.From), Centre(r.To), hurt ? Palette.Hazard : Ink.With(0.55f), hurt ? 3 : 2);
+                p.fillColor = hurt ? Palette.Hazard : Paper; p.strokeColor = hurt ? Palette.Hazard : Ink; p.lineWidth = 1.5f;
+                p.BeginPath(); p.Arc(Centre(r.To), c * 0.28f, Angle.Degrees(0), Angle.Degrees(360)); p.Fill(); p.Stroke();
+            }
+
             // the Tether from you to her, Wren as a gold oval, you as a blue dot with the way you face
             var w = Centre(wren); var yv = Centre(you);
             Line(yv, w, Palette.Tether, 2);
@@ -106,6 +124,9 @@ namespace Sleepwalker
                     var hz = House.HazardAt(new Tile(x, y));
                     if (hz != Hazard.None && named.Add(hz)) Put("⚠ " + HazardName(hz), Corner(x, y) + new Vector2(0, -c * 0.55f), "map-label--hazard");
                 }
+            int first = Mathf.Max(0, path.Count - 9); // the last few shoves get numbers; older ones stay as lines
+            for (int i = first; i < path.Count; i++)
+                Put((i + 1).ToString(), Centre(path[i].To) + new Vector2(-c * 0.14f, -c * 0.24f), path[i].Hazard != Hazard.None ? "map-label--num-hurt" : "map-label--num");
             Put("HER BED", Corner(House.LoftBed.X, House.LoftBed.Y) + new Vector2(c * 1.05f, c * 0.1f), "map-label--ink");
             Put("WREN", Centre(wren) + new Vector2(-c * 0.5f, c * 0.45f), "map-label--gold");
             Put("YOU", Centre(you) + new Vector2(c * 0.35f, c * 0.05f), "map-label--blue");

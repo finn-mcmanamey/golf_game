@@ -61,6 +61,12 @@ namespace Sleepwalker
         /// <summary>The closest hazard the Sleeper could reach, and how many steps away.</summary>
         public (Hazard hazard, int steps)? Nearest { get; private set; }
 
+        /// <summary>Every shove this night, for the end card.</summary>
+        public readonly List<PushRecord> History = new();
+        /// <summary>Where things stood when the clock last struck: Try again starts the hour from here.</summary>
+        public (int tick, Tile body, float lucidity) HourStart { get; private set; } = (0, House.LoftBed, 0);
+        static (int tick, Tile body, float lucidity)? retry;
+
         /// <summary>The teaching script on night 1 (pack T04); null on later nights, which use the wave plan.</summary>
         public NightScript Script { get; private set; }
         /// <summary>Night 1 puts a rug on the one step between the loft bed and the stairs (8-way), so the first fall is caught.</summary>
@@ -99,7 +105,33 @@ namespace Sleepwalker
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
 
-        void Start() { if (introSeen) Begin(); } // a restart skips the intro card
+        void Start()
+        {
+            if (introSeen) Begin(); // a restart skips the intro card
+            if (retry is { } r) // Try again: the same night and seed, from the start of the hour
+            {
+                retry = null;
+                Tick = r.tick; HourStart = r; House.Body = r.body; player.RestoreLucidity(r.lucidity);
+                Nearest = House.NearestHazard();
+                nextSpawnTick = Tick;
+            }
+        }
+
+        /// <summary>Plays the hour again from where it began (pack T09: "Try again from 3:00").</summary>
+        public void TryAgain()
+        {
+            retry = Script != null ? HourStart : (0, House.LoftBed, 0f);
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
+        /// <summary>Accepts the night as it went and moves the story on (ch04 "Let morning come"). No dawn is recorded.</summary>
+        public void LetMorningCome()
+        {
+            Progress.CurrentNight = ++NightNumber;
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
 
         void OnDestroy() { if (I == this) I = null; }
 
@@ -150,11 +182,12 @@ namespace Sleepwalker
                     if (Controls.Pressed(Act.Begin)) Begin();
                     return;
                 case Phase.Over:
-                    if (Controls.Pressed(Act.Restart)) Restart();
+                    if (Controls.Pressed(Act.Restart)) { if (House.Outcome == Outcome.Dawn) Restart(); else TryAgain(); }
+                    else if (Controls.Pressed(Act.Interact) && House.Outcome != Outcome.Dawn) LetMorningCome();
                     return;
                 case Phase.Paused:
                     if (Controls.Pressed(Act.Pause) || Controls.Pressed(Act.Journal)) Resume();
-                    else if (Controls.Pressed(Act.Restart)) Restart();
+                    else if (Controls.Pressed(Act.Restart)) TryAgain();
                     return;
             }
             if (Controls.Pressed(Act.Pause) || Controls.Pressed(Act.Journal)) { Pause(); return; }
@@ -218,6 +251,7 @@ namespace Sleepwalker
         {
             if (Script.IsChime(Tick))
             {
+                HourStart = (Tick, House.Body, player.Lucidity);
                 foreach (var n in Nightmares.ToArray()) if (n) { CueAt = n.transform.position; Destroy(n.gameObject); }
                 Nightmares.Clear();
                 Raise(Cue.Chime);
@@ -278,13 +312,19 @@ namespace Sleepwalker
         }
 
         /// <summary>A blow that landed on you shoves the Sleeper the way the blow travelled.</summary>
-        public void BlowLanded(Vector3 travel, int push, bool heavy)
+        public void BlowLanded(Vector3 travel, int push, bool heavy, Nightmare from = null)
         {
             BlowsTaken++;
-            int before = House.Pushes;
+            int before = House.Pushes; var startedAt = House.Body;
             var dir = Grid.Dir(travel);
             House.Push(dir, push, "push", Grid.Fallback(travel)); // a corner turns a diagonal shove straight
             LastPush = (dir, House.Pushes - before);
+            // remember it for "How it happened": who, from which side of you, and where she went
+            var fwd = player.transform.forward; fwd.y = 0;
+            float a = Vector3.SignedAngle(fwd, -travel, Vector3.up);
+            string side = Mathf.Abs(a) < 45 ? "from in front" : Mathf.Abs(a) > 135 ? "from behind" : a > 0 ? "from your right" : "from your left";
+            string who = from && from.kind == Nightmare.Kind.Wardrobe ? "The Wardrobe" : "An Unsent";
+            History.Add(new PushRecord(T, Hour, startedAt, House.Body, House.Pushes - before, who, side, House.HitHazard));
             CueAt = sleeper ? sleeper.transform.position : Vector3.zero;
             Raise(Cue.Push);
             StartCoroutine(Hitstop(heavy ? tune.hitstopHeavy : tune.hitstopLight));

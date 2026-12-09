@@ -141,21 +141,28 @@
             <ui:Label name="pauseHint" class="journal-hint" text="ESC  RESUME" />
         </ui:VisualElement>
 
-        <ui:VisualElement name="end" class="card">
-            <ui:VisualElement class="card-inner">
-                <ui:Label name="endNight" class="subtitle" text="NIGHT 1" />
-                <ui:Label name="verdict" class="verdict" text="They fell down the stairs." />
-                <ui:VisualElement class="stats">
-                    <ui:VisualElement class="stat"><ui:Label name="statTime" class="stat-value" text="0:00" /><ui:Label class="stat-name" text="SURVIVED" /></ui:VisualElement>
-                    <ui:VisualElement class="stat"><ui:Label name="statPushes" class="stat-value" text="0" /><ui:Label class="stat-name" text="STEPS SHOVED" /></ui:VisualElement>
-                    <ui:VisualElement class="stat"><ui:Label name="statKills" class="stat-value" text="0" /><ui:Label class="stat-name" text="NIGHTMARES" /></ui:VisualElement>
-                    <ui:VisualElement class="stat"><ui:Label name="statParries" class="stat-value" text="0" /><ui:Label class="stat-name" text="PARRIES" /></ui:VisualElement>
+        <ui:VisualElement name="end" class="card end">
+            <ui:VisualElement class="end-columns">
+                <ui:VisualElement class="end-words">
+                    <ui:Label name="endKicker" class="end-kicker" text="WREN WOKE · NIGHT 1 · HOUR 2 OF 3" />
+                    <ui:Label name="verdict" class="verdict" text="She fell on the stairs." />
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="WHAT" /><ui:Label name="endWhat" class="end-text" /></ui:VisualElement>
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="WHY" /><ui:Label name="endWhy" class="end-text" /></ui:VisualElement>
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="NEXT TIME" /><ui:Label name="tip" class="end-text end-text--next" /></ui:VisualElement>
+                    <ui:Label name="endStats" class="end-stats" text="" />
                 </ui:VisualElement>
-                <ui:Label name="tip" class="tip" text="" />
-                <ui:Label name="againText" class="begin" text="R  ·  DREAM AGAIN" />
+                <ui:VisualElement class="end-map-panel">
+                    <ui:Label class="end-map-title" text="HOW IT HAPPENED · THE REAL HOUSE, FROM ABOVE" />
+                    <ui:VisualElement name="endMap" class="end-map" />
+                    <ui:Label name="endHits" class="end-hits" text="" />
+                </ui:VisualElement>
             </ui:VisualElement>
+            <ui:VisualElement class="end-buttons">
+                <ui:Button name="btnTryAgain" class="end-button end-button--main" text="Try again" />
+                <ui:Button name="btnMorning" class="end-button" text="Let morning come" />
+            </ui:VisualElement>
+            <ui:Label name="againText" class="end-hint" text="ENTER  TRY AGAIN     ·     E  LET MORNING COME" />
         </ui:VisualElement>
-
         <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
     </ui:VisualElement>
 </ui:UXML>
