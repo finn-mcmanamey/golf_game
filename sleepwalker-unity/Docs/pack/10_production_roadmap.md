@@ -3,6 +3,10 @@
 **Chapter owner:** production. **Version:** 1.2, 9 December 2026. **Binding:** [00_CANON.md](00_CANON.md) v1.2.
 **Companions:** [10b_phase_table.md](10b_phase_table.md) (all 152 phases with their tests) and [10c_roadmap.json](10c_roadmap.json) (the same data for tools and Claude Code). Characters and animation: chapter 11. Art pipeline: chapter 06. Audio: chapter 08.
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her; hits on Theo only hurt Theo.
+> Dates, phases and gates are unchanged. Wording fixed: the fallback ladder and RT-1/RT-8 count **shoves on her**, RT-5's teach-back question asks what the nightmares want,
+> and risk R01 now also covers "who is going for her" (want-lines, ch02 §6.0). The new rule already runs on the PC build (ch14 T17), so G1 tests it, not the old one.
+
 ## Changes in v1.2
 
 | Area | v1.1 | v1.2 |
@@ -43,7 +47,7 @@ The v1.1 table below is kept as a record.
 8. **Wishlist plan:** 7,000 before Next Fest (Steam's "Popular Upcoming" threshold), 12,000 after it, and **25,000 at launch** as the goal. Below 10,000 six weeks before launch triggers the delay review.
 9. **Price: $19.99.** In psychological horror, 16.3 % of games priced $15–19.99 reach 1,000 reviews, against 1.7 % of those under $5. That figure is a correlation, not proof that price causes it.
 
-![Roadmap Gantt chart v1.2: 11 blocks from December 2026 to a November 2029 launch, with gates, a marketing track and the four new Unity and character phases marked (they use the code-built generator)](img/10_gantt_roadmap.png)
+![Roadmap Gantt chart v1.2: 11 blocks from December 2026 to a November 2029 launch, with gates, a marketing track and the four new Unity and character phases marked (they use the code-built generator)](img/10_gantt_roadmap.jpg)
 *The whole plan on one page. Bars are computed from the phase estimates in 10b; diamonds are gates; yellow dots are the phases new in v1.1.*
 
 ---
@@ -70,7 +74,7 @@ The v1.1 table below is kept as a record.
 
 ## 2. Milestones and exit criteria
 
-![Milestone ladder v1.1: ten gates from G0 Foundation (Feb 2027) to G8 Launch (13 Nov 2029), each with its key exit criteria](img/10_milestone_ladder.png)
+![Milestone ladder v1.1: ten gates from G0 Foundation (Feb 2027) to G8 Launch (13 Nov 2029), each with its key exit criteria](img/10_milestone_ladder.jpg)
 *Each rung must pass before the next starts. G1 is the pivot gate.*
 
 A gate is a meeting with yourself, held against a checklist, with evidence linked. A failed criterion is a blocker. The only ways past it are to fix it, or to write an ADR that changes the threshold and gives evidence. A gate never closes by being skipped.
@@ -154,8 +158,8 @@ Full table: [10b_phase_table.md](10b_phase_table.md). The summary by block:
 **G1 fallback (decided now, so a failure doesn't stall the project).** If prediction stays under 80 % after a third round, pick the variant with the best round-3 score. Then add, in order, until it passes:
 
 1. Make the push-preview marker always on; it becomes standard, not an assist.
-2. Add a **"sleeper inset"**: a small picture-in-picture of the real house during a heavy-hit telegraph only (a second URP camera rendering to a small RenderTexture).
-3. Add a brief **third-person "peek cut"** on heavy hits only (≤ 600 ms, skippable).
+2. Add a **"sleeper inset"**: a small picture-in-picture of the real house during a heavy shove's telegraph only (a second URP camera rendering to a small RenderTexture).
+3. Add a brief **third-person "peek cut"** on heavy shoves on her only (≤ 600 ms, skippable).
 
 Each costs about 3–6 dev-days, which fits inside contingency. Changing the camera of the whole game is **not** on this list. Canon says first person.
 
@@ -207,14 +211,14 @@ These are the tests behind risk R01. Test builds carry the probes (P010, behind 
 
 | ID | Test | How | Threshold |
 |---|---|---|---|
-| RT-1 | **Freeze probe** | At about 1 in 6 telegraphed hits, the game freezes 300 ms before impact. The tester picks where the Sleeper will go on an 8-way compass (pushes resolve in 8 directions with axis bias). Chance is 12.5 % | ≥ 80 % at G1, ≥ 85 % from G2; ≥ 70 % in the first 10 min |
+| RT-1 | **Freeze probe** | At about 1 in 6 telegraphed shoves on her, the game freezes 300 ms before impact. The tester picks where the Sleeper will go on an 8-way compass (pushes resolve in 8 directions with axis bias). Chance is 12.5 % | ≥ 80 % at G1, ≥ 85 % from G2; ≥ 70 % in the first 10 min |
 | RT-2 | **Glance test** | A 1-second screenshot, then "Which hazard is closest to the Sleeper?" | ≥ 80 % |
 | RT-3 | **Blame test** | After each injury or waking: "Why did that happen?" in their own words, coded by an observer | ≥ 80 % (G1), ≥ 85 % (G2+); zero "random" |
 | RT-4 | **Eyes on the enemy** | Share of correct RT-1 answers where the tester did **not** peek in the 2 s before | ≥ 70 %. Canon: the push must read with eyes on the enemy |
-| RT-5 | **Teach-back** | After 10 min: "Explain what happens when you get hit" | 5 of 5 by the demo |
+| RT-5 | **Teach-back** | After 10 min: "What are the nightmares after, and what do you do about it?" (v1.4; a pass names her and getting in the way) | 5 of 5 by the demo |
 | RT-6 | **Capture suite** | Greyscale + blur, flat-black and 3 colour-blind filters of every telegraph, the Tether and hazards (a URP Renderer Feature applies the filters in test builds) | Every element distinct; colour never the only cue |
 | RT-7 | **Muted / eyes-shut** | Light vs heavy push told by sound alone, and by sight alone | ≥ 90 % each |
-| RT-8 | **Preview truth** (bot) | The preview's landing cell against the resolved cell over 10,000 hits | 100 % |
+| RT-8 | **Preview truth** (bot) | The preview's landing cell against the resolved cell over 10,000 shoves | 100 % |
 
 ---
 
@@ -285,14 +289,14 @@ Status starts as *specified*. A run stores build, seed, tape and evidence.
 
 ## 7. Risk register
 
-![Risk heat map v1.2: 17 risks on a 5×5 likelihood by impact grid; R16 (Unity terms) and R17 (characters off-model) are new](img/10_risk_heatmap.png)
+![Risk heat map v1.2: 17 risks on a 5×5 likelihood by impact grid; R16 (Unity terms) and R17 (characters off-model) are new](img/10_risk_heatmap.jpg)
 *R01 and R02 score 20 and are tested earliest: G1 in April 2027, and the P080 dry run in February 2028.*
 
 L = likelihood and I = impact, each scored 1–5.
 
 | ID | Risk | L | I | Score | Mitigation | Early warning | Owner phase |
 |---|---|---|---|---|---|---|---|
-| R01 | **The push rule doesn't read in first person.** The player is looking at the enemy, but the Sleeper is somewhere else | 4 | 5 | 20 | Tested before anything else (G1). Three variants A/B-tested blind. RT-1 to RT-8. The fallback ladder in section 3 is decided in advance | RT-1 < 70 % in round 1 | P013–P026 |
+| R01 | **The push rule doesn't read in first person.** The player is looking at the enemy, but the Sleeper is somewhere else. v1.4 adds: who is going for her must read too | 4 | 5 | 20 | Tested before anything else (G1). Three variants A/B-tested blind. RT-1 to RT-8. Want-lines and rim ticks (ch02 §6.0, §10) answer the v1.4 half. The fallback ladder in section 3 is decided in advance | RT-1 < 70 % in round 1 | P013–P026 |
 | R02 | **Scope of 8 homes and 29 nights** (10.5–13 h) beats one developer's capacity | 4 | 5 | 20 | Home template and validators (P071). The mini-home dry run (P080) measures real per-home cost. Re-forecast at G0, G2 and G4. Cut ladder (section 8) | Mini-home takes > 5 days; G2 ratio > 1.15 | P071, P080, P104 |
 | R03 | **Art quality with CC0 + code-built characters** looks generic, inconsistent or "AI" | 4 | 4 | 16 | Surreal style suits stylisation. The procedural architecture kit (P072) gives a unique silhouette. One lighting and fog grade unifies sources. Characters built by our own generator to ch06 §13.3's consistency rules, on our CC0 surfaces. Capsule art by a human. Art checklist ≥ 9/11 | VS testers say "asset flip", "cheap" or "AI" | P054–P056, P072, P079a |
 | R07 | **Too few wishlists.** Psychological horror is crowded: 2,099 Steam releases in 2025, and 2026 is running 28 % ahead | 4 | 4 | 16 | Page live 2 years before launch. A hook you can see in a 5-second clip. Early demo. Scream Fest. Next Fest. Streamer keys | < 3,000 by G4; < 7,000 by Next Fest | P065–P070, P105–P112 |
@@ -314,7 +318,7 @@ L = likelihood and I = impact, each scored 1–5.
 
 ## 8. Scope cuts, in priority order
 
-![Scope pyramid v1.1: Must, Should and Could tiers with their features](img/10_scope_pyramid.png)
+![Scope pyramid v1.1: Must, Should and Could tiers with their features](img/10_scope_pyramid.jpg)
 *Must is about 95 % of planned effort. Cuts come off the top.*
 
 **Never cut:** the readable push (G1), the deterministic rules core, saves, the quality gates, Home 1 at ship quality, and a complete story with ch01's three endings.
@@ -341,7 +345,7 @@ Rungs 1–7 save about **33 days**: 33 × 1.15 ÷ 4.4 ≈ 8.6, so roughly 8–9 
 
 The canon leaves this **open**, with free CC0 and procedural art as the assumption and **B+** as the recommendation (ruling 8). Here are the three options, plus the recommended variant, updated for Unity and the code-built characters (canon v1.2: no paid Meshy).
 
-![Budget comparison v1.2: four options compared on cash for art, developer weeks spent on art, and art ceiling and style risk; characters are code-built ($0), so B+ no longer includes Meshy](img/10_budget_options.png)
+![Budget comparison v1.2: four options compared on cash for art, developer weeks spent on art, and art ceiling and style risk; characters are code-built ($0), so B+ no longer includes Meshy](img/10_budget_options.jpg)
 *The cash is for art only. Shared costs are in the second table and are the same for every option.*
 
 | | **A. Free CC0 + procedural** | **B. CC0 + paid packs** | **B+. B + code-built characters + capsule art (recommended)** | **C. B + freelance 3D/concept artist** |

@@ -48,7 +48,7 @@ and `python3 06b_shrink.py in.png out.png`.
 
 ## 1. Home 2 · Last Orders (Mo Pike)
 
-![The endless bar of The Heron: brass rail into fog, Mo sleepwalking toward the red-hatched cellar trapdoor, an Unpaid Bill diving with its amber edge.](img/06b_home2_last_orders.png)
+![The endless bar of The Heron: brass rail into fog, Mo sleepwalking toward the red-hatched cellar trapdoor, an Unpaid Bill diving with its amber edge.](img/06b_home2_last_orders.jpg)
 *The bar that never ends. The Tether runs from Theo's hand to Mo, who is drifting toward the cellar trapdoor.*
 
 **Shows.** Home 2's dream language. Mahogany and brass lead the eye down one long axis. The ledger floor sits under a film of still water and carries the reflections.
@@ -64,7 +64,7 @@ The optics drip lake water. The Tab receipt coils overhead. The diving Unpaid Bi
 
 ## 2. Home 6 · The Report (Sgt Frank Ibbotson)
 
-![The endless police station: typed Report walls with redactions, Witnesses pointing behind frosted glass, Frank in striped pyjamas at the stairwell hatch, the Duty waiting at the far desk.](img/06b_home6_the_report.png)
+![The endless police station: typed Report walls with redactions, Witnesses pointing behind frosted glass, Frank in striped pyjamas at the stairwell hatch, the Duty waiting at the far desk.](img/06b_home6_the_report.jpg)
 *The endless station. A Redaction bar slides across the corridor with its amber edge and a dashed floor tell. Far away, the Duty waits at the desk.*
 
 **Shows.** Cold institutional green with one warm exception: Frank's Sleeper glow. Typed text works as wall texture, and redaction blocks as moving walls.
@@ -80,7 +80,7 @@ Frosted doors carry pointing Witness silhouettes. The dead blue lamp hangs over 
 
 ## 3. Home 7 · The Sluice (Neville Crane)
 
-![A flooded lock chamber: the front door set into a sluice gate with glowing seams and jets, drowned lanterns glowing green under the water, Neville on the open-tread stairs, the Keeper standing on the water by the gate.](img/06b_home7_the_sluice.png)
+![A flooded lock chamber: the front door set into a sluice gate with glowing seams and jets, drowned lanterns glowing green under the water, Neville on the open-tread stairs, the Keeper standing on the water by the gate.](img/06b_home7_the_sluice.jpg)
 *The house as a flooded lock. The whole Mere presses on a front door numbered 9. Drowned Lanterns glow black-green from below.*
 
 **Shows.** The deepest, darkest palette in the pack: teal-black, with light that comes *up* from the water rather than down.
@@ -97,7 +97,7 @@ The open-tread stairs carry a hazard mark. This hand carries six gold threads, i
 
 ## 4. Home 8 · Home (Ruth Marsh)
 
-![Ruth's hall tipped toward the open front door; white Walkers sleepwalk out onto the Causeway, headlamps burn in the fog, the Tide comes in under the threshold, Ruth's Sleeper glows by the stairs.](img/06b_home8_home.png)
+![Ruth's hall tipped toward the open front door; white Walkers sleepwalk out onto the Causeway, headlamps burn in the fog, the Tide comes in under the threshold, Ruth's Sleeper glows by the stairs.](img/06b_home8_home.jpg)
 *Every door opens onto the Causeway at 18:38. The Walkers, copies of Ruth, drift toward headlamps. The Tether burns brink orange.*
 
 **Shows.** The finale's inversion. The cold light comes *toward* Theo from outside, through the open door, and the house behind him is warm (the bakery ovens' spill).
@@ -114,7 +114,7 @@ The Tether is in its brink state (`#FF7A2E`), and Theo's right hand is up to blo
 
 ## 5. Vertical slice target frame (Home 1, night 2, hour 2)
 
-![The full first-person read: Theo's hand on the Tether, the hockey stick wound up, Wren's giant ghost Sleeper on the water floor, the Wardrobe rising into its slam with amber edges and a reach ring, the push forecast chevrons toward the hatched stairs, and the final HUD.](img/06b_vertical_slice.png)
+![The full first-person read: Theo's hand on the Tether, the hockey stick wound up, Wren's giant ghost Sleeper on the water floor, the Wardrobe rising into its slam with amber edges and a reach ring, the push forecast chevrons toward the hatched stairs, and the final HUD.](img/06b_vertical_slice.jpg)
 *The frame the vertical slice must hit. Everything the player needs in one look: who to protect, what is coming, where she will slide, and what Theo is holding.*
 
 **Shows.** The whole combat read from chapter 02 in one frame:
@@ -142,7 +142,7 @@ The Tether is in its brink state (`#FF7A2E`), and Theo's right hand is up to blo
 
 ## 6. The hub · Ward 3 at night
 
-![Ward 3, Bed 4: Theo's own sleeping body under the blanket, the monitor trace, postcards; through the tall window, Lowmere drowned under black water with lit windows glowing beneath it and lanterns drifting; the Tether runs out of the window.](img/06b_hub_ward3.png)
+![Ward 3, Bed 4: Theo's own sleeping body under the blanket, the monitor trace, postcards; through the tall window, Lowmere drowned under black water with lit windows glowing beneath it and lanterns drifting; the Tether runs out of the window.](img/06b_hub_ward3.jpg)
 *Ward 3, Bed 4. Theo stands beside his own body. Through the window, Lowmere is drowned, and the Tether runs out toward tonight's home.*
 
 **Shows.** The hub's quiet. The mint-green ward is lit by the moon and the warm spill from the corridor door, with a soft green monitor glow.
@@ -159,7 +159,7 @@ The teal Tether leaving through the glass ties the hub to the night.
 
 ## 7. The Night Town · Gull Lane in fog
 
-![Gull Lane dropping steeply to the Mere: terraces with lit sash windows, black damp climbing the walls, sodium lamps, the wet lane reflecting, lanterns drifting off the Lantern Steps; the Tether runs down to the door of No. 14.](img/06b_night_town.png)
+![Gull Lane dropping steeply to the Mere: terraces with lit sash windows, black damp climbing the walls, sodium lamps, the wet lane reflecting, lanterns drifting off the Lantern Steps; the Tether runs down to the door of No. 14.](img/06b_night_town.jpg)
 *Every lit window is a sleeper. The Tether runs down the lane to No. 14.*
 
 **Shows.** The between-homes walk.
@@ -178,7 +178,7 @@ The teal Tether leaving through the glass ties the hub to the night.
 
 ## 8. The final scene · the car under the ice
 
-![Under the ice of the Mere: Gordon's car in the silt, nine-year-old Theo buckled in the back seat holding a paper lantern with DAD written on it; twelve-year-old Theo's hand flat on the window; the Keeper's keys hanging from the door lock; light falling through cracks in the ice.](img/06b_final_car.png)
+![Under the ice of the Mere: Gordon's car in the silt, nine-year-old Theo buckled in the back seat holding a paper lantern with DAD written on it; twelve-year-old Theo's hand flat on the window; the Keeper's keys hanging from the door lock; light falling through cracks in the ice.](img/06b_final_car.jpg)
 *The end of the Long Walk. Theo, twelve, presses his hand to the glass. Inside, Theo at nine sits buckled in with the lantern he made for his dad. The Keeper's keys hang in the lock.*
 
 **Shows.** The emotional peak, staged with restraint.
@@ -198,7 +198,7 @@ The teal Tether leaving through the glass ties the hub to the night.
 
 ## 9. The Waking Hour · the front hall of 14 Gull Lane, 8:47 pm
 
-![Wren's front hall at sunset: steep carpeted stairs turning at the bottom, low sun through the fanlight and door panes, letters frosted on the doormat, the hall lamp on; Theo's frosted see-through hands; four prompts anchored to objects with cost and dream effect; clock, Weight and household panel.](img/06b_waking_hour.png)
+![Wren's front hall at sunset: steep carpeted stairs turning at the bottom, low sun through the fanlight and door panes, letters frosted on the doormat, the hall lamp on; Theo's frosted see-through hands; four prompts anchored to objects with cost and dream effect; clock, Weight and household panel.](img/06b_waking_hour.jpg)
 *Home 1, day 2. Forty-three minutes until Wren sleeps. Every prompt says what it costs now and what it becomes tonight.*
 
 **Shows.** Chapter 03's day layer in first person, at the 1.25 m eye height of a nine-year-old.
@@ -228,7 +228,7 @@ The teal Tether leaving through the glass ties the hub to the night.
 
 ## 10. Falling asleep · the three-frame strip
 
-![Three portrait frames: lights out in Wren's real room with Theo's frosted hand; the hand-over, eyelids closing as the room stretches, wallpaper peeling to her letters and the Tether appearing; the dream, the room at x2 over still water, Wren as the candle-and-chalk Sleeper, the title card "The Unsent".](img/06b_fall_asleep_strip.png)
+![Three portrait frames: lights out in Wren's real room with Theo's frosted hand; the hand-over, eyelids closing as the room stretches, wallpaper peeling to her letters and the Tether appearing; the dream, the room at x2 over still water, Wren as the candle-and-chalk Sleeper, the title card "The Unsent".](img/06b_fall_asleep_strip.jpg)
 *From lights-out to the first dream hour in three beats. The room grows to ×2 around Theo, the frost leaves his hand, and the Tether takes its place.*
 
 **Shows.** The moment that links chapter 03's day to chapter 02's night. It is one scene driven by a single `t`, and each element has its own easing:

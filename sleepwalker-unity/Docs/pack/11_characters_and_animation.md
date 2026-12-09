@@ -4,6 +4,10 @@
 Reads with: 01 cast · 02 verbs, push lock, Sleeper states · 05 enemies and telegraph times · 06 shape language, Theo's hands, signal palette ·
 07 dissolve and post · 08 sound tiers · 09 rules core · 10 phases P011a, P079a, P126a.*
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her; hits on Theo only hurt Theo; Theo's hits stagger and knock enemies back.
+> Added: enemy reaction clips for **hit-stagger** (a light wind-up cancelled by any hit), the light knockback and **swallowed** (knocked onto a hazard stain); the `Impact` event names who was struck;
+> a new `TargetChanged` event drives want-lines and the hunt loop. The Bailiff Coat's grab reaches for its rules target (her, or Theo if he is in the line). All clip lengths and the rig are unchanged.
+
 **What this chapter decides:** who is rigged how; every animation Theo's first-person hands need; how the Sleeper's body moves; how every
 enemy and boss runs, winds up, strikes, recovers, staggers and dies, frame by frame; the Waking Hour people; the Animator templates;
 the contract between rules, animation, sound and VFX; the code-built Blender → Unity pipeline; comfort and readability rules; and the cost.
@@ -28,7 +32,7 @@ Where this chapter needs a number it quotes it; where two chapters disagree it s
 | 9 | **No paid generation (canon ruling 9).** Bodies come from the Blender generator (`characters/src/`) and CC0 sources (MPFB core assets, Quaternius clips). Meshy's free plan (CC BY 4.0, credit required) is optional for look tests and never on the critical path. Every asset's source goes into the licence ledger. |
 | 10 | **Comfort first:** no clip moves the camera; the viewmodel never rolls the view; first-person sway is capped and follows ch02's sliders; the reduced-motion preset zeroes it. |
 
-![Who is rigged how: Theo, a Sleeper, the Seepling, the Tab and the Wardrobe with their bones drawn on top](img/11_cast_lineup.png)
+![Who is rigged how: Theo, a Sleeper, the Seepling, the Tab and the Wardrobe with their bones drawn on top](img/11_cast_lineup.jpg)
 *Cyan bones are Unity Humanoid (the generator's skeleton, clips shared across bodies). Green bones are Generic (added in Blender). Heights are true scale.*
 
 ---
@@ -121,7 +125,7 @@ property driven from `PhaseT`, never a separate mesh, so it can't drift out of s
 The player sees Theo's hands more than anything else in the game. They carry the Tether (left), the weapon (right), the Lucidity window
 on the ID band, one gold thread per rested home, and the story's quiet ageing from nine to twelve (ch01, ch06).
 
-![First-person pose sheet: idle, sprint, dash, light swing startup and active, heavy charge, block, parry, peek, steer, heavy hit, and the hands at 9 and 12](img/11_fp_arms_sheet.png)
+![First-person pose sheet: idle, sprint, dash, light swing startup and active, heavy charge, block, parry, peek, steer, heavy hit, and the hands at 9 and 12](img/11_fp_arms_sheet.jpg)
 *Twelve key poses with the hockey stick. Every timing on the sheet is in 60 Hz rules ticks.*
 
 ### 3.1 The viewmodel rig
@@ -220,7 +224,7 @@ input; the animation does nothing clever). Reflections in mirrors use the same s
 The Sleeper is the most important body in the game: the thing you protect. It reads as heavy, slow, soft and unaware: head bowed, eyes shut,
 arms loose, bare feet, mitten hands (ch06). The candle-white glow is the brightest warm thing on screen.
 
-![The Sleeper's ten states: asleep, stirring, sleepwalk, step, shoved one step, shoved three steps, brink, ended on the stairs, woken, Rest Beat](img/11_sleeper_states.png)
+![The Sleeper's ten states: asleep, stirring, sleepwalk, step, shoved one step, shoved three steps, brink, ended on the stairs, woken, Rest Beat](img/11_sleeper_states.jpg)
 *One clip family shared by every dreamer. The rules have already put the body on its new cell; the clip shows how it got there.*
 
 ### 5.1 How animation follows the rules
@@ -283,10 +287,10 @@ Wren's child gait) come from a small **additive pose layer** per dreamer, not ne
 | **Active** | `active` ticks | follow-through; grabs hold; charges run | white | Hit tests are the rules' volumes, never the mesh |
 | **Recovery** | `recover` ticks | slumped, open, breathing; the striking part hangs low | off | Lasts the whole punish window. No idle fidget may raise the striking part |
 
-![Telegraph to impact, per attack, aligned on the impact tick](img/11_telegraph_timing.png)
+![Telegraph to impact, per attack, aligned on the impact tick](img/11_telegraph_timing.jpg)
 *Every attack from ch05 v1.1 with a stat line, on one clock, under its v1.1 name (the §6.2 table below still has v1.0 rows; see its note). The amber lock bar and the white parry bracket sit in the same place on every row; that sameness is what players learn.*
 
-![Wardrobe slam in six keyframes, with the to-scale timeline below](img/11_pose_strip_wardrobe_slam.png)
+![Wardrobe slam in six keyframes, with the to-scale timeline below](img/11_pose_strip_wardrobe_slam.jpg)
 *The Wardrobe's slam: wind-up starts, anticipation, lock hold (frozen, ring solid, three push chevrons), impact, recovery, back to stalk.*
 
 ### 6.2 Frame timing per attack
@@ -342,7 +346,10 @@ piecewise: before the lock tick, clip time = (tick ÷ lockTick) × lockFrame; af
 | Hit flinch (additive, upper body / striking part) | 3 hitstop + 10 | `HITSTOP_LIGHT` | direction from `HitDir`; never interrupts a lock hold's pose by more than 2 cm |
 | Heavy hit flinch | 8 hitstop + 16 | `HITSTOP_HEAVY` | |
 | Stagger (after a parry) | 36 light / 60 heavy | `PARRY_STUN_LIGHT` 0.6 s / `_HEAVY` 1.0 s | open, striking part dropped, takes double damage |
-| Knocked (poker heavy) | 18 slide + 24 | wind-up cancelled, knocked back 3 m | position from the rules |
+| Knocked (poker heavy) | 18 slide + 24 | wind-up cancelled, knocked back 3 m (`KNOCK_HEAVY`) | position from the rules |
+| Hit-stagger (v1.4) | 30 | `ENEMY_STAGGER` 0.5 s: any hit cancels a light wind-up | tell snaps off; striking part recoils toward Theo's swing; returns its tokens |
+| Knocked, light (v1.4) | 10 slide | `KNOCK_LIGHT` 1.2 m on every hit | position from the rules; stops at walls and at her body |
+| Swallowed (v1.4) | 24 + the death dissolve | knocked onto a hazard stain (ch02 §6.0) | pulled down into the stain, the hazard's own motion (stair gap, hearth flare, window gust); bruisers and bosses play Heavy hit flinch instead |
 | Frozen (Hush) | 90 | `HUSH_TIME` 1.5 s | the pose holds; procedural shiver; tell turns grey |
 | Death | 30–54 collapse + 36–54 dissolve | ch07 dissolve 0.6–0.9 s | collapses into its material (paper, coins, chalk, fog, water, ink, silt, ash: ch06 §12). No gore |
 | Spawn ("rift") | 40 | ch06 §12 | steps out of a damp stain like a wet page |
@@ -356,7 +363,7 @@ in Unity (springs, IK, noise, boids) · **V** = vertex shader or vertex animatio
 |---|---|---|---|---|---|---|---|---|
 | 1 | **Unpaid Bill** | flutters in loose trios at 3.6 m/s; boids offsets seeded from the rules RNG | hover, wingbeat 6 Hz | wings fold back, nose dips, red total opens → wings locked, quiver | straight dive along the rules line; wing snap on contact | tumbles twice, flutters back up | one swing kills: crumple-fold, 40 paper bits | P, V (flap, fold, crumple VATs) |
 | 2 | **Red Letter** | folds flat and slides to the next shelf in 1.2 s (spline) | seam glow breathes 0.2 Hz, flap twitch | wax seal opens like an eye, envelope bends back, aim thread → seal wide, still | flap snaps shut, recoil 3 cm | sags, wax drips | 2 hits: tears open, letter scatters | K, P |
-| 3 | **Bailiff Coat** | glides 1.6 m/s, no foot lift, hanger rattle | pockets pulse; sleeves sway on springs | sleeves lift, fingers spread → sleeves raised, trembling | sleeve whips to Theo (chain IK to the rules target, 3 m), grips, drags 1.5 m | sleeves drop, coat slumps on its stand | Repossess (Signature, 1.5 s): lifts off the stand and drapes over the rug · stagger: hat tilts, sleeves limp · death: coat collapses empty, hat rolls, coins | K, P (chain IK, springs) |
+| 3 | **Bailiff Coat** | glides 1.6 m/s, no foot lift, hanger rattle | pockets pulse; sleeves sway on springs | sleeves lift, fingers spread → sleeves raised, trembling | sleeve whips to the rules target (her, or Theo if he stands in the line; v1.4; chain IK, 3 m), grips, drags 1.5 m | sleeves drop, coat slumps on its stand | Repossess (Signature, 1.5 s): lifts off the stand and drapes over the rug · stagger: hat tilts, sleeves limp · death: coat collapses empty, hat rolls, coins | K, P (chain IK, springs) |
 | 4 | **Wardrobe** | 1.3 m/s insect gait: diagonal leg pairs, foot IK planted, step height 25 cm, body bob, leg clicks | doors breathe 5° ajar, sleeve sways | slam: see the strip above. Door shove: doors swing 30° forward | slam 1 frame to the floor; dust ring | slumped, doors hanging (72 ticks) | stagger: rocks back on its legs, doors flap · death: on its back, legs curl like a dead insect, doors fall open on coats | K, P (gait, IK) |
 | 5 | **Under-the-Bed** | none: hops furniture only while unseen (the rules teleport it) | eyes blink in the slot, fingers tap | eyes catch light, arms slither out flat → fingers spread on the boards | snaps to Theo's ankle (IK to the rules' foot point), holds 18 ticks | arms drag back under | hit: retreats 8 s (arms whip in) · death: arms go limp and are pulled under | K, P (chain IK) |
 | 6 | **Lights-Out** | erratic flutter 2.8 m/s (seeded noise) | on a lamp: wings folded, bulb eyes brighten | bump: wings snap back → still. Snuff (Signature, 1.0 s): wings close over the lamp | body ram | drifts down, wings open | death: wings crumple, bulbs pop dark | P, K |
@@ -435,7 +442,7 @@ fire on the clock** and the rules decide where each person is. Animation shows w
 
 ## 8. Animation state-machine templates
 
-![Animator templates: enemy base layer, parameters and layers, and the Sleeper's base layer](img/11_animator_states.png)
+![Animator templates: enemy base layer, parameters and layers, and the Sleeper's base layer](img/11_animator_states.jpg)
 *The rules set `Phase`; the Animator only draws it. Telegraph → Strike never blends.*
 
 | Family | Controller | Parameters | Layers | States |
@@ -474,7 +481,8 @@ No blend may be longer than 25 % of the state it enters. Transitions fire on the
 |---|---|---|
 | `TelegraphStarted` | enemy, attackId, impactTick, lockTick, forecast | animator (Phase), tell glow, sound tier (ch08), ring HUD |
 | `PushLocked` | enemy, dir8, steps | ring arrow solid, lock sound, the lock-hold shiver |
-| `Impact` | enemy, result (hit / blocked / parried / dodged) | contact VFX, camera kick (ch02), hitstop presentation, Theo flinch |
+| `Impact` | enemy, struck (Theo / her / no one), result (hit / blocked / parried / dodged / intercepted / shoved; v1.4) | contact VFX, camera kick (ch02), hitstop presentation, Theo flinch |
+| `TargetChanged` (v1.4) | enemy, target (her / Theo), role (pursue / loiter / hunt), until tick | want-line on the dream floor, hunt loop sound, head turn |
 | `PushStep` | sleeper, from, to, index, kind (push / drift / steer / call / slide) | Sleeper step clip, footstep and body sounds, chalk footprints |
 | `Bump`, `Caught`, `HazardEntered`, `SoftHazard` | sleeper, cell, kind | Sleeper reaction clips, sound |
 | `StirChanged`, `Surfacing`, `Woke` | sleeper, value | surfacing layer, wake clip |
@@ -514,7 +522,7 @@ No blend may be longer than 25 % of the state it enters. Transitions fire on the
 
 ## 11. The Blender → Unity pipeline
 
-![The character pipeline in ten steps, with the naming rules](img/11_pipeline.png)
+![The character pipeline in ten steps, with the naming rules](img/11_pipeline.jpg)
 *The generator (§11.1) builds bodies and common moves in code; Blender makes them game-ready and adds the gameplay moves; Unity only draws what the rules decide.*
 
 ### 11.1 The character generator and the free sources (checked 9 Dec 2026)

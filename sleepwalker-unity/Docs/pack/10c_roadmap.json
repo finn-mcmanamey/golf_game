@@ -797,12 +797,12 @@
   {
    "id": "P015",
    "block": "PSH",
-   "goal": "Hit direction and push resolution in first person",
+   "goal": "Shove direction and push resolution in first person",
    "deps": [
     "P014",
     "P006"
    ],
-   "deliverable": "Enemy hit vectors -> push direction (8-way with axis bias, ch02 §14.5) and strength classes light/heavy; push events into rules core",
+   "deliverable": "Enemy shove vectors (attacker -> Sleeper, v1.4) -> push direction (8-way with axis bias, ch02 §14.5) and strength classes light/heavy; contact tests Theo's circle first (body-block), then her; hits on Theo never push; push events into rules core",
    "devDays": 3,
    "tier": "M",
    "start": "2027-02-27",
@@ -951,7 +951,7 @@
     "P016",
     "P017"
    ],
-   "deliverable": "Before a telegraphed hit lands, a marker shows the Sleeper's landing cell; red ring if it lands on a hazard",
+   "deliverable": "Before a telegraphed shove lands on her, a marker shows the Sleeper's landing cell; red ring if it lands on a hazard",
    "devDays": 3,
    "tier": "M",
    "start": "2027-03-25",
@@ -962,7 +962,7 @@
      "id": "T-PUSH-019-1",
      "area": "PUSH",
      "kind": "automated",
-     "check": "Preview cell equals the resolved landing cell in 100 % of 10,000 bot hits",
+     "check": "Preview cell equals the resolved landing cell in 100 % of 10,000 bot shoves",
      "status": "specified"
     },
     {
@@ -1287,7 +1287,7 @@
     "P027",
     "P006"
    ],
-   "deliverable": "Enemy state machine, attack data tables (wind-up, active, recovery, push class)",
+   "deliverable": "Enemy state machine, attack data tables (wind-up, active, recovery, push class, target tag Seeker/Fixated/Hunter, v1.4)",
    "devDays": 3,
    "tier": "M",
    "start": "2027-05-06",
@@ -1324,7 +1324,7 @@
    "deps": [
     "P028"
    ],
-   "deliverable": "First archetype, asks 'can you turn the fight so the push goes somewhere safe?'",
+   "deliverable": "First archetype, asks 'can you get between it and her before it reaches her?' (v1.4)",
    "devDays": 3,
    "tier": "M",
    "start": "2027-05-11",
@@ -1335,7 +1335,7 @@
      "id": "T-CMB-029-1",
      "area": "CMB",
      "kind": "human playtest",
-     "check": "Testers reposition to change push direction within 3 encounters (>= 3 of 5)",
+     "check": "Testers step into its want-line and block a grab within 3 encounters (>= 3 of 5)",
      "status": "specified"
     },
     {
@@ -1398,7 +1398,7 @@
    "deps": [
     "P028"
    ],
-   "deliverable": "Asks 'can you parry the one hit that matters?'",
+   "deliverable": "Asks 'can you stop the one shove that matters?'",
    "devDays": 3,
    "tier": "M",
    "start": "2027-05-22",
@@ -1473,7 +1473,7 @@
     "P021",
     "P032"
    ],
-   "deliverable": "Player 'fade' state, Sleeper injury tiers, the **Stir** meter (3 pips, filled by clustered hits; the third pip wakes the dreamer), dawn win, wake loss; outcome screen",
+   "deliverable": "Player 'fade' state, Sleeper injury tiers, the **Stir** meter (3 pips, filled by clustered shoves on her; the third pip wakes the dreamer), dawn win, wake loss; outcome screen",
    "devDays": 2,
    "tier": "M",
    "start": "2027-06-02",

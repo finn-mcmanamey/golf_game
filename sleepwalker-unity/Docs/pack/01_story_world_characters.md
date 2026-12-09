@@ -2,7 +2,11 @@
 
 *SLEEPWALKER master development pack, chapter 01. Agrees with `00_CANON.md` v1.2. The one exception raised in the "Challenge to canon" box at the end was accepted as canon ruling 5.*
 
-![Lowmere from the water on Lantern Night: the Staithe, St Aldwyn's spire, the Hydro on the crest, the Causeway to the right.](img/01_lowmere_night.png)
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her a step; hits on Theo only hurt Theo.
+> Updated to match: the premise, the theme paragraph and its pull quote, the Sleeper row of §6 (new fiction: the nightmares are her own night coming for her, and Theo stands in front of it),
+> the Unsent line, the Home 1 script beat, the lantern wave, the glossary row and checklist item 6. Story, characters and homes are unchanged.
+
+![Lowmere from the water on Lantern Night: the Staithe, St Aldwyn's spire, the Hydro on the crest, the Causeway to the right.](img/01_lowmere_night.jpg)
 
 ## Decisions first
 
@@ -37,14 +41,14 @@
 
 ## 1. Premise and theme
 
-**Premise.** Theo Marsh is twelve and has been in a coma for three years. At night his mind slips loose from the bed in Ward 3 of Lowmere Cottage Hospital and falls into other people's dreams. Each dreamer is a stranger to him, or almost one, but every one of them was part of the winter night that put him there. Each is being drowned from the inside by the **Undertow**, a grief that seeps from sleeper to sleeper like damp through shared walls. Theo fights their nightmares, and every blow he takes shoves the dreamer's sleeping body through their real house toward the stairs, the stove and the front door. He keeps them safe until dawn, learns why they can't rest, and helps each one put something down. Piece by piece he learns the true story of the crash, which the whole town agreed not to tell. At the end of the thread is his own bed, and a choice about whether to wake up.
+**Premise.** Theo Marsh is twelve and has been in a coma for three years. At night his mind slips loose from the bed in Ward 3 of Lowmere Cottage Hospital and falls into other people's dreams. Each dreamer is a stranger to him, or almost one, but every one of them was part of the winter night that put him there. Each is being drowned from the inside by the **Undertow**, a grief that seeps from sleeper to sleeper like damp through shared walls. Their nightmares come for the dreamer, and every one that gets past Theo shoves the dreamer's sleeping body through their real house toward the stairs, the stove and the front door. Theo stands in the way. He keeps them safe until dawn, learns why they can't rest, and helps each one put something down. Piece by piece he learns the true story of the crash, which the whole town agreed not to tell. At the end of the thread is his own bed, and a choice about whether to wake up.
 
 **Theme statement.** *Grief that can't be spoken can't drain. You can't carry someone else's night for them, but you can keep them safe until morning.*
 
-The core mechanic plays out that theme. You can't stop the nightmare and you can't fix the past. What you can do is choose where you take the hits, so that a person you hardly know comes to no harm before morning. The story asks the player to do with their hands what the town failed to do with words: stand between someone and the door.
+The core mechanic plays out that theme. You can't stop the nightmare and you can't fix the past. What you can do is stand in the way and take the hits yourself, so that a person you hardly know comes to no harm before morning. The story asks the player to do with their hands what the town failed to do with words: stand between someone and the door.
 
 **Three sentences for the box art:**
-> Every hit you take moves a sleeping stranger one step closer to the stairs.
+> Every nightmare that gets past you moves a sleeping stranger one step closer to the stairs.
 > Seven people in Lowmere know what happened on Lantern Night. None of them has said it.
 > Find out, keep them safe till morning, and then decide whether you want to wake up.
 
@@ -87,7 +91,7 @@ The change happens offscreen, between homes. Nobody points it out. Players will 
 
 ## 3. Lowmere
 
-![Illustrated map of Lowmere: the Mere, six districts, the Causeway and the eight homes.](img/01_town_map.png)
+![Illustrated map of Lowmere: the Mere, six districts, the Causeway and the eight homes.](img/01_town_map.jpg)
 
 **At a glance.** Lowmere is a damp lake town of about 4,200 people, set on the east shore of Lowmere Water ("the Mere"), a cold glacial lake about two kilometres long in a bowl of wet moorland. It rains on 200 days a year. Every house has a tide line of damp on the inside of its walls that nobody mentions. The fog comes off the water at dusk from October to March.
 
@@ -123,7 +127,7 @@ The change happens offscreen, between homes. Nobody points it out. Players will 
 
 ## 4. The crash night
 
-![Lantern Night, minute by minute: the true version, which no one has told in full.](img/01_crash_timeline.png)
+![Lantern Night, minute by minute: the true version, which no one has told in full.](img/01_crash_timeline.jpg)
 
 This is the **true** sequence. Over the campaign the player assembles it from seven partial, biased accounts. No dreamer knows all of it. Writers and level designers should treat this table as fixed.
 
@@ -151,7 +155,7 @@ This is the **true** sequence. Over the campaign the player assembles it from se
 
 **The shape of the lie.** No one plotted anything. Each person made a small choice, most of them kind, and the choices added up to one large silence: *nobody tells Ruth, and nobody tells anyone about Ruth.* Gordon protected her and himself. Frank protected her above all. Edith doubted herself. Marta took a medal she didn't think she'd earned. Mo kept the second whisky to herself. Wren blamed herself so hard she never asked what happened next. Neville never connected his budget line to a boy in a coma. Ruth knows without knowing, ties her ankle to the bedpost every night, and has never asked.
 
-![Everyone holds one link: the seven dreamers, Theo and Ruth, and the ties between them.](img/01_crash_web.png)
+![Everyone holds one link: the seven dreamers, Theo and Ruth, and the ties between them.](img/01_crash_web.jpg)
 
 ---
 
@@ -190,7 +194,7 @@ Every system named in the canon has a reason in the story. Chapters 02 and 03 ow
 
 | Mechanic (canon) | What it is in the story |
 |---|---|
-| **The Sleeper** is pushed by hits | Theo is joined to the dreamer by a thread of their guilt toward him. A blow to Theo travels down the thread and the sleeping body flinches and stumbles. *The thing that hurts them is the thing that lets him save them.* |
+| **The Sleeper** is shoved by nightmares that reach her (v1.4) | The nightmares are the dreamer's own night: her guilt and fear, and they go for her. One that reaches her dream self shoves it, and the sleeping body flinches and stumbles. Theo is joined to her by a thread of her guilt toward him, so he is in the dream at all; a blow on him hurts only him. *All he can do is stand in front of her night until morning.* |
 | **The Tether** | That same thread, held in Theo's hand. It is a cold blue-green while the Undertow holds the dreamer and turns **warm gold** once they rest. After a home is done, Theo winds the gold thread round his wrist; the wrist fills up over the campaign. |
 | **Drift** | The Undertow pulling the sleeper toward the water (rule 4). |
 | **Hazards** (stairs, stove, hearth, windows, front door, bath) | Every way out of a house leads toward the Mere. Fire hazards (stove, hearth) burn because the Undertow is cold, and the body gropes toward warmth. |
@@ -209,7 +213,7 @@ Every system named in the canon has a reason in the story. Chapters 02 and 03 ow
 
 ## 7. The eight homes
 
-![The dreamers: seven homes and the last one. Each fear becomes the house.](img/01_dreamers_lineup.png)
+![The dreamers: seven homes and the last one. Each fear becomes the house.](img/01_dreamers_lineup.jpg)
 
 **How to read each entry.** *Who* · *The real house* (story notes on hazards; chapter 04 owns layout) · *Link to the crash* · *Core fear* · *The nightmare* (architecture and enemies; chapter 05 owns behaviour and numbers, chapter 06 owns the look) · *Visit arc* · *Rest Beat* (the emotional end, always something the player physically does) · *True Rest* (optional deeper ending; see section 9) · *Theo gains* (a fragment of the truth plus one **keepsake** object) · *The whisper* (how the Undertow's "go home" sounds here).
 
@@ -227,7 +231,7 @@ Greybox enemies are kept and given a home: **Unpaid Bills** (Home 2), **the Ward
 **Core fear.** *That it was her fault, and that he has forgotten her.*
 
 **The nightmare.** The house is **folded out of her letters**. The walls are pages in her handwriting, and the ink runs where the damp gets in. Stairs are stacked envelopes. Rooms open and close like pop-up cards. Every surface says *Dear Theo*. Where the Undertow is strongest, words are crossed out in heavy black scribble.
-- **Unsent**: bats folded from letters, flapping in swarms. Light hits, small pushes. (A re-skin of the greybox swarm role.)
+- **Unsent**: bats folded from letters, flapping in swarms. They dive for Wren; one that reaches her shoves her a step. (A re-skin of the greybox swarm role.)
 - **The Wardrobe**: the wardrobe in her room, where she hid the night after the crash and on many nights since, now walking. It is slow and slams hard. Inside, a girl's voice counts to a hundred.
 - **Crossings-Out**: black scribble lines that cut across the floor and close off routes.
 
@@ -417,7 +421,7 @@ The final home has two parts and runs on the night before the third Lantern Nigh
 - **Headlamps** return from Home 4.
 - **The Tide**: black water rising up the Causeway and under the door.
 
-![Home 8: Ruth's nightmare. Keep her from the door.](img/01_key_moment.png)
+![Home 8: Ruth's nightmare. Keep her from the door.](img/01_key_moment.jpg)
 
 **Part 2, Ward 3, Bed 4.** The Sleeper is **Theo's own body**. Ward 3 sinks. The hospital becomes the bottom of the Mere, and Theo fights the Undertow downward through the old Hydro's sleep-cure rooms to the car under the ice. (Details in section 9.)
 
@@ -456,7 +460,7 @@ The final home has two parts and runs on the night before the third Lantern Nigh
 
 ## 9. Three-act structure
 
-![The shape of the story: acts, homes, dread and warmth, the turning points, Theo's hands and the endings.](img/01_story_structure.png)
+![The shape of the story: acts, homes, dread and warmth, the turning points, Theo's hands and the endings.](img/01_story_structure.jpg)
 
 The running time is a target for chapter 04 to plan against: roughly 30 minutes for the prologue, about 75 minutes per home, and about 90 minutes for the final home, around **10.5 hours** in total.
 
@@ -595,7 +599,7 @@ WARDROBE (V.O., Wren aged nine): ...forty-one. Forty-two. Forty-three...
 
 **First enemy: one Unsent. It circles. It dives.**
 
-**If it hits: Theo is shoved a step, and the sleeping girl in the bed shifts the same way, toward the bunk ladder. The rule teaches itself.**
+**It dives for the girl on the bed. If it reaches her, she shifts a step away from it, toward the bunk ladder; if Theo is in its way, it hits him instead. The rule teaches itself.**
 
 [SFX: a soft thud from the ghost room, a real body moving in a real bed.]
 
@@ -642,7 +646,7 @@ THEO (whisper): Me too.
 
 [SFX: paper rustling all round the room, rising. The last Unsent lift off the floor.]
 
-**Final wave (short): a handful of Unsent try to knock the lantern over. The player keeps them off it, taking the hits to the side away from the bunk's edge. (If the lantern capsizes, it rights itself; the wave just runs longer. This beat can't be failed, only finished.)**
+**Final wave (short): a handful of Unsent try to knock the lantern over. The player keeps them off it, stepping into their path so the hits land on Theo. (If the lantern capsizes, it rights itself; the wave just runs longer. This beat can't be failed, only finished.)**
 
 *The lantern drifts. Across the bedroom, under the window, through the wall, which isn't there now. Out over Gull Lane, down the hill, toward the Mere. Young Wren watches it go.*
 
@@ -739,7 +743,7 @@ PRECIOUS: You want me to read you the rest?
 | **The Night Town** | The hub: Lowmere at night inside the dream layer | Lit windows are sleepers; damp stains show the Undertow's spread. | Prologue |
 | **The Lantern Boy** | How dreamers perceive Theo: a small light | Only Ruth sees him as a boy (Home 8). | Home 1 |
 | **The Tether** | Thread of the dreamer's guilt toward Theo, held in his hand | Blue-green while held by the Undertow, gold once rested. Wound around Theo's wrist after each home. | Home 1 |
-| **The Sleeper** | The dreamer's real body | Pushed by hits through the thread. Drifts toward water. | Home 1 |
+| **The Sleeper** | The dreamer's real body | Shoved a step by any nightmare that reaches her (v1.4). Drifts toward water. | Home 1 |
 | **The ghost house** | The real house showing through the dream | The dream is built from it, so it is always true. | Home 1 |
 | **Waking Hour** | Day prep, with Theo as a cold draught | Can move only light things. Dreamers blame themselves for the changes. | Home 1 |
 | **Echo** | A voice held in a damp patch | Three per home; collecting all three is part of True Rest. | Home 1 |
@@ -764,7 +768,7 @@ PRECIOUS: You want me to read you the rest?
 3. **Seven homes in this order:** Wren Ashby (*The Unsent*), Mo Pike (*Last Orders*), Edith Saltonstall (*Chalk*), Gordon Dace (*A Deer on the Road*), Marta Kowal (*Six Minutes*), Frank Ibbotson (*The Report*), Neville Crane (*The Sluice*). The **final home** is Ruth's house and then Ward 3, Bed 4.
 4. **Three acts:** *The Way Home* (1–3), *The Kindest Lie* (4–6), *Low Water* (7 + final). **T1** after Home 3, **T2** after Home 6, **T3** inside Home 7.
 5. **The Undertow** is undrained grief in a lake with a sealed outflow. It settles on the unsaid, spreads along guilt, pulls sleepers toward water, borrows the dreamer's fears for its shapes, and has Theo's drowned half as its heart. Ten rules in section 5.
-6. **Fiction for every canon mechanic** (section 6): the hit-push travels down the guilt-thread; drift is the pull to the water; rugs are dry ground; Waking Hour prep is Theo as a cold draught.
+6. **Fiction for every canon mechanic** (section 6): the nightmares are her own night coming for her, and Theo stands in front of it (v1.4; was: the hit-push travels down the guilt-thread); drift is the pull to the water; rugs are dry ground; Waking Hour prep is Theo as a cold draught.
 7. **Greybox enemies are kept:** Unpaid Bills in Home 2, the Wardrobe in Home 1, Tooth Rain in Home 3.
 8. **Three endings, chosen by action in the car:** A *Morning* (take his hand), B *The Keeper* (take the keys), C *Lantern Night* (take his hand with the lantern lit; needs all seven True Rests, including Neville opening the sluice). No ending is a death, and none is "it was all a dream".
 9. **Dreamers perceive Theo as a small light,** "the Lantern Boy". Ruth is the single exception, in Home 8.
@@ -812,4 +816,4 @@ PRECIOUS: You want me to read you the rest?
 ---
 
 *Images in this chapter (all original, made for this pack):*
-`img/01_lowmere_night.png` (three.js render) · `img/01_town_map.png` (SVG) · `img/01_crash_timeline.png` (SVG) · `img/01_crash_web.png` (SVG) · `img/01_dreamers_lineup.png` (three.js render) · `img/01_story_structure.png` (SVG) · `img/01_key_moment.png` (three.js render). Scene sources: `/home/user/render/scenes/01_*.html`.
+`img/01_lowmere_night.jpg` (three.js render) · `img/01_town_map.jpg` (SVG) · `img/01_crash_timeline.jpg` (SVG) · `img/01_crash_web.jpg` (SVG) · `img/01_dreamers_lineup.jpg` (three.js render) · `img/01_story_structure.jpg` (SVG) · `img/01_key_moment.jpg` (three.js render). Scene sources: `/home/user/render/scenes/01_*.html`.

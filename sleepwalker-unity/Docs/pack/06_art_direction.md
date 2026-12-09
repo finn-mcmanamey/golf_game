@@ -20,7 +20,7 @@ HUD content, telegraphs and Tether states follow chapter 02 (combat). Budgets ma
 
 **v1.2 consistency pass (chapter 13):** characters are **code-built in Blender plus CC0** (canon ruling 9), not generated on a paid Meshy plan, so sections 9, 10, 13 and 14 now say so; the editor is **Unity 6000.6.12f1** (ruling 10, with 6.3 LTS as the fallback); Theo's ageing follows ch01; the dream weapons follow ch02 §4.
 
-![Key art. Home 1, The Unsent. Theo reaches for Wren's sleeping body with the Tether while the Wardrobe winds up a slam in a doorway seven metres tall. Its teeth glow amber, which is the attack tell. The real stairs show through the water as chalk lines, and their top edge is red.](img/06_key_art.png)
+![Key art. Home 1, The Unsent. Theo reaches for Wren's sleeping body with the Tether while the Wardrobe winds up a slam in a doorway seven metres tall. Its teeth glow amber, which is the attack tell. The real stairs show through the water as chalk lines, and their top edge is red.](img/06_key_art.jpg)
 
 *All images in this chapter are three.js stand-in renders and PIL boards. They fix intent, not final quality. The game itself is built in **Unity 6000.6.12f1 (URP)** (canon ruling 10; 6.3 LTS is the fallback); the first in-engine frames are chapter 06b's job.*
 
@@ -69,11 +69,11 @@ Five pillars. Every art decision is checked against them.
 
 ## 2. Day and night: the same room, twice
 
-![Real vs dream, same camera. Left: the Waking Hour at 14:20, at true scale. Right: 03:10 in the dream. Same floor plan, walls 11 m high, no ceiling, a water floor, and the real ceiling and door drawn in chalk.](img/06_real_vs_dream.png)
+![Real vs dream, same camera. Left: the Waking Hour at 14:20, at true scale. Right: 03:10 in the dream. Same floor plan, walls 11 m high, no ceiling, a water floor, and the real ceiling and door drawn in chalk.](img/06_real_vs_dream.jpg)
 
-![The Waking Hour: a lived-in home at golden hour, slightly too large. Sun through one window, dust in the beam, level verticals.](img/06_room_day.png)
+![The Waking Hour: a lived-in home at golden hour, slightly too large. Sun through one window, dust in the beam, level verticals.](img/06_room_day.jpg)
 
-![The dream of the same room: the window is 4.4× taller and looks onto a lake, the wardrobe has grown legs and eyes, furniture floats, the wallpaper is damp, and the door to the landing has a red threshold (the stairs).](img/06_room_night.png)
+![The dream of the same room: the window is 4.4× taller and looks onto a lake, the wardrobe has grown legs and eyes, furniture floats, the wallpaper is damp, and the door to the landing has a red threshold (the stairs).](img/06_room_night.jpg)
 
 | Property | Waking Hour (day) | Dream (night) |
 |---|---|---|
@@ -141,7 +141,7 @@ The boathouse keyframe below shows stage 5. The HUD sheet (section 11) shows the
 
 ## 5. Shape language
 
-![Shape language: the real house starts true and bends; the Undertow only runs downward; characters read by silhouette alone.](img/06_shape_language.png)
+![Shape language: the real house starts true and bends; the Undertow only runs downward; characters read by silhouette alone.](img/06_shape_language.jpg)
 
 | Family | Primary shapes | Edges | Proportion | Motion |
 |---|---|---|---|---|
@@ -159,7 +159,7 @@ The boathouse keyframe below shows stage 5. The HUD sheet (section 11) shows the
 
 ## 6. Colour and the colour script
 
-![Colour script: seven homes and the last one (titles from chapter 01), each with a light key, a six-colour palette and its place on the campaign's temperature curve.](img/06_colour_script.png)
+![Colour script: seven homes and the last one (titles from chapter 01), each with a light key, a six-colour palette and its place on the campaign's temperature curve.](img/06_colour_script.jpg)
 
 **How colour works in SLEEPWALKER**
 
@@ -186,13 +186,13 @@ Rules for these palettes: Stamp red (Home 2) and kit orange (Home 7) are kept be
 
 ### Keyframes
 
-![Home 1, The Unsent: a hall of Wren's letters that never reaches the front door. Paper towers, a river of envelopes, the letterbox burning amber at the end, and a figure of stacked paper waiting (silhouette placeholder; chapter 05 owns enemies).](img/06_home_letterbox.png)
+![Home 1, The Unsent: a hall of Wren's letters that never reaches the front door. Paper towers, a river of envelopes, the letterbox burning amber at the end, and a figure of stacked paper waiting (silhouette placeholder; chapter 05 owns enemies).](img/06_home_letterbox.jpg)
 
-![Home 3, Chalk: Edith's oldest dream of falling apart. The bathroom is a jaw of teeth on mint tile, the real bath is drawn in chalk with a red rim, and the mirror at the end has a bite out of its fog.](img/06_home_teeth.png)
+![Home 3, Chalk: Edith's oldest dream of falling apart. The bathroom is a jaw of teeth on mint tile, the real bath is drawn in chalk with a red rim, and the mirror at the end has a bite out of its fog.](img/06_home_teeth.jpg)
 
-![Home 5, Six Minutes, the Undertow at stage 5: the living room is under the Mere. Black mirror water, a lamp still lit below the surface, an empty coat standing in the water (mood placeholder), and Marta knee-deep by the torn wall, the Tether still blue-green.](img/06_home_boathouse.png)
+![Home 5, Six Minutes, the Undertow at stage 5: the living room is under the Mere. Black mirror water, a lamp still lit below the surface, an empty coat standing in the water (mood placeholder), and Marta knee-deep by the torn wall, the Tether still blue-green.](img/06_home_boathouse.jpg)
 
-![Home 4, A Deer on the Road: the hall carpet frays into the Causeway. Snow, sodium lamps, headlamps in the fog, and the Sleeper walking toward them. The Tether has turned brink orange because she is one step from the hazard.](img/06_home_snowroad.png)
+![Home 4, A Deer on the Road: the hall carpet frays into the Causeway. Snow, sodium lamps, headlamps in the fog, and the Sleeper walking toward them. The Tether has turned brink orange because she is one step from the hazard.](img/06_home_snowroad.jpg)
 
 ---
 
@@ -230,7 +230,7 @@ Rules for these palettes: Stamp red (Home 2) and kit orange (Home 7) are kept be
 
 ## 8. Readability palette
 
-![Readability palette on the key art, with the value check. Gameplay owns these hues at full strength; environments stay below 60% saturation in those hue bands.](img/06_readability.png)
+![Readability palette on the key art, with the value check. Gameplay owns these hues at full strength; environments stay below 60% saturation in those hue bands.](img/06_readability.jpg)
 
 | Signal | Colour | Hex | Form (never colour alone) | Source rule |
 |---|---|---|---|---|
@@ -260,7 +260,7 @@ Rules for these palettes: Stamp red (Home 2) and kit orange (Home 7) are kept be
 
 ## 9. Materials and textures
 
-![Material board. Top: the real house, physically plausible. Bottom: the dream, with the same shaders pushed wetter, softer and sagging.](img/06_material_board.png)
+![Material board. Top: the real house, physically plausible. Bottom: the dream, with the same shaders pushed wetter, softer and sagging.](img/06_material_board.jpg)
 
 ### What is realistic and what is stylised
 
@@ -366,7 +366,7 @@ Each weapon is a **real object from the dreamer's house**, made heroic only by h
 
 ## 11. UI, HUD and typography
 
-![HUD and typography: chapter 02's HUD drawn in this chapter's style over the Home 5 keyframe, with the type system, UI colours and icon set.](img/06_hud_type.png)
+![HUD and typography: chapter 02's HUD drawn in this chapter's style over the Home 5 keyframe, with the type system, UI colours and icon set.](img/06_hud_type.jpg)
 
 **Look rules**
 

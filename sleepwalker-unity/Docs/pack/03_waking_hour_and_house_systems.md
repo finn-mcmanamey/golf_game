@@ -2,9 +2,13 @@
 
 Chapter 03 of the SLEEPWALKER master pack · **v1.1** · 2026-12-09 · binding canon: `00_CANON.md` v1.2 (rulings 1–12) · reads with 01 (story), 02 (combat), 04 (campaign and levels), 05 (bestiary), 09 (tech)
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper and shove her when they reach her; hits on Theo only hurt Theo.
+> Small wording fixes only: Stir is fed by **shoves on her** (not hits on Theo), combo 5 and the door-parking line say "shove", and the Home 2 worked night counts shoves. The day layer, prep and all numbers are unchanged.
+> The figure `02_one_night_both_worlds` predates v1.4 (its "hits" row now reads as shoves on her).
+
 This chapter owns the **day layer**: who Theo is while the dreamer is awake, the **Waking Hour** (first-person exploration, investigation and prep in a real house), the **household**, the rules that turn prep into dream terrain, the real-house **step grid** that drift and pushes move on, the house half of the **Stir** meter, Rest, sleep debt, injuries, house rules, Keepsake effects and the **real-to-dream mapping spec**. It does not own the fight (02), enemies (05), story and cast (01) or home order and layouts (04). Where it needs a number from those chapters it quotes it by name.
 
-![The Waking Hour in Mo Pike's flat over The Heron: Theo's frosted hand, prep prompts with costs, the household panel and the clock.](img/03_day_room.png)
+![The Waking Hour in Mo Pike's flat over The Heron: Theo's frosted hand, prep prompts with costs, the household panel and the clock.](img/03_day_room.jpg)
 *Home 2, The Heron, day 2, 11:31 pm. Every prompt shows its cost in Weight and minutes and what it becomes in the dream. Brandy the dog can see Theo; Mo is uneasy after a failed Whisper.*
 
 ---
@@ -15,7 +19,7 @@ This chapter owns the **day layer**: who Theo is while the dreamer is awake, the
 |---|---|---|
 | 1 | **Real cast.** The placeholder "Haldane house" (Mara, Walt, Pip, Biscuit) is gone. Examples now use chapter 01's dreamers: Home 1 Wren Ashby (with her mum Jo), Home 2 Mo Pike at The Heron. Home 2's household is **Kit**, the barman who lodges in the back room, and **Brandy**, Mo's old pub dog (proposed here; confirmed by canon ruling 12 and now in 01 §7–8) | Canon ruling 1 |
 | 2 | **Grid and scale.** Sleeper steps are **0.8 m** (`CELL`, was 0.6 m) and the dream is the real plan **×2** in every room (`REG_SCALE`, was ×2.5 with a 2.0–3.0 range). Rooms still turn in quarter turns. New validator invariant **I8**: every room the Sleeper can reach on one storey shares one θ | Ruling 2 |
-| 3 | **One Stir meter of 3 pips**, shared with 02. Combat fills the current pip from clustered hits; this chapter's house noise adds **whole pips**. The first rattle of each obstacle each night is free | Ruling 4 |
+| 3 | **One Stir meter of 3 pips**, shared with 02. Combat fills the current pip from clustered shoves on her (v1.4); this chapter's house noise adds **whole pips**. The first rattle of each obstacle each night is free | Ruling 4 |
 | 4 | **Night shape.** Nights are 3–5 dream hours of ~3 min with a chime checkpoint after each (was one ~8 min night). Homes have **3 or 4 nights** (3,3,4,4,4,4,4,3 = 29), not 4 days and 4 nights; "the Long Night" is now 04's **climax night**. Economy redone: **12.7 h** median (§11) | Ruling 3 |
 | 5 | **The Sleeper is drawn at exactly ×2** (about 3.0 m for Wren, 3.2–3.4 m for adults), as 02 decided, not the ~4 m suggested in v1.0 | 02 §2, answers v1.0 open question 2 |
 | 6 | **Echoes replace Root clues.** Three per home (01's "voices held in damp"), not four. Two unlock the **Answer** on the climax day; all three plus an unhurt Sleeper on the climax night give **True Rest** (01) | Ruling 1; 01 §9 |
@@ -37,7 +41,7 @@ This chapter owns the **day layer**: who Theo is while the dreamer is awake, the
 4. **Listen** (hold still 1 s, free) shows tonight's drift path as a damp trail and every hazard step. It updates live as you prep, so you see a plan work before you commit to it.
 5. **Prep becomes terrain by fixed rules.** A closed door is a wall, a rug is mud that catches the Sleeper, pillows soften falls and shorten pushes, a lamp left on is lit ground, an open window is wind, a radio is a beat, a pet is a guardian. Twenty core objects and five home-specific ones (§5).
 6. **The household is the opposition and the help.** Each person has a routine card, a tidy rule, an **Unease** meter (0–3) and a night walk. Calm people walk a sleepwalker back to bed; uneasy people undo prep and wake her. Dreamers who live alone have a household of their own habits and devices (§6.5).
-7. **Stir is one 3-pip meter shared with the fight.** The house adds whole pips (a second rattle, a bark, snoring, house-rule noise); combat fills pips from clustered hits (02). **The third pip wakes her.** A night pays **Rest 0–3**, which moves **sleep debt** (0–3). **Three injuries in a home** gives a retry choice. Nothing ends the game.
+7. **Stir is one 3-pip meter shared with the fight.** The house adds whole pips (a second rattle, a bark, snoring, house-rule noise); combat fills pips from clustered shoves on her (02, v1.4). **The third pip wakes her.** A night pays **Rest 0–3**, which moves **sleep debt** (0–3). **Three injuries in a home** gives a retry choice. Nothing ends the game.
 8. **A home is 3 or 4 nights** of 3–5 dream hours, each night preceded by a Waking Hour. About 65 real minutes for a 3-night home, 96–104 for a 4-night home; **12.7 hours** for the campaign (§11).
 9. **Each home has a house rule** and homes 2–7 have **one twist**, arriving on day 2 of a 3-night home or day 3 of a 4-night home. Each flips a right answer from the home before.
 10. **Theo keeps Keepsakes, not power.** Each home's Keepsake (01) offers two effects; pick one. Three slots. Weight rises by 1 at homes 3, 5 and 7. **Practised Eye** halves read time for object types already read.
@@ -89,7 +93,7 @@ Chapter 01 says that by day Theo is at his weakest: a cold draught, bound to the
 | **Night** | 3–5 dream hours of ~3 min, a chime checkpoint after each (02, 04) | The fight. The household's night walks and the house half of Stir run on the house clock alongside it (§6.3, §8.1). |
 | **Dawn report** | 30 s | Rest, injuries, debt, Residue, Stir and one clue line. Autosave. |
 
-![The day–night loop, Home 5 on one bar in real minutes, and what Theo keeps between homes.](img/03_day_night_loop.png)
+![The day–night loop, Home 5 on one bar in real minutes, and what Theo keeps between homes.](img/03_day_night_loop.jpg)
 *One Waking Hour plus one night is 16–21 real minutes (22 before Home 8's five-hour final night). Seven autosaves a day; quitting never loses more than the current action.*
 
 ### 2.2 Verbs
@@ -154,7 +158,7 @@ Top left: the clock, minutes left and the dreamer's bedtime, then Weight pips. T
 
 Every prep object has a **real effect** (on the step grid and the household) and a **dream effect** (on the arena). The two always agree, so learning one teaches the other. 02 resolves the push-side effects inside its push rule (02 §6.2).
 
-![The same room at night: the real house with Theo's prep, and its dream version at ×2 with the ghost house in cyan.](img/03_real_vs_dream.png)
+![The same room at night: the real house with Theo's prep, and its dream version at ×2 with the ghost house in cyan.](img/03_real_vs_dream.jpg)
 *Real and dream (a generic sitting room): rug → mud, closed door → a wall of stacked doors, lamp left on → lit ground, open window → cold wind, hearth → hazard maw, and the Sleeper tied to Theo by the Tether.*
 
 **Conversion rules (binding for 02 and 05):**
@@ -199,7 +203,7 @@ Costs are Weight · minutes. **Fragile** prep resets every morning; **durable** 
 | 19 | Person: "sit with her" | Whisper (favour) | 1 · 3 | fragile | A calm adult dozes in the chair by the sleep spot. Once a night, if she's out of bed in that room, they walk her back. **Snores at 02:00: +1 Stir pip** unless a radio masks it. | A Lantern-bearer seated by the bed. | Refuses if their Unease ≥ 1. |
 | 20 | Person: "check her ankle / burn" | Whisper (favour) | 1 · 3 | — | Heals 1 injury. | — | Refuses if their Unease ≥ 2. |
 
-![Prep sheet: twelve of the twenty core objects with cost, real effect, dream effect and what undoes them.](img/03_prep_sheet.png)
+![Prep sheet: twelve of the twenty core objects with cost, real effect, dream effect and what undoes them.](img/03_prep_sheet.jpg)
 *The twelve objects most homes contain. The table above is the source of truth.*
 
 ### 5.2 Home-specific prep
@@ -224,13 +228,13 @@ Fragile prep (doors, locks, pillows, lights, windows, music, alarm, pets, barric
 2. **Radio + dog**: the dog guards but barks at rattles; the radio masks the bark. A guardian with no Stir cost, as long as nobody switches the radio off.
 3. **Lamp + comfort object**: lit ground plus a Sanctuary at the bed means no spawns within 3 steps. But a lamp in her room adds a Stir pip at 04:00, so it pays only on nights with few rattles.
 4. **Hidden keys + calm household**: walking out becomes "stuck at the door", and a calm night walker finds her there and walks her back. Cost: tomorrow everyone's Unease rises by 1.
-5. **Closed door + heavy enemy**: a heavy push into a closed door stops dead but rattles. Planning *where* to take a heavy hit (canon's core skill) now includes "against a door I closed, once". The second time costs a pip (02 calls this door-parking).
+5. **Closed door + heavy enemy**: a heavy push into a closed door stops dead but rattles. Planning *where* a heavy shove can land if it gets past Theo (v1.4) now includes "against a door I closed, once". The second time costs a pip (02 calls this door-parking).
 
 ---
 
 ## 6. The household
 
-![Exploded cutaway of The Heron: Mo's flat over the bar, hazards, drift paths, prep and the household.](img/03_house_cutaway.png)
+![Exploded cutaway of The Heron: Mo's flat over the bar, hazards, drift paths, prep and the household.](img/03_house_cutaway.jpg)
 *The Heron, night 2 plan. The amber path runs from Mo's bed across the landing and ends on the rug one step before the back-stairs head; pillows cover the top four back stairs. The blue path shows where she would drift from the settle in the bar: to the cellar trapdoor. The lounge door is shut by Mo's own habit and the bar door bolted on Kit's round: household help, not Theo's prep.*
 
 ### 6.1 Household cards
@@ -315,7 +319,7 @@ The spot locks at Lights out. No prep makes a night unlosable (I7).
 
 Canon ruling 4: **one wake meter, Stir, of 3 pips**, shown as three small moons on the night HUD (02 §10).
 
-- **The fight's half (02 §7.4):** pushes, bumps and rattles add points to the *current pip*, which drains when hits stop. Clustered heavy hits set a pip; spaced hits never do.
+- **The fight's half (02 §7.4):** pushes, bumps and rattles add points to the *current pip*, which drains when shoves stop. Clustered heavy shoves set a pip; spaced shoves never do. Hits on Theo add nothing (v1.4).
 - **The house's half (this chapter):** each event below sets **one whole pip** at once:
 
 | House noise | When | Masked by a radio? |
@@ -392,7 +396,7 @@ Canon ruling 3 and 04: **3 nights** in Homes 1, 2 and 8; **4 nights** in Homes 3
 
 ## 10. Systems map
 
-![Systems map: what each system produces, consumes and modifies, by layer.](img/03_systems_map.png)
+![Systems map: what each system produces, consumes and modifies, by layer.](img/03_systems_map.jpg)
 *Every system has at least two edges. Read left to right: the day produces prep, the night turns it into outcomes, the dawn feeds back into the next day.*
 
 | System | Produces | Consumes | Modifies |
@@ -406,7 +410,7 @@ Canon ruling 3 and 04: **3 nights** in Homes 1, 2 and 8; **4 nights** in Homes 3
 | Sleep spot | the Sleeper's start step | lure prep | which hazards are near |
 | Step grid (Sleeper graph) | drift paths, hazard contacts | pushes (02), drift, Steers | night outcome |
 | Lucidity (02) | Steers, Residue | parries, kills, Sanctuary | step grid tonight, Weight tomorrow |
-| Stir (02 + this chapter) | wake at the third pip | clustered hits, house noise | night outcome, Rest |
+| Stir (02 + this chapter) | wake at the third pip | clustered shoves on her, house noise | night outcome, Rest |
 | Night outcome | Rest, injuries, debt, clue quality | — | next day's Clock, grid, Impressions |
 | Sleep debt | shorter Waking Hour, weaker Theo, faster drift | bad nights | Clock, Nerve (02), drift period |
 | Injuries | drift rules, routine changes | hazard contacts | grid, routines, home retry |
@@ -549,7 +553,7 @@ Pure number changes: *On the house*, *Settle the tab*, *Board work* and *Through
 
 ## 14. Real ↔ dream mapping spec (for level designers and engineers)
 
-![Mapping spec: Mo's lounge on the 0.8 m grid, its dream version at ×2 turned 90°, a portal seam to a Fold zone, and how a push arrow maps.](img/03_mapping_spec.png)
+![Mapping spec: Mo's lounge on the 0.8 m grid, its dream version at ×2 turned 90°, a portal seam to a Fold zone, and how a push arrow maps.](img/03_mapping_spec.jpg)
 *Similarity transforms keep angles, so the push arrow in the dream and the real push point at the same hazard.*
 
 ### 14.1 Units and grid
@@ -672,12 +676,12 @@ Each home is a **`HouseDefinition` ScriptableObject** in Unity 6 with a **JSON t
 
 | Dream hour | What happens | Stir |
 |---|---|---|
-| 1 | The first wave comes up onto the landing, as the fear card said. A Thrown hit sends Mo into the shut lounge door: **first rattle, free**. | 0 pips |
-| 2 | Shown second by second in the figure below. Eight hits walk Mo out of bed and across the landing. A second push into the lounge door is its **second rattle: +1 pip**, and Brandy barks at it (no radio): **+1 pip**. The rug catches Mo one step from the back-stairs head. At 03:30 house time (111 s in) Kit's calm bins walk takes her back to bed. Theo Steers once and ends the hour holding 180 lucidity. | **2 pips** (Surfacing from here on) |
+| 1 | The first wave comes up onto the landing, as the fear card said. A Thrown shove that Theo didn't block sends Mo into the shut lounge door: **first rattle, free**. | 0 pips |
+| 2 | Shown second by second in the figure below. Eight shoves that get past Theo walk Mo out of bed and across the landing. A second push into the lounge door is its **second rattle: +1 pip**, and Brandy barks at it (no radio): **+1 pip**. The rug catches Mo one step from the back-stairs head. At 03:30 house time (111 s in) Kit's calm bins walk takes her back to bed. Theo Steers once and ends the hour holding 180 lucidity. | **2 pips** (Surfacing from here on) |
 | 3 | Theo keeps every fight away from the lounge door. Quiet. | 2 pips |
 | 06:30 **Dawn** | Stir 2, no injury → **Rest 2**, debt stays 0. 180 held → **Residue +1** (5 Weight tomorrow). **Echoes 2 of 3**: tomorrow is the climax day and the **Answer** appears (hang the bell by her bed). Dawn line: *"Brandy barked at the lounge door. A radio on the landing would hide it."* | |
 
-![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and Mo's body path through the real flat (right).](img/02_one_night_both_worlds.png)
+![One dream hour in Home 2: hits, Stir, drift and lucidity on one clock (left) and Mo's body path through the real flat (right). (old push rule; image predates v1.4)](img/02_one_night_both_worlds.jpg)
 *Hour 2 of the night above, from 02's numbers: the current Stir pip peaks at 51 and drains; the two whole pips come from the house (second rattle, Brandy's bark); the rug and a calm Kit do the rest.*
 
 **The counterfactual players will find:** laying the rug at 23:30, before Kit's round, gets it straightened back into the lounge. The trail then ends at the back-stairs head: a fall onto the pillowed stairs (1 injury), and Mo wakes. The failure card shows exactly that; *Try again* restores the hour's chime with no injury, *Let morning come* keeps it (Rest 0, debt +1).
@@ -713,7 +717,7 @@ Each home is a **`HouseDefinition` ScriptableObject** in Unity 6 with a **JSON t
 ## 17. Difficulty and failure (day layer)
 
 - **Targets:** Home 1's nights cleared first try by most players. From Home 3, a typical dream hour takes 1.2 tries and a climax night 2–3; retry rates follow §11. Logged per hour with one "how fair did that feel?" question (02 §11.3). Where felt and measured difficulty diverge, fix Listen clarity before numbers.
-- **Every failure explains itself.** 02's 4-second failure card replays the hit or the third pip; the dawn report adds the cutaway map with the trail and the push arrow, plus one counter hint ("A rug one step earlier would have caught her").
+- **Every failure explains itself.** 02's 4-second failure card replays the shove or the third pip; the dawn report adds the cutaway map with the trail and the push arrow, plus one counter hint ("A rug one step earlier would have caught her").
 - **Assists** (changeable any time, named as help): *Show tags* (Comfort and Trigger without reading), *Calm household* (Unease gains halved), *+1 Weight a day*, *Gentle stir* (4 pips), plus 02's night assists. None changes what a Rest-3 night or True Rest requires. The dawn report names any assist used.
 - **Seconds from failure to control:** the failure card is skippable after 2 s; *Try again* loads the hour's checkpoint in ≤ 5 s.
 
@@ -753,7 +757,7 @@ A Waking Hour asks about **one real decision per real minute**: what to read, wh
 | Line | Why it's tempting | What stops it |
 |---|---|---|
 | **Barricade and lock everything round the bed** | Drift can't reach anything. | Weight caps (4–7). Locks are fragile and anger night walkers (+1 pip, Unease). Every second rattle is a pip. I7 guarantees a reachable hazard. Frank's round punishes it. |
-| **Door-park every heavy hit** | A door stops a push dead. | First rattle free, second a whole pip (02). A radio masks it, which costs Weight by day. |
+| **Door-park every heavy shove** | A door stops a push dead. | First rattle free, second a whole pip (02). A radio masks it, which costs Weight by day. |
 | **Never read, max prep** | Reading costs time. | No fear card (prep blind), Triggers unknown (an elite from a misplaced "comfort"), no Echoes (no Answer, no True Rest). |
 | **Read everything, prep little** | Story-first players. | Nights get harder; assists exist and are named. A valid way to play on easier settings. |
 | **Hoard lucidity for Residue** | Snowball Weight. | Capped at +2 (+3 with *Settle the tab*). Not Steering tonight means injuries now. |

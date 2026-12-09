@@ -3,6 +3,11 @@
 **Chapter owner:** architecture. **Status:** v1.1, 9 Dec 2026. **Binding canon:** `00_CANON.md` v1.2 (consistency pass in chapter 13).
 **Engine:** Unity **6000.6.12f1** (the editor on the user's PC, canon ruling 10; **6.3 LTS is the fallback**), URP, C#. Characters are **code-built in Blender plus CC0** (ruling 9); their spec is **chapter 11**, which supersedes the sibling draft `characters/13_characters_animation.md` where they differ.
 
+> **Changes in v1.4: bodyguard rule (2026-12-10).** Canon ruling 18: nightmares go for the Sleeper; one that reaches her shoves her; hits on Theo only hurt Theo.
+> Updated: §6's worked event (the slam's direction is from its centre through **her**; contact tests Theo's circle first, then her; dash i-frames protect only Theo), the dream-mapping question and test name,
+> navigation (a flow field from her cell for pursuers, one from Theo's for hunters and aggro), the fairness invariants (plus `HitsOnTheoNeverMoveHer`), the telemetry line (intercepts), and §18.2's bots
+> (fighter becomes **guard**; a **dodge-only** bot shows dodging alone loses her). Appendix A's Godot sketches stay as they were (superseded, historical). ch02 §14 holds the rules pseudocode.
+
 ## Changes in v1.1
 
 - **Engine moved from Godot 4 to Unity 6 URP.** Every section is rewritten for Unity. The Godot sketches are kept, marked superseded, in Appendix A.
@@ -162,7 +167,7 @@ sleepwalker-unity/
 
 ### 3.1 Assemblies
 
-![Unity assemblies and their references, with the engine wall between presentation and the pure C# rules](img/09_unity_assemblies.png)
+![Unity assemblies and their references, with the engine wall between presentation and the pure C# rules](img/09_unity_assemblies.jpg)
 *Rules, Bots and Saves sit below the engine wall: they cannot see UnityEngine, and `dotnet/` compiles the same files.*
 
 | Assembly (asmdef) | Folder | References | Platforms | Exists? |
@@ -218,7 +223,7 @@ Each project sits in its own folder (`dotnet/Rules/`, `dotnet/Saves/`, `dotnet/T
 
 ## 4. Runtime architecture
 
-![Runtime layers for Unity: presentation, bridge, rules core and content, with services and tests beside them](img/09_architecture_layers.png)
+![Runtime layers for Unity: presentation, bridge, rules core and content, with services and tests beside them](img/09_architecture_layers.jpg)
 *Four layers. Data flows only along the arrows; the rules core sees content and input frames, nothing else.*
 
 ### 4.1 Layers
@@ -235,7 +240,7 @@ Two guards enforce the rules column: the asmdef flag `noEngineReferences` (Unity
 
 ### 4.2 Scenes
 
-![Unity scene layout during a night: Boot services on the left, the night shell and the home's dream scene on the right](img/09_scene_tree.png)
+![Unity scene layout during a night: Boot services on the left, the night shell and the home's dream scene on the right](img/09_scene_tree.jpg)
 *Boot services live all session. A night loads the shared `Night.unity` shell plus the home's real and dream scenes additively.*
 
 | Scene | Loaded | Holds |
@@ -424,13 +429,13 @@ Uses of replays: regression tests, crash reproduction, the failure card's "last 
 
 ## 6. One event, end to end: hit → push → hazard
 
-![A Wardrobe slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs](img/09_hit_push_hazard_flow.png)
+![A Wardrobe slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs (old push rule; image predates v1.4)](img/09_hit_push_hazard_flow.jpg)
 *A Wardrobe slam. The forecast shows the push for the whole wind-up; the direction locks 9 ticks before impact.*
 
 1. **Wind-up (tick t).** The enemy brain enters `WINDUP` for 60 ticks (slam, chapter 02). It emits `Telegraph(id, eta)`. Every tick, `Forecast` runs on live positions, so the arrow and notches update while you move. The view sets the Animator trigger `Telegraph`; the clip is time-scaled to 60 ticks.
-2. **Lock (t + 51).** At `FORECAST_LOCK` (9 ticks before impact) the direction freezes: `Snap8(you − slam centre)`, turned into house space by the Sleeper's zone. The Tether snaps taut. A dash can still dodge the hit, but not change the push.
-3. **Impact (t + 60).** The hit resolver checks dash iframes, then parry, then block. It emits `Hit` or `Parry` and starts rules hitstop. Presentation sets `Attack`, kicks the camera and plays the hit sound.
-4. **Push.** `Resolve` walks up to 3 steps. A wall emits `Bump`; a rug or bed emits `Caught`; a hazard sets the outcome and emits `Hazard`. Each moved step emits `Push(n)`, and Stir rises by 26.
+2. **Lock (t + 51).** At `FORECAST_LOCK` (9 ticks before impact) the direction freezes: `Snap8(her − slam centre)` (v1.4: the slam is aimed at her), turned into house space by the Sleeper's zone. The Tether snaps taut. Theo can still parry from inside the ring or interrupt with a heavy hit; a dash only saves Theo and never changes the shove.
+3. **Impact (t + 60).** The contact resolver tests Theo's circle first (dash iframes, then parry, then block; a parried slam lands on no one), then her body (ch02 §14.3). It emits `Hit` (on Theo), `Parry` or `Shove` (on her) and starts rules hitstop. A `Hit` on Theo never calls `Resolve`. Presentation sets `Attack`, kicks the camera and plays the hit sound.
+4. **Push** (only after a `Shove` on her). `Resolve` walks up to 3 steps. A wall emits `Bump`; a rug or bed emits `Caught`; a hazard sets the outcome and emits `Hazard`. Each moved step emits `Push(n)`, and Stir rises by 26.
 5. **Reactions.** Each is a listener on `NightRunner.SimEvent`, and none writes back: the Sleeper's `pushed_heavy` clip and a slide of 0.14 s a step; a forced peek on a fall; subtitles (`[floorboards creak, left]`); rumble; a telemetry line.
 6. **End of night.** `Game.EndNight` runs `RunState.Apply(sim)`: injuries (2, or 1 with pillows), sleep debt, Rest and clues, as in the greybox's `endNight`. It stores the replay, shows the dawn report and autosaves.
 
@@ -518,12 +523,12 @@ Steam patches are chunk-diffed, so update size is not a reason.
 
 ## 8. Real house ↔ dream house mapping
 
-![Real house grid on the left; quarter-turned, ×2 dream zones on the right; per-zone data and a worked example](img/09_house_dream_mapping.png)
+![Real house grid on the left; quarter-turned, ×2 dream zones on the right; per-zone data and a worked example](img/09_house_dream_mapping.jpg)
 *Each real room maps to one dream zone: ×2, quarter turns only. The Tether shows the house direction, so the player never does the rotation.*
 
 The mapping answers two questions for the rules:
 - **Which zone holds the Sleeper's room?** `NightSim.ZoneFor(cell)`. Zones are scanned in authored order, so the answer is deterministic.
-- **Which house direction does a dream blow push?** `zone.DreamToHouse(Snap8(dream vector))`.
+- **Which house direction does a dream shove push?** `zone.DreamToHouse(Snap8(dream vector))`, where the vector runs from the attacker to her (v1.4).
 
 Rules for the mapping:
 - **×2 and quarter turns only** (canon ruling 2). A dream room can look impossible. Its rules transform is still a similarity with scale 2 and rotation 0°, 90°, 180° or 270°. Quarter turns map the 8 directions onto themselves, so 8-way snapping survives every zone. The stronger-axis flag used for corner sliding swaps on odd turns; `PushFromDream` handles this.
@@ -531,7 +536,7 @@ Rules for the mapping:
 - **Hazard echoes** place a dream prop where each real hazard maps (a sinking banister, a glowing oven door). Validators check that every hazard has one.
 - **Peek** cuts to the real-house camera named by the zone. The real house scene is built on the same 0.8 m grid.
 
-Tested: `DreamZoneRotatesThePush`. A blow travelling east in the quarter-turned loft pushes the Sleeper south onto the stairs.
+Tested: `DreamZoneRotatesThePush`. A shove travelling east in the quarter-turned loft pushes the Sleeper south onto the stairs.
 
 *Integrator note:* chapter 03 now uses ×2 as well (its v1.1 change 2); canon ruling 2 says ×2, and this chapter follows canon.
 
@@ -566,14 +571,15 @@ There are two directors, and keeping them apart is the point.
 | `mirror` | Mirror You | Home 6: copies your inputs 60 ticks late, straight from the replay buffer |
 
 **Navigation:**
-- Scored enemies steer with a flow field (breadth-first from Theo's cell) over the dream grid, as the greybox `steer()` and the sibling's `NightDirector.Flow()` do. Recompute it only when Theo changes cell.
+- Scored enemies steer with flow fields (breadth-first) over the dream grid, as the greybox `steer()` and the sibling's `NightDirector.Flow()` do. v1.4: two fields, one from **her** cell (pursuers, loiterers holding `LOITER_DIST`) and one from Theo's (hunters, engaged loiterers, aggro); Theo's circle is solid in the her-field. Recompute each only when its target changes cell.
 - **Unity's NavMesh is not used for scored enemies.** Its results are not guaranteed identical across versions. The sibling draft (`characters/13`) allowed "a `NavMeshAgent` or the rules core"; this chapter and chapter 11 narrow that to *the rules core*. NavMesh is allowed **only for purely decorative creatures that no rule reads** (birds past a window, background figures in the Night Town). Household members and pets, including Brandy and the Home 3 cat, are **not** decorative: their routes and barks feed Unease and Stir, so they walk on the rules' path (ch03 §6, ch11 §7).
 - Presentation may use IK and procedural bends so a grid-steered enemy looks like it climbs, crawls or folds through a doorway.
 
 **Fairness invariants (unit tests):**
 - Every hostile action has a telegraph of at least 21 ticks (0.34 s).
-- At most 2 live telegraphs aim at you.
+- At most 2 live telegraphs aim at you, and at most `SHOVE_TOKENS` shove wind-ups at her (v1.4).
 - At most 1 of them can push the Sleeper toward a hazard.
+- A hit on Theo never changes the Sleeper's cell (`HitsOnTheoNeverMoveHer`, v1.4).
 - A spawn never appears within 3 cells of you.
 
 ---
@@ -597,7 +603,7 @@ That is 29 nights. The rules already hold a `Sleeper` object rather than a singl
 
 ## 11. Characters: the code-built pipeline and the Animator contract
 
-![Character pipeline to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.png)
+![Character pipeline to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.jpg)
 *Data flows left to right: the Blender generator builds the body, a detail pass makes it game-ready, and FBX goes into Unity's Animator. At runtime, rules events drive Animator triggers; animation events only cue cosmetics.*
 
 ### 11.1 Pipeline
@@ -644,7 +650,7 @@ The sibling's `DreamPlayer` reads `Keyboard.current` and `Mouse.current` directl
 
 ## 13. Save system
 
-![Save folder layout, the envelope, the five-step load pipeline and when saving happens, including chime checkpoints](img/09_save_versioning.png)
+![Save folder layout, the envelope, the five-step load pipeline and when saving happens, including chime checkpoints](img/09_save_versioning.jpg)
 *Every load runs the same five checks. Saves migrate forward; a home's rules never do.*
 
 ### 13.1 Rules
@@ -790,7 +796,7 @@ Rule-changing assists are always available, with no shaming text.
 
 - **Off by default.** The first-run screen asks once, in plain words. Settings → Privacy changes it.
 - When on, `Telemetry` appends JSONL to `persistentDataPath/telemetry/YYYY-MM-DD.jsonl`, rotating, capped at 20 MB:
-  `{"t":"night_end","home":"H01_Unsent","night":1,"cause":"stairs","ticks":24000,"hours":3,"hits":7,"parries":2,"pushes":5,"stir_max":71,"prep":["rug","lock:1"],"ver":"0.3.0"}`
+  `{"t":"night_end","home":"H01_Unsent","night":1,"cause":"stairs","ticks":24000,"hours":3,"hits":7,"intercepts":4,"parries":2,"pushes":5,"stir_max":71,"prep":["rug","lock:1"],"ver":"0.3.0"}`
 - It holds **no** Steam ID, name, IP or hardware serial: only a random install id made locally. Nothing is sent automatically.
 - **Help → Send report** zips the latest telemetry, the last replay and `Player.log`, and opens the folder. The player chooses where to send it.
 
@@ -839,18 +845,20 @@ EditMode tests for the pure assemblies are plain NUnit 3 with no Unity API. `dot
 
 The bots live in `Sleepwalker.Rules.Bots` (pure C#), so they run under `dotnet`, inside Unity tests, and inside the player's replay mode.
 - **idle** stands still.
-- **fighter** swings at the nearest enemy, dashes away from locked telegraphs, spends Lucidity to steer near hazards, and reads `Forecast` the way a player reads the Tether.
-- **fighter+prep** adds the "sensible day": a rug on the first drift step, pillows on the stairs, a lock toward the hall.
-- **sloppy** is the fighter with 150 ms reaction delay and 30% missed dodges: the human proxy. The greybox design doc warns that the perfect bot takes about 0.5 hits a night and humans far more.
+- **guard** (v1.4, was *fighter*) stands on the line between her and the nearest pursuer, swings at it first, blocks or parries shoves that would land on him, spends Lucidity to steer near hazards, and reads `Forecast` the way a player reads the Tether.
+- **dodge-only** (v1.4) dashes away from every telegraph and never blocks: dodging lets shoves through, so it should lose her.
+- **guard+prep** adds the "sensible day": a rug on the first drift step, pillows on the stairs, a lock toward the hall.
+- **sloppy** is the guard with 150 ms reaction delay and 30% missed intercepts: the human proxy. The greybox design doc warns that the perfect bot takes about 0.5 hits a night and humans far more.
 
 Gates come from the greybox table (Home 1, 20 seeds × 3 nights) and live per home in `bot_gates.json`, so later homes can be harder:
 
 | Bot | Greybox result | Gate per home (clean nights / total) |
 |---|---|---|
 | idle | 0 / 60 | ≤ 10% (standing still must lose) |
-| fighter, no prep | 12 / 60 (20%) | 10–50% (fighting alone is not enough) |
-| fighter + prep | 54 / 60 (90%) | ≥ 80% (a prepared, skilled player wins) |
-| prep lift | +42 nights | (fighter+prep) − (fighter) ≥ 25 points: *prep must matter* |
+| guard, no prep (was fighter) | 12 / 60 (20%, old rule) | 10–50% (guarding alone is not enough) |
+| dodge-only (v1.4) | not measured | ≤ 30% (dodging lets shoves through) |
+| guard + prep | 54 / 60 (90%, old rule) | ≥ 80% (a prepared, skilled player wins) |
+| prep lift | +42 nights | (guard+prep) − (guard) ≥ 25 points: *prep must matter* |
 | sloppy + prep | not measured | 40–75% (above: too easy; below: unfair) |
 | **Stir wakes** | not in the greybox | sloppy+prep: woken ≤ 25% of losses (Stir should punish clusters, not decide most nights) |
 | failure mix | `{dawn: 54, stairs: 6}` | in a home with ≥ 3 hazards, no single hazard is > 70% of losses |
@@ -862,7 +870,7 @@ Gates come from the greybox table (Home 1, 20 seeds × 3 nights) and live per ho
 var home = HomeLoader.FromFolder($"Assets/Sleepwalker/Content/Homes/{args.Home}/Rules");
 var gates = BotGates.Load(home);
 var table = new Dictionary<string, (int clean, int total)>();
-foreach (var bot in new IBot[] { new IdleBot(), new FighterBot(), new FighterBot(prep: true), new SloppyBot(prep: true) })
+foreach (var bot in new IBot[] { new IdleBot(), new DodgeOnlyBot(), new GuardBot(), new GuardBot(prep: true), new SloppyBot(prep: true) })
 {
     int clean = 0, total = 0;
     for (int seed = 1; seed <= args.Seeds; seed++)
@@ -910,7 +918,7 @@ The developer's PC is not a GTX 1060. Relative regressions (> 10% worse than the
 
 ## 19. CI/CD
 
-![CI/CD pipeline with GameCI: dotnet rules and bots, Unity tests, Windows build; tag release; nightly self-hosted perf](img/09_ci_cd_pipeline.png)
+![CI/CD pipeline with GameCI: dotnet rules and bots, Unity tests, Windows build; tag release; nightly self-hosted perf](img/09_ci_cd_pipeline.jpg)
 *Job 1 needs no Unity licence. Unity jobs run on pull requests and tags. Tags sign, package, publish a Release and upload to Steam's internal branch.*
 
 ### 19.1 Workflows (untested sketches)

@@ -1,10 +1,13 @@
-# SLEEPWALKER: Master Development Pack (v1.3, 10 December 2026)
+# SLEEPWALKER: Master Development Pack (v1.4, 10 December 2026)
 
-![Key art comp: a child's hand holds a teal thread to a sleepwalker on a staircase over black water](img/06c_capsule_main.png)
+> **Changes in v1.4: bodyguard rule (2026-12-10).** The core rule changed after the user's Unity playtests (canon ruling 18): the nightmares go for the dreamer, and Theo's job is to keep them off her.
+> The one-line game, the canon row and chapters 02, 05, 12 and 14 are rewritten for it; the other chapters had small wording fixes. Each changed chapter opens with its own v1.4 note; [13](13_consistency_log.md) lists every change.
+
+![Key art comp: a child's hand holds a teal thread to a sleepwalker on a staircase over black water](img/06c_capsule_main.jpg)
 
 **The game in one line.** A first-person surreal horror game where you walk through the nightmares of sleeping strangers.
-Every hit you take in the dream shoves the dreamer's sleeping body through their real house, toward stairs, stoves, windows and the front door.
-Fight to keep them asleep and safe until dawn, learn why they can't rest, and follow the thread home to your own bed.
+The nightmares go for the dreamer: every one that reaches them shoves their sleeping body through their real house, toward stairs, stoves, windows and the front door.
+Stand in their way, hit them first and keep them asleep and safe until dawn, learn why they can't rest, and follow the thread home to your own bed.
 
 **Who you are.** Theo Marsh, 12, three years in a coma after a winter crash on the Lowmere causeway. Seven townspeople each kept one piece
 of that night quiet. Their grief, the Undertow, spreads from sleeper to sleeper. The eighth home is your mother Ruth's house, and then your own hospital bed.
@@ -16,13 +19,13 @@ characters built in code in Blender plus free CC0 assets (no paid Meshy) · laun
 
 | # | Chapter | What it settles |
 |---|---|---|
-| 00 | [Canon](00_CANON.md) | The binding rules every chapter follows, including 17 integration rulings |
-| 12 | [Onboarding, goals and UX](12_onboarding_goals_and_ux.md) | **Top priority for v1.** Why the greybox confuses, the first 30 minutes beat by beat, the HUD and the 16 v1 changes |
+| 00 | [Canon](00_CANON.md) | The binding rules every chapter follows, including 18 integration rulings (18: the bodyguard rule) |
+| 12 | [Onboarding, goals and UX](12_onboarding_goals_and_ux.md) | **Top priority for v1.** Why the greybox confuses, the first 30 minutes beat by beat, the HUD and the 17 v1 changes |
 | 01 | [Story, world and characters](01_story_world_characters.md) | Theo, Lowmere, the Undertow, all 8 dreamers, three acts, three endings, a script sample |
-| 02 | [Core combat in first person](02_core_combat_first_person.md) | How the push reads in first person (Lull ring, ghost-lite, Tether, Peek), verbs, weapons, tuning, the rules model |
+| 02 | [Core combat in first person](02_core_combat_first_person.md) | The bodyguard rule (who goes for her, how Theo stops them), how the shove reads in first person (want-lines, Lull ring, ghost-lite, Tether, Peek), verbs, weapons, tuning, the rules model |
 | 03 | [The Waking Hour and house systems](03_waking_hour_and_house_systems.md) | Theo by day ("the Draught"), prep objects, household, Stir, real-to-dream mapping |
 | 04 | [Campaign and level design](04_campaign_and_level_design.md) | 8 homes, 29 nights, pacing, floor plans, dream transformations, level metrics |
-| 05 | [Bestiary and bosses](05_bestiary_and_bosses.md) | 29 enemies, 8 bosses, push rules, AI director, readability |
+| 05 | [Bestiary and bosses](05_bestiary_and_bosses.md) | 29 enemies, 8 bosses, who each one targets and how Theo intercepts it, AI director, readability |
 | 06 | [Art direction](06_art_direction.md) | "Soft Ruin": palettes, colour script, materials, HUD type, pipeline, budgets |
 | 06b | [Visual showcase](06b_visual_showcase.md) | Best-in-pack target frames: every home, the vertical slice, the hub, the finale |
 | 06c | [Key art and trailer](06c_key_art_and_trailer.md) | Logotype, Steam capsule comps, 12-panel trailer storyboard |
@@ -31,7 +34,7 @@ characters built in code in Blender plus free CC0 assets (no paid Meshy) · laun
 | 09 | [Technical architecture](09_technical_architecture.md) | Pure C# rules core (25 passing tests in `src/09/`), saves, tests, CI, Steam |
 | 10 | [Production roadmap](10_production_roadmap.md) | Gates G0–G8, risks, budget options, marketing. Full table in [10b](10b_phase_table.md) (152 phases, 468 tests) and [10c](10c_roadmap.json) |
 | 11 | [Characters and animation](11_characters_and_animation.md) | Every character's rig and clips, frame timings, the Blender → Unity pipeline |
-| 14 | [Unity build plan](14_unity_build_plan.md) | 63 work items in build order (about 136 h to v1), starting from tonight's Unity build. Tonight: 16 items, ~21 h |
+| 14 | [Unity build plan](14_unity_build_plan.md) | 64 work items in build order (about 138.75 h to v1), starting from tonight's Unity build, which already has the bodyguard rule. Tonight: 17 items, ~22.75 h |
 | 13 | [Consistency log](13_consistency_log.md) | Every cross-chapter fix, and **the 17 open decisions for you**, each with a recommended default |
 
 ## Decisions waiting for you (defaults are already assumed)
