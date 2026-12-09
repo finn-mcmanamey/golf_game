@@ -25,7 +25,7 @@ Assumptions: desktop browser, mouse and keyboard, first person. Runs take 15 to 
 - Passengers follow you once you talk to them (E). If you get more than `LEASH` away, they stop and wait.
 - When the edge reaches you, it shoves you `SHOVE` inwards and you drop your crate into the void. A passenger or crate it reaches is lost.
 - Whistles sound at `WHISTLE_1` and `WHISTLE_2` seconds left. At 0 the doors shut: if you're within `DOOR_R`, you're aboard. Otherwise you're stranded and the run ends.
-- Each jump burns `JUMP_COAL`. If you're short, cargo burns at `BURN_RATE` per coal. If you're still short, the train stalls and the run ends.
+- Each jump burns `JUMP_COAL`. If you're short, each missing coal burns `BURN_FARES` of your cargo money. If you're still short, the train stalls and the run ends.
 - Run = `STOPS` stops, then Greyhaven. Passengers you rescued always reach Greyhaven, even if the run fails. That's the meta reward.
 
 ## Numbers (single home)
@@ -43,7 +43,7 @@ Assumptions: desktop browser, mouse and keyboard, first person. Runs take 15 to 
 | DOOR_R | 4 m | |
 | JUMP_COAL | 2 | each stop must give back at least 2 coal |
 | START_COAL | 2 | enough for the first jump only |
-| BURN_RATE | 2 cargo crates per coal | lets you recover a mistake, at a cost |
+| BURN_FARES | 25 fares per missing coal | lets you recover a mistake, at a cost |
 | STOPS | 3 | a run of ~20 minutes |
 | Crates per stop | 4 coal, 8 cargo (6–20 fares), 3 passengers | |
 

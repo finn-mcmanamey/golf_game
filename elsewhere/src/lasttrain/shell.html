@@ -1,0 +1,43 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ELSEWHERE · Last Train (greybox)</title>
+<style>
+:root{color-scheme:dark;font:18px/1.45 system-ui,sans-serif;color:#ece9df;background:#0e1514}
+[hidden]{display:none!important}*{box-sizing:border-box}body{margin:0;overflow:hidden}
+#scene{position:fixed;inset:0;width:100vw;height:100vh;display:block}
+.screen{position:fixed;inset:0;display:grid;place-content:center;text-align:center;padding:24px;background:#0b1110e6;overflow:auto}
+.screen>div{max-width:640px}h1{font:500 clamp(36px,6vw,64px) Georgia,serif;letter-spacing:.08em;margin:0}h2{font:500 30px Georgia,serif;margin:.2em 0}
+.tag{color:#ffd36b;font-style:italic}.dim{color:#9fb0a6;font-size:15px}
+button{font:inherit;color:inherit;background:#1d302c;border:1px solid #6e8b80;border-radius:6px;padding:10px 18px;cursor:pointer;margin:6px}
+button:hover:not(:disabled){background:#2c4741}button:disabled{opacity:.35;cursor:default}button.go{background:#6b4a12;border-color:#ffd36b;font-size:22px}
+.shop{display:grid;gap:4px}.shop button{text-align:left;margin:0}.shop b{float:right;color:#ffd36b}
+#hud{position:fixed;inset:0;pointer-events:none;text-shadow:0 1px 4px #000}
+#timer{position:absolute;top:14px;left:50%;transform:translateX(-50%);font:600 44px Georgia,serif}#timer.warn{color:#ff9ad8}#timer.urgent{color:#ff5a5a;animation:blink .5s infinite alternate}
+@keyframes blink{to{opacity:.55}}
+#stats{position:absolute;left:16px;top:16px}#carry{position:absolute;left:16px;top:44px;color:#ffd36b}
+#train{position:absolute;right:16px;top:16px;text-align:right}#hint{position:absolute;left:50%;top:58%;transform:translateX(-50%);color:#ffd36b;font-weight:600}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff9}
+#toast{position:fixed;left:50%;bottom:48px;transform:translateX(-50%);max-width:min(640px,90vw);padding:10px 18px;background:#0b1413e6;border:1px solid #ffd36b;border-radius:8px;text-align:center;opacity:0;transition:opacity .3s;pointer-events:none}#toast.show{opacity:1}
+</style>
+</head>
+<body>
+<canvas id="scene"></canvas>
+<div id="hud"><div id="timer"></div><div id="stats"></div><div id="carry"></div><div id="train"></div><div id="hint"></div><div id="cross"></div></div>
+<div id="toast"></div>
+<div id="start" class="screen"><div>
+  <h1>LAST TRAIN</h1>
+  <p class="tag">Each stop, a world clings to the train, and then it unravels from the edge inward.</p>
+  <p>Grab <b style="color:#888">coal</b> to keep moving, <b style="color:#d9822b">cargo</b> for fares, and <b style="color:#5aa0e6">people</b> for Greyhaven. You only have two hands, and the whistle won't wait.</p>
+  <p class="dim">WASD to move · Shift to sprint · E to pick up, load at the door or ask someone to follow · Esc to pause</p>
+  <button class="go" id="play">Play</button>
+  <p class="dim" id="greyhaven"></p>
+</div></div>
+<div id="paused" class="screen" hidden><div><h2>Paused</h2><button class="go" id="resume">Resume</button></div></div>
+<div id="between" class="screen" hidden><div><h2>Doors shut</h2><div id="between-body"></div><button class="go" id="continue">Next world</button></div></div>
+<div id="end" class="screen" hidden><div><div id="end-body"></div><button class="go" id="again">New run</button></div></div>
+<script>__BUNDLE__</script>
+</body>
+</html>
