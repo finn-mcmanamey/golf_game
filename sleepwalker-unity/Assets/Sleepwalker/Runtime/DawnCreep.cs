@@ -26,7 +26,7 @@ namespace Sleepwalker
         {
             var d = NightDirector.I;
             if (!d) return;
-            float p = Mathf.Clamp01(d.T / d.tune.nightLength);
+            float p = Mathf.Clamp01(d.T / d.NightLengthSeconds);
             if (d.Phase == Phase.Over && d.House.Outcome == Outcome.Dawn) p = 1.4f; // the moment they're safe, the sun is up
             shown = Mathf.MoveTowards(shown, p, Time.unscaledDeltaTime * 0.6f);
             float k = Mathf.SmoothStep(0, 1, Mathf.InverseLerp(0.45f, 1f, shown)); // the first half of the night stays fully night

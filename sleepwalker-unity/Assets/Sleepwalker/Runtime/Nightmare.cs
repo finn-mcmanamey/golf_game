@@ -14,6 +14,8 @@ namespace Sleepwalker
         public CharacterRig rig;    // optional Meshy model + animator
 
         public int Push => kind == Kind.Bill ? Tn.billPush : Tn.wardrobePush;
+        /// <summary>Winding up or mid-attack: night 1 lets only one do this at a time.</summary>
+        public bool Attacking => state == State.Windup || state == State.Dive;
 
         State state;
         float t, cd, hp, orbitSide;
@@ -52,7 +54,7 @@ namespace Sleepwalker
             {
                 Steer(to, d, Tn.billSpeed, Tn.billOrbit, dt);
                 cd -= dt;
-                if (cd <= 0 && d < Tn.billOrbit + 1.2f) { Begin(State.Windup, Tn.billWindup); diveDir = to.normalized; } // dive line locks now: sidestep it
+                if (cd <= 0 && d < Tn.billOrbit + 1.2f && NightDirector.I.MayWindUp(this)) { Begin(State.Windup, Tn.billWindup * NightDirector.I.TakeWindupScale()); diveDir = to.normalized; } // dive line locks now: sidestep it
             }
             else if (state == State.Windup && t <= 0) Begin(State.Dive, Tn.billDiveTime);
             else if (state == State.Dive)
@@ -66,7 +68,7 @@ namespace Sleepwalker
 
         void Wardrobe(Vector3 to, float d, float dt)
         {
-            if (state == State.Move) { Steer(to, d, Tn.wardrobeSpeed, 0, dt); if (d < Tn.wardrobeReach) Begin(State.Windup, Tn.wardrobeWindup); }
+            if (state == State.Move) { Steer(to, d, Tn.wardrobeSpeed, 0, dt); if (d < Tn.wardrobeReach && NightDirector.I.MayWindUp(this)) Begin(State.Windup, Tn.wardrobeWindup * NightDirector.I.TakeWindupScale()); }
             else if (state == State.Windup && t <= 0)
             {
                 if (d < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, Tn.wardrobePush, true);

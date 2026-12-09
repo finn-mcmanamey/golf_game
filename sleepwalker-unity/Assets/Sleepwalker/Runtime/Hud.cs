@@ -131,8 +131,8 @@ namespace Sleepwalker
             if (blink > 0.9f) { blink = 0; beginText.ToggleInClassList("begin--dim"); }
 
             // clock and meters
-            float left = Mathf.Max(0, D.tune.nightLength - D.T);
-            dial.Progress = D.T / D.tune.nightLength;
+            float left = Mathf.Max(0, D.NightLengthSeconds - D.T);
+            dial.Progress = D.T / D.NightLengthSeconds;
             dawnText.text = $"DAWN IN {(int)left / 60}:{(int)left % 60:00}";
             nightText.text = $"NIGHT {NightDirector.NightNumber}";
             var p = D.player;

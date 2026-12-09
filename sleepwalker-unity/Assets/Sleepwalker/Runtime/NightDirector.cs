@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime }
 
     public class NightDirector : MonoBehaviour
     {
@@ -61,6 +61,12 @@ namespace Sleepwalker
         /// <summary>The closest hazard the Sleeper could reach, and how many steps away.</summary>
         public (Hazard hazard, int steps)? Nearest { get; private set; }
 
+        /// <summary>The teaching script on night 1 (pack T04); null on later nights, which use the wave plan.</summary>
+        public NightScript Script { get; private set; }
+        /// <summary>Night 1 puts a rug on the one step between the loft bed and the stairs (8-way), so the first fall is caught.</summary>
+        public static readonly Tile TeachingRug = new(2, 2);
+        int nextSpawnTick, windups;
+
         readonly Queue<Wave> plan = new();
         int driftTicks;
         float tickClock; // real time not yet turned into ticks
@@ -70,17 +76,21 @@ namespace Sleepwalker
         {
             I = this;
             if (!progressLoaded) { NightNumber = Progress.CurrentNight; progressLoaded = true; } // carry on where they left off
+            var args = Environment.GetCommandLineArgs(); int ni = Array.IndexOf(args, "-shotNight"); // screenshots of a chosen night
+            if (ni >= 0 && ni + 1 < args.Length && int.TryParse(args[ni + 1], out var forced)) NightNumber = forced;
             Rng = new Rng(seed * 7919 + NightNumber);
             var prep = new Prep { Pillows = pillowsAtStairs };
             if (lockKitchenDoor) prep.Locked.Add(House.Doors[0]);
             if (lockLoungeDoor) prep.Locked.Add(House.Doors[1]);
             foreach (var r in rugs) prep.Rugs.Add(new Tile(r.x, r.y));
+            Script = NightScript.For(NightNumber);
+            if (Script != null) prep.Rugs.Add(TeachingRug);
             House = new House(prep, House.LoftBed);
             House.Graces = NightNumber <= 1 ? 1 : 0; // the teaching night forgives one fall
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
-            foreach (var w in NightPlan.For(NightNumber, NightSeconds)) plan.Enqueue(w);
+            if (Script == null) foreach (var w in NightPlan.For(NightNumber, NightSeconds)) plan.Enqueue(w);
 
             Phase = Phase.Intro;
             Time.timeScale = 0;
@@ -150,6 +160,28 @@ namespace Sleepwalker
         }
 
         int NightSeconds => Mathf.RoundToInt(tune.nightLength);
+        /// <summary>Ticks from lights-out to dawn.</summary>
+        public int NightTicks => Script?.TotalTicks ?? Clock.Ticks(NightSeconds);
+        public float NightLengthSeconds => NightTicks / (float)Clock.TicksPerSecond;
+        /// <summary>The dream hour, from 0, and how many there are (1 on nights without a script).</summary>
+        public int Hour => Script?.Hour(Tick) ?? 0;
+        public int Hours => Script?.Hours ?? 1;
+        public float HourLengthSeconds => (Script?.HourTicks ?? NightTicks) / (float)Clock.TicksPerSecond;
+        public float HourT => (Script != null ? Script.TickInHour(Tick) : Tick) / (float)Clock.TicksPerSecond;
+        public bool Quiet => Script != null && Script.IsQuiet(Tick);
+
+        /// <summary>May this nightmare start a wind-up now? Night 1 allows one attacker at a time.</summary>
+        public bool MayWindUp(Nightmare who)
+        {
+            if (Script == null) return true;
+            if (who.kind == Nightmare.Kind.Wardrobe && !Script.WardrobeAttacks) return false;
+            int busy = 0;
+            foreach (var n in Nightmares) if (n && n != who && n.Attacking) busy++;
+            return busy < Script.MaxAttacking;
+        }
+
+        /// <summary>Multiplier for the next wind-up: the first few on night 1 are slower to read.</summary>
+        public float TakeWindupScale() => (Script?.WindupPercent(windups++) ?? 100) / 100f;
 
         /// <summary>One rules tick: due waves arrive, the sleepwalk creeps on, dawn comes on its tick.</summary>
         void StepTick()
@@ -161,9 +193,31 @@ namespace Sleepwalker
                 for (int i = 0; i < w.Count; i++) Spawn(w.Foe == Foe.Lodger ? wardrobePrefab : billPrefab);
                 Raise(w.Foe == Foe.Lodger ? Cue.LodgerArrives : Cue.MiteArrives);
             }
-            if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
-            if (driftTicks >= Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond)) { driftTicks = 0; House.Drift(); }
-            if (Tick >= Clock.Ticks(NightSeconds)) House.Finish(Outcome.Dawn);
+            if (Script != null) ScriptTick();
+            if (Script == null || Script.Drift)
+            {
+                if (!House.Prep.Rugs.Contains(House.Body)) driftTicks++; // a rug anchors them: the drift clock waits
+                if (driftTicks >= Mathf.RoundToInt(tune.driftPeriod * Clock.TicksPerSecond)) { driftTicks = 0; House.Drift(); }
+            }
+            if (Tick >= NightTicks) House.Finish(Outcome.Dawn);
+        }
+
+        /// <summary>Night 1: the clock strikes each hour (the room clears), then the Unsent come back one by one.</summary>
+        void ScriptTick()
+        {
+            if (Script.IsChime(Tick))
+            {
+                foreach (var n in Nightmares.ToArray()) if (n) { CueAt = n.transform.position; Destroy(n.gameObject); }
+                Nightmares.Clear();
+                Raise(Cue.Chime);
+            }
+            if (Nightmares.Count < Script.WantedAlive(Tick) && Tick >= nextSpawnTick)
+            {
+                bool first = Nightmares.Count == 0;
+                Spawn(billPrefab);
+                if (first) Raise(Cue.MiteArrives);
+                nextSpawnTick = Tick + Script.RespawnGapTicks; // one at a time, and they keep coming until one reaches you
+            }
         }
 
         public void Pause()
