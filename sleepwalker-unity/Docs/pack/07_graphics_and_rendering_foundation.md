@@ -1,9 +1,9 @@
 # 07 · Graphics and rendering foundation
 
 **Owner of:** engine choice (now Unity), the render pipeline, signature dream shaders, performance budgets, viewmodel
-rendering, character rendering rules for Meshy models, and the graphics milestone ladder.
-**Reads from:** 00 canon v1.1 (Unity 6 URP, Meshy, ruling 6 on tiers and lighting), 02 (Lull ring, ghost-lite, Tether, Peek,
-FOV), 06 (look, palettes, signal colours, asset budgets), 09 (determinism, CI), 11 (animation spec for Meshy characters).
+rendering, character rendering rules for the code-built characters, and the graphics milestone ladder.
+**Reads from:** 00 canon v1.2 (Unity 6000.6.12f1 URP, code-built characters, ruling 6 on tiers and lighting), 02 (Lull ring, ghost-lite, Tether, Peek,
+FOV), 06 (look, palettes, signal colours, asset budgets), 09 (determinism, CI), 11 (animation spec and character pipeline).
 **Prototype:** every render in this chapter comes from the three.js lab. Its sources stay in `src/07/` as look-dev evidence and
 as the visual target the Unity shaders must match.
 
@@ -18,6 +18,9 @@ as the visual target the Unity shaders must match.
 >   through the Unity Test Framework (§7).
 > - **New images:** URP frame diagram, Unity tier settings, URP frame budget. All v1.0 images are kept.
 > - v1.0's two challenges to canon (no SDFGI on min spec; add a Steam Deck Low tier) were accepted into canon ruling 6.
+>
+> **v1.2 consistency pass (chapter 13):** the editor is pinned to **6000.6.12f1**, the version on the user's PC (canon ruling 10), with **6.3 LTS as the
+> fallback**; characters are **code-built in Blender plus CC0** (ruling 9), so §6 and §3.7 no longer assume Meshy output.
 
 ![Render-quality benchmark: a dreamer's bedroom at night. Moonlight through the window carves shadowed shafts through volumetric fog, a warm lamp pools on the wallpaper, dust motes catch the beam. This is the bar for the real-house look at Medium.](img/07_benchmark.jpg)
 
@@ -27,17 +30,17 @@ as the visual target the Unity shaders must match.
 
 | # | Decision | Why (short) |
 |---|---|---|
-| 1 | **Unity 6.3 LTS (6000.3.x), URP 17.3, Forward+, Render Graph only.** Re-evaluate **6.7 LTS** once at gate G2 and upgrade only if it passes. No Unity 7 before ship. | The user chose Unity (canon v1.1). 6.3 is the current LTS (support to Dec 2027). 6.7 LTS adds AgX, Shader Graph stencil and URP SSR/GTAO/SCGI previews, but it is still in beta. |
+| 1 | **Unity 6000.6.12f1 (Unity 6.6, the editor on the user's PC, Personal licence) with the URP package that ships with it, Forward+, Render Graph only.** **Fallback: 6.3 LTS (6000.3.x, URP 17.3)** if a 6.6 bug blocks us. Re-evaluate **6.7 LTS** once at gate G2 and move to it if it passes. No Unity 7 before ship. | Canon ruling 10. 6.6 is a Supported Update release (shorter support than an LTS), so the G2 move to 6.7 LTS matters more; everything this chapter uses exists on 6.3 and therefore on 6.6. 6.7 LTS adds AgX, Shader Graph stencil and URP SSR/GTAO/SCGI previews, but it is still in beta. |
 | 2 | **D3D12 by default on Windows, with D3D11 and Vulkan also in the player.** On Steam Deck, pick D3D11 (through DXVK) or Vulkan by measurement at G2. | D3D12 has been Unity's Windows default since 6.1 (split graphics jobs, PSO caching). Proton runs D3D11 most reliably. Valve prefers Vulkan. |
-| 3 | **GI: baked lightmaps (indirect) for the real house, plus APV for everything dynamic and for the dream.** APV **Lighting Scenario Blending** takes the light from Real to Dream during the transition. No realtime GI on Low or Medium. | Canon ruling 6. It also fixes v1.0's riskiest step (the Godot lightmap swap), because APV blends smoothly. |
+| 3 | **GI: baked lightmaps (indirect) for the real house, plus APV for everything dynamic and for the dream.** APV **Lighting Scenario Blending** takes the light from Real to Dream during the transition. No realtime GI on Low or Medium. | Canon ruling 6. It also fixes v1.0's riskiest step (the lightmap swap, Appendix A), because APV blends smoothly. |
 | 4 | **One cold key, up to 3 warm shadowed practicals (spot lights preferred), Sleeper glow brightest.** | Same rig as v1.0 and ch06. A point-light shadow renders 6 faces in URP, so practicals are spots wherever the art allows. |
-| 5 | **Volumetric fog is our own `VolumetricFog` Renderer Feature, forked from an MIT-licensed URP volumetric-light project**, extended with temporal blending, height fog and local density volumes. A paid asset is the fallback. | URP 6.3 has no volumetric fog. Unity lists it for Unity 7. Fog is the single biggest "not a greybox" feature (v1.0 prototype). |
-| 6 | **Post through URP Volume profiles:** Bloom → tonemap (Neutral on 6.3, **AgX** on 6.7) → per-home LUT → CA, vignette. Then our `SW Final` full-screen pass: 24 Hz grain, dither, peripheral desaturation, Peek drain. No motion blur, no auto-exposure in combat. | Built-in overrides cover most of the stack. The rest goes in one small pass. |
+| 5 | **Volumetric fog is our own `VolumetricFog` Renderer Feature, forked from an MIT-licensed URP volumetric-light project**, extended with temporal blending, height fog and local density volumes. A paid asset is the fallback. | URP in 6.3–6.6 has no volumetric fog. Unity lists it for Unity 7. Fog is the single biggest "not a greybox" feature (v1.0 prototype). |
+| 6 | **Post through URP Volume profiles:** Bloom → tonemap (Neutral on 6000.6 and 6.3, **AgX** on 6.7) → per-home LUT → CA, vignette. Then our `SW Final` full-screen pass: 24 Hz grain, dither, peripheral desaturation, Peek drain. No motion blur, no auto-exposure in combat. | Built-in overrides cover most of the stack. The rest goes in one small pass. |
 | 7 | **`DreamFX.cs` writes global shader values from sim state and never writes back.** Per-room values travel as a room id in **UV3** plus global arrays. **No MaterialPropertyBlocks.** | Replays stay exact (09). MaterialPropertyBlocks stop the SRP Batcher and the GPU Resident Drawer from batching. |
 | 8 | **Seven signature effects ported to URP** (§3): Shader Graph for surfaces, HLSL Custom Functions for the maths, and three Renderer Features (fog, DreamHDR, SW Final) plus Render Objects for stencil. | All proven in the three.js lab. Dream-FX budget stays 1.4 ms at Medium. |
 | 9 | **Four tiers per canon ruling 6:** Low (Deck 800p/40), Medium (GTX 1060 1080p/60), High (RTX 3070 1440p/60), Ultra. Each is one URP Asset plus one Volume override. | §4 has budgets per pass. |
 | 10 | **Viewmodel: one camera, hand shader with its own 70° projection and squashed depth** (HLSL "SW/ViewmodelLit"). The Render Objects FOV override is the fallback. Camera stacking is rejected. | Hands get the world's real light and shadows, never clip, and cost one draw per mesh. |
-| 11 | **Meshy characters:** quad remesh, decimated in Blender to ch06 budgets, **authored LOD Groups** (Mesh LOD doesn't reduce skinning cost), packed URP Lit maps, de-lit albedo, ≤ 4 bones per vertex, GPU skinning. | §6. Skinning and texture memory are the only character costs that scale with enemy count. |
+| 11 | **Code-built characters** (ch11 generator): quad meshes detailed and decimated in Blender to ch06 budgets, **authored LOD Groups** (Mesh LOD doesn't reduce skinning cost), packed URP Lit maps, de-lit albedo, ≤ 4 bones per vertex, GPU skinning. | §6. Skinning and texture memory are the only character costs that scale with enemy count. |
 | 12 | **Milestones G0–G6** with Unity test scenes, golden screenshots through the **Unity Test Framework** on a GPU runner, and GPU-time gates. | Quality and speed become pass/fail, not opinion. |
 | 13 | **NaN/Inf guards are mandatory** (`SafeNormalize`, clamped bloom input, camera *Stop NaNs* in dev builds). | In the v1.0 lab, a single NaN pixel spread through bloom into a black rectangle. |
 
@@ -48,36 +51,29 @@ as the visual target the Unity shaders must match.
 ### 1.1 The decision and why it is sound
 
 The user chose **Unity 6 with URP and C#** and is already building in it (`sleepwalker-unity/`: a pure C# rules assembly with
-edit-mode tests, scenes built from code by `NightSceneBuilder`, and Meshy characters wired by `MeshyImport`). This chapter
+edit-mode tests, scenes built from code by `NightSceneBuilder`, and code-built stand-in characters wired by the `MeshyImport` post-processor in `Editor/MeshyAnimators.cs`). This chapter
 follows that choice. Three facts make it a good one for this project:
 
-1. **Meshy has an official Unity plugin.** It imports FBX/GLB with URP materials, sets Humanoid or Generic rigs, and builds
-   AnimationClips and an AnimatorController. The character pipeline in canon v1.1 is Unity-first.
+1. **The character pipeline is Unity-first.** The Blender generator (ch11 §11.1) exports FBX with Unity Humanoid bone names, so Unity's avatar
+   maps it with no manual setup. (v1.1 cited Meshy's official Unity plugin here; canon ruling 9 drops paid Meshy, so the plugin is not used.)
 2. **Scenes built from code remove Unity's biggest minus for an AI-assisted project.** v1.0 marked Unity down because
    `.unity` YAML with GUID links is fragile to hand-edit. The sibling project never hand-edits scenes: an editor script
    generates them from `House.Map`. With that pattern Unity's "AI can write the project" score rises from 3 to 4.
 3. **The licence risk is gone.** The runtime fee was cancelled. Unity Personal is free up to US$200k of revenue and funding,
    and the splash screen is optional in Unity 6. Pro costs **US$2,310 per seat per year in 2026** (a 5% rise from January 2026).
 
-### 1.2 Scored comparison (v1.0, kept for the record)
+### 1.2 Scored comparison
 
-| Engine (Dec 2026) | v1.0 total /100 | v1.1 re-score | Main reason |
-|---|---:|---:|---|
-| Godot 4.7.2 | **87** | 84.5 | Text files and froxel fog. Loses ground on the new "asset pipeline fit" line. |
-| **Unity 6.3 LTS (URP)** | 78 | **83.6** | +1 on AI authoring (scenes from code), +5 on the new line (Meshy plugin, Humanoid retargeting, Unity-licensed packs) |
-| three.js + WebGPU in Tauri | 71 | 68.2 | Stays the lab |
-| Unreal 5.8 | 60 | 61.8 | Binary assets; Lumen doesn't fit a GTX 1060 |
-
-The v1.1 re-score adds one criterion, **asset pipeline fit** (weight 10: Meshy, retargeting, paid-pack EULAs), to v1.0's
-eight criteria and renormalises. Unity 5, Godot 3, Unreal 4, three.js 2. The two leaders end up **within one point**, so the
-user's choice decides. Full v1.0 criteria and weights are in the appendix.
+The v1.0 engine comparison and its v1.1 re-score are kept for the record in **Appendix A** (§A.0). The user chose Unity (canon v1.1),
+and canon ruling 10 pins the editor version (§1.3).
 
 ### 1.3 Unity in December 2026: the facts that shape this chapter
 
 | Item | State | What it means for us |
 |---|---|---|
-| **Unity 6.3 LTS** | Released 4 Dec 2025. Supported to Dec 2027. | **Pin it.** Every feature below exists on it. |
-| Unity 6.4–6.6 | Supported Updates (6.6 released Sept 2026). | Skip. Short support, features may move. |
+| **Unity 6000.6.12f1 (6.6)** | Supported Update (6.6 released Sept 2026). **Installed on the user's PC** (canon ruling 10). | **Pin it.** Every feature below exists on it. Short support, so plan the 6.7 LTS move at G2. |
+| **Unity 6.3 LTS** | Released 4 Dec 2025. Supported to Dec 2027. | **Fallback** if a 6.6 bug blocks us. Every feature below exists on it. |
+| Unity 6.4–6.5 | Supported Updates. | Skip. |
 | **Unity 6.7 LTS** | In beta (Sept–Dec 2026). The graphics beta adds **AgX tonemapping**, URP **SSR**, **GTAO**, **Surface Cache GI (SCGI)** as previews, **Shader Graph stencil**, a quadratic light falloff mode, and the compute light baker. The last LTS with Enlighten realtime GI. | One planned upgrade window at G2 (§7). Switch to AgX and Shader Graph stencil if it passes. |
 | Unity 7 | Alpha since Oct 2026, beta reported for Dec 2026, release Q1 2027. One merged pipeline ("URP grows into HDRP"); volumetric fog and physically based sky for URP are listed there. CoreCLR scripting. | Not before ship, unless an LTS is at least six months old by the content lock. |
 | Render Graph | On by default. Compatibility Mode (the old pass API) gets no new work. | Write every Renderer Feature with `RecordRenderGraph` only. |
@@ -89,18 +85,18 @@ user's choice decides. Full v1.0 criteria and weights are in the appendix.
 
 ### 1.4 What Unity changes: risks and mitigations
 
-| # | Risk with Unity 6.3 URP | Mitigation | Proven at |
+| # | Risk with Unity 6000.6 URP (same on the 6.3 LTS fallback) | Mitigation | Proven at |
 |---:|---|---|---|
 | 1 | **No built-in volumetric fog** in URP. | Fork an MIT URP volumetric-light feature (Render Graph, main/spot/point shadows, APV ambient, supports 2022.3–6000.6) into `Packages/com.sleepwalker.fog`. Add temporal blending, height fog and density volumes (§2.5). Fallback: a paid URP fog asset from the B+ budget. | G0 probe, G1 look |
-| 2 | **No AgX** on 6.3 (Neutral and ACES only). | Neutral tonemap plus per-home LUTs authored against it. Switch to AgX if 6.7 LTS passes G2. LUTs are re-authored once. | G2 |
-| 3 | **No SSR** in URP 6.3. | Box-projected probes with blending, wet roughness 0.15–0.25, one planar mirror camera for story mirrors. URP SSR (6.7 preview) on High/Ultra later. | G1 |
+| 2 | **No AgX** on 6.3–6.6 (Neutral and ACES only). | Neutral tonemap plus per-home LUTs authored against it. Switch to AgX if 6.7 LTS passes G2. LUTs are re-authored once. | G2 |
+| 3 | **No SSR** in URP 6.3–6.6. | Box-projected probes with blending, wet roughness 0.15–0.25, one planar mirror camera for story mirrors. URP SSR (6.7 preview) on High/Ultra later. | G1 |
 | 4 | **No realtime GI** worth using (Enlighten is going away). | Canon ruling 6 already says baked lightmaps plus APV. SCGI is an Ultra trial only, after 6.7. | G1, G3 |
 | 5 | **Shader Graph has no stencil** until 6.7. | Stencil through Render Objects overrides, or in the few hand-written HLSL shaders (§3.6). | G0 probe |
 | 6 | **MaterialPropertyBlocks break SRP Batcher and GPU Resident Drawer batching.** | Room id in UV3 plus global arrays. Per-enemy values (dissolve, tell) through material instances, which the SRP Batcher handles. | G2 stress |
 | 7 | **Scene and prefab YAML is fragile** to hand-edit. | Scenes and prefabs are generated by editor scripts. Data lives in ScriptableObjects and text. Asset Serialization = Force Text, Visible Meta Files. Never hand-edit `.unity`. | already in place |
 | 8 | **Shader compile and PSO stutter** on D3D12. | Dream effects are uniforms, never keywords. Variant stripping. `GraphicsStateCollection` traces per home, warmed on the loading screen. | G2, G5 |
 | 9 | **Render Graph API churn** across 6.x. | One feature per file, Render Graph only, each with a probe scene in CI. | every gate |
-| 10 | **Version churn:** 6.3 → 6.7 LTS → Unity 7 single pipeline. | Pin 6.3. One upgrade window. Nothing that depends on HDRP or Compatibility Mode. | G2 |
+| 10 | **Version churn:** 6000.6 (Supported Update) → 6.7 LTS → Unity 7 single pipeline. | Pin 6000.6.12f1 (6.3 LTS fallback). One upgrade window, to 6.7 LTS at G2. Nothing that depends on HDRP or Compatibility Mode. | G2 |
 | 11 | **Steam Deck:** D3D12 under VKD3D-Proton is less proven than D3D11 under DXVK. | Ship D3D12, D3D11 and Vulkan in the Windows player. Measure all three on a Deck at G2. Set the Deck default through a Steam launch option (`-force-d3d11` or `-force-vulkan`). | G2 |
 | 12 | **Determinism.** | Unchanged: the rules assembly references no `UnityEngine` and is tested headless. Rendering only reads it. | in place |
 | 13 | **Editor iteration** (domain reloads). | Assembly definitions per folder (already in place), Enter Play Mode with domain reload off. | G0 |
@@ -305,7 +301,7 @@ override a few fields with a priority-100 tier volume.
 
 ![Post-stack before/after on the benchmark bedroom: A raw lit scene clipped to sRGB, B with exposure and AgX, C with shadowed volumetric fog and SSAO, D the full ship stack with bloom, grade, vignette, grain and light CA.](img/07_post_stack.jpg)
 
-The image above is the v1.0 lab render with AgX. On Unity 6.3 the B step uses Neutral plus the home LUT, tuned to match it
+The image above is the v1.0 lab render with AgX. On Unity 6000.6 (and the 6.3 LTS fallback) the B step uses Neutral plus the home LUT, tuned to match it
 side by side at G1.
 
 ```hlsl
@@ -390,14 +386,14 @@ full length 16 before anything else.
 
 **Porting table (three.js lab GLSL → URP HLSL):**
 
-| three.js lab / Godot v1.0 | Unity URP |
+| three.js lab (v1.0) | Unity URP |
 |---|---|
 | `onBeforeCompile` patching / `#include "res://..."` | Custom Function node, `File` mode, `#include` between our HLSL files |
 | `vec2/3/4`, `mix`, `fract`, `mod` | `float2/3/4`, `lerp`, `frac`, `fmod` (careful: `fmod` keeps the sign; use `x - y*floor(x/y)` for GLSL `mod`) |
 | world-space vertex (`world_vertex_coords`) | Shader Graph Position node (World) → Custom Function → Transform World→Object → Vertex Position |
 | a second varying for the undeformed position | **Custom Interpolator** on the vertex block (`PosWS0`) |
 | `EMISSION +=` | Emission output of a Lit graph |
-| depth texture (Godot reversed Z) | `SampleSceneDepth()` + `LinearEyeDepth(raw, _ZBufferParams)`: compare eye depths, platform-independent |
+| depth texture (v1.0 reversed-Z convention, Appendix A) | `SampleSceneDepth()` + `LinearEyeDepth(raw, _ZBufferParams)`: compare eye depths, platform-independent |
 | `discard` / `ALPHA_SCISSOR` | Alpha Clipping in the graph (ShadowCaster and DepthNormals honour it) |
 | `global uniform` / `instance uniform` | global shader values / room id + global arrays |
 | `stencil_mode` | Render Objects stencil overrides, or `Stencil {}` in hand-written HLSL (Shader Graph from 6.7) |
@@ -829,7 +825,7 @@ Teleports and looping corridors are **rules** (02, 09), run deterministically. T
 | 2 | `PortalOccluder` | BeforeRenderingOpaques | PortalOccluder (the wall behind the door) | Stencil: Ref 1, Comp NotEqual |
 | 3 | `PortalInterior` | AfterRenderingOpaques | PortalInterior | Stencil: Ref 1, Comp Equal. Depth: test LessEqual, write on |
 
-Interiors get full Forward+ lighting (unlike Godot v1.0, where stencil forced them into the transparent pass). They miss the
+Interiors get full Forward+ lighting (unlike the v1.0 plan in Appendix A, where stencil forced them into the transparent pass). They miss the
 depth prepass, so they get **no SSAO** and the fog treats them at the wall's depth. Rule: **interiors ≤ 30 m², ≤ 150 draws,
 lit by unshadowed lights.** On 6.7, Shader Graph stencil can replace features 1–2.
 
@@ -861,7 +857,7 @@ void LateUpdate()
 - **Seamless crossing:** when the rules teleport Theo, velocity, view angles and Tether anchors are transformed by the same
   portal matrix on the same frame, and STP/TAA history is reset for that frame (`UniversalAdditionalCameraData.resetHistory`).
 
-### 3.7 Enemy dissolve (Meshy enemies)
+### 3.7 Enemy dissolve (skinned enemies)
 
 **Job:** a killed enemy comes apart from where it was hit. The burn edge is the only time a dead enemy glows: teal-white,
 never amber (tells) or red (hazards).
@@ -870,7 +866,7 @@ never amber (tells) or red (hazards).
 `_Dissolve` runs 0 → 1.4 over 0.6–0.9 s.
 
 **Skinned-mesh detail:** in Shader Graph, a skinned mesh's object-space position is the *animated* position, so a field in
-that space swims as limbs move. The `MeshyImport` post-processor therefore copies each vertex's **bind-pose position into
+that space swims as limbs move. The `MeshyImport` post-processor (`Editor/MeshyAnimators.cs`, ch11 §11.6) therefore copies each vertex's **bind-pose position into
 UV2.xyz** (UV channels are not skinned). The field uses UV2. On the killing blow, `EnemyView.cs` calls
 `SkinnedMeshRenderer.BakeMesh` once, finds the vertex nearest the hit point, and sets `_HitPos` to that vertex's UV2. That is a
 one-off cost of about 0.1–0.2 ms per kill.
@@ -976,7 +972,7 @@ No pass borrows another pass's headroom without a written trade in the profiling
 | Static room kit, props, furniture | **GPU Resident Drawer** (instanced BRG) | MeshRenderer only. No MaterialPropertyBlocks. Shaders SRP Batcher compatible. Static batching **off** (the docs advise it with GRD). |
 | Repeated small props (letters, bottles, chalk, teeth) | GRD instancing automatically | Same mesh + same material = one instanced draw |
 | Deforming walls | GRD; bounds enlarged at build time | Breathing walls use their own material instance |
-| Skinned characters (Meshy) | **SRP Batcher** | GRD doesn't take SkinnedMeshRenderers. One material per enemy instance is fine. |
+| Skinned characters (code-built) | **SRP Batcher** | GRD doesn't take SkinnedMeshRenderers. One material per enemy instance is fine. |
 | Ghost meshes | GRD | Combined per room at build |
 | Tether, portals | plain MeshRenderer | Few draws |
 
@@ -1105,38 +1101,37 @@ under 1 px (a screenshot test, §7).
 
 ---
 
-## 6. Meshy character rendering
+## 6. Character rendering
 
-Canon v1.1: characters and animation come from **Meshy** (generate, rig, animate), are cleaned in Blender, and imported to Unity
-with Humanoid or Generic rigs. Chapter 11 owns animation; this section owns how they **render**. The sibling project's
-`MeshyImport` AssetPostprocessor already sets the rig type and clip names; the rules below extend it (`OnPostprocessModel`,
+Canon v1.2 (ruling 9): characters are **code-built in Blender** by the generator in `characters/src/` (plus CC0 bases and clips), detailed in Blender, and
+imported to Unity with Humanoid or Generic rigs. Chapter 11 owns animation and the pipeline; this section owns how they **render**. The sibling project's
+`MeshyImport` post-processor in `Editor/MeshyAnimators.cs` (the names predate ruling 9) already sets the rig type and clip names; the rules below extend it (`OnPostprocessModel`,
 `OnPostprocessTexture`).
 
-### 6.1 Geometry from Meshy to budget
+### 6.1 Geometry to budget
 
-| Character | Meshy export | Blender clean-up | LOD0 → LOD1 → LOD2 (06 §14) |
+| Character | Generator export | Blender detail pass | LOD0 → LOD1 → LOD2 (06 §14) |
 |---|---|---|---|
 | Sleeper (per dreamer) | **Quad mesh**, rigged (Humanoid) | Merge by distance, fill holes, recalc normals; mitten hands, closed eyes (06) | 25k → 10k → 3k |
 | Theo's hands + sleeve | Quad mesh, arms-only rig (Generic) | Hand-tuned knuckles; ID band window as separate material slot | 18k, no LODs |
-| Small enemy (Mite) | Quad mesh | Decimate | 4–8k → 2k |
-| Large enemy (Lodger, Reacher, Bailiff) | Quad mesh | Decimate, keep silhouette loops | 20–35k → 10k → 3k |
+| Small enemy (e.g. Board Rubbers, Seepling) | Quad mesh | Decimate | 4–8k → 2k |
+| Large enemy (e.g. the Wardrobe, the Heroine, the Duty) | Quad mesh | Decimate, keep silhouette loops | 20–35k → 10k → 3k |
 
-Quad mesh is Meshy's recommended export for skinned characters (better deformation). Meshy's own triangle-budget guide puts
-PC hero characters at 10k–50k; we stay inside ch06's tighter numbers. Every character must pass ch06's 8 m flat-black
+Quad meshes deform better when skinned; the generator and the Blender detail pass both work in quads. We stay inside ch06's budgets. Every character must pass ch06's 8 m flat-black
 silhouette test (T-ART-056-1) at LOD1.
 
 ### 6.2 Materials
 
 | Rule | Why |
 |---|---|
-| **Pack Meshy's PBR maps into URP Lit layout** at import: Base Map (sRGB) · Metallic map RGB = metallic, **A = smoothness = 1 − roughness** · Normal map · Occlusion. | URP Lit expects smoothness in the metallic alpha. One fewer texture fetch. |
-| **De-light the albedo.** AI-generated albedo often has baked highlights and shadows. The importer flags textures whose luminance range is too wide; an artist pass (or a Blender high-pass flatten) evens them. Review in the neutral grey `Calibration_Board` room. | Baked shading fights our lighting and makes enemies glow in the dark. ch06 rule: enemies are dark until they warn. |
+| **Pack the PBR maps into URP Lit layout** at import: Base Map (sRGB) · Metallic map RGB = metallic, **A = smoothness = 1 − roughness** · Normal map · Occlusion. | URP Lit expects smoothness in the metallic alpha. One fewer texture fetch. |
+| **Keep albedo de-lit.** Albedo comes from CC0 scans and our own paint, so it should carry no baked highlights or shadows. The importer still flags textures whose luminance range is too wide (useful for any CC0 or optional CC BY asset). Review in the neutral grey `Calibration_Board` room. | Baked shading fights our lighting and makes enemies glow in the dark. ch06 rule: enemies are dark until they warn. |
 | Enemies use **`SG_Enemy`**: Lit + dissolve (§3.7) + **tell mask** (vertex colour R painted in Blender on the striking part) driving amber #FFA23A emission through `_TellGlow`. | 06: the tell is on the striking part only. |
 | Idle enemy albedo clamped to the home palette's darkest two values (ch06 nightmare rule 4) through a per-home tint. | No reserved hues. |
 | Sleeper uses **`SG_Sleeper`**: Lit + candle-white emission 0.2–0.3 + soft fresnel rim. Its **ghost** in the real-house overlay reuses the same skinned mesh with `SG_Ghost`. | One mesh, two looks. |
 | Texture sizes: Sleeper and large enemies 2K (1K on Low), small enemies 1K, hands 2K. Atlas small enemies' sets. | ch06 texture budgets |
-| Tangents: import with **Calculate Mikktspace**; normals "Import" after the Blender recalc. | Matches Blender's bake. Avoids the inverted-surface issue Meshy lists. |
-| Scale 1 unit = 1 m; feet on the origin (Meshy's *Stand on Ground*); root motion off (sibling `MeshyImport` already locks XZ). | Rules move bodies; clips only animate. |
+| Tangents: import with **Calculate Mikktspace**; normals "Import" after the Blender recalc. | Matches Blender's bake. Avoids inverted surfaces after the detail pass. |
+| Scale 1 unit = 1 m; feet on the origin (the generator builds bodies standing on the ground); root motion off (the sibling importer already locks XZ). | Rules move bodies; clips only animate. |
 
 ### 6.3 LODs
 
@@ -1152,7 +1147,7 @@ silhouette test (T-ART-056-1) at LOD1.
 | Setting | Value | Why |
 |---|---|---|
 | Player → **GPU Skinning** | **GPU (Batched)** | Compute skinning, batched dispatches; frees the main thread |
-| Quality → Skin Weights | **2 bones** on Low, **4 bones** elsewhere | Fewer weights, cheaper skinning; Meshy rigs often have 4 |
+| Quality → Skin Weights | **2 bones** on Low, **4 bones** elsewhere | Fewer weights, cheaper skinning; the generator's rigid skinning uses 1–2, detailed meshes up to 4 |
 | Bones per character | ≤ 75 (Humanoid ~55 + extras) | Keeps skinning buffers small |
 | Animator Culling Mode | **Cull Update Transforms** for enemies; **Always Animate** for the Sleeper (the ghost must stay correct off-screen) | CPU |
 | `updateWhenOffscreen` | off; bounds set per character from the largest clip | Stops bounds recompute each frame |
@@ -1161,7 +1156,7 @@ silhouette test (T-ART-056-1) at LOD1.
 
 ### 6.5 Character rendering checks (G4/G5)
 
-1. Every Meshy character renders in `Character_Lineup.unity` at LOD0/1/2, in the neutral room and in its home's dream light.
+1. Every character renders in `Character_Lineup.unity` at LOD0/1/2, in the neutral room and in its home's dream light.
    Screenshot-tested.
 2. Silhouette test at 8 m in flat black (06).
 3. Dissolve on each enemy keeps correct shadows and doesn't swim during its death clip.
@@ -1197,11 +1192,11 @@ Every gate has a **test scene** with a fixed camera path and fixed `_DreamTime`.
 
 | Gate | Name | Builds | Verifiable gates | Test scenes |
 |---|---|---|---|---|
-| **G0** | Engine spike (1 week) | Unity **6.3 LTS pinned**, URP Forward+, Render Graph only, Linear, D3D12 + D3D11 + Vulkan in the player, GRD on, Steamworks.NET stub, CLI build (already in the sibling project) | Empty lit room ≥ 200 fps at 1080p on the GTX 1060 box. Fog fork, stencil Render Objects, `DreamGI` custom function and `SW/ViewmodelLit` all compile and render. Player boots on a Steam Deck with each API. Screenshot test harness produces one passing golden image in CI. | `Bench_Empty`, `Probe_Fog`, `Probe_Stencil`, `Probe_DreamGI`, `Probe_Viewmodel` |
+| **G0** | Engine spike (1 week) | Unity **6000.6.12f1 pinned** (6.3 LTS fallback), URP Forward+, Render Graph only, Linear, D3D12 + D3D11 + Vulkan in the player, GRD on, Steamworks.NET stub, CLI build (already in the sibling project) | Empty lit room ≥ 200 fps at 1080p on the GTX 1060 box. Fog fork, stencil Render Objects, `DreamGI` custom function and `SW/ViewmodelLit` all compile and render. Player boots on a Steam Deck with each API. Screenshot test harness produces one passing golden image in CI. | `Bench_Empty`, `Probe_Fog`, `Probe_Stencil`, `Probe_DreamGI`, `Probe_Viewmodel` |
 | **G1** | Lit greybox | Benchmark bedroom ported from `07_benchmark.html`: key + practicals, lightmaps + APV, fog, SSAO, Volume profile, SW Final | Side-by-side review against `img/07_benchmark.jpg` (shafts, lamp pool, no light leaks, no ceiling acne). Key-to-fill 6:1–12:1. Medium ≤ 11 ms GPU for the room. Neutral+LUT matches the AgX look on review. | `Bench_Bedroom` |
 | **G2** | Pipeline and tiers | Four URP Assets and renderers, auto-detect, HDR output toggle, NaN guards, perf logging, PSO traces. **Decide:** Deck API; **6.7 LTS upgrade** (if released): AgX, Shader Graph stencil | Medium p99 ≤ 16.7 ms on the fly-through; Low p99 ≤ 25 ms on the Deck. `NaN_Torture` shows no blocks. Signals within 3 ΔE on `Calibration_Board`. `Stress_Batches` (2,000 batches) holds. **Measured ms replace the [start] numbers in §4.** | `Bench_Bedroom`, `NaN_Torture`, `Calibration_Board`, `Stress_Batches` |
 | **G3** | Dream core | DreamFX globals, `SG_RoomSurface`, transition with APV scenario blend, damp, ghost-lite + Peek, Tether mesh | Transition: no frame > 20 ms in 2.4 s, no visible GI seam on review. Ghost lines ≥ 1.5 px at 12 m, no TAA crawl. Tether readable at 12 m behind a wall. Greyscale and colour-blind checks (06). Dream FX ≤ 1.4 ms at Medium. SRP Batcher stays on for all room draws (Frame Debugger shows no "different MaterialPropertyBlock" breaks). | `FX_Transition`, `FX_Ghost`, `FX_Tether`, `FX_Damp` |
-| **G4** | Impossible and alive | Breathing/melting walls, stencil wardrobe, one RT portal, dissolve on a Meshy enemy, VFX Graph motes, `Character_Lineup` | Breathing shadows match. No culling pops. Stencil room correct on D3D12, D3D11 and Vulkan. No pop crossing a rules teleport. Dissolve keeps shadows, doesn't swim. Portal room holds Medium p99. | `FX_Flesh`, `FX_Portal`, `FX_Dissolve`, `Character_Lineup` |
+| **G4** | Impossible and alive | Breathing/melting walls, stencil wardrobe, one RT portal, dissolve on a skinned enemy, VFX Graph motes, `Character_Lineup` | Breathing shadows match. No culling pops. Stencil room correct on D3D12, D3D11 and Vulkan. No pop crossing a rules teleport. Dissolve keeps shadows, doesn't swim. Portal room holds Medium p99. | `FX_Flesh`, `FX_Portal`, `FX_Dissolve`, `Character_Lineup` |
 | **G5** | Vertical slice (Home 1) | Viewmodel option A, Home 1 at quality, LOD Groups, occlusion, RoomGraph, PSO warm-up | Hands never clip (scripted wall hug). Tether gap < 1 px over FOV 80–110°. No hand ghosting at High. VRAM ≤ 3.5 GB at Medium. Batches ≤ 2,000. No frame > 50 ms after 3 s. Review against 06 key art. | `Probe_Viewmodel`, `Home1_Flythrough` |
 | **G6** | Final | All 8 homes, accessibility toggles, Deck Verified checklist, HDR pass | Each home's fly-through within budget. Weekly perf job flags any pass > 10% over budget. Golden screenshots for every home at Low and High per API. | `HomeN_Flythrough` × 8 |
 
@@ -1232,6 +1227,21 @@ Re-render: `cd /home/user/render && node render.mjs scenes/07_benchmark.html out
 ## Appendix A. Godot reference (superseded)
 
 v1.0 recommended **Godot 4.7.2, Forward+, D3D12**. The user chose Unity in canon v1.1. This appendix keeps the record.
+
+### A.0 Scored comparison and v1.1 re-score (moved from §1.2 in the v1.2 consistency pass)
+
+| Engine (Dec 2026) | v1.0 total /100 | v1.1 re-score | Main reason |
+|---|---:|---:|---|
+| Godot 4.7.2 | **87** | 84.5 | Text files and froxel fog. Loses ground on the new "asset pipeline fit" line. |
+| **Unity 6.3 LTS (URP)** | 78 | **83.6** | +1 on AI authoring (scenes from code), +5 on the new line (Meshy plugin, Humanoid retargeting, Unity-licensed packs) |
+| three.js + WebGPU in Tauri | 71 | 68.2 | Stays the lab |
+| Unreal 5.8 | 60 | 61.8 | Binary assets; Lumen doesn't fit a GTX 1060 |
+
+The v1.1 re-score adds one criterion, **asset pipeline fit** (weight 10: Meshy, retargeting, paid-pack EULAs), to v1.0's
+eight criteria and renormalises. Unity 5, Godot 3, Unreal 4, three.js 2. The two leaders end up **within one point**, so the
+user's choice decides. Full v1.0 criteria and weights follow below.
+
+*The "Meshy plugin" point in the v1.1 re-score no longer applies (canon ruling 9).*
 
 **v1.0 scored comparison** (weights: AI can write and diff files 20, horror lighting 15, 60 fps on GTX 1060 15, iteration 15,
 cost 10, Windows/Steam 10, shader control 10, headless rules 5):
@@ -1274,7 +1284,7 @@ The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.
 
 ## Decisions made
 
-1. **Engine:** Unity 6.3 LTS (6000.3.x), URP 17.3, Forward+, Render Graph only, C#. User's decision (canon v1.1). One upgrade
+1. **Engine:** Unity 6000.6.12f1 (the user's editor, canon ruling 10) with its URP, Forward+, Render Graph only, C#; 6.3 LTS (6000.3.x, URP 17.3) is the fallback. One upgrade
    window to 6.7 LTS at G2; no Unity 7 before ship. Godot analysis kept in Appendix A.
 2. **Graphics APIs:** D3D12 default; D3D11 and Vulkan also in the Windows player; Steam Deck API chosen by measurement at G2.
 3. **GI:** baked lightmaps (Real scenario) + APV (dynamic and Dream scenario), APV scenario blending and a per-pixel blend at
@@ -1296,7 +1306,7 @@ The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.
     for skinned; Mesh LOD for props; baked occlusion from non-deforming walls only. Measured numbers replace estimates at G2.
 12. **Viewmodel:** `SW/ViewmodelLit` with its own 70° projection and squashed depth; Render Objects FOV override as fallback;
     camera stacking rejected; Tether anchor re-projected.
-13. **Meshy characters:** quad export, Blender decimation to 06 budgets, authored LOD Groups, packed URP Lit maps, de-lit
+13. **Code-built characters:** quad export from the generator, Blender detail and decimation to 06 budgets, authored LOD Groups, packed URP Lit maps, de-lit
     albedo, tell mask in vertex colour, bind pose in UV2 for dissolve, GPU (Batched) skinning, 2/4 bone weights by tier.
 14. **Milestones G0–G6** with Unity test scenes, golden screenshots through the Unity Test Framework on a GPU runner, and
     performance tests.
@@ -1304,8 +1314,8 @@ The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.
 
 ## Open questions
 
-1. **Unity version in the sibling project:** which exact 6.x does `sleepwalker-unity/` use? This chapter pins 6.3 LTS. If the
-   project started on 6.4–6.6, move it to 6.3 LTS now or wait for 6.7 LTS?
+1. ~~**Unity version in the sibling project.**~~ **Resolved (canon ruling 10):** 6000.6.12f1 on the user's PC; this chapter now pins it, with 6.3 LTS as the fallback
+   and a 6.7 LTS move considered at G2.
 2. **6.7 LTS timing:** if it isn't released by G2, do we stay on Neutral tonemapping and Render Objects stencil through the
    vertical slice?
 3. **Fog:** keep the MIT fork, or spend part of the B+ asset budget on a commercial URP volumetric fog to save about two
@@ -1315,7 +1325,7 @@ The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.
 5. **GTX 1060 reference machine and CI GPU runner:** buy a used one (about £60–90) and host it, or rent a cloud GPU of that class?
    The screenshot tests need a real GPU.
 6. **Upscalers:** is FSR 1 good enough on the Deck, or do we need STP there (more cost) or a vendor plugin (DLSS/FSR 3)?
-7. **De-lighting Meshy albedo:** a tool pass we write, or an artist pass in the B+ budget? It affects every enemy.
+7. ~~**De-lighting Meshy albedo.**~~ **Closed (canon ruling 9):** no Meshy textures on the critical path; the importer's luminance flag stays as a check.
 8. **HDR output:** at launch on High/Ultra, or patched in after testing on more monitors?
 9. **Photo mode:** in scope? It would reuse DOF and the debug masks.
 10. **Unity Pro:** only needed above US$200k revenue and funding. Chapter 10 should hold US$2,310 per seat per year as a
@@ -1340,7 +1350,7 @@ The Godot shader listings (`dream.gdshaderinc`, `room_surface.gdshader`, `ghost.
 - urp-fog-volumes (MIT; temporal reprojection, shaped volumes): https://github.com/sinnwrig/urp-fog-volumes
 - Steam Deck recommendations (Vulkan preferred; Proton translation): https://partner.steamgames.com/doc/steamdeck/recommendations
 - Unity DX12/Vulkan performance report (URP, Unity 6.1): https://discussions.unity.com/t/perfomance-issue-on-vulkan-and-dx12-unity-6-1-urp-windows-11/1638432
-- Meshy official Unity plugin (URP materials, Humanoid/Generic, AnimatorController): https://www.meshy.ai/blog/ai-3d-models-for-unity-official-meshy-plugin-2026
-- Meshy: making models game-ready (quad mesh for rigging, PBR maps, triangle budgets): https://intercom.help/meshy/en/articles/15723950-how-to-make-meshy-models-game-ready
+- *(v1.1, not used after canon ruling 9)* Meshy official Unity plugin (URP materials, Humanoid/Generic, AnimatorController): https://www.meshy.ai/blog/ai-3d-models-for-unity-official-meshy-plugin-2026
+- *(v1.1, not used after canon ruling 9)* Meshy: making models game-ready (quad mesh for rigging, PBR maps, triangle budgets): https://intercom.help/meshy/en/articles/15723950-how-to-make-meshy-models-game-ready
 - S. Lagarde, physically based wet surfaces: https://seblagarde.wordpress.com/2013/04/14/water-drop-3b-physically-based-wet-surfaces/
 - Appendix A (Godot, v1.0): release notes https://godotengine.org/releases/4.5/ · https://godotengine.org/releases/4.6/ · https://godotengine.org/releases/4.7/ ; SDFGI https://docs.godotengine.org/en/stable/tutorials/3d/global_illumination/using_sdfgi.html ; volumetric fog https://docs.godotengine.org/en/stable/tutorials/3d/volumetric_fog.html ; stencil demo https://80.lv/articles/mind-bending-power-of-godot-4-5-s-stencil-support

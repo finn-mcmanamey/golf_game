@@ -778,9 +778,9 @@ PRECIOUS: You want me to read you the rest?
 |---|---|---|---|
 | 1 | ~~How many nights per home, and is the final home three nights (Ruth ×2, Ward ×1)?~~ **Resolved (canon ruling 3):** 3,3,4,4,4,4,4,3 = 29 nights; the final home is 3 (Ruth ×2, Ward ×1). | 04 | — |
 | 2 | The exact True Rest condition (all three Echoes + Sleeper unhurt on the final night?) | 04, with 02 | As proposed. It must be achievable on a replay without grinding. |
-| 3 | Can enemies *pull* (Cold Hands, Walkers)? | 02 | Yes, if the pull is telegraphed like a push. Otherwise re-express as pushes toward the hazard. |
+| 3 | ~~Can enemies *pull* (Cold Hands, Walkers)?~~ | 02 | **Resolved:** yes. Ch02 §6.1 has PULL (Cold Hands) and DRAG (the Walkers) classes, telegraphed like pushes; grabs can't be parried (canon ruling 12). |
 | 4 | What does each gold thread do in the final fight? | 02 | One distinct once-per-fight help per dreamer (e.g. Mo's bell clears a wave). |
-| 5 | Theo's voice across ages 9 to 12: two child actors or one with processing? | 08 | Two actors, cast together, with the same accent and similar timbre. |
+| 5 | Theo's voice across ages 9 to 12: two child actors or one with processing? | 08 | Default (ch08, fits the Lean voice budget that ch10 binds): one young-sounding actor in two registers, with a careful pitch blend. Two actors, cast together with the same accent, only if the voice budget moves to Mid. |
 | 6 | Setting specificity: is Lowmere explicitly in northern England, or kept placeless? | Creative lead | Lightly northern English (pubs, council, "lad") without naming a county. It gives the town a texture that an unplaced town wouldn't have. |
 | 7 | Should Ending B have an achievement or completion credit equal to A? | 10 | Yes. It is a valid choice, not a "bad ending". |
 | 8 | Do we show Adam (the father) in person anywhere? | Creative lead | No. The postcards and Precious's line are stronger. |

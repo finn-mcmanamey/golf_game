@@ -1,6 +1,6 @@
 # 08 · Audio and music: the sound bible
 
-*SLEEPWALKER master development pack, chapter 08, **v1.1**. Agrees with `00_CANON.md` v1.1. Cast and home order follow chapter 01; the calendar is chapter 10's.*
+*SLEEPWALKER master development pack, chapter 08, **v1.1** with the v1.2 consistency pass (chapter 13). Agrees with `00_CANON.md` v1.2. Cast and home order follow chapter 01; the calendar is chapter 10's.*
 
 ## Changes in v1.1
 
@@ -115,11 +115,11 @@ If a player hears an inhale and a rising creak, it is always a real attack.
 
 | Tier | Timbre | Lead time before impact\* | Push | Pre-creak |
 |------|--------|---------------------------|------|-----------|
-| Light | Short sharp intake + one dry tick | 0.40 s | 1 tile | One light creak |
-| Heavy | Long inhale + rising wood creak + low swell | 0.60 s | 2 tiles | Two creaks, the second darker |
-| Unblockable / grab | Reversed glass swell + a whisper of the dreamer's name | 0.80 s | Pull toward the enemy | A creak *toward* Theo |
-| Area / slam | Rumble under the floor, rising Shepard tone | 1.00 s | Away from the centre | Creaks in a ring |
-| Parry window open | A tiny bright *glint*, 0.12 s before impact | — | — | — |
+| Light | Short sharp intake + one dry tick | 0.40 s | 1 step | One light creak |
+| Heavy | Long inhale + rising wood creak + low swell | 0.60 s | 2 steps (ch05 overrides) | Two creaks, the second darker |
+| Unblockable / grab | Reversed glass swell + a whisper of the dreamer's name | 0.80 s | 2 steps toward the enemy (Grab: can't be parried or blocked) | A creak *toward* Theo |
+| Area / slam | Rumble under the floor, rising Shepard tone | 1.00 s | 3 steps away from the centre | Creaks in a ring |
+| Parry window open | A tiny bright *glint* when the parry window opens, `PARRY_WINDOW` 0.20 s before impact (ch02; ch05 §7.1) | — | — | — |
 
 \*Lead times are placeholders. The combat chapter owns the real values; audio reads them from the attack data so the two never drift
 apart. Lead time is measured from the start of the sound's **transient**, not the file start, and sound files are trimmed to
@@ -331,6 +331,8 @@ whispers, and actors must agree to it.
 | Contingency 15% | ~$1.5k | ~$4k |
 | **Total** | **~$9k–$14.5k** | **~$26k–$34k** |
 
+**Lean tier (recommended, §13):** ~300 key lines from ~12 roles, non-union, remote, about **$2k–6k**, which is chapter 10's voice line. The table above prices the Mid and Full tiers.
+
 Captions and subtitles are localised; VO stays English only at launch.
 
 ---
@@ -478,7 +480,7 @@ Speakers / Mono · HRTF profile 1–3 · Reduce low rumble · Reduce sudden loud
 
 **Decision: FMOD Studio + FMOD for Unity + Steam Audio (Unity plugin, FMOD Studio audio engine)**, under the free Indie licence
 (canon ruling 7). Reasons: the push rule depends on precise 3D and HRTF; FMOD's parameter, snapshot and quantised-transition tools
-match §4 and §9 exactly; the Unity integration is first-party, not community-maintained as it was for Godot; it's free at our size.
+match §4 and §9 exactly; the Unity integration is first-party, not community-maintained as it was in the v1.0 plan; it's free at our size.
 
 **How it sits in the Unity project**
 
@@ -489,7 +491,7 @@ match §4 and §9 exactly; the Unity integration is first-party, not community-m
 | Banks | One bank per home + `Master` + `Shared` + `Music_<home>`; loaded with the home's Addressables group and unloaded after (FMOD for Unity's asset-bundle import mode), so per-home memory stays bounded |
 | Steam Audio | `SteamAudioManager` set to FMOD Studio; Sleeper and telegraph emitters get `SteamAudioSource` with HRTF on; real-house occlusion geometry baked per home from the same 0.8 m grid the rules use; dream walls don't occlude (§2.5) |
 | CI | FMOD Studio command line builds banks before the Unity build; a lint (from Pillar 2) fails CI if any attack in the combat data has no telegraph event or caption |
-| Versions | Pin Unity 6 LTS minor, FMOD 2.03.x and the Steam Audio release for the whole project; upgrade only at a gate |
+| Versions | Pin Unity **6000.6.12f1** (canon ruling 10; 6.3 LTS is the fallback), FMOD 2.03.x and the Steam Audio release for the whole project; upgrade only at a gate |
 
 **Guard rails:**
 - If FMOD ever blocks a build, swap the backend to `UnityAudioBackend` (built-in audio + Steam Audio spatializer + mixer snapshots)
@@ -511,7 +513,7 @@ match §4 and §9 exactly; the Unity integration is first-party, not community-m
 | **Our own field recordings** | Ours | Real-house beds: we record real fridges, boilers, stairs, rain on a lake town's windows | A ~$200–$300 handheld recorder; record impulse responses in real small rooms (a balloon pop or sine sweep). |
 | **Procedural / synthesised** | Ours | Drones, the pulse, the Tether hum (generated live in engine), Shepard tones, glass harmonica, the music box | Offline in Python/numpy (like `audio/08_synth.py`) or SuperCollider / Pure Data; live in FMOD (oscillator DSP, programmer sounds). |
 | Composer and live instruments | Contract (buy-out or licence) | Leitmotifs, lullaby, stems | Contract must cover the soundtrack release on Steam. |
-| *Avoid* | — | BBC Sound Effects (RemArc licence is non-commercial), "free" YouTube libraries with unclear terms, any AI generator whose training data and licence aren't clear. (Meshy is used for character models only, chapter 06; no AI audio or voices) | — |
+| *Avoid* | — | BBC Sound Effects (RemArc licence is non-commercial), "free" YouTube libraries with unclear terms, any AI generator whose training data and licence aren't clear. (no AI audio or voices; characters are code-built, chapter 06 §13.3) | — |
 
 **Every audio file gets a row** in `audio_sources.csv`: file, source URL, author, licence, date, edits made. CI fails if a file in
 `assets/audio/` has no row. Credits are generated from this sheet.
@@ -553,10 +555,17 @@ Chapter 10 (v1.1) owns the calendar: start 14 Dec 2026, launch Tue 13 Nov 2029. 
 | Aug – Sep 2029 (ART end) | P129–P132 | Loudness pass to targets; Night mode; HRTF profile tests; caption review with deaf and hard-of-hearing testers; subtitle localisation hand-off at string freeze (P133) | Sound designer, QA |
 | Sep – Nov 2029 (REL) | P135–P147 | Next Fest demo mix; Steam Deck pass (< 2 ms audio); soundtrack album master (−14 LUFS streaming version); day-7 patch fixes | Sound designer |
 
-**Audio budget summary (estimates):** composer for ~90 minutes of adaptive music $15k–$45k · sound designer contract
-(~0.5 FTE for ~24 months) $45k–$90k · VO $9k–$34k (§7.3) · recorder, mics and plug-ins $1k–$3k · libraries $0 (CC0, Sonniss) ·
-middleware $0 (FMOD Indie; Steam Audio is Apache 2.0). These are well above chapter 10's shared voice line ($2k–6k); the integrator
-must reconcile them (Open question 10).
+**Audio budget tiers.** Canon ruling 12 makes chapter 10's budget binding, so this chapter offers three tiers. **Lean is recommended** and is
+the one the schedule above assumes; Mid and Full are upgrades to decide at G2 (vertical slice) or from wishlists at G4 (ch10 open question 6).
+
+| Tier | Voice | Music | Sound design | Gear and libraries | Cash | Fits ch10? |
+|---|---|---|---|---|---|---|
+| **Lean (recommended)** | ~12 roles, non-union, remote from the actors' own treated home studios. **Key lines only (~300):** Rest Beats, Replays, Ruth, Precious, the Keeper, Theo's whispers. Everything else is captioned text with recorded vocal efforts (breaths, murmurs, the dreamer's name) from the same sessions. The developer directs and edits | **Developer-made:** the lullaby and the 8 leitmotifs from procedural and sampled instruments (the `08_synth.py` approach plus free, licence-checked libraries). 7 stems per home are kept; layers are re-used across nights, about 45 min of unique stems | Developer: CC0 and Sonniss libraries, procedural ambience, field recordings on a phone or a borrowed recorder | $0 | **$2k–6k** (voice only) | **Yes.** Equals ch10's voice line; developer time fits ch10's 15 art and audio days per home and the AUD work type |
+| Mid | The full ~940-line cast, non-union (§7.3) | One composer-sound designer for the score (~$5k–15k) | Developer | $1k–3k | ~$15k–33k | No: needs a ch10 budget change |
+| Full (the v1.1 plan) | Full cast, union or non-union (§7.3) | Composer for ~90 min of adaptive music, $15k–45k | Sound designer, ~0.5 FTE for ~24 months, $45k–90k | $1k–3k | ~$70k–170k | No |
+
+In the Lean tier every "sound designer", "composer" and "VO director" cell in the schedule above is the developer. Middleware stays $0 in every
+tier (FMOD Indie; Steam Audio is Apache 2.0).
 
 ---
 
@@ -590,7 +599,7 @@ They are 48 kHz / 16-bit stereo, peak −1 dBFS. They're mood references and pla
    `Audio` wrapper with FMOD, Unity-audio and null backends, so the built-in audio can replace FMOD and tests run silent. Banks load
    per home with Addressables. Confirmed by a 2-week spike inside P025.
 9. Loudness: **−23 LUFS ±2 integrated, ≤ −1 dBTP**, Night mode at −16 LUFS.
-10. Voice is fragments (~940 lines) from ch01's cast, including Ruth, Precious and the Keeper. Undertow whispers are made from the
+10. Voice is fragments from ch01's cast (Lean tier: ~300 voiced key lines, the rest captioned with vocal efforts; ~940 lines in the Mid and Full tiers), including Ruth, Precious and the Keeper. Undertow whispers are made from the
     cast's processed recordings, with consent written into contracts. **No AI voice cloning.**
 11. Captions, directional captions, telegraph captions and a sound radar make the game **finishable with sound off**.
 12. Every audio file is logged with its licence; CI enforces it.
@@ -600,24 +609,23 @@ They are 48 kHz / 16-bit stereo, peak −1 dBFS. They're mood references and pla
     different tune.
 15. Each dream hour ends on a **chime** (a real clock in the house) with a 2 s Chime snapshot; no telegraph starts inside it.
 16. The **Stir** meter has its own P0 sounds (`stir/pip`, `stir/wake`); the third pip is the dreamer's real voice waking.
+17. **Budget: the Lean tier** (§13) is the plan: ~$2k–6k for voice, music and sound design by the developer, so audio fits chapter 10's budget (canon ruling 12). Mid and Full are upgrades.
 
 ## Open questions
 
 1. **Theo's voice:** one young-sounding adult or teen in two registers (default), two actors, or a real child? This affects budget,
    schedule and authenticity.
 2. **Union or non-union VO?** A difference of roughly $15k–$20k (§7.3).
-3. **Telegraph lead times** are placeholders until the combat chapter fixes them. Audio reads them from data either way.
+3. ~~**Telegraph lead times**~~ **Resolved:** chapter 05's attack data fixes them (wind-ups, with ch02's 0.20 s parry window and 0.15 s push lock). Audio reads them from data either way.
 4. **Does the landing pre-creak make the game too easy** once players learn it? Option: it fades as difficulty rises, or as the
    Undertow grows in later homes (the house "stops warning you"). Needs playtests.
 5. **Who composes?** One composer-sound designer (cheaper, more unified) or a composer plus a separate sound designer?
 6. **HRTF fit:** are three HRTF profiles enough, or should we offer a quick "which sounds behind you?" calibration at first launch?
-7. **Version pinning:** pin Unity 6 LTS minor, FMOD 2.03.x and Steam Audio for the whole project and upgrade only at gates?
-   (Recommended; links to chapters 09 and 10.)
+7. ~~**Version pinning.**~~ **Resolved:** pin Unity 6000.6.12f1 (canon ruling 10; 6.3 LTS fallback), FMOD 2.03.x and Steam Audio; upgrade only at gates.
 8. **Soundtrack release** on Steam as paid DLC? This affects the composer's contract terms.
 9. The three-ending mapping in §4.3 (Morning = lullaby, Keeper = silence and whistle, Lantern Night = all themes) is a proposal.
    (Story chapter confirms.)
-10. **Budget reconciliation:** this chapter's audio costs (composer, sound designer, VO: roughly $70k–$170k) are far above chapter
-    10's shared line for voice ($2k–6k) and assume contractors chapter 10 doesn't plan. Which audio work does the developer do
-    alone? (Integrator and user.)
+10. ~~**Budget reconciliation.**~~ **Resolved (canon ruling 12):** the Lean tier (§13) fits chapter 10's $2k–6k voice line, with the developer making music and
+    sound. Whether to upgrade to Mid or Full is the user's call at G2 or G4 (chapter 13's open decisions).
 11. **FMOD's budget cap:** confirm the current development-budget limit on the Indie licence (sources disagree: $500k in 2020
     coverage, $600k in v1.0) before registering the project.

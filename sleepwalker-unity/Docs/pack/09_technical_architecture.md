@@ -1,7 +1,7 @@
 # 09 · Technical architecture
 
-**Chapter owner:** architecture. **Status:** v1.1, 9 Dec 2026. **Binding canon:** `00_CANON.md` v1.1.
-**Engine:** Unity 6.3 LTS, URP, C# (the user's decision in canon v1.1). Characters come from Meshy; their spec is `characters/13_characters_animation.md` (canon calls it chapter 11).
+**Chapter owner:** architecture. **Status:** v1.1, 9 Dec 2026. **Binding canon:** `00_CANON.md` v1.2 (consistency pass in chapter 13).
+**Engine:** Unity **6000.6.12f1** (the editor on the user's PC, canon ruling 10; **6.3 LTS is the fallback**), URP, C#. Characters are **code-built in Blender plus CC0** (ruling 9); their spec is **chapter 11**, which supersedes the sibling draft `characters/13_characters_animation.md` where they differ.
 
 ## Changes in v1.1
 
@@ -16,7 +16,7 @@
 
 | # | Decision | Why |
 |---|---|---|
-| 1 | **Unity 6.3 LTS** (`6000.3.x`, newest patch at project start), URP, Windows x64. One planned upgrade to the next LTS (6.7) once it has a few patches and before Home 2 production. | Canon. 6.3 LTS is supported to December 2027. 6.7 was still in beta in December 2026. |
+| 1 | **Unity 6000.6.12f1** (the user's installed editor), URP, Windows x64. **Fallback: 6.3 LTS (`6000.3.x`)** if a 6.6 bug blocks us. One planned upgrade to the next LTS (6.7) once it has a few patches and before Home 2 production. | Canon ruling 10. 6.6 is a Supported Update release with shorter support than 6.3 LTS (to December 2027), which makes the 6.7 LTS move more important. 6.7 was still in beta in December 2026. |
 | 2 | The **rules core** is the assembly `Sleepwalker.Rules`: plain C#, no `UnityEngine`, **integers only**, own RNG (mulberry32), **fixed 60 Hz** ticks. | Replays, checkpoints, bots and CI must give the same answer on every PC. |
 | 3 | **The same rules files compile twice**: in Unity, and in `dotnet/*.csproj` (C# 9, .NET Standard 2.1, NUnit 3). | CI tests the core in about a minute with no Unity licence; Claude can run the tests in a cloud session. |
 | 4 | **Presentation reads, never writes.** One MonoBehaviour, `NightRunner`, steps the core with its own accumulator. `Time.timeScale`, PhysX and NavMesh never touch rules. | The greybox split (`rules.ts` vs `main.ts`), kept. |
@@ -24,7 +24,7 @@
 | 6 | **No Addressables at first.** One scene per home (real + dream, loaded additively), direct references. Revisit only on a measured trigger (§7.4). | Less build machinery for a solo developer. |
 | 7 | **Pushes:** `Snap8` with `DIAG_RATIO` 0.5206 (integer test), quarter-turn dream zones, no corner cutting, rugs and beds catch, slippery floors add a step. | Canon ruling 2, chapter 02 §14.5. Tested. |
 | 8 | **Stir** lives in the rules as an integer (`Stir × 60`), 3 HUD pips, wake at 100. | Canon ruling 4. Tested: clustered slams wake, spread ones do not. |
-| 9 | **Characters:** Meshy → scripted Blender cleanup → FBX → Unity (Humanoid where the rig allows, else Generic) → one base Animator + an Override Controller per enemy. **Animator triggers are driven by rules events; animation events never drive rules.** | Chapter 13 contract. Keeps replays exact even if an animation changes. |
+| 9 | **Characters:** code-built in the Blender generator (`characters/src/`, plus CC0) → Blender detail → FBX → Unity (Humanoid where the rig allows, else Generic) → one base Animator + an Override Controller per enemy. **Animator triggers are driven by rules events; animation events never drive rules.** | Chapter 11 contract; canon ruling 9. Keeps replays exact even if an animation changes. |
 | 10 | **Saves:** 3 slots, autosave at dusk and dawn in a ring of 3, last-good backup, versioned gzip JSON envelope, forward-only migrations, **mid-night resume at the last chime by replaying saved inputs**. | Long nights (10–15 min) need checkpoints; determinism makes them cheap. Codec tested. |
 | 11 | **Input System** actions asset, full rebinding saved as JSON overrides, input sampled once per tick into a 40-bit `InputFrame`. | Replays are just input lists. |
 | 12 | **Audio:** `IAudio` wrapper, FMOD for Unity + Steam Audio behind it, a silent `NullAudio` for tests. | Canon ruling 7. The game never calls FMOD directly. |
@@ -46,7 +46,7 @@
 | Greybox bot table | `test/sleepwalker.test.mjs` | `idle 0/60, fighter 12/60, fighter+prep 54/60 {dawn: 54, stairs: 6}`. Becomes the bot gates (§18.2). |
 | Greybox saves | `src/saves.ts` | Version, migrate, validate, refuse newer, keep last good. Ported to `SaveCodec` (§13). |
 | **Sibling Unity project** | branch `claude/project-thread-404h4r`, folder `sleepwalker-unity/` (commit `5e7ee62`) | A playable Unity greybox: `Rules/House.cs` (pure, asmdef `Sleepwalker.Rules` with `noEngineReferences: true`), `Runtime/` (`NightDirector`, `DreamPlayer`, `Nightmare`, `SleeperView`, `CharacterRig`, `Grid`, `Tune`), `Editor/` (`NightSceneBuilder` builds the level from the map; `MeshyImport` wires FBX takes to an Animator), `Tests/HouseTests.cs`, and six code-built FBX characters. |
-| Character spec | `sleepwalker/characters/13_characters_animation.md` | Clip names, the telegraph / active / recovery contract, Animator parameters, the Meshy generation plan. |
+| Character spec | **Chapter 11** (`pack/11_characters_and_animation.md`); the sibling draft `sleepwalker/characters/13_characters_animation.md` is superseded where they differ (canon ruling 9) | Clip names, the telegraph / active / recovery contract, Animator parameters, the code-built pipeline. Generator: `sleepwalker/characters/src/`. |
 | Godot sketches (v1.0) | Appendix A | Superseded. Their C# equivalents are in §5, §13 and `src/09/`. |
 
 **This chapter builds on the sibling project, not beside it.** Its folder layout, assembly names (`Sleepwalker.Rules`, `Sleepwalker`, `Sleepwalker.Editor`, `Sleepwalker.Tests`), Meshy importer and "root motion off, gameplay moves bodies" rule are kept. Where it differs from canon or from this chapter, §21 lists the change and the migration step.
@@ -73,7 +73,7 @@ Keep these in `versions.env` at the repository root, next to `ProjectSettings/Pr
 
 | Tool | Pin | Notes (checked 9 Dec 2026) |
 |---|---|---|
-| Unity Editor | **6.3 LTS, `6000.3.x`**, newest patch at start | 6.3 LTS shipped 4 Dec 2025 with two years of support (to Dec 2027). 6.0 LTS support ended Oct 2026. Unity's roadmap runs quarterly updates "through 6.7 LTS in 2026"; `6000.7.0b8` was still a beta when checked. |
+| Unity Editor | **`6000.6.12f1`** (canon ruling 10; fallback **6.3 LTS, `6000.3.x`**) | `ProjectVersion.txt` pins it. 6.6 is a Supported Update release. 6.3 LTS shipped 4 Dec 2025 with two years of support (to Dec 2027). 6.0 LTS support ended Oct 2026. Unity's roadmap runs quarterly updates "through 6.7 LTS in 2026"; `6000.7.0b8` was still a beta when checked. |
 | URP | the version bundled with the editor | Never pin a URP that the editor didn't ship with. |
 | Input System | the verified 1.x for the editor | `com.unity.inputsystem`. |
 | Unity Test Framework | built into the editor | 1.5.1 (Feb 2025) moved it into Unity's source as an embedded package. It is NUnit **3**. |
@@ -97,7 +97,7 @@ Keep these in `versions.env` at the repository root, next to `ProjectSettings/Pr
 | Unity Personal | Free while revenue and funding are under **US$200,000** in the last 12 months. The **Runtime Fee was cancelled** (12 Sep 2024). The "Made with Unity" splash is **optional** for Unity 6 Personal games. | No engine cost until the game earns well. Pro is about US$2,200 a year (chapter 07). |
 | Unity in CI | GameCI needs a Personal licence file (`.ulf`) plus the account email and password as secrets. Manual `.alf` activation for Personal stopped working in 2023; the `.ulf` comes from activating in Unity Hub. | The `dotnet` rules job needs none of this. Unity jobs do, and they are the ones that can break if Unity changes activation (§19.4). |
 | FMOD Indie | Free while yearly revenue is under US$200k and the development budget is under US$500k. Register the project with FMOD and follow the EULA's credit rule. | Fits the solo budget. Re-check the EULA before launch. |
-| Meshy | **Paid plans:** you keep full private ownership of generated models (if not posted to the Meshy community). **Free plan:** models are CC BY 4.0: commercial use allowed with credit to Meshy. The Rigging API refuses free-plan calls (HTTP 402). | Chapter 13 notes the user is not on a paid plan. The pipeline (§11) accepts code-built Blender dolls with the same rig until a plan is bought. Keep a `CREDITS.md` line per CC BY asset either way. |
+| Meshy (optional) | **No paid plan** (canon ruling 9). **Free plan:** models are CC BY 4.0: commercial use allowed with credit to Meshy; the Rigging API refuses free-plan calls (HTTP 402). | The pipeline (§11) runs on the code-built generator. Any CC BY asset gets a `CREDITS.md` line. |
 | Steam Direct | US$100 per app, recouped after US$1,000 adjusted gross. First titles wait 30 days; store page "coming soon" for 2 weeks. | Start onboarding 8 weeks before release (chapter 10). |
 
 ---
@@ -126,7 +126,7 @@ sleepwalker-unity/
 │  │  │  ├─ Audio/               IAudio, FmodAudio, NullAudio, AudioDirector
 │  │  │  └─ Services/            Game, SaveService, Settings, Loc, Telemetry, Crash, Mods
 │  │  ├─ Steam/                  Sleepwalker.Steam.asmdef  (Steamworks.NET wrapper)
-│  │  ├─ Editor/                 Sleepwalker.Editor.asmdef: NightSceneBuilder, MeshyImport,  ← exists
+│  │  ├─ Editor/                 Sleepwalker.Editor.asmdef: NightSceneBuilder, MeshyAnimators.cs (MeshyImport),  ← exists
 │  │  │                          ContentValidators, DreamGridBaker, BuildScripts
 │  │  ├─ Tests/
 │  │  │  ├─ EditMode/            Sleepwalker.Tests.asmdef (pure NUnit 3: Rules, Saves, Bots) ← exists as Tests/
@@ -148,8 +148,7 @@ sleepwalker-unity/
 ├─ fmod/Sleepwalker.fspro        FMOD Studio project (sources; banks go to StreamingAssets)
 ├─ loc/strings.csv               the human-edited source for string tables
 ├─ tools/ci/                     lint_rules.sh (src/09), diff_shots.py, perf_report.py, steam_loc.py
-├─ tools/blender/                build.py (code-built dolls, ch13), meshy_cleanup.py
-├─ tools/meshy/                  meshy_fetch.py (API calls, saves raw downloads to /Raw, never to Assets)
+├─ tools/blender/                the character generator (rig.py, cast.py, moves.py, build.py; ch11 §11.1), detail_checks.py
 ├─ installer/sleepwalker.iss     Inno Setup script
 ├─ steam/                        app_build.vdf, depot_build.vdf templates
 ├─ lab/                          the three.js greybox (moved here when the repo splits)
@@ -201,11 +200,11 @@ Each project sits in its own folder (`dotnet/Rules/`, `dotnet/Saves/`, `dotnet/T
 | Private fields, locals | `camelCase` | `driftT`, `accumulator` |
 | Namespaces | `Sleepwalker.<Assembly>` | `Sleepwalker.Rules`, `Sleepwalker.Saves` |
 | Homes | `H0N_<Slug>`, N = campaign order (ch01) | `H01_Unsent`, `H02_LastOrders`, `H08_Home` |
-| Content ids (json) | `snake_case`, unique per home | `"lodger"`, `"rug"`, `"loft"` |
-| Loc keys | `UPPER_SNAKE` with an area prefix | `ENEMY_LODGER`, `SUB_FLOORBOARD_CREAK`, `CLUE_H01_N1` |
+| Content ids (json) | `snake_case`, unique per home | `"wardrobe"`, `"rug"`, `"single_bed"` |
+| Loc keys | `UPPER_SNAKE` with an area prefix | `ENEMY_WARDROBE`, `SUB_FLOORBOARD_CREAK`, `CLUE_H01_N1` |
 | Rules units | suffix them | `windupTicks`, `stirQ`, `posQ10`, `cellMm` |
-| Animator | params `Speed`, triggers `Telegraph Attack Hit Stagger Die`; clips `idle`, `<move>_telegraph/_active/_recovery` | ch13 |
-| Branches | `feature/…`, `fix/…`, `experiment/…` | `feature/h01-lodger` |
+| Animator | params `Speed`, triggers `Telegraph Attack Hit Stagger Die`; clips `idle`, `<move>_telegraph/_active/_recovery` | ch11 |
+| Branches | `feature/…`, `fix/…`, `experiment/…` | `feature/h01-wardrobe` |
 
 `CLAUDE.md` in `sleepwalker-unity/` repeats the six rules the assistant must never break:
 1. `Rules/`, `Rules.Bots/` and `Saves/` never reference UnityEngine, floats, `System.Random` or clocks (`tools/ci/lint_rules.sh`).
@@ -425,8 +424,8 @@ Uses of replays: regression tests, crash reproduction, the failure card's "last 
 
 ## 6. One event, end to end: hit → push → hazard
 
-![Lodger slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs](img/09_hit_push_hazard_flow.jpg)
-*A Lodger slam. The forecast shows the push for the whole wind-up; the direction locks 9 ticks before impact.*
+![A Wardrobe slam traced through rules, events, presentation and saves: wind-up, lock, impact and the fall down the stairs](img/09_hit_push_hazard_flow.jpg)
+*A Wardrobe slam (the diagram still uses the stand-in name "Lodger"). The forecast shows the push for the whole wind-up; the direction locks 9 ticks before impact.*
 
 1. **Wind-up (tick t).** The enemy brain enters `WINDUP` for 60 ticks (slam, chapter 02). It emits `Telegraph(id, eta)`. Every tick, `Forecast` runs on live positions, so the arrow and notches update while you move. The view sets the Animator trigger `Telegraph`; the clip is time-scaled to 60 ticks.
 2. **Lock (t + 51).** At `FORECAST_LOCK` (9 ticks before impact) the direction freezes: `Snap8(you − slam centre)`, turned into house space by the Sleeper's zone. The Tether snaps taut. A dash can still dodge the hit, but not change the push.
@@ -482,24 +481,24 @@ The sibling's `House.Map` (a `static string[]` in C#) becomes `H01_Unsent/Rules/
 ```json
 {
   "id": "H01_Unsent", "rules_version": 2, "dreamer_key": "DREAMER_H01",
-  "doors": [[7,3],[4,5],[9,5]], "beds": { "loft": [1,1], "couch": [1,8] },
+  "doors": [[7,3],[4,5],[9,5]], "beds": { "single_bed": [1,1], "bunk_ladder_rug": [3,1] },
   "prep_points": 3, "nights": ["n1", "n2", "n3"],
-  "enemies": ["mite", "reacher", "lodger"], "prep": ["rug", "pillows", "door_lock", "night_light"]
+  "enemies": ["unsent", "crossings_out", "wardrobe"], "prep": ["rug", "pillows", "door_lock", "night_light"]
 }
 ```
 
-`Content/Shared/Rules/enemies/lodger.json` (wind-up from chapter 02's slam class; active and recovery from chapter 13's 30 fps frames × 2; chapter 05 owns the numbers)
+`Content/Shared/Rules/enemies/wardrobe.json` (wind-up from chapter 02's slam class; active and recovery from chapter 11's 30 fps frames × 2; chapter 05 owns the numbers)
 
 ```json
-{ "id": "lodger", "hp": 6, "speed_q10": 1331, "brain": "slammer",
-  "attacks": [ { "name": "hammer", "class": "slam", "windup": 60, "active": 12, "recovery": 84, "push": 3, "damage": 16 } ] }
+{ "id": "wardrobe", "hp": 6, "speed_q10": 1331, "brain": "slammer",
+  "attacks": [ { "name": "slam", "class": "slam", "windup": 60, "active": 12, "recovery": 84, "push": 3, "damage": 16 } ] }
 ```
 
 ### 7.3 Validators
 
 They run in `dotnet test` on every push (rules text), plus an EditMode test for the Unity half:
 - `house.txt` rows are rectangular; beds sit on `b`/`c`; doors sit on `d`; **every bed has a hazard within 6 steps** (the greybox invariant: no prep makes a night unlosable). Tested in `ValidatorCatchesABedOffItsTile`.
-- Every wind-up is ≥ `TELEGRAPH_FLOOR` (21 ticks); chapter 13's stricter light ≥ 24 / heavy ≥ 48 ticks is a warning.
+- Every wind-up is ≥ `TELEGRAPH_FLOOR` (21 ticks); chapter 05's stricter enemy minimum (0.45 s = 27 ticks; heavy and area ≥ 54) is a warning.
 - Every zone covers its room; rotations are 0–3; every hazard cell in a zone has a hazard echo.
 - Every id in `home.json` exists; every loc key exists in the string tables.
 - *Unity half (EditMode):* every enemy id has an `EnemyAsset` and vice versa; every `EnemyAsset` has clips for each attack phase it uses (§11); every `HomeAsset` points at existing scenes.
@@ -534,7 +533,7 @@ Rules for the mapping:
 
 Tested: `DreamZoneRotatesThePush`. A blow travelling east in the quarter-turned loft pushes the Sleeper south onto the stairs.
 
-*Integrator note:* chapter 03 still says "uniform scale ×2.5". Canon ruling 2 says ×2, and this chapter follows canon.
+*Integrator note:* chapter 03 now uses ×2 as well (its v1.1 change 2); canon ruling 2 says ×2, and this chapter follows canon.
 
 ---
 
@@ -550,25 +549,25 @@ There are two directors, and keeping them apart is the point.
 | Can change an outcome? | yes | **never** |
 
 **Rules Director:**
-- Runs the scripted waves of `nights.json` (the greybox's `schedule()`), then a deterministic adjustment: a threat budget (a Lodger costs 4, a Mite 1).
+- Runs the scripted waves of `nights.json` (the greybox's `schedule()`), then a deterministic adjustment: a threat budget (a Wardrobe costs 4, an Unsent 1).
 - Gives out **attack tokens** (chapter 02 §14.4), so at most 2 telegraphs aim at you at once.
 - Delays a spawn when the Sleeper is ≤ 1 step from a hazard and a heavy telegraph is live: *never two unavoidable pushes toward a hazard at once*.
 - Pulls the next wave forward when you have been safe for 20 s.
 
 **Enemy brains** are small state machines, `APPROACH → WINDUP → LOCKED → ACTIVE → RECOVER`, plus `STUN`, `FROZEN`, `KNOCKED` and `DEAD` (chapter 02 §14.4). The brain id comes from the enemy JSON.
 
-| Brain | Greybox origin | Used by (Home 1 cast, ch13) |
+| Brain | Greybox origin | Used by (ch05 v1.1) |
 |---|---|---|
-| `diver` | Unpaid Bill | Mites (leap) |
-| `slammer` | Wardrobe | Lodger (hammer, charge) |
-| `grabber` | new | Reacher (grab pins a direction, sweep) |
-| `boss_bailiff` | new | Bailiff (stamp, summon, repossess) |
+| `diver` | Unpaid Bill | the Unsent (Home 1), Unpaid Bills, Seeplings |
+| `slammer` | Wardrobe | the Wardrobe (door shove, slam), Headlamps' charge |
+| `grabber` | new | the Tab, Cold Hands, the Other Sleeper (Grab: can't be parried) |
+| `boss_<id>` | new | one per boss: B1 the Bottomless Wardrobe first; B2 the Final Notice keeps the stand-in Bailiff's stamp, summon and repossess |
 | `rainer` | Tooth Rain | Home 3 |
 | `mirror` | Mirror You | Home 6: copies your inputs 60 ticks late, straight from the replay buffer |
 
 **Navigation:**
 - Scored enemies steer with a flow field (breadth-first from Theo's cell) over the dream grid, as the greybox `steer()` and the sibling's `NightDirector.Flow()` do. Recompute it only when Theo changes cell.
-- **Unity's NavMesh is not used for scored enemies.** Its results are not guaranteed identical across versions. Chapter 13 allows "a `NavMeshAgent` or the rules core"; this chapter narrows that to *the rules core*. NavMesh is fine for unscored ambient creatures (a cat in the Waking Hour, background figures).
+- **Unity's NavMesh is not used for scored enemies.** Its results are not guaranteed identical across versions. The sibling draft (`characters/13`) allowed "a `NavMeshAgent` or the rules core"; this chapter and chapter 11 narrow that to *the rules core*. NavMesh is allowed **only for purely decorative creatures that no rule reads** (birds past a window, background figures in the Night Town). Household members and pets, including Brandy and the Home 3 cat, are **not** decorative: their routes and barks feed Unease and Stir, so they walk on the rules' path (ch03 §6, ch11 §7).
 - Presentation may use IK and procedural bends so a grid-steered enemy looks like it climbs, crawls or folds through a doorway.
 
 **Fairness invariants (unit tests):**
@@ -596,24 +595,24 @@ That is 29 nights. The rules already hold a `Sleeper` object rather than a singl
 
 ---
 
-## 11. Characters: the Meshy pipeline and the Animator contract
+## 11. Characters: the code-built pipeline and the Animator contract
 
-![Meshy to Blender to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.jpg)
-*Data flows left to right. At runtime, rules events drive Animator triggers; animation events only cue cosmetics.*
+![Character pipeline to FBX to Unity Animator, with rules events driving the Animator and never the reverse](img/09_meshy_pipeline.jpg)
+*The diagram predates canon ruling 9: read its "Meshy" box as the Blender generator. Data flows left to right. At runtime, rules events drive Animator triggers; animation events only cue cosmetics.*
 
 ### 11.1 Pipeline
 
 | Step | Tool | What happens | Output |
 |---|---|---|---|
-| 1 Generate | Meshy web app or API | Text or image to 3D in **A-pose**, refine (PBR, 2K). **Rigging API:** biped, `height_meters` per chapter 13, textured, ≤ 380k triangles, facing +Z; returns rigged FBX and GLB plus walk and run. **Animation API:** up to 10 library actions per call, returned as **one merged FBX/GLB**, frame rate 24/25/30/60 (default 30). | `Raw/<Name>/meshy_*.fbx` (outside `Assets/`, never imported directly) |
-| 2 Clean | Blender, scripted (`tools/blender/meshy_cleanup.py`, run headless) | Metres, Y-up; rename bones to Unity Humanoid names; no leaf bones; decimate to budget; one take per clip named `Armature|<clip>`; split attacks into `_telegraph`, `_active`, `_recovery`; strip root motion; check against chapter 13's clip list. | `Assets/Sleepwalker/Characters/<Name>/<Name>.fbx` (Git LFS) |
-| 3 Import | `MeshyImport` (`AssetPostprocessor`, exists) | Humanoid for human rigs (Sleeper, Theo, Bailiff); Generic for rigs with non-Humanoid bones (Lodger's door bones, Reacher's stretching arms, Mite). Loop idle, walk and run; lock root XZ. | `.fbx` + import settings in `.meta` |
-| 4 Wire | `MeshyAnimators.CreateAll` (exists) → evolve to one base controller + overrides | Base controller with `Speed` blend (idle/walk/run) and triggers `Telegraph Attack Hit Stagger Die`; an **Animator Override Controller** per enemy (ch13). | `<Name>.controller` / `.overrideController`, `<Name>.prefab` |
+| 1 Build | Blender generator (`tools/blender/`, from `sleepwalker/characters/src/`; run with Blender's Python, headless) | Code-built skeleton with Unity Humanoid bone names, parametric body (an MPFB CC0 base where needed), base clips at 30 fps; heights from chapter 11 §2. Exports FBX + GLB and `build_report.json`. | `Raw/<Name>/<Name>_gen_<commit>.fbx` (outside `Assets/`, never imported directly) |
+| 2 Detail | Blender (`tools/blender/detail_checks.py` headless checks) | Metres, Y-up; detail and decimate to budget; no leaf bones; one take per clip named `Armature|<clip>`; split attacks into `_telegraph`, `_active`, `_recovery`; strip root motion; check against chapter 11's clip list. | `Assets/Sleepwalker/Characters/<Name>/<Name>.fbx` (Git LFS) |
+| 3 Import | `MeshyImport` (`AssetPostprocessor`, exists) | Humanoid for human rigs (Sleepers, Theo, people, person-shaped enemies); Generic for object enemies (the Wardrobe's door bones, the Tab's receipt chain; ch11 §2). The sibling's list today is Sleeper, Theo, Bailiff vs Lodger, Reacher, Mite (§21). Loop idle, walk and run; lock root XZ. | `.fbx` + import settings in `.meta` |
+| 4 Wire | `MeshyAnimators.CreateAll` (exists) → evolve to one base controller + overrides | Base controller with `Speed` blend (idle/walk/run) and triggers `Telegraph Attack Hit Stagger Die`; an **Animator Override Controller** per enemy (ch11 §8). | `<Name>.controller` / `.overrideController`, `<Name>.prefab` |
 | 5 Play | `EnemyView` + `CharacterRig` (exists) | Listens to `SimEvent`s; sets triggers; sets clip speed = clip length ÷ phase ticks from the enemy JSON. | — |
 
-Until Meshy is on a paid plan, chapter 13's **code-built Blender dolls** go through steps 3–5 unchanged. They already use the final rig, clip names and takes. This is what the sibling project imports today.
+The generator's code-built characters are the production path (canon ruling 9), not a stand-in: the six the sibling project imports today already use the final rig, clip names and takes. Optional Meshy free-plan output (CC BY) would enter at step 2.
 
-Budgets (proposals, checked by an EditMode test): enemy 15–30k triangles and ≤ 75 bones; Theo's first-person arms 10k; textures ≤ 2K; Mites drawn instanced, ≤ 3k each.
+Budgets (checked by an EditMode test) follow ch06 §14 and ch11 §2: small enemies 4–8k triangles, large 20–35k, ≤ 75 bones; Theo's first-person arms 18k; textures ≤ 2K; swarms (the Unsent, Bills) drawn instanced.
 
 ### 11.2 The contract: rules drive animation, never the reverse
 
@@ -626,7 +625,7 @@ Budgets (proposals, checked by an EditMode test): enemy 15–30k triangles and �
 | Root motion → body position | **never** | root XZ locked at import; views place the model at the sim position |
 | Physics or ragdoll → rules | **never** | a ragdoll on death is cosmetic and starts after the rules removed the enemy |
 
-Why: when an artist re-times a clip, or Meshy delivers a new take, **no replay, bot gate or checkpoint changes**. A PlayMode test plays each enemy's attack while its rules run headless and fails if any Animation Event function name matches a rules entry point. The sibling's `Nightmare.Begin()` already sets triggers from state changes and keeps root motion off, which fits this contract. Its damage call is in the MonoBehaviour's `Update`, which moves into the rules in port step 3 (§20).
+Why: when an artist re-times a clip, or the generator exports a new take, **no replay, bot gate or checkpoint changes**. A PlayMode test plays each enemy's attack while its rules run headless and fails if any Animation Event function name matches a rules entry point. The sibling's `Nightmare.Begin()` already sets triggers from state changes and keeps root motion off, which fits this contract. Its damage call is in the MonoBehaviour's `Update`, which moves into the rules in port step 3 (§20).
 
 ---
 
@@ -1093,14 +1092,14 @@ Read on branch `claude/project-thread-404h4r`, commit `5e7ee62`. None of these a
 
 **Where the sibling already matches:** `Sleepwalker.Rules` with `noEngineReferences: true`; tests in a separate asmdef that references only Rules; `Grid.Size = 1.6` m per house step (0.8 m × 2); root motion off and "gameplay moves bodies, clips only animate them"; Animator triggers set from state changes; Humanoid for Sleeper, Theo and Bailiff, Generic for the Lodger, Reacher and Mite; one FBX per character with `Armature|<clip>` takes.
 
-**Inside the pack:** chapter 13 decision 2 says "all humanoid, all on one skeleton", but its Unity caveat (and the sibling importer) make the Lodger and Reacher Generic. This chapter follows the caveat. Chapter 13 also allows a `NavMeshAgent` to move enemies; this chapter limits that to unscored creatures (§9).
+**Inside the pack:** the sibling draft `characters/13` (decision 2) says "all humanoid, all on one skeleton", but its Unity caveat (and the sibling importer) make the Lodger and Reacher Generic; chapter 11 §2 settles it (Humanoid for people, Generic for objects). The draft also allows a `NavMeshAgent` to move enemies; this chapter and chapter 11 limit NavMesh to decorative creatures no rule reads (§9).
 
 ---
 
 ## Challenge to canon
 
 None. Everything checked supports the canon engine choice and rulings:
-- Unity 6.3 LTS is current and supported to Dec 2027.
+- Unity 6000.6.12f1 (canon ruling 10) has everything this chapter uses, and 6.3 LTS (supported to Dec 2027) is a safe fallback.
 - The licence terms fit a solo developer (Personal up to US$200k, no runtime fee, optional splash).
 - The rules core runs under plain `dotnet` without Unity.
 - The greybox RNG ports bit for bit.
@@ -1113,7 +1112,7 @@ Watch items, for chapters 07 and 10 rather than challenges:
 
 ## Decisions made
 
-1. Unity 6.3 LTS (`6000.3.x`), URP, Windows x64; one planned move to the next LTS (6.7) before Home 2 production, via an ADR.
+1. Unity 6000.6.12f1 (canon ruling 10; 6.3 LTS `6000.3.x` as the fallback), URP, Windows x64; one planned move to the next LTS (6.7) before Home 2 production, via an ADR.
 2. Repository layout as §3, built on the sibling's `sleepwalker-unity/`. Commit `ProjectSettings/`, `Packages/` and `.meta` files; Force Text; Git LFS for binaries. Split into its own repository before the vertical slice (recommended).
 3. Assemblies: `Sleepwalker.Rules`, `Sleepwalker.Rules.Bots` and `Sleepwalker.Saves` are pure C# (`noEngineReferences`). `Sleepwalker` (runtime), `Sleepwalker.Steam`, `Sleepwalker.Editor`, `Sleepwalker.Tests`, `Sleepwalker.Tests.PlayMode` sit on top.
 4. The rules core is integer-only, mulberry32, fixed 60 Hz, guarded by asmdef and lint. The same files compile under `dotnet` (C# 9, netstandard2.1, NUnit 3.14).
@@ -1122,8 +1121,8 @@ Watch items, for chapters 07 and 10 rather than challenges:
 7. Stir is an integer in the rules (×60), shown as 3 pips, waking at 100.
 8. Nights are 3–5 dream hours with chime checkpoints stored as inputs; quitting mid-night resumes at the last chime.
 9. Content: rules data in `house.txt` + json read by both runners; ScriptableObjects for art, audio and live tuning. No Addressables until a measured trigger.
-10. Two directors: the Rules Director (scored, `SwRng`) and the Atmosphere Director (presentation). NavMesh never moves scored enemies.
-11. Characters: Meshy (or the code-built dolls) → scripted Blender cleanup → FBX → Humanoid or Generic → base Animator + Override Controllers. Rules events drive Animator triggers; animation events never touch rules; root motion off.
+10. Two directors: the Rules Director (scored, `SwRng`) and the Atmosphere Director (presentation). NavMesh never moves enemies, household members or pets; only decorative creatures no rule reads.
+11. Characters: the code-built Blender generator (plus CC0) → Blender detail → FBX → Humanoid or Generic → base Animator + Override Controllers. Rules events drive Animator triggers; animation events never touch rules; root motion off.
 12. Input System actions asset, once-per-tick `InputFrame`, full rebinding saved as JSON overrides.
 13. Saves: 3 slots, autosave at dusk and dawn (ring of 3), last-good backup, gzip JSON envelope with FNV crc, forward-only migrations, Steam Auto-Cloud (`WinAppDataLocalLow`).
 14. Audio through `IAudio` (FMOD + Steam Audio, `NullAudio` fallback); banks committed so CI never needs FMOD Studio.
@@ -1137,7 +1136,7 @@ Watch items, for chapters 07 and 10 rather than challenges:
 ## Open questions
 
 1. **Repository:** split `sleepwalker-unity/` out of `golf_game` into its own repository now (recommended), or keep it there with path-filtered workflows and a separate `CLAUDE.md`?
-2. **Meshy plan:** buy a paid plan before Home 1 art lock (private ownership, Rigging/Animation API), or ship the code-built dolls and CC0/commissioned art (chapter 13's open question)? The pipeline supports both.
+2. ~~**Meshy plan.**~~ **Resolved (canon ruling 9):** no paid plan; the code-built generator plus CC0 is the pipeline.
 3. **Code signing:** which country is the developer in? This decides Azure Artifact Signing (USA/Canada individuals) vs an OV certificate vs no signing until the first external playtest.
 4. **Native Linux depot:** ship one later (better Deck behaviour, but a second build to support) or stay Windows-only under Proton? Default: Windows-only.
 5. **Git LFS budget:** art and audio for 8 homes will outgrow GitHub's free LFS quota. Options: paid LFS data packs, an external asset bucket, or committing only compressed exports. Chapter 10 should size it against chapter 06's asset plan.
