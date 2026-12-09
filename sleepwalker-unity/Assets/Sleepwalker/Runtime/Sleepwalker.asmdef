@@ -1,0 +1,6 @@
+{
+    "name": "Sleepwalker",
+    "rootNamespace": "Sleepwalker",
+    "references": ["Sleepwalker.Rules", "Unity.InputSystem"],
+    "autoReferenced": true
+}

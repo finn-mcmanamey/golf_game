@@ -1,0 +1,6 @@
+{
+    "name": "Sleepwalker.Rules",
+    "rootNamespace": "Sleepwalker",
+    "noEngineReferences": true,
+    "autoReferenced": true
+}

@@ -1,0 +1,108 @@
+// You, Theo, inside the dream: first-person move, look, dash, swing, block/parry and lucidity.
+// Every blow that lands on you is passed to the NightDirector, which shoves the Sleeper.
+using UnityEngine;
+using UnityEngine.InputSystem;
+
+namespace Sleepwalker
+{
+    [RequireComponent(typeof(CharacterController))]
+    public class DreamPlayer : MonoBehaviour
+    {
+        public Transform view;          // the camera
+        public Transform hand;          // where the Tether starts
+        public CharacterRig arms;       // optional first-person arms model
+        public float lookSpeed = 0.12f;
+
+        public float Hp { get; private set; }
+        public float Lucidity { get; private set; }
+        public bool Peeking { get; private set; }
+
+        CharacterController body;
+        Vector3 dashDir;
+        float pitch, dashT, dashCd, iframes, swingCd, blockAt = -9, shake;
+        bool blocking;
+        Tune Tn => NightDirector.I.tune;
+
+        void Start()
+        {
+            body = GetComponent<CharacterController>();
+            Hp = Tn.maxHp;
+            Cursor.lockState = CursorLockMode.Locked;
+        }
+
+        void Update()
+        {
+            if (Time.timeScale == 0) return;
+            var kb = Keyboard.current; var mouse = Mouse.current;
+            float dt = Time.deltaTime;
+            dashCd -= dt; iframes -= dt; swingCd -= dt;
+
+            Look(mouse.delta.ReadValue());
+            Peeking = kb.qKey.isPressed;
+
+            var wish = transform.right * ((kb.dKey.isPressed ? 1 : 0) - (kb.aKey.isPressed ? 1 : 0))
+                     + transform.forward * ((kb.wKey.isPressed ? 1 : 0) - (kb.sKey.isPressed ? 1 : 0));
+            wish = Vector3.ClampMagnitude(wish, 1);
+
+            if (kb.spaceKey.wasPressedThisFrame && dashCd <= 0)
+            {
+                dashT = Tn.dashTime; dashCd = Tn.dashCooldown; iframes = Tn.dashIframes;
+                dashDir = wish.sqrMagnitude > 0 ? wish : transform.forward;
+            }
+            if (mouse.rightButton.wasPressedThisFrame) blockAt = Time.time;
+            blocking = mouse.rightButton.isPressed && dashT <= 0;
+
+            float speed = dashT > 0 ? Tn.dashSpeed : Tn.moveSpeed * (blocking ? 0.5f : 1f);
+            var move = (dashT > 0 ? dashDir : wish) * speed * Grid.Size;
+            dashT -= dt;
+            body.Move((move + Vector3.down * 9f) * dt);
+            if (arms) arms.SetSpeed(wish.magnitude * speed);
+
+            if (mouse.leftButton.wasPressedThisFrame && swingCd <= 0 && !blocking) Swing();
+            if (kb.eKey.wasPressedThisFrame && Lucidity >= Tn.lucidityCost && NightDirector.I.House.GuideHome(House.LoftBed))
+                Lucidity -= Tn.lucidityCost;
+        }
+
+        void Look(Vector2 delta)
+        {
+            transform.Rotate(0, delta.x * lookSpeed, 0);
+            pitch = Mathf.Clamp(pitch - delta.y * lookSpeed, -85, 85);
+            shake = Mathf.MoveTowards(shake, 0, Time.unscaledDeltaTime * 4);
+            view.localRotation = Quaternion.Euler(pitch, 0, 0) * Quaternion.Euler(Random.insideUnitSphere * shake * 4); // camera only
+        }
+
+        /// <summary>A wide swing in front of you. Each kill banks lucidity.</summary>
+        void Swing()
+        {
+            swingCd = Tn.swingCooldown;
+            if (arms) arms.Attack();
+            var nightmares = NightDirector.I.Nightmares;
+            for (int i = nightmares.Count - 1; i >= 0; i--)
+            {
+                var n = nightmares[i];
+                var to = n.transform.position - transform.position; to.y = 0;
+                float reach = (Tn.swingRange + (n.kind == Nightmare.Kind.Wardrobe ? 0.35f : 0)) * Grid.Size;
+                if (to.magnitude < reach && Vector3.Angle(transform.forward, to) < Tn.swingArcDeg / 2 && n.Damage(1))
+                    Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + Tn.lucidityPerKill);
+            }
+        }
+
+        /// <summary>Resolves a blow. A block pressed within the parry window cancels it and stuns the attacker.</summary>
+        public void TakeBlow(Nightmare from, float damage, int push, bool heavy)
+        {
+            if (iframes > 0) return;
+            if (blocking && Time.time - blockAt <= Tn.parryWindow)
+            {
+                Lucidity = Mathf.Min(Tn.lucidityCost, Lucidity + Tn.lucidityPerParry);
+                from.Stun(from.kind == Nightmare.Kind.Bill ? 0.6f : 1f);
+                return;
+            }
+            Hp -= blocking ? damage / 2 : damage;
+            iframes = 0.25f; shake = heavy ? 1 : 0.5f;
+            if (arms) arms.Hit();
+            var travel = transform.position - from.transform.position; travel.y = 0;
+            NightDirector.I.BlowLanded(travel, push, heavy);
+            if (Hp <= 0) NightDirector.I.Panic();
+        }
+    }
+}

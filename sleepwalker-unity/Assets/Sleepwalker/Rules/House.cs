@@ -1,0 +1,187 @@
+// The real house the Sleeper walks through. Pure C# (no UnityEngine), tile-based and deterministic,
+// so tests and bots can replay a night exactly. Ported from the three.js greybox (rules.ts).
+using System;
+using System.Collections.Generic;
+
+namespace Sleepwalker
+{
+    public enum Hazard { None, Stairs, Stove, Hearth, FrontDoor }
+    public enum Outcome { None, Dawn, Hazard, Panic }
+
+    /// <summary>A tile position. x runs east, y runs south.</summary>
+    public readonly struct Tile : IEquatable<Tile>
+    {
+        public readonly int X, Y;
+        public Tile(int x, int y) { X = x; Y = y; }
+        public Tile Step(Tile dir) => new Tile(X + dir.X, Y + dir.Y);
+        public bool Equals(Tile o) => X == o.X && Y == o.Y;
+        public override bool Equals(object o) => o is Tile t && Equals(t);
+        public override int GetHashCode() => X * 73856093 ^ Y;
+        public override string ToString() => $"({X},{Y})";
+        public static readonly Tile[] Dirs = { new(1, 0), new(-1, 0), new(0, 1), new(0, -1) };
+    }
+
+    /// <summary>What the family set up during the day: locked doors, rugs that stop a push, pillows at the stairs.</summary>
+    public sealed class Prep
+    {
+        public readonly HashSet<Tile> Locked = new(), Rugs = new();
+        public bool Pillows;
+    }
+
+    public sealed class House
+    {
+        // # wall · . floor · b loft bed · c couch · s stairs · k stove · h hearth · f front door · d door · t table
+        public static readonly string[] Map =
+        {
+            "################",
+            "#b.....#.....kk#",
+            "#..ss..#.......#",
+            "#..ss..d.......#",
+            "#......#...t...#",
+            "####d####d######",
+            "#h.............#",
+            "#..............#",
+            "#c.....t.......#",
+            "#c.............#",
+            "######f#########",
+        };
+        public static int W => Map[0].Length;
+        public static int H => Map.Length;
+        public static readonly Tile LoftBed = new(1, 1);
+        public static readonly Tile[] Doors = { new(7, 3), new(4, 5), new(9, 5) };
+
+        public readonly Prep Prep;
+        public Tile Body;
+        public Outcome Outcome { get; private set; }
+        public Hazard HitHazard { get; private set; }
+        public int Pushes { get; private set; }
+
+        /// <summary>Raised for every tile the body moves, so the view can animate it.</summary>
+        public event Action<Tile, string> BodyMoved;
+
+        public House(Prep prep, Tile bed) { Prep = prep; Body = bed; }
+
+        public static char At(int x, int y) => x < 0 || y < 0 || x >= W || y >= H ? '#' : Map[y][x];
+        public static char At(Tile t) => At(t.X, t.Y);
+
+        public static Hazard HazardAt(Tile t) => At(t) switch
+        {
+            's' => Hazard.Stairs, 'k' => Hazard.Stove, 'h' => Hazard.Hearth, 'f' => Hazard.FrontDoor, _ => Hazard.None,
+        };
+
+        /// <summary>Solid for walking: walls, tables, the front door's frame and locked doors.</summary>
+        public bool Solid(Tile t)
+        {
+            char c = At(t);
+            return c == '#' || c == 't' || c == 'f' || (c == 'd' && Prep.Locked.Contains(t));
+        }
+
+        /// <summary>The body can shuffle out of the front door, but never through walls, tables or locked doors.</summary>
+        public bool BodyBlocked(Tile t) => At(t) != 'f' && Solid(t);
+
+        /// <summary>Snaps a direction to one of 4 grid steps: how a hit's angle becomes one step of the body.</summary>
+        public static Tile Snap(float dx, float dy)
+        {
+            if (dx == 0 && dy == 0) return new Tile(0, 1);
+            return Math.Abs(dx) >= Math.Abs(dy) ? new Tile(Math.Sign(dx), 0) : new Tile(0, Math.Sign(dy));
+        }
+
+        /// <summary>Pushes the body up to `steps` tiles. Walls stop it, a rug catches it, a hazard ends the night.</summary>
+        public void Push(Tile dir, int steps, string why = "push")
+        {
+            for (int i = 0; i < steps && Outcome == Outcome.None; i++)
+            {
+                var next = Body.Step(dir);
+                if (BodyBlocked(next)) { BodyMoved?.Invoke(Body, "bump"); return; }
+                Body = next; Pushes++;
+                BodyMoved?.Invoke(Body, why);
+                var hz = HazardAt(next);
+                if (hz != Hazard.None) { Outcome = Outcome.Hazard; HitHazard = hz; return; }
+                if (Prep.Rugs.Contains(next)) { BodyMoved?.Invoke(Body, "rug"); return; }
+            }
+        }
+
+        /// <summary>Breadth-first distances from a tile. Paths stop at hazards when asked: the body never walks through one.</summary>
+        public int[,] Distances(Tile from, Func<Tile, bool> open, bool stopAtHazards = false)
+        {
+            var dist = new int[W, H];
+            for (int x = 0; x < W; x++) for (int y = 0; y < H; y++) dist[x, y] = -1;
+            var q = new Queue<Tile>();
+            dist[from.X, from.Y] = 0; q.Enqueue(from);
+            while (q.Count > 0)
+            {
+                var cur = q.Dequeue();
+                if (stopAtHazards && !cur.Equals(from) && HazardAt(cur) != Hazard.None) continue;
+                foreach (var d in Tile.Dirs)
+                {
+                    var n = cur.Step(d);
+                    if (n.X < 0 || n.Y < 0 || n.X >= W || n.Y >= H || dist[n.X, n.Y] >= 0 || !open(n)) continue;
+                    dist[n.X, n.Y] = dist[cur.X, cur.Y] + 1; q.Enqueue(n);
+                }
+            }
+            return dist;
+        }
+
+        static int D(int[,] dist, Tile t) => t.X < 0 || t.Y < 0 || t.X >= W || t.Y >= H ? -1 : dist[t.X, t.Y];
+
+        /// <summary>The first step of the sleepwalk toward the nearest reachable hazard, or null if none.</summary>
+        public Tile? DriftStep()
+        {
+            var dist = Distances(Body, t => !BodyBlocked(t), true);
+            Tile? best = null;
+            for (int y = 0; y < H; y++)
+                for (int x = 0; x < W; x++)
+                {
+                    var t = new Tile(x, y);
+                    if (dist[x, y] > 0 && HazardAt(t) != Hazard.None && (best == null || dist[x, y] < dist[best.Value.X, best.Value.Y])) best = t;
+                }
+            if (best == null) return null;
+            var k = best.Value; // walk back down the distance field to the step next to the body
+            while (dist[k.X, k.Y] > 1)
+                foreach (var d in Tile.Dirs) { var n = k.Step(d); if (D(dist, n) == dist[k.X, k.Y] - 1) { k = n; break; } }
+            return new Tile(k.X - Body.X, k.Y - Body.Y);
+        }
+
+        /// <summary>A sleepwalk tick: one step toward danger, unless the body lies on a rug.</summary>
+        public void Drift()
+        {
+            if (Outcome != Outcome.None || Prep.Rugs.Contains(Body)) return;
+            var step = DriftStep();
+            if (step != null) Push(step.Value, 1, "drift");
+        }
+
+        /// <summary>Spending lucidity: one deliberate step back toward bed. Returns false if no step helps.</summary>
+        public bool GuideHome(Tile bed)
+        {
+            var dist = Distances(bed, t => !BodyBlocked(t) && HazardAt(t) == Hazard.None);
+            int here = dist[Body.X, Body.Y];
+            foreach (var d in Tile.Dirs)
+            {
+                var n = Body.Step(d);
+                int v = D(dist, n);
+                if (v >= 0 && (here < 0 || v < here)) { Body = n; BodyMoved?.Invoke(Body, "lucid"); return true; }
+            }
+            return false;
+        }
+
+        public void Finish(Outcome o) { if (Outcome == Outcome.None) Outcome = o; }
+    }
+
+    /// <summary>mulberry32: the same seeded random numbers on every machine.</summary>
+    public sealed class Rng
+    {
+        int s;
+        public Rng(int seed) { s = seed; }
+        public float Next()
+        {
+            unchecked
+            {
+                s += 0x6d2b79f5;
+                uint t = (uint)s;
+                t = (t ^ (t >> 15)) * (t | 1);
+                t ^= t + (t ^ (t >> 7)) * (t | 61);
+                return ((t ^ (t >> 14))) / 4294967296f;
+            }
+        }
+    }
+}
