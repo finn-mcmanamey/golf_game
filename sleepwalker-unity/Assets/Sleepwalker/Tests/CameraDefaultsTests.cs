@@ -12,7 +12,8 @@ public class CameraDefaultsTests
     public void NinetyDegreesAcrossOnEveryScreenShape(float aspect)
     {
         float v = PlayerCamera.VerticalFov(PlayerCamera.DefaultHorizontalFov, aspect);
-        Assert.AreEqual(90f, Horizontal(v, aspect), 0.5f);    }
+        Assert.AreEqual(90f, Horizontal(v, aspect), 0.5f);
+    }
 
     [Test] public void TheBuiltSceneUsesTheseNumbers()
     {

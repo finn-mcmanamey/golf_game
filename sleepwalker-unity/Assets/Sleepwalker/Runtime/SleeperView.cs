@@ -11,10 +11,17 @@ namespace Sleepwalker
         public GameObject ghostHouse;    // the real house's hazards, shown while peeking
         public CharacterRig rig;
         public float glide = 6f;
+        /// <summary>Drawn larger than life (pack T11, ch07 §3.1): she is the thing you protect, so she must read at a glance across a room.</summary>
+        public float drawScale = 1.85f;
+        /// <summary>Seconds to cross one cell when shoved: a visible stumble, not a teleport.</summary>
+        public float secondsPerCell = 0.30f;
+        public Light candle;
         Color tetherColour = Color.clear; Material tetherMat;
 
         void Start()
         {
+            transform.localScale = Vector3.one * drawScale;
+            transform.position = new Vector3(transform.position.x, drawScale, transform.position.z); // feet on the floor
             transform.position = Target();
             NightDirector.I.House.BodyMoved += (_, why) => { if (rig && why != "bump") rig.Hit(); };
         }
@@ -25,7 +32,15 @@ namespace Sleepwalker
         {
             var director = NightDirector.I;
             var before = transform.position;
-            transform.position = Vector3.Lerp(transform.position, Target(), 1 - Mathf.Exp(-glide * Time.unscaledDeltaTime));
+            // she stumbles cell by cell at a steady pace, so every step of a shove can be counted
+            transform.position = Vector3.MoveTowards(transform.position, Target(), Grid.Size / secondsPerCell * Time.deltaTime);
+            if (candle) // a candle-white glow that pulses orange when she is a step from the red
+            {
+                bool brinkNow = director.Nearest is { steps: <= 1 };
+                float pulse = brinkNow ? 0.5f + 0.5f * Mathf.Sin(Time.time * Mathf.PI * 4) : 0;
+                candle.color = Color.Lerp(Palette.Sleeper, Palette.Brink, pulse * 0.8f);
+                candle.intensity = 2.2f + pulse * 1.6f;
+            }
             if (rig) rig.SetSpeed((transform.position - before).magnitude / Mathf.Max(Time.unscaledDeltaTime, 1e-4f));
 
             var hand = director.player.hand.position;

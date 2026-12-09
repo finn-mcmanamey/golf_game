@@ -138,6 +138,7 @@ namespace Sleepwalker
         {
             if (!D) return;
             float dt = Time.unscaledDeltaTime;
+            FadePushCaption();
             var phase = D.Phase;
             intro.EnableInClassList("card--on", phase == Phase.Intro);
             if (phase == Phase.Paused && !pause.ClassListContains("card--on")) journal.Open(D); // fresh each time it opens
@@ -298,6 +299,32 @@ namespace Sleepwalker
             if (queue.Count < 3) queue.Enqueue((title, text, isDanger));
         }
 
+        // a short line every time she is shoved (pack T11), so a push is never missed behind the fight
+        Label pushCaption; float pushCaptionLeft;
+        void PushCaption()
+        {
+            if (D.History.Count == 0) return;
+            var p = D.History[^1];
+            if (pushCaption == null)
+            {
+                pushCaption = new Label { pickingMode = PickingMode.Ignore }; pushCaption.AddToClassList("push-caption");
+                root.Q<VisualElement>("hud").Add(pushCaption);
+            }
+            string steps = p.Steps == 0 ? "she sways but holds" : p.Steps == 1 ? "WREN STUMBLES 1 STEP" : $"WREN STUMBLES {p.Steps} STEPS";
+            string end = p.Hazard != Hazard.None ? $" · INTO {EndCardText.HazardWord(p.Hazard).ToUpperInvariant()}"
+                : D.House.Prep.Rugs.Contains(p.To) ? " · THE RUG CATCHES HER" : "";
+            pushCaption.text = $"THUD  ·  {steps.ToUpperInvariant()}{end}";
+            pushCaption.EnableInClassList("push-caption--red", p.Hazard != Hazard.None || D.Nearest is { steps: <= 1 });
+            pushCaption.style.opacity = 1; pushCaptionLeft = 1.8f;
+        }
+
+        void FadePushCaption()
+        {
+            if (pushCaption == null || pushCaptionLeft <= 0) return;
+            pushCaptionLeft -= Time.unscaledDeltaTime;
+            pushCaption.style.opacity = Mathf.Clamp01(pushCaptionLeft / 0.5f);
+        }
+
         void OnCue(Cue c)
         {
             switch (c) // the teaching moments first (ch12): each may raise a rule card once per save
@@ -306,7 +333,7 @@ namespace Sleepwalker
                     root.Q<Label>("loNight").text = $"Night {NightDirector.NightNumber} of 3";
                     lightsOutLeft = 5.5f;
                     break;
-                case Cue.Push: Teach(TeachEvent.Hit); break;
+                case Cue.Push: Teach(TeachEvent.Hit); PushCaption(); break;
                 case Cue.Telegraph: Teach(TeachEvent.Telegraph); break;
                 case Cue.Parry: Teach(TeachEvent.Parry); break;
                 case Cue.LucidityFull: Teach(TeachEvent.LucidityFull); break;
@@ -322,7 +349,7 @@ namespace Sleepwalker
                     Once(c, "The Unsent", "They circle you, glow amber, then dive in a straight line. {Swing} to swing first, or {Dash} to dash through.");
                     break;
                 case Cue.Push when !taught:
-                    Once(c, "They moved", "That hit shoved them a step, the way the blow was travelling. Turn so hits push them away from the red.", true);
+                    Once(c, "She moved", "That hit shoved her a step, the way the blow was travelling. Turn so hits push her away from the red.", true);
                     break;
                 case Cue.Hurt:
                     if (!shown.Contains(Cue.Parry)) Once(c, "Block", "Hold {Block} to halve the damage. Tap it just before a hit lands to parry.");
@@ -362,6 +389,8 @@ namespace Sleepwalker
 
         void ShowEnd()
         {
+            CloseRule(); CloseChime(); // the end card stands alone
+            if (pushCaption != null) { pushCaption.style.opacity = 0; pushCaptionLeft = 0; }
             bool won = D.House.Outcome == Outcome.Dawn;
             PushRecord? last = D.History.Count > 0 ? D.History[^1] : null;
             if (last is { } l && l.Hazard == Hazard.None) last = null; // the night ended some other way (a drift)

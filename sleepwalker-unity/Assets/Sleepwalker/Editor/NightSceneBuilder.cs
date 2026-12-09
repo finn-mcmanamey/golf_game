@@ -255,7 +255,7 @@ namespace Sleepwalker.EditorTools
 
         static SleeperView BuildSleeper(GameObject ghost)
         {
-            var glow = Mat("Sleeper", Palette.Dream.With(0.6f), ghost: true);
+            var glow = Mat("Sleeper", Palette.Sleeper.With(0.7f), ghost: true); // candle white (pack T11)
             var go = GameObject.CreatePrimitive(PrimitiveType.Capsule);
             go.name = "Sleeper";
             Object.DestroyImmediate(go.GetComponent<Collider>());
@@ -274,6 +274,10 @@ namespace Sleepwalker.EditorTools
             var view = go.AddComponent<SleeperView>();
             view.tether = line; view.arrow = arrow.transform; view.ghostHouse = ghost;
             view.rig = Rig(go, "Sleeper", -1f);
+            var candle = new GameObject("Candle").AddComponent<Light>(); // her own soft light, so she is never lost in the dark
+            candle.type = LightType.Point; candle.color = Palette.Sleeper; candle.range = 3.2f; candle.intensity = 2.2f; candle.shadows = LightShadows.None;
+            candle.transform.SetParent(go.transform, false); candle.transform.localPosition = new Vector3(0, 0.2f, 0.25f);
+            view.candle = candle;
             return view;
         }
 

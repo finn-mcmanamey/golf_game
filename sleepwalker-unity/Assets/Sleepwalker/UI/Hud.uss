@@ -1036,3 +1036,20 @@
 
 .map-label--num { color: rgb(30, 34, 54); font-size: 11px; }
 .map-label--num-hurt { color: rgb(255, 255, 255); font-size: 11px; }
+/* ---- the push caption (pack T11): a line under the hazard banner whenever she is shoved ---------- */
+.push-caption {
+    position: absolute;
+    top: 168px;
+    left: 0;
+    right: 0;
+    -unity-text-align: middle-center;
+    font-size: 17px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    color: rgb(255, 233, 196);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.push-caption--red {
+    color: rgb(255, 122, 46);
+}
