@@ -66,10 +66,15 @@ namespace Sleepwalker
             var fov = Q<Slider>("fov"); fov.SetValueWithoutNotify(Settings.Fov); fov.label = $"Field of view  {Settings.Fov:0}°";
             fov.RegisterValueChangedCallback(e => { Settings.Fov = Mathf.Round(e.newValue); fov.label = $"Field of view  {Settings.Fov:0}°"; });
             var shake = Q<Slider>("shake"); shake.SetValueWithoutNotify(Settings.Shake); shake.RegisterValueChangedCallback(e => Settings.Shake = e.newValue);
-            var bob = Q<Toggle>("headBob"); bob.SetValueWithoutNotify(Settings.HeadBob); bob.RegisterValueChangedCallback(e => Settings.HeadBob = e.newValue);
+            var bob = Q<Slider>("headBob"); bob.SetValueWithoutNotify(Settings.HeadBob); bob.RegisterValueChangedCallback(e => Settings.HeadBob = e.newValue);
+            var padSens = Q<Slider>("padSensitivity"); padSens.SetValueWithoutNotify(Settings.PadSensitivity); padSens.RegisterValueChangedCallback(e => Settings.PadSensitivity = e.newValue);
+            var tips = Q<DropdownField>("promptMode"); tips.choices = new List<string> { "Full", "Reduced", "Off" };
+            tips.SetValueWithoutNotify(tips.choices[(int)Settings.Prompts]);
+            tips.RegisterValueChangedCallback(e => { Settings.Prompts = (PromptMode)tips.choices.IndexOf(e.newValue); prompts.Mode = Settings.Prompts; });
             root.schedule.Execute(() => fade.AddToClassList("fade--out")).ExecuteLater(50); // fade in from the night colour
 
             this.root = root;
+            BuildTitleMenu();
             BuildControlsList(Q<VisualElement>("controlsList"));
             Controls.SchemeChanged += RefreshKeys; Controls.BindingsChanged += RefreshKeys;
             RefreshKeys();
@@ -112,13 +117,48 @@ namespace Sleepwalker
 
         /// <summary>Puts the current device's button names everywhere a key is shown. Runs when the player switches
         /// between keyboard and gamepad, and after a rebind.</summary>
+        // ---- the title menu (pack T16, ch12 §5.7): one press from menu to control ------------------------------
+        Button btnBegin; readonly List<Button> menuOthers = new(); bool overOther; bool titleWasOn;
+        void BuildTitleMenu()
+        {
+            btnBegin = root.Q<Button>("btnBegin");
+            bool returning = Progress.Returning;
+            btnBegin.text = TitleText.MainButton(returning);
+            btnBegin.clicked += () => D.Begin();
+            var place = root.Q<Label>("savePlace");
+            place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
+            place.style.display = returning ? DisplayStyle.Flex : DisplayStyle.None;
+            void Other(string name, System.Action act, bool show = true)
+            {
+                var b = root.Q<Button>(name); b.clicked += act; menuOthers.Add(b);
+                b.style.display = show ? DisplayStyle.Flex : DisplayStyle.None;
+                b.RegisterCallback<PointerEnterEvent>(_ => overOther = true);
+                b.RegisterCallback<PointerLeaveEvent>(_ => overOther = false);
+            }
+            Other("btnNewGame", () => D.NewGame(), returning);
+            Other("btnTitleSettings", () => D.OpenSettingsFromTitle());
+            Other("btnQuitGame", () => { Application.Quit();
+#if UNITY_EDITOR
+                UnityEditor.EditorApplication.isPlaying = false;
+#endif
+            });
+        }
+
+        void UpdateTitleMenu()
+        {
+            if (!titleWasOn) { titleWasOn = true; FocusSoon("btnBegin"); }
+            var focused = root.panel?.focusController?.focusedElement as Button;
+            NightDirector.HoldBegin = overOther || (focused != null && menuOthers.Contains(focused));
+            root.Q<Label>("comfortLine").text = TitleText.Comfort(Settings.Prompts, Settings.Shake, Settings.HeadBob, Settings.Fov);
+        }
+
         void RefreshKeys()
         {
             if (root == null) return;
             void Cap(string n, Act a) { var l = root.Q<Label>(n); if (l != null) l.text = Controls.Key(a); }
             Cap("capMove", Act.Move); Cap("capSwing", Act.Swing); Cap("capBlock", Act.Block); Cap("capDash", Act.Dash);
             Cap("capPeek", Act.Peek); Cap("capLucid", Act.Lucid); Cap("capPause", Act.Pause);
-            beginText.text = Controls.UsingGamepad ? $"PRESS {Controls.Key(Act.Begin)} TO FALL ASLEEP" : "CLICK OR PRESS SPACE TO FALL ASLEEP";
+            beginText.text = $"{Controls.Key(Act.Begin)}  TO FALL ASLEEP";
             var ph = root.Q<Label>("pauseHint");
             if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
             lucidReady.text = $"{Controls.Key(Act.Lucid)}  ·  STEER HER ONE STEP HOME";
@@ -138,7 +178,7 @@ namespace Sleepwalker
         void Start()
         {
             if (D) D.Cued += OnCue;
-            prompts.Mode = (PromptMode)PlayerPrefs.GetInt("sw.prompts", 0); // Settings: tutorial prompts full / reduced / off
+            prompts.Mode = Settings.Prompts; // Settings: tutorial prompts full / reduced / off
         }
 
         // ---- ch12 §5.3 prompts (pack T14): what triggers each, what retires it, what brings it back -------------
@@ -200,7 +240,13 @@ namespace Sleepwalker
             FadePushCaption();
             var phase = D.Phase;
             intro.EnableInClassList("card--on", phase == Phase.Intro);
-            if (phase == Phase.Paused && !pause.ClassListContains("card--on")) { journal.Open(D); FocusSoon("btnResume"); } // fresh each time it opens; a pad starts on Resume
+            if (phase == Phase.Paused && !pause.ClassListContains("card--on"))
+            {
+                journal.Open(D); FocusSoon("btnResume");
+                if (D.SettingsFromTitle) journal.ShowSettings();
+                root.Q<Button>("btnRestart").style.display = D.SettingsFromTitle ? DisplayStyle.None : DisplayStyle.Flex;
+            }
+            if (phase == Phase.Intro) UpdateTitleMenu(); // fresh each time it opens; a pad starts on Resume
             pause.EnableInClassList("card--on", phase == Phase.Paused);
             hud.visible = phase == Phase.Night;
 

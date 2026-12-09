@@ -39,11 +39,25 @@ namespace Sleepwalker
             set { PlayerPrefs.SetFloat("shake", Mathf.Clamp01(value)); PlayerPrefs.Save(); }
         }
 
-        /// <summary>Walking head-bob. Off by default: the pack's comfort rule (P007, QG-13).</summary>
-        public static bool HeadBob
+        /// <summary>Walking head-bob, 0 to 1. Ch12 §5.8 / T03 (v1.3): default 50 %, replacing P007's off-by-default switch.</summary>
+        public static float HeadBob
         {
-            get => PlayerPrefs.GetInt("headBob", 0) == 1;
-            set { PlayerPrefs.SetInt("headBob", value ? 1 : 0); PlayerPrefs.Save(); }
+            get => PlayerPrefs.GetFloat("headBobAmount", 0.5f);
+            set { PlayerPrefs.SetFloat("headBobAmount", Mathf.Clamp01(value)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Gamepad look sensitivity, separate from the mouse (ch12 §5.8), 0.25 to 3.</summary>
+        public static float PadSensitivity
+        {
+            get => PlayerPrefs.GetFloat("padSensitivity", 1f);
+            set { PlayerPrefs.SetFloat("padSensitivity", Mathf.Clamp(value, 0.25f, 3f)); PlayerPrefs.Save(); }
+        }
+
+        /// <summary>Tutorial prompts: full, reduced (only re-shows on evidence) or off (ch12 §5.3).</summary>
+        public static PromptMode Prompts
+        {
+            get => (PromptMode)PlayerPrefs.GetInt("sw.prompts", 0);
+            set { PlayerPrefs.SetInt("sw.prompts", (int)value); PlayerPrefs.Save(); }
         }
 
         [RuntimeInitializeOnLoadMethod]

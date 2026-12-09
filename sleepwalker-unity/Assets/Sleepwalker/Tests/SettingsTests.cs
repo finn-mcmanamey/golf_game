@@ -1,20 +1,23 @@
-// T-ACC-007-1: FOV 70-110 (default 90), head-bob off by default, camera shake 0-100 %; all persist.
+// T-ACC-007-1 / ch12 §5.8 (v1.3): FOV 70-110 (default 90), head-bob 0-100 % (default 50), camera shake 0-100 %
+// (default 60), pad sensitivity separate from the mouse, tutorial prompts full by default; all persist.
 using NUnit.Framework;
 using Sleepwalker;
 using UnityEngine;
 
 public class SettingsTests
 {
-    float fov, shake; bool bob;
-    [SetUp] public void Keep() { fov = Settings.Fov; shake = Settings.Shake; bob = Settings.HeadBob; }
-    [TearDown] public void Restore() { Settings.Fov = fov; Settings.Shake = shake; Settings.HeadBob = bob; }
+    float fov, shake, bob, pad; PromptMode tips;
+    [SetUp] public void Keep() { fov = Settings.Fov; shake = Settings.Shake; bob = Settings.HeadBob; pad = Settings.PadSensitivity; tips = Settings.Prompts; }
+    [TearDown] public void Restore() { Settings.Fov = fov; Settings.Shake = shake; Settings.HeadBob = bob; Settings.PadSensitivity = pad; Settings.Prompts = tips; }
 
     [Test] public void DefaultsFollowThePack()
     {
-        PlayerPrefs.DeleteKey("fov"); PlayerPrefs.DeleteKey("shake"); PlayerPrefs.DeleteKey("headBob");
+        foreach (var k in new[] { "fov", "shake", "headBobAmount", "padSensitivity", "sw.prompts" }) PlayerPrefs.DeleteKey(k);
         Assert.AreEqual(90f, Settings.Fov);
         Assert.AreEqual(0.6f, Settings.Shake, 1e-6);
-        Assert.IsFalse(Settings.HeadBob, "head-bob is off until the player turns it on");
+        Assert.AreEqual(0.5f, Settings.HeadBob, 1e-6, "head-bob 50 % (ch12 §5.8)");
+        Assert.AreEqual(1f, Settings.PadSensitivity);
+        Assert.AreEqual(PromptMode.Full, Settings.Prompts);
     }
 
     [Test] public void ValuesClampAndPersist()
@@ -23,6 +26,7 @@ public class SettingsTests
         Settings.Fov = 10; Assert.AreEqual(70f, Settings.Fov);
         Settings.Shake = 2; Assert.AreEqual(1f, Settings.Shake);
         Settings.Shake = 0; Assert.AreEqual(0f, Settings.Shake, "0 % removes every kick");
-        Settings.HeadBob = true; Assert.IsTrue(PlayerPrefs.GetInt("headBob") == 1, "saved, not just held in memory");
+        Settings.HeadBob = 0; Assert.AreEqual(0f, PlayerPrefs.GetFloat("headBobAmount"), "saved, not just held in memory");
+        Settings.Prompts = PromptMode.Off; Assert.AreEqual(2, PlayerPrefs.GetInt("sw.prompts"));
     }
 }

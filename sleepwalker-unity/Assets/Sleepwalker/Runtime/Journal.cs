@@ -29,6 +29,9 @@ namespace Sleepwalker
             root.Q<Button>("btnQuit").clicked += () => d?.QuitToTitle();
         }
 
+        /// <summary>Opens straight on Settings (from the title menu).</summary>
+        public void ShowSettings() => Show(true);
+
         void Show(bool settings)
         {
             pageTonight.style.display = settings ? DisplayStyle.None : DisplayStyle.Flex;

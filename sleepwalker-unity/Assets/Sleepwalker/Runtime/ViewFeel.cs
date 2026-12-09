@@ -60,7 +60,7 @@ namespace Sleepwalker
             // head-bob from real walking speed
             var v = body ? body.velocity : Vector3.zero; v.y = 0;
             float speed = playing ? v.magnitude : 0;
-            bobAmp = Mathf.MoveTowards(bobAmp, Settings.HeadBob ? Mathf.Clamp01(speed / 6f) : 0f, dt * 4); // off unless chosen (P007)
+            bobAmp = Mathf.MoveTowards(bobAmp, Settings.HeadBob * Mathf.Clamp01(speed / 6f), dt * 4); // off unless chosen (P007)
             bobPhase += speed * bobRate * Time.deltaTime;
             transform.localPosition = rest + new Vector3(Mathf.Cos(bobPhase) * bobSway, Mathf.Abs(Mathf.Sin(bobPhase)) * bobHeight * 2 - bobHeight, 0) * bobAmp;
 

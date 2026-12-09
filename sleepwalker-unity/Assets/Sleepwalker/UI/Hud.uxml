@@ -83,7 +83,17 @@
                     <ui:VisualElement class="key"><ui:Label name="capPause" class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
                 </ui:VisualElement>
                 <ui:Label name="introProgress" class="intro-progress" />
-                <ui:Label name="beginText" class="begin" text="CLICK OR PRESS SPACE TO FALL ASLEEP" />
+                <ui:VisualElement name="titleMenu" class="title-menu">
+                    <ui:Button name="btnBegin" class="menu-main" text="Begin" />
+                    <ui:Label name="savePlace" class="menu-place" />
+                    <ui:VisualElement class="menu-row">
+                        <ui:Button name="btnNewGame" class="menu-item" text="New game" />
+                        <ui:Button name="btnTitleSettings" class="menu-item" text="Settings" />
+                        <ui:Button name="btnQuitGame" class="menu-item" text="Quit" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="beginText" class="begin" text="SPACE  TO FALL ASLEEP" />
+                <ui:Label name="comfortLine" class="menu-comfort" />
             </ui:VisualElement>
             <ui:Label name="buildStamp" class="build-stamp" />
         </ui:VisualElement>
@@ -127,7 +137,9 @@
                     <ui:Toggle name="invertY" class="setting" label="Invert mouse Y" />
                     <ui:Slider name="fov" class="setting" label="Field of view" low-value="70" high-value="110" value="90" show-input-field="false" />
                     <ui:Slider name="shake" class="setting" label="Camera shake" low-value="0" high-value="1" value="0.6" />
-                    <ui:Toggle name="headBob" class="setting" label="Head bob" />
+                    <ui:Slider name="headBob" class="setting" label="Head bob" low-value="0" high-value="1" value="0.5" />
+                    <ui:Slider name="padSensitivity" class="setting" label="Pad look sensitivity" low-value="0.25" high-value="3" value="1" />
+                    <ui:DropdownField name="promptMode" class="setting" label="Tutorial prompts" />
                 </ui:VisualElement>
                 <ui:VisualElement name="controlsList" class="settings rebinds" />
                 </ui:VisualElement>

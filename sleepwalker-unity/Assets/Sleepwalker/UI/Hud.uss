@@ -1106,3 +1106,19 @@
     margin-top: 12px;
     -unity-text-align: middle-center;
 }
+/* ---- title menu (T16) ---- */
+.title-menu { align-items: center; margin-top: 18px; }
+.menu-main {
+    font-size: 30px; -unity-font-style: bold; color: rgb(255, 233, 196);
+    background-color: rgba(255, 162, 58, 0.16); border-width: 2px; border-color: rgb(255, 196, 107);
+    border-radius: 26px; padding: 8px 46px; min-width: 260px;
+}
+.menu-main:hover, .menu-main:focus { background-color: rgba(255, 162, 58, 0.32); }
+.menu-place { font-size: 15px; color: rgba(230, 220, 198, 0.85); -unity-text-align: middle-center; margin-top: 8px; -unity-font-style: italic; }
+.menu-row { flex-direction: row; justify-content: center; margin-top: 12px; }
+.menu-item {
+    font-size: 17px; color: rgba(230, 220, 198, 0.8); background-color: rgba(0, 0, 0, 0);
+    border-width: 0; border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); margin: 0 12px; padding: 4px 6px;
+}
+.menu-item:hover, .menu-item:focus { color: rgb(255, 196, 107); border-color: rgb(255, 196, 107); }
+.menu-comfort { font-size: 12px; color: rgba(230, 220, 198, 0.55); -unity-text-align: middle-center; margin-top: 14px; letter-spacing: 1px; }

@@ -191,7 +191,10 @@ namespace Sleepwalker
             switch (Phase)
             {
                 case Phase.Intro:
-                    if (Controls.Pressed(Act.Begin)) Begin();
+                    if (Controls.Pressed(Act.Begin) && !HoldBegin) Begin(); // not while another menu item is pointed at or focused
+                    return;
+                case Phase.Paused when SettingsFromTitle:
+                    if (Controls.Pressed(Act.Pause) || Controls.Pressed(Act.Journal)) Resume();
                     return;
                 case Phase.Over:
                     if (Controls.Pressed(Act.Restart)) { if (House.Outcome == Outcome.Dawn) Restart(); else TryAgain(); }
@@ -290,8 +293,27 @@ namespace Sleepwalker
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
         }
 
+        /// <summary>The title menu's other items are being used: a Begin press is theirs, not a start.</summary>
+        public static bool HoldBegin;
+        /// <summary>The journal's Settings page opened from the title menu; closing it goes back to the title.</summary>
+        public bool SettingsFromTitle { get; private set; }
+        public void OpenSettingsFromTitle()
+        {
+            if (Phase != Phase.Intro) return;
+            SettingsFromTitle = true; Phase = Phase.Paused;
+        }
+
+        /// <summary>The title menu's New game: night 1 again, rules unseen.</summary>
+        public void NewGame()
+        {
+            Progress.NewGame(); NightNumber = 1; retry = null;
+            Time.timeScale = 1;
+            SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
+        }
+
         public void Resume()
         {
+            if (Phase == Phase.Paused && SettingsFromTitle) { SettingsFromTitle = false; Phase = Phase.Intro; return; }
             if (Phase != Phase.Paused) return;
             Phase = Phase.Night; Time.timeScale = DreamSpeed;
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
