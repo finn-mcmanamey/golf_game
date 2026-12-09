@@ -21,6 +21,13 @@ namespace Sleepwalker
             return "next: a longer night";
         }
 
+        /// <summary>ch12 §5.7's "Last time": at most two lines, how the night ended and the one thing to try.</summary>
+        public static string LastTime(int night, int hour, string headline, string next)
+        {
+            string when = hour > 0 ? $"Night {night}, hour {hour}" : $"Night {night}";
+            return $"{when}: {headline}\n{next}"; // {Act} names stay, filled with the device in use when shown
+        }
+
         /// <summary>ch12 §5.7's bottom line: the comfort settings as they are now.</summary>
         public static string Comfort(PromptMode prompts, float shake, float headBob, float fov) =>
             $"Prompts {prompts} · Shake {UnityEngine.Mathf.RoundToInt(shake * 100)}% · Head bob {UnityEngine.Mathf.RoundToInt(headBob * 100)}% · FOV {UnityEngine.Mathf.RoundToInt(fov)}°   ·   change any of these at any time";

@@ -1151,3 +1151,7 @@
 .setting .unity-base-popup-field__text { color: rgb(230, 220, 198); font-size: 16px; }
 .setting .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(143, 227, 255); }
 .settings { background-color: rgba(14, 16, 32, 0.78); }
+/* ---- the title's "Last time" note, top right (ch12 §5.7) ---- */
+.last-time { position: absolute; top: 56px; right: 64px; width: 380px; padding: 14px 18px; background-color: rgba(14, 16, 32, 0.72); border-left-width: 2px; border-color: rgb(255, 196, 107); }
+.last-time-k { font-size: 12px; letter-spacing: 3px; color: rgb(255, 196, 107); margin-bottom: 6px; }
+.last-time-text { font-size: 15px; color: rgba(230, 220, 198, 0.92); white-space: normal; }

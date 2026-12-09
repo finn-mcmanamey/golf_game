@@ -23,3 +23,21 @@ public class TitleTextTests
     [Test] public void ComfortLineShowsTheDefaults() =>
         StringAssert.StartsWith("Prompts Full · Shake 60% · Head bob 50% · FOV 90°", TitleText.Comfort(PromptMode.Full, 0.6f, 0.5f, 90));
 }
+
+public class LastTimeTests
+{
+    [NUnit.Framework.Test] public void TwoLinesAtMost()
+    {
+        var s = Sleepwalker.TitleText.LastTime(2, 2, "She fell on the stairs.", "Step round until the red is in front of you.");
+        NUnit.Framework.Assert.AreEqual("Night 2, hour 2: She fell on the stairs.\nStep round until the red is in front of you.", s);
+        NUnit.Framework.Assert.AreEqual(1, s.Split('\n').Length - 1);
+    }
+
+    [NUnit.Framework.Test] public void TheSaveKeepsIt()
+    {
+        var d = new Sleepwalker.Saves.SaveData { LastTime = "Night 1: Wren slept through.\nTomorrow, get the house ready." };
+        var back = Sleepwalker.Saves.SaveData.FromFields(d.ToFields());
+        NUnit.Framework.Assert.AreEqual(d.LastTime, back.LastTime);
+        NUnit.Framework.Assert.AreEqual("", Sleepwalker.Saves.SaveData.FromFields(new System.Collections.Generic.Dictionary<string, string>()).LastTime, "older saves have none");
+    }
+}

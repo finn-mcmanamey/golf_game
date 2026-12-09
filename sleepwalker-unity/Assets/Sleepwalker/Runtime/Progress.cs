@@ -69,11 +69,18 @@ namespace Sleepwalker
 
         public static void RecordLoss() { Data.Losses++; Write(); }
 
+        /// <summary>Two short lines for the title menu: how the last night ended, and what to try.</summary>
+        public static string LastTime
+        {
+            get => Data.LastTime;
+            set { Data.LastTime = value ?? ""; Write(); }
+        }
+
         /// <summary>Has this save been played at all? The title menu then says Continue instead of Begin.</summary>
         public static bool Returning => Data.Night > 1 || Data.Dawns + Data.Losses > 0 || Data.Rules.Length > 0;
 
         /// <summary>The title menu's New game: back to night 1 with no rules seen. The best night is kept.</summary>
-        public static void NewGame() { Data.Night = 1; Data.Rules = ""; Data.Dawns = 0; Data.Losses = 0; Write(); }
+        public static void NewGame() { Data.Night = 1; Data.Rules = ""; Data.LastTime = ""; Data.Dawns = 0; Data.Losses = 0; Write(); }
 
         /// <summary>Rule cards this save has already seen (pack T07), so each is taught once and kept in the journal.</summary>
         public static bool HasSeenRule(int n) => Array.IndexOf(Data.Rules.Split(','), n.ToString()) >= 0;

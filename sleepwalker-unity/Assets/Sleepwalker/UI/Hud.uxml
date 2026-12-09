@@ -97,6 +97,10 @@
                 <ui:Label name="beginText" class="begin" text="SPACE  TO FALL ASLEEP" />
                 <ui:Label name="comfortLine" class="menu-comfort" />
             </ui:VisualElement>
+            <ui:VisualElement name="lastTimeBox" class="last-time" picking-mode="Ignore">
+                <ui:Label class="last-time-k" text="LAST TIME" />
+                <ui:Label name="lastTime" class="last-time-text" />
+            </ui:VisualElement>
             <ui:Label name="buildStamp" class="build-stamp" />
         </ui:VisualElement>
 

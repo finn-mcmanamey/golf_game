@@ -139,6 +139,9 @@ namespace Sleepwalker
                 b.RegisterCallback<PointerLeaveEvent>(_ => overOther = false);
             }
             Other("btnNewGame", () => D.NewGame(), returning);
+            var last = root.Q<Label>("lastTime");
+            last.text = returning && Progress.LastTime.Length > 0 ? Controls.Fill(Progress.LastTime) : "";
+            root.Q("lastTimeBox").style.display = last.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             Other("btnTitleSettings", () => D.OpenSettingsFromTitle());
             Other("btnQuitGame", () => { Application.Quit();
 #if UNITY_EDITOR
@@ -645,6 +648,7 @@ namespace Sleepwalker
             endWhat.text = Controls.Fill(card.What);
             endWhy.text = Controls.Fill(card.Why);
             tip.text = Controls.Fill(card.Next);
+            Progress.LastTime = TitleText.LastTime(NightDirector.NightNumber, D.Script != null ? D.Hour + 1 : 0, card.Headline, card.Next);
             float asleep = D.Script != null && !won ? D.HourT : D.T;
             endStats.text = $"SHE WAS ASLEEP {Mmss(asleep)}{(D.Script != null && !won ? " OF THIS HOUR" : "")}   ·   {D.BlowsTaken} HIT{(D.BlowsTaken == 1 ? "" : "S")}   ·   {D.Parries} PARR{(D.Parries == 1 ? "Y" : "IES")}   ·   {D.House.Pushes} STEP{(D.House.Pushes == 1 ? "" : "S")} MOVED";
             // the map: her path, each shove numbered, the last one in red if it hurt her
