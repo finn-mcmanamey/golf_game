@@ -93,22 +93,24 @@ const SFX: Partial<Record<R.Event['type'], () => void>> = {
 
 // --- input -----------------------------------------------------------------------------
 const keys = new Set<string>(); let yaw = 0, pitch = 0, playing = false;
-addEventListener('keydown', (e) => { keys.add(e.code); if (e.code === 'KeyE' && playing && !e.repeat) handle(R.interact(run)); });
+// pointer lock can be refused inside an embedded frame, so dragging the mouse also looks around
+const lock = () => { try { (canvas.requestPointerLock() as unknown as Promise<void> | undefined)?.catch?.(() => {}); } catch { /* refused */ } };
+addEventListener('keydown', (e) => { keys.add(e.code); if (e.code === 'KeyE' && playing && !e.repeat) handle(R.interact(run)); if (e.code === 'Escape' && playing) pause(true); });
 addEventListener('keyup', (e) => keys.delete(e.code));
-addEventListener('mousemove', (e) => { if (document.pointerLockElement !== canvas) return; yaw -= e.movementX * 0.0022; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0022)); });
+addEventListener('mousemove', (e) => { if (document.pointerLockElement !== canvas && !(e.buttons & 1)) return; yaw -= e.movementX * 0.0022; pitch = Math.max(-1.4, Math.min(1.4, pitch - e.movementY * 0.0022)); });
 document.addEventListener('pointerlockchange', () => { if (!document.pointerLockElement && playing) pause(true); });
-canvas.addEventListener('click', () => { if (playing) canvas.requestPointerLock(); });
+canvas.addEventListener('click', () => { if (playing) lock(); });
 
 // --- screens and HUD -------------------------------------------------------------------
 let run: R.Run, toastT = 0;
 function toast(text: string) { $('toast').textContent = text; $('toast').classList.add('show'); toastT = 3.2; }
 function handle(events: R.Event[]) { for (const e of events) { SFX[e.type]?.(); toast(e.text); } }
 function show(id: string | null) { for (const s of ['start', 'between', 'end', 'paused']) $(s).hidden = s !== id; }
-function pause(on: boolean) { playing = !on; show(on ? 'paused' : null); if (!on) canvas.requestPointerLock(); }
+function pause(on: boolean) { playing = !on; show(on ? 'paused' : null); if (!on) lock(); }
 const fmt = (s: number) => `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, '0')}`;
 
 function beginStop() {
-  buildStop(run); yaw = Math.PI; pitch = 0; show(null); playing = true; canvas.requestPointerLock();
+  buildStop(run); yaw = Math.PI; pitch = 0; show(null); playing = true; lock();
   const w = WORLD[run.stop.world]; toast(`Stop ${run.index + 1} of ${R.TUNE.STOPS}: ${w.name}. ${w.rule}.`);
 }
 function newRun() {
