@@ -122,6 +122,7 @@ namespace Sleepwalker
         void BuildTitleMenu()
         {
             btnBegin = root.Q<Button>("btnBegin");
+            root.Q("titleShade").style.backgroundImage = new StyleBackground(LeftShade()); // the room shows through on the right
             bool returning = Progress.Returning;
             btnBegin.text = TitleText.MainButton(returning);
             btnBegin.clicked += () => D.Begin();
@@ -140,6 +141,19 @@ namespace Sleepwalker
                 UnityEditor.EditorApplication.isPlaying = false;
 #endif
             });
+        }
+
+        /// <summary>A night-blue fade from nearly solid on the left to clear (USS has no gradients).</summary>
+        static Texture2D LeftShade()
+        {
+            var t = new Texture2D(256, 1, TextureFormat.RGBA32, false) { wrapMode = TextureWrapMode.Clamp };
+            for (int x = 0; x < 256; x++)
+            {
+                float a = Mathf.Lerp(0.95f, 0f, Mathf.SmoothStep(0f, 1f, (x / 255f - 0.45f) / 0.55f)); // solid under the text, then clears
+                t.SetPixel(x, 0, new Color(0.055f, 0.063f, 0.125f, a));
+            }
+            t.Apply();
+            return t;
         }
 
         void UpdateTitleMenu()

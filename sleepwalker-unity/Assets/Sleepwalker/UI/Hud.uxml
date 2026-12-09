@@ -65,9 +65,11 @@
                 <ui:Label name="chimeKeys" class="chime-keys" text="E  CARRY ON     ·     TAB  JOURNAL" />
             </ui:VisualElement>
         </ui:VisualElement>
-        <ui:VisualElement name="intro" class="card">
+        <ui:VisualElement name="intro" class="card card--title">
+            <ui:VisualElement name="titleShade" class="title-shade" picking-mode="Ignore" />
             <ui:VisualElement class="card-inner">
                 <ui:Label class="title" text="SLEEPWALKER" />
+                <ui:Label class="tagline" text="Keep them asleep. Keep them safe. Find your way home." />
                 <ui:Label class="subtitle" text="A NIGHT INSIDE SOMEONE ELSE'S DREAM" />
                 <ui:Label class="story" text="Your sister Wren is sleepwalking through the house. You are inside her dream." />
                 <ui:Label class="story story--dream" text="Every blow that lands on you shoves her real body one step, the way the blow was travelling." />

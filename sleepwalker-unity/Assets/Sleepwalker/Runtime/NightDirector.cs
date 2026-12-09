@@ -117,6 +117,10 @@ namespace Sleepwalker
 
         void Start()
         {
+            // the night opens looking at Wren (ch12 §4.2: she is in view from the first second), framed a little right
+            // of centre so the title menu's column on the left doesn't cover her
+            var toWren = Grid.ToWorld(House.Body, 0) - player.transform.position; toWren.y = 0;
+            if (toWren.sqrMagnitude > 0.01f) player.Face(Mathf.Atan2(toWren.x, toWren.z) * Mathf.Rad2Deg - 18f, 14f);
             if (introSeen) Begin(); // a restart skips the intro card
             if (retry is { } r) // Try again: the same night and seed, from the start of the hour
             {

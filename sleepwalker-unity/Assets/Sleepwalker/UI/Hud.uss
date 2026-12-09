@@ -1122,3 +1122,18 @@
 }
 .menu-item:hover, .menu-item:focus { color: rgb(255, 196, 107); border-color: rgb(255, 196, 107); }
 .menu-comfort { font-size: 12px; color: rgba(230, 220, 198, 0.55); -unity-text-align: middle-center; margin-top: 14px; letter-spacing: 1px; }
+/* ---- title card as a main menu over the room (ch12 §5.7: key art with a left gradient) ---- */
+.card--title { background-color: rgba(0, 0, 0, 0); justify-content: center; align-items: flex-start; }
+.title-shade { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; }
+.card--title .card-inner { width: 640px; margin-left: 96px; align-items: flex-start; }
+.card--title .title { font-size: 76px; letter-spacing: 14px; -unity-text-align: middle-left; margin-bottom: 2px; color: rgb(255, 233, 196); }
+.tagline { font-size: 22px; -unity-font-style: italic; color: rgb(255, 196, 107); margin-bottom: 10px; -unity-text-align: middle-left; }
+.card--title .subtitle { margin-bottom: 26px; font-size: 13px; letter-spacing: 5px; }
+.card--title .story { -unity-text-align: middle-left; font-size: 18px; margin-bottom: 9px; }
+.card--title .controls { justify-content: flex-start; margin-top: 12px; }
+.card--title .title-menu { align-items: flex-start; }
+.card--title .menu-place { -unity-text-align: middle-left; }
+.card--title .menu-row { justify-content: flex-start; margin-left: -12px; }
+.card--title .begin { -unity-text-align: middle-left; }
+.card--title .menu-comfort { -unity-text-align: middle-left; }
+.card--title .intro-progress { -unity-text-align: middle-left; }
