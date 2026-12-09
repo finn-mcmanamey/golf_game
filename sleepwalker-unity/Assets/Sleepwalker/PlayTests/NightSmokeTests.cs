@@ -46,6 +46,28 @@ public class NightSmokeTests
         Assert.AreEqual(Phase.Night, d.Phase, "one press from the menu to control");
     }
 
+    // Robustness: a minute and more of night 1, untouched, at 8x: Unsent arrive, wind up, hit, cards open and close,
+    // the guard holds. Any exception logged on the way fails the test.
+    [UnityTest] public IEnumerator NightOneRunsCleanlyWithNobodyAtTheKeys()
+    {
+#if UNITY_EDITOR
+        yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+        yield return null; yield return null;
+        var d = NightDirector.I;
+        d.Begin();
+        float until = Time.realtimeSinceStartup + 14f;
+        while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night)
+        {
+            if (d.DreamSpeed > 0) Time.timeScale = 8f; // a chime card holds the dream at 0: leave that alone
+            yield return null;
+        }
+        Time.timeScale = 1;
+        Assert.AreNotEqual(Phase.Over, d.Phase, "night 1 can't be lost (the teach-night guard)");
+        Assert.Greater(d.Tick, 60 * 60, "the clock ran past the first minute");
+    }
+
     // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen
     [UnityTest] public IEnumerator PauseStopsTheNight()
     {
