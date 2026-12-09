@@ -60,7 +60,7 @@ namespace Sleepwalker
             if (d.Phase == Phase.Night) Time.timeScale = 1;
             Debug.Log($"Sleepwalker perf: {frames / at:0} fps average, worst frame {worst * 1000:0} ms ({Screen.width}x{Screen.height}, {SystemInfo.graphicsDeviceName})");
             if (mode == "peek") d.player.debugPeek = true;
-            if (mode == "foe") // look straight at the nearest nightmare
+            if (mode is "foe" or "swing" or "block") // look straight at the nearest nightmare
             {
                 Nightmare near = null; float best = float.MaxValue;
                 foreach (var n in d.Nightmares) { if (!n) continue; float dist = (n.transform.position - d.player.transform.position).sqrMagnitude; if (dist < best) { best = dist; near = n; } }
@@ -76,6 +76,14 @@ namespace Sleepwalker
             if (mode == "pause") d.Pause();
             if (mode == "settings") d.OpenSettingsFromTitle(); // the journal's Settings page, opened from the title menu
             yield return new WaitForSecondsRealtime(mode is "dawn" or "lost" ? 2f : 0.6f);
+            if (mode == "block") { d.player.debugBlock = true; yield return new WaitForSecondsRealtime(0.3f); }
+            if (mode == "swing") // photograph the stick mid-strike, as it meets the enemy
+            {
+                float pose = float.Parse(Arg("-shotPose") ?? "0.1", CultureInfo.InvariantCulture);
+                d.player.DebugSwing();
+                float t1 = Time.realtimeSinceStartup;
+                while (Time.realtimeSinceStartup - t1 < pose) yield return null;
+            }
 
             ScreenCapture.CaptureScreenshot(path);
             yield return new WaitForSecondsRealtime(1f);

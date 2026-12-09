@@ -243,6 +243,29 @@ namespace Sleepwalker.EditorTools
             var p = go.AddComponent<DreamPlayer>();
             p.view = cam.transform; p.hand = hand;
 
+            // Theo's hockey stick (pack ch02 §4), built from boxes: taped blade, wooden shaft, two mittened hands
+            var stick = new GameObject("Stick").transform;
+            stick.SetParent(cam.transform, false);
+            var wood = Mat("StickWood", new Color(0.72f, 0.52f, 0.32f), emission: 0.35f); // a touch of its own light: it must read in the dark
+            var tape = Mat("StickTape", new Color(0.09f, 0.09f, 0.11f));
+            var wrap = Mat("StickWrap", new Color(0.90f, 0.86f, 0.76f), emission: 0.45f);
+            var mitten = Mat("Mitten", new Color(0.20f, 0.26f, 0.42f));
+            void Part(string n, Vector3 at, Vector3 size, Material m)
+            {
+                var g = Box(n, stick, Vector3.zero, size, m, collider: false);
+                g.transform.localPosition = at; g.transform.localRotation = Quaternion.identity;
+                var r = g.GetComponent<Renderer>(); r.shadowCastingMode = UnityEngine.Rendering.ShadowCastingMode.Off; r.receiveShadows = true;
+            }
+            Part("Shaft", new Vector3(0, 0, 0.42f), new Vector3(0.022f, 0.026f, 1.15f), wood);
+            Part("Knob", new Vector3(0, 0, -0.14f), new Vector3(0.032f, 0.034f, 0.05f), wrap);
+            Part("Wrap", new Vector3(0, 0, 0.86f), new Vector3(0.026f, 0.03f, 0.1f), wrap);
+            Part("Blade", new Vector3(-0.11f, -0.02f, 1.0f), new Vector3(0.26f, 0.075f, 0.018f), tape);
+            Part("BladeTape", new Vector3(-0.11f, -0.02f, 1.0f), new Vector3(0.2f, 0.02f, 0.02f), wrap);
+            Part("HandTop", new Vector3(0, -0.005f, -0.06f), new Vector3(0.06f, 0.06f, 0.075f), mitten);
+            Part("HandLow", new Vector3(0, -0.005f, 0.24f), new Vector3(0.06f, 0.06f, 0.075f), mitten);
+            var sv = stick.gameObject.AddComponent<StickView>(); sv.player = p;
+            stick.localPosition = new Vector3(0.2f, -0.13f, 0.32f);
+
             var feel = cam.AddComponent<ViewFeel>();
             feel.player = p;
             feel.post = GameObject.Find("Post").GetComponent<Volume>();

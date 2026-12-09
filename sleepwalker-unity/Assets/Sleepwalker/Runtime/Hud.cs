@@ -177,6 +177,37 @@ namespace Sleepwalker
             wrenTag.EnableInClassList("wren-tag--red", danger);
         }
 
+        // ---- the edge tell (FEEL_AUDIT #5): a wind-up you can't see gets an amber chevron at the screen edge, pointing at it ----
+        Label tellArrow;
+        void TellArrow(bool night)
+        {
+            if (tellArrow == null)
+            {
+                tellArrow = new Label("▲") { pickingMode = PickingMode.Ignore }; tellArrow.AddToClassList("tell-arrow");
+                root.Q<VisualElement>("hud").Add(tellArrow);
+            }
+            var cam = D.player ? D.player.view.GetComponent<Camera>() : null;
+            Nightmare worst = null; float most = 0;
+            if (night && cam)
+                foreach (var n in D.Nightmares)
+                {
+                    if (!n || n.WindupProgress <= 0) continue;
+                    var vp = cam.WorldToViewportPoint(n.transform.position + Vector3.up * 0.6f);
+                    bool seen = vp.z > 0 && vp.x > 0.08f && vp.x < 0.92f && vp.y > 0.05f && vp.y < 0.95f;
+                    if (!seen && n.WindupProgress + 0.01f > most) { most = n.WindupProgress + 0.01f; worst = n; }
+                }
+            if (!worst) { tellArrow.style.display = DisplayStyle.None; return; }
+            var local = cam.transform.InverseTransformDirection(worst.transform.position - cam.transform.position);
+            float a = Mathf.Atan2(local.x, local.z); // 0 ahead, ±π behind
+            var size = root.layout.size; var c = size / 2;
+            var p = c + new Vector2(Mathf.Sin(a) * size.x * 0.44f, -Mathf.Cos(a) * size.y * 0.40f);
+            tellArrow.style.display = DisplayStyle.Flex;
+            tellArrow.style.left = p.x - 24; tellArrow.style.top = p.y - 24;
+            tellArrow.style.rotate = new Rotate(new Angle(a * Mathf.Rad2Deg, AngleUnit.Degree));
+            tellArrow.style.opacity = 0.55f + 0.45f * Mathf.PingPong(Time.unscaledTime * 6, 1);
+            tellArrow.EnableInClassList("tell-arrow--locked", worst.Locked);
+        }
+
         /// <summary>Captions, prompts and side notes follow the Text size setting (S / M / L / XL).</summary>
         void ApplyTextSize()
         {
@@ -382,6 +413,7 @@ namespace Sleepwalker
             UpdateCards(dt);
             if (phase == Phase.Night) { ring.Show(D); stirEye.Show(D); }
             WrenTag(phase == Phase.Night);
+            TellArrow(phase == Phase.Night);
             // on the teaching night the Stir eye stays hidden until Rule 5 (B12); other nights it is always there
             bool eyeOn = D.Script == null || stirShown || Progress.HasSeenRule(5);
             stirEye.style.opacity = Mathf.MoveTowards(stirEye.resolvedStyle.opacity, eyeOn ? 1 : 0, dt * 1.5f);
@@ -402,7 +434,7 @@ namespace Sleepwalker
 
         // ch12 §5.4 card timing: shown 0.3 s after its moment, never during a locked forecast or within 1.5 s of an
         // impact (it waits), the dream at 10% for at most 6 s, keys ignored for 0.4 s, then back to full over 0.5 s
-        const float CardDelay = 0.3f, CardSlow = 0.1f, CardMax = 6f, CardDeaf = 0.4f, CardRamp = 0.5f, ImpactClear = 1.5f;
+        const float CardDelay = 0.3f, CardSlow = 0.35f, CardMax = 6f, CardDeaf = 0.4f, CardRamp = 0.5f, ImpactClear = 1.5f;
         int pendingRule; float pendingAt, rampLeft;
         Label sideNote; float sideNoteLeft;
 

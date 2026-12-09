@@ -13,7 +13,7 @@ namespace Sleepwalker
         public Volume post, danger, peek;
 
         [Header("Tuning")]
-        public float bobHeight = 0.035f, bobSway = 0.025f, bobRate = 1.9f, dashFov = 10f, peekFov = -7f, pushRoll = 0f, lurchFov = -2f; // ch02 §8: no roll; a shove is a short FOV lurch instead
+        public float bobHeight = 0.035f, bobSway = 0.025f, bobRate = 1.9f, dashFov = 4f, peekFov = -7f, pushRoll = 0f, lurchFov = -2f; // ch02 §8: no roll; a shove is a short FOV lurch instead
 
         Camera cam;
         CharacterController body;
@@ -58,10 +58,9 @@ namespace Sleepwalker
             bool playing = d && d.Phase == Phase.Night;
 
             // head-bob from real walking speed
-            var v = body ? body.velocity : Vector3.zero; v.y = 0;
-            float speed = playing ? v.magnitude : 0;
+            float speed = playing ? player.Speed : 0; // real speed, not CharacterController.velocity (which slow-mo inflates)
             bobAmp = Mathf.MoveTowards(bobAmp, Settings.HeadBob * Mathf.Clamp01(speed / 6f), dt * 4); // off unless chosen (P007)
-            bobPhase += speed * bobRate * Time.deltaTime;
+            bobPhase += speed * bobRate * dt;
             transform.localPosition = rest + new Vector3(Mathf.Cos(bobPhase) * bobSway, Mathf.Abs(Mathf.Sin(bobPhase)) * bobHeight * 2 - bobHeight, 0) * bobAmp;
 
             // the shove's lurch: a damped spring on camera roll

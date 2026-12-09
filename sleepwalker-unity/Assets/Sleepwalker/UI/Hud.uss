@@ -1159,3 +1159,6 @@
 .wren-tag { position: absolute; width: 300px; -unity-text-align: middle-center; font-size: 13px; letter-spacing: 3px; color: rgba(255, 233, 196, 0.82); -unity-font-style: bold; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
 .wren-tag--red { color: rgb(255, 122, 46); }
 .text-l .wren-tag { font-size: 16px; } .text-xl .wren-tag { font-size: 19px; } .text-s .wren-tag { font-size: 11px; }
+/* the edge tell: a wind-up off screen (FEEL_AUDIT #5) */
+.tell-arrow { position: absolute; width: 48px; height: 48px; font-size: 40px; -unity-text-align: middle-center; color: rgb(255, 178, 74); text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+.tell-arrow--locked { color: rgb(255, 238, 210); }

@@ -36,7 +36,10 @@ namespace Sleepwalker
             creaks = new AudioClip[3];
             for (int k = 0; k < creaks.Length; k++) { float baseHz = 140 + k * 55, len = 0.9f + k * 0.35f, ph = 0; creaks[k] = Clip("Creak" + k, len, (t, n) => { float hz = baseHz * (1 + 0.25f * Mathf.Sin(t * 3.1f) + 0.05f * n); ph += hz / Rate; float saw = (ph % 1f) * 2 - 1; float grain = Mathf.Abs(Mathf.Sin(t * 47 + Mathf.Sin(t * 13) * 3)); return saw * grain * 0.22f * Mathf.Sin(Mathf.PI * Mathf.Clamp01(t / len)); }); }
 
-            stingers[Cue.Swing] = Clip("Swing", 0.22f, (t, n) => n * 0.35f * Env(t, 0.01f, 0.2f) * Mathf.Sin(t * 900 * (1 - t * 2)));
+            // the stick: a rising whoosh through the air (the draw-back is in it), then a falling tail
+            { float lp = 0; stingers[Cue.Swing] = Clip("Swing", 0.3f, (t, n) => { lp += (n - lp) * (0.05f + 0.35f * Mathf.Clamp01(1 - Mathf.Abs(t - 0.1f) * 8)); return lp * 0.9f * Env(t, 0.06f, 0.2f); }); }
+            // a wooden stick meeting paper and cloth: a hard knock, a papery crack, a low body thud
+            stingers[Cue.Strike] = Clip("Strike", 0.35f, (t, n) => Thump(t, 0, 120) * 0.9f + Thump(t, 0.005f, 62) * 0.8f + n * 0.7f * Env(t, 0.0005f, 0.04f) + Tone(t, 740, 0.0005f, 0.05f) * 0.25f);
             stingers[Cue.Hurt] = Clip("Hurt", 0.6f, (t, n) => Thump(t, 0, 70) + n * 0.4f * Env(t, 0.002f, 0.15f) + Tone(t, 233, 0.005f, 0.5f) * 0.25f * Mathf.Sin(t * 30));
             stingers[Cue.Parry] = Clip("Parry", 1.2f, (t, _) => (Tone(t, 1318, 0.002f, 1.1f) + Tone(t, 1976, 0.002f, 0.7f) * 0.6f + Tone(t, 2637, 0.002f, 0.4f) * 0.3f) * 0.45f);
             stingers[Cue.Kill] = Clip("Kill", 0.7f, (t, n) => n * 0.5f * Env(t, 0.005f, 0.6f) * (0.5f + 0.5f * Mathf.Sin(t * 260)) + Tone(t, 98 * (1 - t * 0.6f), 0.01f, 0.5f) * 0.5f);

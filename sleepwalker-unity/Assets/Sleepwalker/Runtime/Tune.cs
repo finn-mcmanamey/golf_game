@@ -7,8 +7,9 @@ namespace Sleepwalker
     [Serializable]
     public class Tune
     {
-        public float moveSpeed = 4.2f, dashSpeed = 11f, dashTime = 0.16f, dashIframes = 0.2f, dashCooldown = 0.55f;
-        public float swingRange = 1.5f, swingArcDeg = 110f, swingCooldown = 0.32f, parryWindow = 0.2f;
+        // ch02 §17 (FEEL_AUDIT #3): walk 4.0 m/s, hurry 6.0 m/s, a 2.7 m dash in 0.18 s; the hockey stick reaches 2.3 m over 100°
+        public float moveSpeed = 2.5f, sprintMult = 1.5f, dashSpeed = 9.375f, dashTime = 0.18f, dashIframes = 0.22f, dashCooldown = 0.6f;
+        public float swingRange = 1.4375f, swingArcDeg = 100f, swingCooldown = 0.38f, parryWindow = 0.2f;
         public float lucidityPerParry = 50f, lucidityPerKill = 10f, lucidityCost = 100f, lucidityCap = 300f; // ch02 §12: three diamonds of 100
         public float maxHp = 100f, driftPeriod = 20f, nightLength = 75f, hitstopLight = 0.05f, hitstopHeavy = 0.13f;
 

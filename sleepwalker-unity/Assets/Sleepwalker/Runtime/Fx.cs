@@ -92,6 +92,13 @@ namespace Sleepwalker
                     Burst(sparks, mid, 26, Palette.Dream * 2.5f, 5f, 0.04f);
                     Burst(sparks, mid, 10, Palette.Bone * 2f, 3f, 0.03f);
                     break;
+                case Cue.Strike:
+                    // where the stick lands: a white spray thrown away from you, and a scatter of paper
+                    var hitAt = at + Vector3.up * 0.7f;
+                    var away = (at - (view ? view.position : at)); away.y = 0;
+                    Burst(sparks, hitAt, 22, Palette.Bone * 2.4f, 4.5f, 0.035f, away.normalized * 2f, 0.3f);
+                    Burst(scraps, hitAt, 8, Palette.Bone, 2f, 0.07f, away.normalized * 1.2f);
+                    break;
                 case Cue.Kill:
                     Burst(scraps, at + Vector3.up * 0.2f, 28, Palette.Bone, 2.4f, 0.09f, Vector3.up * 0.8f);
                     Burst(smoke, at, 6, Palette.Night.With(0.7f), 0.4f, 0.9f);

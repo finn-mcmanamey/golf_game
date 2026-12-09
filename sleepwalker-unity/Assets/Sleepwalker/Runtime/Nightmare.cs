@@ -7,7 +7,7 @@ namespace Sleepwalker
     public class Nightmare : MonoBehaviour
     {
         public enum Kind { Bill, Wardrobe }
-        enum State { Move, Windup, Dive, Recover, Stun }
+        enum State { Move, Windup, Dive, Recover, Stun, Dead }
 
         public Kind kind;
         public Renderer glow;       // tinted while winding up
@@ -37,8 +37,9 @@ namespace Sleepwalker
 
         State state;
         float t, cd, hp, orbitSide;
-        Vector3 diveDir;
+        Vector3 diveDir, knock, baseScale;
         Color baseColor;
+        float flash, flinch; // a white flash and a squash when hit (FEEL_AUDIT #1), drawing only
         static Tune Tn => NightDirector.I.tune;
         Transform Target => NightDirector.I.player.transform;
 
@@ -48,13 +49,36 @@ namespace Sleepwalker
             cd = 0.8f + NightDirector.I.Rng.Next() * 1.2f;
             orbitSide = NightDirector.I.Rng.Next() < 0.5f ? 1 : -1; // seeded, so a replayed night circles the same way
             if (glow) baseColor = glow.material.color;
+            baseScale = transform.localScale;
         }
+
+        /// <summary>Shoves this enemy across the floor (drawing and spacing only; it never moves Wren).</summary>
+        public void Knock(Vector3 dir, float metres) { dir.y = 0; knock = dir.normalized * metres / 0.15f; }
+
+        /// <summary>The wind-up as a share of its length, 0..1, for the swell and the edge arrow.</summary>
+        public float WindupProgress => state == State.Windup && windupLen > 0 ? 1 - Mathf.Clamp01(t / windupLen) : 0;
+        float windupLen;
+
+        /// <summary>Feel that runs whatever the state, even while dying.</summary>
+        void Feel(float dt)
+        {
+            if (knock.sqrMagnitude > 0.01f) { Slide(knock * dt); knock = Vector3.MoveTowards(knock, Vector3.zero, knock.magnitude / 0.15f * dt * 1.5f); }
+            flash = Mathf.MoveTowards(flash, 0, dt / 0.12f);
+            flinch = Mathf.MoveTowards(flinch, 0, dt / 0.18f);
+            // the tell: it swells as it draws back (up to +22%), and a hit squashes it for a moment
+            float swell = state == State.Windup ? Mathf.SmoothStep(0, 0.22f, WindupProgress) : 0;
+            float squash = state == State.Dead ? -Mathf.Clamp01(deadT / 0.5f) * 0.9f : -flinch * 0.25f;
+            transform.localScale = new Vector3(baseScale.x * (1 + swell - squash * 0.4f), baseScale.y * (1 + swell + squash), baseScale.z * (1 + swell - squash * 0.4f));
+        }
+        float deadT;
 
         void OnDestroy() { if (NightDirector.I) NightDirector.I.Nightmares.Remove(this); }
 
         void Update()
         {
             float dt = Time.deltaTime;
+            Feel(dt);
+            if (state == State.Dead) { deadT += dt; if (glow) glow.material.color = Color.Lerp(Color.white * 2f, baseColor, deadT * 4); return; }
             t -= dt;
             var to = Target.position - transform.position; to.y = 0;
             float d = to.magnitude / Grid.Size; // in tiles
@@ -64,7 +88,8 @@ namespace Sleepwalker
 
             if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), dt * 8);
             // amber that pulses through the wind-up and goes solid at the lock; never a red flash
-            if (glow) glow.material.color = state == State.Windup ? (Locked ? Palette.Tell * 1.6f : Color.Lerp(baseColor, Palette.Tell, Mathf.PingPong(Time.time * 6, 1))) : baseColor;
+            var tint = state == State.Windup ? (Locked ? Palette.Tell * 2.2f : Color.Lerp(baseColor, Palette.Tell * 1.6f, Mathf.PingPong(Time.time * 8, 1))) : baseColor;
+            if (glow) glow.material.color = Color.Lerp(tint, Color.white * 2f, flash);
         }
 
         void Bill(Vector3 to, float d, float dt)
@@ -101,6 +126,7 @@ namespace Sleepwalker
         void Begin(State s, float time)
         {
             state = s; t = time;
+            if (s == State.Windup) windupLen = time;
             if (s != State.Dive) Locked = false; // a new wind-up, a recovery or a stun clears the old lock
             if (s == State.Windup) { NightDirector.I.CueAt = transform.position; NightDirector.I.Raise(Cue.Telegraph); }
             if (!rig) return;
@@ -119,15 +145,21 @@ namespace Sleepwalker
         public void Stun(float seconds) { state = State.Stun; t = seconds; Locked = false; if (rig) rig.Stagger(); }
 
         /// <summary>Takes damage; returns true if this killed it.</summary>
-        public bool Damage(float amount)
+        public bool Damage(float amount, Vector3 from = default)
         {
             hp -= amount;
+            flash = 1; flinch = 1;
             if (rig) rig.Hit();
-            if (hp > 0) return false;
+            if (hp > 0)
+            {
+                Knock(from, kind == Kind.Wardrobe ? 0.3f : 0.9f); // the Wardrobe barely gives; the Unsent are paper
+                return false;
+            }
+            Knock(from, kind == Kind.Wardrobe ? 0.6f : 2.2f); // a kill sends it flying
             if (rig) rig.Die();
-            NightDirector.I.Nightmares.Remove(this); // can't be hit twice while the death clip plays
-            Destroy(gameObject, rig ? 0.6f : 0f);
-            enabled = false;
+            NightDirector.I.Nightmares.Remove(this); // can't be hit twice while it crumples
+            state = State.Dead; Locked = false;
+            Destroy(gameObject, 0.5f);
             return true;
         }
 

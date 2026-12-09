@@ -72,3 +72,8 @@ world for up to 6 s, and prompts (dash, parry, step round the red) come between 
    back, a rising sound from its side, and an arrow on the screen edge when it's behind you.
 
 Smaller ones: camera shake that jitters instead of punching; the Stir eye being far from your eye line.
+
+## What changed (fighting feel pass, same day)
+
+Fixes 1, 2, 3 and 5 above are in (DECISIONS row 103), with screenshots `40-stick.png` and `41-swing.png`. Fix 4, the push happening away from you, is a rule change and is being tried on its own branch, `experiment/bodyguard`.
+

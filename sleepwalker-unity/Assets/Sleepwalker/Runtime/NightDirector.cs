@@ -12,7 +12,7 @@ namespace Sleepwalker
     public enum Phase { Intro, Night, Paused, Over }
 
     /// <summary>Moments other systems react to (prompts, shake, particles, sound). Raised by gameplay, never read back.</summary>
-    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph, StirPip, DriftWarn }
+    public enum Cue { Begin, Swing, Kill, Parry, Hurt, Push, Bump, Rug, Drift, Guide, LucidityFull, Peek, Dash, MiteArrives, LodgerArrives, Spawned, Caught, NearHazard, Dawn, Lost, Chime, Telegraph, StirPip, DriftWarn, Strike }
 
     public class NightDirector : MonoBehaviour
     {
@@ -392,7 +392,8 @@ namespace Sleepwalker
             History.Add(new PushRecord(T, Hour, startedAt, House.Body, House.Pushes - before, who, side, House.HitHazard, heavy, onScreen));
             CueAt = sleeper ? sleeper.transform.position : Vector3.zero;
             Raise(Cue.Push);
-            StartCoroutine(Hitstop(heavy ? tune.hitstopHeavy : tune.hitstopLight));
+            int stop = heavy ? FightFeel.HitstopHeavyTaken : FightFeel.HitstopLightTaken; // a light blow no longer freezes the world
+            if (stop > 0) Freeze(FightFeel.Seconds(stop));
             if (House.Outcome != Outcome.None) EndNight();
         }
 
@@ -443,6 +444,9 @@ namespace Sleepwalker
             if (flow == null || !at.Equals(flowFrom)) { flow = House.Distances(at, t => !House.Solid(t)); flowFrom = at; }
             return flow;
         }
+
+        /// <summary>Hitstop: the dream (not you) holds for a moment so an impact lands on one frame (ch02 §8).</summary>
+        public void Freeze(float seconds) { if (Phase == Phase.Night && seconds > 0) StartCoroutine(Hitstop(seconds)); }
 
         IEnumerator Hitstop(float seconds)
         {
