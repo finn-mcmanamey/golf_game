@@ -135,7 +135,62 @@ namespace Sleepwalker
             }
         }
 
-        void Start() { if (D) D.Cued += OnCue; }
+        void Start()
+        {
+            if (D) D.Cued += OnCue;
+            prompts.Mode = (PromptMode)PlayerPrefs.GetInt("sw.prompts", 0); // Settings: tutorial prompts full / reduced / off
+        }
+
+        // ---- ch12 §5.3 prompts (pack T14): what triggers each, what retires it, what brings it back -------------
+        public readonly PromptQueue prompts = new();
+        float idleFor, steerBrinkFor; Vector3 lastPos; float walked; bool dashedOnce, steerReshown;
+        void WatchPrompts(float dt)
+        {
+            var p = D.player; int night = NightDirector.NightNumber;
+            // P-move: no input 4 s after control; retires after 2 m walked
+            var pos = p.transform.position; pos.y = 0;
+            float step = (pos - lastPos).magnitude; lastPos = pos;
+            if (step < 0.5f) walked += step;
+            if (walked >= 2f) prompts.Did(PromptId.Move);
+            if (Controls.Move.sqrMagnitude < 0.01f && Controls.LookDelta().sqrMagnitude < 0.01f) idleFor += dt; else idleFor = 0;
+            if (idleFor > 4f && D.T < 60f) prompts.Trigger(PromptId.Move, night);
+            // P-peek: night 2, 5 s into hour 1
+            if (D.T > 5f) prompts.Trigger(PromptId.Peek, night);
+            // P-steer re-show: at the brink with a full diamond, unspent for 3 s (once a night)
+            bool brinkFull = D.Nearest is { steps: <= 1 } && p.Lucidity >= D.tune.lucidityCost;
+            steerBrinkFor = brinkFull ? steerBrinkFor + dt : 0;
+            if (steerBrinkFor > 3f && !steerReshown && prompts.Retired(PromptId.Steer)) { steerReshown = true; prompts.Evidence(PromptId.Steer); }
+            else if (steerBrinkFor > 3f && !prompts.Retired(PromptId.Steer)) prompts.Trigger(PromptId.Steer, night);
+        }
+
+        /// <summary>The prompt side of a cue: triggers and retirements from ch12's table.</summary>
+        void PromptCue(Cue c)
+        {
+            int night = NightDirector.NightNumber;
+            switch (c)
+            {
+                case Cue.Dash:
+                    foreach (var n in D.Nightmares) if (n && n.Attacking) { prompts.Did(PromptId.Dash); dashedOnce = true; break; }
+                    break;
+                case Cue.Telegraph:
+                    if (D.Hour >= 1 || D.Script == null) prompts.Trigger(PromptId.Parry, night); // the white flash comes with hour 2
+                    if (dashedOnce) prompts.Trigger(PromptId.Aim, night);
+                    break;
+                case Cue.Parry: prompts.Did(PromptId.Parry); parryMisses = 0; break;
+                case Cue.Hurt:
+                    if (Controls.Held(Act.Block) && ++parryMisses >= 4 && Time.unscaledTime - firstMiss < 60f) prompts.Evidence(PromptId.Parry);
+                    if (parryMisses == 1) firstMiss = Time.unscaledTime;
+                    break;
+                case Cue.LucidityFull: prompts.Trigger(PromptId.Steer, night); break;
+                case Cue.Guide: prompts.Did(PromptId.Steer); break;
+                case Cue.Peek: prompts.Did(PromptId.Peek); break;
+                case Cue.Push:
+                    redHitsInRow = lastForecastRed ? redHitsInRow + 1 : 0;
+                    if (redHitsInRow >= 3) { prompts.Evidence(PromptId.Dash); prompts.Evidence(PromptId.Aim); }
+                    break;
+            }
+        }
+        int parryMisses, redHitsInRow; float firstMiss; bool lastForecastRed;
         void OnDestroy() { if (D) D.Cued -= OnCue; }
 
         void Update()
@@ -183,9 +238,17 @@ namespace Sleepwalker
             if (close) dangerText.text = $"{near.Value.steps} STEP{(near.Value.steps == 1 ? "" : "S")} FROM THE {Name(near.Value.hazard)}";
             dangerCooldown -= dt;
 
-            // coaching prompts, one at a time
+            // ch12 §5.3 prompts first (one at a time, never under a card), then the older first-time coaching lines
+            prompts.CardUp = teach.Showing != 0 || chimeOpen || ruleCard.ClassListContains("rule-card--on");
+            if (phase == Phase.Night) { prompts.Tick(dt); WatchPrompts(dt); }
+            if (prompts.Visible && phase == Phase.Night)
+            {
+                promptTitle.text = ""; promptText.text = Controls.Fill(prompts.Current.Value.text);
+                promptBox.EnableInClassList("prompt-box--danger", false);
+                promptLeft = Mathf.Max(promptLeft, 0.2f);
+            }
             promptLeft -= dt;
-            if (promptLeft <= 0 && queue.Count > 0 && phase == Phase.Night)
+            if (promptLeft <= 0 && queue.Count > 0 && phase == Phase.Night && prompts.Current == null)
             {
                 var (title, text, isDanger) = queue.Dequeue();
                 promptTitle.text = title; promptText.text = Controls.Fill(text); // button names follow the device in use
@@ -338,19 +401,21 @@ namespace Sleepwalker
                 D.SetDreamSpeed(Mathf.Lerp(1, CardSlow, Mathf.Clamp01(rampLeft / CardRamp)));
             }
             if (sideNote != null && sideNoteLeft > 0) { sideNoteLeft -= dt; sideNote.style.opacity = Mathf.Clamp01(sideNoteLeft / 0.6f); }
-            if (night && D.Script != null) WatchLessons();
+            if (night) WatchLessons();
         }
 
         // hour 2: the player turns a red forecast safe before the lock (B9); hour 3: Stir builds to 30 (B12)
         Nightmare redFrom; bool stirShown;
+        static int NightNumberNow => NightDirector.NightNumber;
         void WatchLessons()
         {
             var next = D.NextPush();
             if (next is { } n && n.from && !n.locked)
             {
                 var kind = Forecast.Describe(D.House, n.dir, n.steps, Grid.Fallback(n.from.Travel(D.player.transform.position))).kind;
-                if (kind == Notch.Hazard) redFrom = n.from;
-                else if (redFrom == n.from) { redFrom = null; Teach(TeachEvent.TurnedSafe); }
+                lastForecastRed = kind == Notch.Hazard;
+                if (kind == Notch.Hazard) { redFrom = n.from; if (D.Hour >= 1) prompts.Trigger(PromptId.Dash, NightNumberNow); }
+                else if (redFrom == n.from) { redFrom = null; Teach(TeachEvent.TurnedSafe); prompts.Did(PromptId.Aim); }
             }
             else if (next == null) redFrom = null;
             if (D.Stir.Current >= Teaching.StirTeachAt) Teach(TeachEvent.StirRising);
@@ -397,6 +462,7 @@ namespace Sleepwalker
 
         void OnCue(Cue c)
         {
+            PromptCue(c);
             switch (c) // the teaching moments first (ch12): each may raise a rule card once per save
             {
                 case Cue.Begin when NightDirector.NightNumber <= 3:
