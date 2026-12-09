@@ -74,24 +74,29 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
 **Under the hood**
 - The pack's own rules core (`src/09`) is now inside the project and its tests run with ours. Its Stir uses the
   same three-pip rules as the game.
-- Three more "Next" items from the plan, in that core: **N04** (she drifts in 8 directions without cutting
-  corners; the bunk-ladder gap is a new kind of danger), **N07** (your controls packed once per tick, ready for
-  replays), the clock half of **N08** (the same night at any frame rate), **N17** (Steer as a rule: one safe step home, never onto the ladder), the defence half of **N09**
-  (dash, parry and block timings in ticks), the data half of **N10** (every wind-up readable, attack tokens), the rules half of **N15** (three
-  hours, two chimes, and a night-1 guard that 1,000 random nights can't break), and N16's check that the push preview
-  matches the real push in 10,000 out of 10,000 random blows, and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
-  rules (ladder 3 steps from Wren's bed, stairs 7). None of this changes what you see yet; it's the ground the
-  real Home 1 will stand on.
+- Groundwork from the "Next" list, all inside that core and all tested. None of it changes what you see yet;
+  it's the ground the real Home 1 will stand on:
+  - **N04**: she drifts in 8 directions without cutting corners; the bunk-ladder gap is a new kind of danger.
+  - **N06** (first half): 14 Gull Lane's upstairs as a text file, checked against the rules (the ladder is 3 steps
+    from Wren's bed, the stairs 7).
+  - **N07**: your controls packed once per tick, ready for replays.
+  - **N08** (the clock): the same night comes out the same at any frame rate.
+  - **N09** (defence): dash, parry and block timed exactly, in ticks.
+  - **N10** (data): every enemy wind-up long enough to read; only so many enemies may wind up at once.
+  - **N15** (rules): three hours, two chimes, then dawn; 1,000 random nights couldn't break the night-1 guard.
+  - **N16** (check): the push preview matched the real push in 10,000 out of 10,000 random hits.
+  - **N17**: Steer as a rule: one safe step home, never onto the ladder.
+  - **N02** (part): a check that the rules stay whole-number-only, so every PC plays a night the same way.
 - The playtest log (a small spreadsheet per session, in
   `C:\Users\61403\AppData\LocalLow\DefaultCompany\Sleepwalker\playtests\`) now records much more: when you first
   had control and first moved, each rule card and how long it was open, each prompt, dashes, parries, Stir pips,
   retries, settings you changed. It never leaves your PC.
 
-**Checked twice.** Near the end I had a second reviewer read all of tonight's code looking for bugs. It found
-five (a rule card that could get lost if the clock struck at the same moment, a drift warning that could get
-stuck, Quit to title forgetting your hour, the pad losing its place after Settings, and a prompt that could
-never come back). All five are fixed. A second review later found four more in the newer work (the parry window
-was two ticks short, among others); those are fixed too.
+**Checked twice.** Twice tonight I had a second reviewer read the new code looking for bugs. The first pass
+found five (a rule card that could get lost if the clock struck at the same moment, a drift warning that could
+get stuck, Quit to title forgetting your hour, the pad losing its place after Settings, and a prompt that could
+never come back). The second found four in the later work (the parry window was two ticks short, among others).
+All nine are fixed, each with a test.
 
 ## New screenshots (in `Docs/shots/`)
 
@@ -133,7 +138,8 @@ Tell the project's Claude what you notice, even small things.
 - After night 1 the dawn card says *"Tomorrow evening you'll be in her house before she sleeps. Get it ready."*
   (ch12's exact words), but the Waking Hour where you'd get the house ready isn't built yet (N22/N23), so night 2
   starts straight away.
-- The game still runs on the older greybox rules; switching it to the pack's core is the "Next" list (N08 on).
+- The game still runs on the older greybox rules. Switching it onto the pack's core (the rest of N08, then N09
+  onward) changes how it plays, so I've left that until you've played tonight's build.
 - Sounds are made by code and I couldn't listen to them. New tonight: Wren's murmur, the **clock bell** at each
   chime, a **breath before each wind-up** (from its side), her **sleepwalking step** and a falling-asleep chord at
   Begin. Please play with sound on and tell me which ones are wrong.
