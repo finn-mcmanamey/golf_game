@@ -275,13 +275,15 @@ namespace Sleepwalker
         public void Panic() { House.Finish(Outcome.Panic); EndNight(); }
 
         /// <summary>The threat closest to landing and which way it would push. The Tether draws it.</summary>
-        public (Tile dir, int steps, float eta)? NextPush()
+        public (Tile dir, int steps, float eta, bool locked, Nightmare from)? NextPush()
         {
-            (Tile, int, float)? best = null;
+            (Tile, int, float, bool, Nightmare)? best = null;
             foreach (var n in Nightmares)
             {
+                if (!n) continue;
                 float eta = n.Eta(player.transform.position);
-                if (best == null || eta < best.Value.Item3) best = (Grid.Dir(player.transform.position - n.transform.position), n.Push, eta);
+                // the same direction the blow will use (Nightmare.Travel), so the forecast can't lie
+                if (best == null || eta < best.Value.Item3) best = (Grid.Dir(n.Travel(player.transform.position)), n.Push, eta, n.Locked, n);
             }
             return best;
         }

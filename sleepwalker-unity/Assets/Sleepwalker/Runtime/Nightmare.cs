@@ -17,6 +17,24 @@ namespace Sleepwalker
         /// <summary>Winding up or mid-attack: night 1 lets only one do this at a time.</summary>
         public bool Attacking => state == State.Windup || state == State.Dive;
 
+        /// <summary>Seconds before impact that the push direction locks (canon 12: 0.15 s, 9 ticks).</summary>
+        public const float LockLead = 0.15f;
+        /// <summary>True from the lock until the blow lands or misses: the forecast can no longer change.</summary>
+        public bool Locked { get; private set; }
+        Vector3 lockedTravel;
+
+        /// <summary>Which way a blow from this enemy would shove the Sleeper right now. The forecast and the blow both
+        /// ask this, so what the ring shows at the lock is exactly what happens (pack T05).</summary>
+        public Vector3 Travel(Vector3 player)
+        {
+            if (Locked) return lockedTravel;
+            if (kind == Kind.Bill && Attacking) return diveDir; // the Unsent pushes along its dive line
+            var v = player - transform.position; v.y = 0;    // the Wardrobe: from the slam centre through Theo
+            return v;
+        }
+
+        public void LockNow(Vector3 player) { lockedTravel = Travel(player); Locked = true; }
+
         State state;
         float t, cd, hp, orbitSide;
         Vector3 diveDir;
@@ -45,7 +63,8 @@ namespace Sleepwalker
             else Wardrobe(to, d, dt);
 
             if (to.sqrMagnitude > 0.01f) transform.rotation = Quaternion.Slerp(transform.rotation, Quaternion.LookRotation(to), dt * 8);
-            if (glow) glow.material.color = state == State.Windup ? Color.Lerp(baseColor, Color.red, Mathf.PingPong(Time.time * 8, 1)) : baseColor;
+            // amber that pulses through the wind-up and goes solid at the lock; never a red flash
+            if (glow) glow.material.color = state == State.Windup ? (Locked ? Palette.Tell * 1.6f : Color.Lerp(baseColor, Palette.Tell, Mathf.PingPong(Time.time * 6, 1))) : baseColor;
         }
 
         void Bill(Vector3 to, float d, float dt)
@@ -56,6 +75,7 @@ namespace Sleepwalker
                 cd -= dt;
                 if (cd <= 0 && d < Tn.billOrbit + 1.2f && NightDirector.I.MayWindUp(this)) { Begin(State.Windup, Tn.billWindup * NightDirector.I.TakeWindupScale()); diveDir = to.normalized; } // dive line locks now: sidestep it
             }
+            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(Target.position);
             else if (state == State.Windup && t <= 0) Begin(State.Dive, Tn.billDiveTime);
             else if (state == State.Dive)
             {
@@ -69,6 +89,7 @@ namespace Sleepwalker
         void Wardrobe(Vector3 to, float d, float dt)
         {
             if (state == State.Move) { Steer(to, d, Tn.wardrobeSpeed, 0, dt); if (d < Tn.wardrobeReach && NightDirector.I.MayWindUp(this)) Begin(State.Windup, Tn.wardrobeWindup * NightDirector.I.TakeWindupScale()); }
+            else if (state == State.Windup && !Locked && t <= LockLead) LockNow(Target.position);
             else if (state == State.Windup && t <= 0)
             {
                 if (d < Tn.wardrobeRadius) NightDirector.I.player.TakeBlow(this, Tn.wardrobeDamage, Tn.wardrobePush, true);
@@ -80,6 +101,7 @@ namespace Sleepwalker
         void Begin(State s, float time)
         {
             state = s; t = time;
+            if (s != State.Dive) Locked = false; // a new wind-up, a recovery or a stun clears the old lock
             if (!rig) return;
             if (s == State.Windup) rig.Telegraph(); // the readable wind-up pose
             else if (s == State.Dive) rig.Attack();
@@ -93,7 +115,7 @@ namespace Sleepwalker
             _ => 1 + Vector3.Distance(player, transform.position) / Grid.Size / 3,
         };
 
-        public void Stun(float seconds) { state = State.Stun; t = seconds; if (rig) rig.Stagger(); }
+        public void Stun(float seconds) { state = State.Stun; t = seconds; Locked = false; if (rig) rig.Stagger(); }
 
         /// <summary>Takes damage; returns true if this killed it.</summary>
         public bool Damage(float amount)

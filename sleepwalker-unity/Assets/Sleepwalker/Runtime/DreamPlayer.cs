@@ -134,7 +134,7 @@ namespace Sleepwalker
             if (arms) arms.Hit();
             D.CueAt = from.transform.position;
             D.Raise(Cue.Hurt);
-            var travel = transform.position - from.transform.position; travel.y = 0;
+            var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
             NightDirector.I.BlowLanded(travel, push, heavy);
             if (Hp <= 0) NightDirector.I.Panic();
         }

@@ -120,6 +120,7 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/BotTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/CameraDefaultsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/ControlsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/ForecastHonestyTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/GreyboxGoldenTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/HouseTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/LedgerTests.cs","written for Sleepwalker","own work","Sleepwalker project"

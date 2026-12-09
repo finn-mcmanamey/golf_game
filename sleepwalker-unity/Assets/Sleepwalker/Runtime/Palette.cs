@@ -14,6 +14,13 @@ namespace Sleepwalker
         public static readonly Color Dream = Hex(0x8FE3FF);
         public static readonly Color Bone = Hex(0xE6DCC6);
         public static readonly Color Danger = Hex(0xFF3B4E);
+        /// <summary>Tells: an enemy winding up glows this amber, solid once its push direction locks (canon 12).</summary>
+        public static readonly Color Tell = Hex(0xFFA23A);
+        /// <summary>Hazard red for floor hatching and outcome text (ch06).</summary>
+        public static readonly Color Hazard = Hex(0xFF4F45);
+        public static readonly Color Catch = Hex(0xFFC46B);
+        public static readonly Color Tether = Hex(0x5FD3D0), Brink = Hex(0xFF7A2E);
+        public static readonly Color Sleeper = Hex(0xFFE9C4);
 
         public static Color Hex(int rgb, float a = 1f) =>
             new(((rgb >> 16) & 0xFF) / 255f, ((rgb >> 8) & 0xFF) / 255f, (rgb & 0xFF) / 255f, a);
