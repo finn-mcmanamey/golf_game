@@ -1,0 +1,15 @@
+{
+  "name": "elsewhere-desktop",
+  "version": "0.3.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "prepare-web": "node prepare-web.mjs",
+    "build": "node prepare-web.mjs && tauri build",
+    "dev": "node prepare-web.mjs && tauri dev",
+    "icons": "tauri icon app-icon.png"
+  },
+  "devDependencies": {
+    "@tauri-apps/cli": "2.13.0"
+  }
+}

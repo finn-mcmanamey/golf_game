@@ -1,0 +1,40 @@
+# Builds the ELSEWHERE Windows installer (.exe and .msi) in the cloud.
+# Download it from the run's "Artifacts" section.
+name: ELSEWHERE Windows app
+
+on:
+  workflow_dispatch:
+  push:
+    paths: ['elsewhere/**', '.github/workflows/elsewhere-windows.yml']
+  pull_request:
+    paths: ['elsewhere/**', '.github/workflows/elsewhere-windows.yml']
+
+jobs:
+  windows:
+    runs-on: windows-latest
+    defaults:
+      run:
+        working-directory: elsewhere
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+        with:
+          workspaces: elsewhere/desktop/src-tauri -> target
+
+      - name: Build the game
+        run: npm ci && npm run build
+      - name: Build the Windows app
+        working-directory: elsewhere/desktop
+        run: npm ci && npm run build
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ELSEWHERE-Windows-installer
+          path: |
+            elsewhere/desktop/src-tauri/target/release/bundle/nsis/*.exe
+            elsewhere/desktop/src-tauri/target/release/bundle/msi/*.msi
+          if-no-files-found: error
