@@ -20,6 +20,9 @@ namespace Sleepwalker
 
         /// <summary>Which night this is. Survives the scene reload on restart, so the gentle first night is only played once.</summary>
         public static int NightNumber = 1;
+        static bool progressLoaded;
+        /// <summary>True when this dawn beat the player's best night.</summary>
+        public bool NewBest { get; private set; }
         static bool introSeen;
 
         public Tune tune = new();
@@ -61,6 +64,7 @@ namespace Sleepwalker
         void Awake()
         {
             I = this;
+            if (!progressLoaded) { NightNumber = Progress.CurrentNight; progressLoaded = true; } // carry on where they left off
             Rng = new Rng(seed * 7919 + NightNumber);
             var prep = new Prep { Pillows = pillowsAtStairs };
             if (lockKitchenDoor) prep.Locked.Add(House.Doors[0]);
@@ -161,7 +165,7 @@ namespace Sleepwalker
         /// <summary>Dreams the night again. After a dawn, the next night is harder.</summary>
         public void Restart()
         {
-            if (Phase == Phase.Over && House.Outcome == Outcome.Dawn) NightNumber++;
+            if (Phase == Phase.Over && House.Outcome == Outcome.Dawn) Progress.CurrentNight = ++NightNumber;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -256,6 +260,7 @@ namespace Sleepwalker
         {
             if (Phase == Phase.Over) return;
             Phase = Phase.Over;
+            if (House.Outcome == Outcome.Dawn) NewBest = Progress.RecordDawn(NightNumber);
             (Verdict, Tip) = House.Outcome switch
             {
                 Outcome.Dawn => ("Morning. They slept through.",

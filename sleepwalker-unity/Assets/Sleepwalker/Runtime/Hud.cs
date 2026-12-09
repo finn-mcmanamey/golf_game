@@ -33,6 +33,11 @@ namespace Sleepwalker
             promptTitle = Q<Label>("promptTitle"); promptText = Q<Label>("promptText"); beginText = Q<Label>("beginText");
             lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip"); endNight = Q<Label>("endNight");
             statTime = Q<Label>("statTime"); statPushes = Q<Label>("statPushes"); statKills = Q<Label>("statKills"); statParries = Q<Label>("statParries");
+            // returning players see where they are
+            var progress = Q<Label>("introProgress");
+            progress.text = Progress.BestNight > 0 ? $"NIGHT {NightDirector.NightNumber}   ·   BEST: SURVIVED NIGHT {Progress.BestNight}" : NightDirector.NightNumber > 1 ? $"NIGHT {NightDirector.NightNumber}" : "";
+            progress.style.display = progress.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
+
             dial = new DawnDial(); dial.StretchToParentSize(); Q<VisualElement>("dawnDial").Add(dial);
 
             // settings on the pause card, saved as soon as they change
@@ -154,7 +159,7 @@ namespace Sleepwalker
         void ShowEnd()
         {
             bool won = D.House.Outcome == Outcome.Dawn;
-            endNight.text = $"NIGHT {NightDirector.NightNumber}";
+            endNight.text = $"NIGHT {NightDirector.NightNumber}" + (D.NewBest ? "   ·   NEW BEST" : "");
             verdict.text = D.Verdict;
             verdict.EnableInClassList("verdict--won", won);
             verdict.EnableInClassList("verdict--lost", !won);

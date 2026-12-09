@@ -396,3 +396,11 @@
     border-color: rgb(143, 227, 255);
     -unity-background-image-tint-color: rgb(143, 227, 255);
 }
+
+.intro-progress {
+    color: rgb(143, 227, 255);
+    font-size: 16px;
+    letter-spacing: 4px;
+    margin-top: 18px;
+    -unity-text-align: middle-center;
+}

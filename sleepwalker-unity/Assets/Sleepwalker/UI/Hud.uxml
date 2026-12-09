@@ -52,6 +52,7 @@
                     <ui:VisualElement class="key"><ui:Label class="key-cap" text="E" /><ui:Label class="key-text" text="spend lucidity: guide them home" /></ui:VisualElement>
                     <ui:VisualElement class="key"><ui:Label class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
                 </ui:VisualElement>
+                <ui:Label name="introProgress" class="intro-progress" />
                 <ui:Label name="beginText" class="begin" text="CLICK OR PRESS SPACE TO FALL ASLEEP" />
             </ui:VisualElement>
         </ui:VisualElement>
