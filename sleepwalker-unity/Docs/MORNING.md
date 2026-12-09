@@ -144,6 +144,11 @@ Tell the project's Claude what you notice, even small things.
   chime, a **breath before each wind-up** (from its side), her **sleepwalking step** and a falling-asleep chord at
   Begin. Please play with sound on and tell me which ones are wrong.
 
+## What comes next
+
+[NEXT.md](NEXT.md) lists every "Next" item: what's done, what's left and what each one waits for. Two downloads
+(Unity's Newtonsoft package, and optionally the .NET SDK) would unblock most of it. I didn't add either without you.
+
 ## What I need from you
 
 Just play it and say what feels off. You don't need to run any commands.
