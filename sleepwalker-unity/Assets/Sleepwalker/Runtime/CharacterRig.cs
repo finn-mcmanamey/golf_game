@@ -10,6 +10,8 @@ namespace Sleepwalker
         [Tooltip("Optional model (e.g. a Meshy FBX prefab). Spawned as a child and the greybox shape is hidden.")]
         public GameObject model;
         public Renderer greybox;
+        [Tooltip("Model's local height offset, so its feet sit on the floor when this object floats at body height.")]
+        public float footOffset;
 
         static readonly int Speed = Animator.StringToHash("Speed"), AttackId = Animator.StringToHash("Attack"),
             HitId = Animator.StringToHash("Hit"), DieId = Animator.StringToHash("Die"),
@@ -20,7 +22,7 @@ namespace Sleepwalker
             if (model)
             {
                 var m = Instantiate(model, transform);
-                m.transform.localPosition = Vector3.zero; m.transform.localRotation = Quaternion.identity;
+                m.transform.localPosition = Vector3.up * footOffset; m.transform.localRotation = Quaternion.identity;
                 if (greybox) greybox.enabled = false;
                 if (!animator) animator = m.GetComponentInChildren<Animator>();
             }

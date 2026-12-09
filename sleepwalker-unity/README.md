@@ -25,6 +25,6 @@ hold Q to peek at the real house · E spends lucidity to guide them one step hom
 
 ## Meshy characters
 Put each character in `Assets/Sleepwalker/Characters/<Name>/`: `<Name>.fbx` (rigged model) and `<Name>_<clip>.fbx` per
-animation, where clip is `idle, walk, run, telegraph, attack, hit, stagger, die`. Then **Sleepwalker > Wire Meshy Characters**
-(Build Night Scene runs it too). Names the scene uses today: `Sleeper`, `Bill`, `Wardrobe`. Root motion stays off:
+animation, where clip is `idle, walk, run, telegraph, attack, hit, stagger, die`. Then **Sleepwalker > Wire Characters**
+(Build Night Scene runs it too). The scene uses `Sleeper`, `Mite` (for the paper-bat divers) and `Lodger` (the wardrobe); `Theo`, `Reacher` and `Bailiff` are imported for later homes. Root motion stays off:
 gameplay moves bodies, clips only animate them.
