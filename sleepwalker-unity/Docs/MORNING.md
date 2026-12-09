@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–92),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–93),
 each with a reason.*
 
 ## The short version
@@ -11,7 +11,7 @@ groundwork you won't see yet). The goal of that list is one thing: **a new playe
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **224 automatic tests pass** (218 quick ones, plus 6 that load the real game and play it, including a
+- **228 automatic tests pass** (222 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -76,7 +76,7 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
   same three-pip rules as the game.
 - Three more "Next" items from the plan, in that core: **N04** (she drifts in 8 directions without cutting
   corners; the bunk-ladder gap is a new kind of danger), **N07** (your controls packed once per tick, ready for
-  replays), **N17** (Steer as a rule: one safe step home, never onto the ladder), the defence half of **N09**
+  replays), the clock half of **N08** (the same night at any frame rate), **N17** (Steer as a rule: one safe step home, never onto the ladder), the defence half of **N09**
   (dash, parry and block timings in ticks), the data half of **N10** (every wind-up readable, attack tokens), the rules half of **N15** (three
   hours, two chimes, and a night-1 guard that 1,000 random nights can't break), and N16's check that the push preview
   matches the real push in 10,000 out of 10,000 random blows, and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
