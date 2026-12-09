@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–85),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–86),
 each with a reason.*
 
 ## The short version
@@ -10,7 +10,7 @@ I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: *
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **200 automatic tests pass** (195 quick ones, plus 5 that load the real game and play it, including a
+- **203 automatic tests pass** (198 quick ones, plus 5 that load the real game and play it, including a
   night 3 where she sleepwalks).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -75,7 +75,7 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
   same three-pip rules as the game.
 - Three more "Next" items from the plan, in that core: **N04** (she drifts in 8 directions without cutting
   corners; the bunk-ladder gap is a new kind of danger), **N07** (your controls packed once per tick, ready for
-  replays), and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
+  replays), **N17** (Steer as a rule: one safe step home, never onto the ladder), and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
   rules (ladder 3 steps from Wren's bed, stairs 7). None of this changes what you see yet; it's the ground the
   real Home 1 will stand on.
 - The playtest log (a small spreadsheet per session, in
