@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–89),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–90),
 each with a reason.*
 
 ## The short version
@@ -10,7 +10,7 @@ I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: *
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **218 automatic tests pass** (212 quick ones, plus 6 that load the real game and play it, including a
+- **219 automatic tests pass** (213 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -77,7 +77,8 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
   corners; the bunk-ladder gap is a new kind of danger), **N07** (your controls packed once per tick, ready for
   replays), **N17** (Steer as a rule: one safe step home, never onto the ladder), the defence half of **N09**
   (dash, parry and block timings in ticks), the data half of **N10** (every wind-up readable, attack tokens), the rules half of **N15** (three
-  hours, two chimes, and a night-1 guard that 1,000 random nights can't break), and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
+  hours, two chimes, and a night-1 guard that 1,000 random nights can't break), and N16's check that the push preview
+  matches the real push in 10,000 out of 10,000 random blows, and the first half of **N06**: 14 Gull Lane's upper floor as a text file, checked against the
   rules (ladder 3 steps from Wren's bed, stairs 7). None of this changes what you see yet; it's the ground the
   real Home 1 will stand on.
 - The playtest log (a small spreadsheet per session, in
