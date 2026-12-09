@@ -37,7 +37,8 @@ The game shows PlayStation names (CROSS, L2…) if you plug in a PlayStation pad
 ## What's new since last night, in plain words
 
 **A real title screen.** The game opens looking at Wren, candle-lit by the red stairs, with the menu on the left:
-**Begin** the first time, then **Continue** ("Wren · Night 2 · Hour 1 of 3", and what comes next). There's
+**Begin** the first time, then **Continue** ("Wren · Night 1 · Hour 2 of 3", and what comes next). If you
+close the game mid-night, Continue picks up at the last time the clock struck. There's
 New game, Settings and Quit, and a small **Last time** note: how your last night ended and one thing to try.
 One press of Space (or A) starts the night.
 
@@ -107,8 +108,6 @@ Tell the project's Claude what you notice, even small things.
 
 - **dotnet tests (N01/N02 in the plan)** need the .NET SDK installed, which means accepting Microsoft's licence. I
   won't do that for you, so the pack's core tests run inside Unity instead (they all pass).
-- **Continue always restarts a night at hour 1** after you close the game. Saving mid-night needs a save change
-  I didn't want to make unasked.
 - The title uses Unity's built-in font. The pack's fonts (Gloock, Instrument Serif) would need downloading.
 - Night Replay and Accessibility on the title wait for Home 1 (the next part of the plan).
 - The game still runs on the older greybox rules; switching it to the pack's core is the "Next" list (N08 on).

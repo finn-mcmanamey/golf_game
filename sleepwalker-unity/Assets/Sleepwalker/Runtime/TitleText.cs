@@ -8,8 +8,8 @@ namespace Sleepwalker
         public static string MainButton(bool returning) => returning ? "Continue" : "Begin";
 
         /// <summary>Where the save is. A night always starts at hour 1 after the game is closed.</summary>
-        public static string Place(int night, bool scripted) =>
-            scripted ? $"Wren · Night {night} · Hour 1 of 3" : $"Wren · Night {night}";
+        public static string Place(int night, bool scripted, int hour = 1) =>
+            scripted ? $"Wren · Night {night} · Hour {hour} of 3" : $"Wren · Night {night}";
 
         /// <summary>What comes next: the first rule not yet seen, in teaching order; otherwise the next home.</summary>
         public static string Next(System.Func<int, bool> seen)

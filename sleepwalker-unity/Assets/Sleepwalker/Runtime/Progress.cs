@@ -76,11 +76,16 @@ namespace Sleepwalker
             set { Data.LastTime = value ?? ""; Write(); }
         }
 
+        /// <summary>The checkpoint at the last chime of the current night, if any (Continue resumes there).</summary>
+        public static HourCheckpoint? Hour => HourCheckpoint.Decode(Data.Hour) is { } c && c.Night == CurrentNight ? c : null;
+        public static void SaveHour(HourCheckpoint c) { Data.Hour = c.Encode(); Write(); }
+        public static void ClearHour() { if (Data.Hour.Length == 0) return; Data.Hour = ""; Write(); }
+
         /// <summary>Has this save been played at all? The title menu then says Continue instead of Begin.</summary>
         public static bool Returning => Data.Night > 1 || Data.Dawns + Data.Losses > 0 || Data.Rules.Length > 0;
 
         /// <summary>The title menu's New game: back to night 1 with no rules seen. The best night is kept.</summary>
-        public static void NewGame() { Data.Night = 1; Data.Rules = ""; Data.LastTime = ""; Data.Dawns = 0; Data.Losses = 0; Write(); }
+        public static void NewGame() { Data.Night = 1; Data.Rules = ""; Data.LastTime = ""; Data.Hour = ""; Data.Dawns = 0; Data.Losses = 0; Write(); }
 
         /// <summary>Rule cards this save has already seen (pack T07), so each is taught once and kept in the journal.</summary>
         public static bool HasSeenRule(int n) => Array.IndexOf(Data.Rules.Split(','), n.ToString()) >= 0;

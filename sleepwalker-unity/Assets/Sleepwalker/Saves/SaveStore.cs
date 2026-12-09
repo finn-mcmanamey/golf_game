@@ -20,13 +20,14 @@ namespace Sleepwalker.Saves
         public int Losses;      // nights lost in total
         public string LastPlayed = "";
         public string Rules = "";  // rule cards already shown, e.g. "1,2" (pack T07): each is shown once per save
+        public string Hour = "";     // the last chime's checkpoint (HourCheckpoint), so Continue resumes there; optional
         public string LastTime = ""; // the title menu's "Last time" (ch12 §5.7): how the last night ended and the tip; optional, so v2 still
 
         public Dictionary<string, string> ToFields() => new()
         {
             ["night"] = Night.ToString(CultureInfo.InvariantCulture), ["best"] = Best.ToString(CultureInfo.InvariantCulture),
             ["dawns"] = Dawns.ToString(CultureInfo.InvariantCulture), ["losses"] = Losses.ToString(CultureInfo.InvariantCulture),
-            ["last_played"] = LastPlayed, ["rules"] = Rules, ["last_time"] = LastTime,
+            ["last_played"] = LastPlayed, ["rules"] = Rules, ["last_time"] = LastTime, ["hour"] = Hour,
         };
 
         public static SaveData FromFields(Dictionary<string, string> f)
@@ -39,6 +40,7 @@ namespace Sleepwalker.Saves
                 LastPlayed = f.TryGetValue("last_played", out var lp) ? lp : "",
                 Rules = f.TryGetValue("rules", out var r) ? r : "",
                 LastTime = f.TryGetValue("last_time", out var lt) ? lt : "",
+                Hour = f.TryGetValue("hour", out var hr) ? hr : "",
             };
         }
     }

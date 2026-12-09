@@ -204,7 +204,7 @@ namespace Sleepwalker
                 titleWasOn = true; FocusSoon("btnBegin");
                 bool returning = Progress.Returning; // read here: the director is awake by the first frame
                 var place = root.Q<Label>("savePlace");
-                place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
+                place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null, D.Script != null ? D.Hour + 1 : 1)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
                 place.style.display = returning ? DisplayStyle.Flex : DisplayStyle.None;
             }
             var focused = root.panel?.focusController?.focusedElement as Button;

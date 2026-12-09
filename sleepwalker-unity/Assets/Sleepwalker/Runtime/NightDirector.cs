@@ -91,7 +91,11 @@ namespace Sleepwalker
         void Awake()
         {
             I = this;
-            if (!progressLoaded) { NightNumber = Progress.CurrentNight; progressLoaded = true; } // carry on where they left off
+            if (!progressLoaded) // carry on where they left off: the night, and the hour if a chime was saved
+            {
+                NightNumber = Progress.CurrentNight; progressLoaded = true;
+                if (!Progress.Frozen && Progress.Hour is { } h) { retry = (h.Tick, h.Body, h.Lucidity100 / 100f); retryPips = h.Pips; }
+            }
             var args = Environment.GetCommandLineArgs(); int ni = Array.IndexOf(args, "-shotNight"); // screenshots of a chosen night
             if (ni >= 0 && ni + 1 < args.Length && int.TryParse(args[ni + 1], out var forced)) NightNumber = forced;
             Rng = new Rng(seed * 7919 + NightNumber);
@@ -147,6 +151,7 @@ namespace Sleepwalker
         /// <summary>Accepts the night as it went and moves the story on (ch04 "Let morning come"). No dawn is recorded.</summary>
         public void LetMorningCome()
         {
+            Progress.ClearHour();
             Progress.CurrentNight = ++NightNumber;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -284,6 +289,7 @@ namespace Sleepwalker
             {
                 HourStart = (Tick, House.Body, player.Lucidity);
                 Stir.Chime(); hourStartPips = Stir.Set;
+                Progress.SaveHour(new HourCheckpoint(NightNumber, Tick, House.Body, Mathf.RoundToInt(player.Lucidity * 100), Stir.Set));
                 foreach (var n in Nightmares.ToArray()) if (n) { CueAt = n.transform.position; Destroy(n.gameObject); }
                 Nightmares.Clear();
                 Raise(Cue.Chime);
@@ -320,7 +326,7 @@ namespace Sleepwalker
         /// <summary>The title menu's New game: night 1 again, rules unseen.</summary>
         public void NewGame()
         {
-            Progress.NewGame(); NightNumber = 1; retry = null;
+            Progress.NewGame(); NightNumber = 1; retry = null; retryPips = null;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -451,7 +457,7 @@ namespace Sleepwalker
         {
             if (Phase == Phase.Over) return;
             Phase = Phase.Over;
-            if (House.Outcome == Outcome.Dawn) { NewBest = Progress.RecordDawn(NightNumber); HourLosses = 0; lastLossKey = -1; }
+            if (House.Outcome == Outcome.Dawn) { NewBest = Progress.RecordDawn(NightNumber); Progress.ClearHour(); HourLosses = 0; lastLossKey = -1; }
             else
             {
                 Progress.RecordLoss();
