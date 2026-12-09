@@ -125,9 +125,7 @@ namespace Sleepwalker
             bool returning = Progress.Returning;
             btnBegin.text = TitleText.MainButton(returning);
             btnBegin.clicked += () => D.Begin();
-            var place = root.Q<Label>("savePlace");
-            place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
-            place.style.display = returning ? DisplayStyle.Flex : DisplayStyle.None;
+
             void Other(string name, System.Action act, bool show = true)
             {
                 var b = root.Q<Button>(name); b.clicked += act; menuOthers.Add(b);
@@ -146,7 +144,14 @@ namespace Sleepwalker
 
         void UpdateTitleMenu()
         {
-            if (!titleWasOn) { titleWasOn = true; FocusSoon("btnBegin"); }
+            if (!titleWasOn)
+            {
+                titleWasOn = true; FocusSoon("btnBegin");
+                bool returning = Progress.Returning; // read here: the director is awake by the first frame
+                var place = root.Q<Label>("savePlace");
+                place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
+                place.style.display = returning ? DisplayStyle.Flex : DisplayStyle.None;
+            }
             var focused = root.panel?.focusController?.focusedElement as Button;
             NightDirector.HoldBegin = overOther || (focused != null && menuOthers.Contains(focused));
             root.Q<Label>("comfortLine").text = TitleText.Comfort(Settings.Prompts, Settings.Shake, Settings.HeadBob, Settings.Fov);

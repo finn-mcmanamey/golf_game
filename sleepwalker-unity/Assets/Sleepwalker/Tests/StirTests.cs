@@ -48,10 +48,12 @@ public class StirTests
         Wait(s, 1); Assert.AreEqual(6, s.Current, "then 4 a second");
     }
 
-    [Test] public void ATeachingLimitNeverWakes()
+    [Test] public void GuardStopsTheThirdPip()
     {
-        var s = new Stir { Limit = 2 };
+        var s = new Stir { Limit = 2 }; // Night 1 (teach-night guard b)
         for (int i = 0; i < 20; i++) s.Pushed(3);
         Assert.AreEqual(2, s.Set); Assert.IsFalse(s.Woke);
+        Assert.IsTrue(s.Surfacing, "at 2 pips she turns over and the Surfacing dim shows");
+        s.Add(StirCause.Noise); Assert.IsFalse(s.Woke, "not even a whole pip from the house");
     }
 }

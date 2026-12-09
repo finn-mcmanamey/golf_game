@@ -27,6 +27,25 @@ public class NightSmokeTests
         try { Directory.Delete(folder, true); } catch (IOException) { }
     }
 
+    // Pack T16: the focused Begin/Continue button, pressed once, hands over control (no second screen)
+    [UnityTest] public IEnumerator BeginReachesControlInOnePress()
+    {
+        // an earlier test began a night, and a reload then skips the title: show it again, as Quit to title does
+        typeof(NightDirector).GetField("introSeen", System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static).SetValue(null, false);
+#if UNITY_EDITOR
+        yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+        yield return null; yield return null;
+        var d = NightDirector.I;
+        Assert.AreEqual(Phase.Intro, d.Phase);
+        var btn = Object.FindAnyObjectByType<UIDocument>().rootVisualElement.Q<Button>("btnBegin");
+        Assert.IsNotNull(btn);
+        using (var e = NavigationSubmitEvent.GetPooled()) { e.target = btn; btn.SendEvent(e); }
+        yield return null;
+        Assert.AreEqual(Phase.Night, d.Phase, "one press from the menu to control");
+    }
+
     // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen
     [UnityTest] public IEnumerator PauseStopsTheNight()
     {

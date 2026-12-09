@@ -90,7 +90,7 @@ namespace Sleepwalker
 
         void Look(Vector2 delta)
         {
-            float speed = lookSpeed * Settings.Sensitivity;
+            float speed = lookSpeed * (Controls.UsingGamepad ? Settings.PadSensitivity : Settings.Sensitivity); // ch12 §5.8: mouse and pad set apart
             transform.Rotate(0, delta.x * speed, 0);
             pitch = Mathf.Clamp(pitch - delta.y * speed * (Settings.InvertY ? -1 : 1), -85, 85);
             shake = Mathf.MoveTowards(shake, 0, Time.unscaledDeltaTime * 4);
@@ -140,7 +140,9 @@ namespace Sleepwalker
             D.Raise(Cue.Hurt);
             var travel = from.Travel(transform.position); // the locked forecast, never recomputed at contact
             NightDirector.I.BlowLanded(travel, push, heavy, from);
-            if (Hp <= 0) NightDirector.I.Panic();
+            // T15: "dream health -> woke screaming" goes. Running out of nerve jolts her instead: one whole Stir pip,
+            // and your nerve comes back. Only Stir (or a hazard) ends a night now.
+            if (Hp <= 0) { Hp = Tn.maxHp; NightDirector.I.Stir.Add(StirCause.Noise); }
         }
     }
 }
