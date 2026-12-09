@@ -63,12 +63,23 @@ namespace Sleepwalker
 
         void OnApplicationQuit() { if (rows != null) { rows.Add(NightDirector.I ? NightDirector.I.T : 0, "quit"); Flush(); } }
 
+        readonly FrameStats frames = new();
+
         void Update()
         {
-            // t_first_move: the first time the player has walked a metre from where control began
             var d = NightDirector.I;
+            if (d && d.Phase == Phase.Night) frames.Add(Time.unscaledDeltaTime); // how smoothly this PC ran the hour
+            // t_first_move: the first time the player has walked a metre from where control began
             if (moved || rows == null || !d || d.Phase != Phase.Night || !d.player) return;
             if ((d.player.transform.position - startPos).sqrMagnitude > 1f) { moved = true; rows.Add(d.T, "t_first_move"); Flush(); }
+        }
+
+        /// <summary>One row per hour: average frames a second and the worst frame in milliseconds.</summary>
+        void Perf(float t)
+        {
+            if (frames.Count == 0) return;
+            rows.Add(t, "perf", $"{frames.AverageFps:0} fps", frames.WorstMs, $"{frames.SlowFrames} slow");
+            frames.Reset();
         }
 
         void OnCue(Cue c)
@@ -85,7 +96,7 @@ namespace Sleepwalker
                 case Cue.DriftWarn: rows.Add(t, "drift_warned", d.DriftNext is { } w ? $"{w.X}:{w.Y}" : ""); break;
                 case Cue.StirPip: rows.Add(t, "stir_pip", "", d.Stir.Set); break;
                 case Cue.NearHazard: rows.Add(t, "hazard_near_miss", d.Nearest is { } n ? n.hazard.ToString() : ""); break;
-                case Cue.Chime: rows.Add(t, "hour_end", "", d.Hour); break;
+                case Cue.Chime: rows.Add(t, "hour_end", "", d.Hour); Perf(t); break;
                 case Cue.Push:
                     rows.First(t, "push");
                     if (d.History.Count > 0)
@@ -96,8 +107,8 @@ namespace Sleepwalker
                     }
                     break;
                 case Cue.Drift: rows.Add(t, "push", "drift", 1, $"{d.House.Body.X}:{d.House.Body.Y}"); break;
-                case Cue.Dawn: rows.Add(t, "outcome", "dawn"); break;
-                case Cue.Lost: rows.Add(t, "outcome", d.House.Outcome.ToString(), 0, d.House.HitHazard.ToString()); break;
+                case Cue.Dawn: rows.Add(t, "outcome", "dawn"); Perf(t); break;
+                case Cue.Lost: rows.Add(t, "outcome", d.House.Outcome.ToString(), 0, d.House.HitHazard.ToString()); Perf(t); break;
                 default: return;
             }
             Flush();

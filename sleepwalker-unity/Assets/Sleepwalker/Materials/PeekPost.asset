@@ -1,6 +1,6 @@
 %YAML 1.1
 %TAG !u! tag:unity3d.com,2011:
---- !u!114 &-6552592077242753104
+--- !u!114 &-10770747322293077
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -41,10 +41,10 @@ MonoBehaviour:
   m_Name: PeekPost
   m_EditorClassIdentifier: Unity.RenderPipelines.Core.Runtime::UnityEngine.Rendering.VolumeProfile
   components:
-  - {fileID: -6552592077242753104}
-  - {fileID: 7541162424338302548}
-  - {fileID: 4673234870392001091}
---- !u!114 &4673234870392001091
+  - {fileID: -10770747322293077}
+  - {fileID: 9088196558304139667}
+  - {fileID: 3564267816390143195}
+--- !u!114 &3564267816390143195
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}
@@ -69,7 +69,7 @@ MonoBehaviour:
   texture:
     m_OverrideState: 1
     m_Value: {fileID: 0}
---- !u!114 &7541162424338302548
+--- !u!114 &9088196558304139667
 MonoBehaviour:
   m_ObjectHideFlags: 3
   m_CorrespondingSourceObject: {fileID: 0}

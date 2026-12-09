@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–94),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–95),
 each with a reason.*
 
 ## The short version
@@ -11,7 +11,7 @@ groundwork you won't see yet). The goal of that list is one thing: **a new playe
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **228 automatic tests pass** (222 quick ones, plus 6 that load the real game and play it, including a
+- **229 automatic tests pass** (223 quick ones, plus 6 that load the real game and play it, including a
   night 3 where she sleepwalks and a Continue that picks up at hour 2).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
@@ -90,7 +90,7 @@ says which way she's going, an amber arrow breathes on the floor and the ring ti
 - The playtest log (a small spreadsheet per session, in
   `C:\Users\61403\AppData\LocalLow\DefaultCompany\Sleepwalker\playtests\`) now records much more: when you first
   had control and first moved, each rule card and how long it was open, each prompt, dashes, parries, Stir pips,
-  retries, settings you changed. It never leaves your PC.
+  retries, settings you changed, and how smoothly each hour ran (frames a second). It never leaves your PC.
 
 **Checked twice.** Twice tonight I had a second reviewer read the new code looking for bugs. The first pass
 found five (a rule card that could get lost if the clock struck at the same moment, a drift warning that could
