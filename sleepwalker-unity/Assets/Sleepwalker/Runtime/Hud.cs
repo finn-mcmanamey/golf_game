@@ -40,7 +40,7 @@ namespace Sleepwalker
             ruleKicker = Q<Label>("ruleKicker"); ruleHeadline = Q<Label>("ruleHeadline"); ruleBody = Q<Label>("ruleBody");
             chimeKicker = Q<Label>("chimeKicker"); chimeKeys = Q<Label>("chimeKeys"); chimeRows = Q<VisualElement>("chimeRows");
             diagram = new RuleDiagram(); diagram.StretchToParentSize(); Q<VisualElement>("ruleDiagram").Add(diagram);
-            teach = new Teaching(Progress.HasSeenRule, Progress.SeeRule);
+            teach = new Teaching(Progress.HasSeenRule, Progress.SeeRule, Progress.ForgetRule);
             nightText = Q<Label>("nightText"); dawnText = Q<Label>("dawnText"); dangerText = Q<Label>("dangerText");
             promptTitle = Q<Label>("promptTitle"); promptText = Q<Label>("promptText"); beginText = Q<Label>("beginText");
             lucidReady = Q<Label>("lucidReady"); verdict = Q<Label>("verdict"); tip = Q<Label>("tip");
@@ -661,6 +661,7 @@ namespace Sleepwalker
                     break;
                 case Cue.Dawn:
                 case Cue.Lost:
+                    if (pendingRule != 0 && !ruleCard.ClassListContains("rule-card--on")) { teach.Withdraw(); pendingRule = 0; } // never opened: teach it next time
                     endDelay = c == Cue.Dawn ? 0.9f : 0.6f;
                     queue.Clear(); promptLeft = 0;
                     break;

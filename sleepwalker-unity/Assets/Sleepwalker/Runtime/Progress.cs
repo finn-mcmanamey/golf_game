@@ -89,6 +89,13 @@ namespace Sleepwalker
 
         /// <summary>Rule cards this save has already seen (pack T07), so each is taught once and kept in the journal.</summary>
         public static bool HasSeenRule(int n) => Array.IndexOf(Data.Rules.Split(','), n.ToString()) >= 0;
+        /// <summary>Un-marks a rule whose card never got the chance to open.</summary>
+        public static void ForgetRule(int n)
+        {
+            if (!HasSeenRule(n)) return;
+            Data.Rules = string.Join(",", Array.FindAll(Data.Rules.Split(','), r => r != n.ToString()));
+            Write();
+        }
         public static void SeeRule(int n)
         {
             if (HasSeenRule(n)) return;

@@ -21,13 +21,13 @@ namespace Sleepwalker
         public const int StirTeachAt = 30; // ch12 §5.12 STIR_TEACH_AT
 
         readonly Func<int, bool> seen;
-        readonly Action<int> see;
+        readonly Action<int> see, unsee;
         bool dangerNoted;
 
         /// <summary>The rule card on screen (or waiting to show) now, or 0.</summary>
         public int Showing { get; private set; }
 
-        public Teaching(Func<int, bool> seen, Action<int> see) { this.seen = seen; this.see = see; }
+        public Teaching(Func<int, bool> seen, Action<int> see, Action<int> unsee = null) { this.seen = seen; this.see = see; this.unsee = unsee; }
 
         /// <summary>Feeds one moment of play; returns the rule card to show, a note code, or 0.</summary>
         /// <param name="hour">The dream hour, from 0.</param>
@@ -63,5 +63,8 @@ namespace Sleepwalker
         public bool TeachAtChime() { if (seen(1)) return false; see(1); return true; }
 
         public void Close() => Showing = 0;
+
+        /// <summary>The night ended before the waiting card could open: un-mark it, so it's taught next time.</summary>
+        public void Withdraw() { if (Showing != 0) unsee?.Invoke(Showing); Showing = 0; }
     }
 }

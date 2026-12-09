@@ -1,6 +1,6 @@
 # Good morning: what happened overnight (night of 9–10 December)
 
-*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–80),
+*Written by Claude while you slept. Every choice I made without you is in [DECISIONS.md](DECISIONS.md) (rows 1–81),
 each with a reason.*
 
 ## The short version
@@ -10,7 +10,7 @@ I worked through the whole "Tonight" list in the final pack (v1.3, chapter 14: *
 explaining it.** That was what you said felt weird ("no real understanding of what to do yet").
 
 - Every step is saved as its own commit on this PC. Nothing is pushed.
-- **183 automatic tests pass** (179 quick ones, plus 4 that load the real game and play it).
+- **184 automatic tests pass** (180 quick ones, plus 4 that load the real game and play it).
 - The game is rebuilt: double-click `sleepwalker-unity/Builds/Windows/Sleepwalker.exe`.
 
 ## How to play

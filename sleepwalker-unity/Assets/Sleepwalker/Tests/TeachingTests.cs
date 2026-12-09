@@ -54,4 +54,13 @@ public class TeachingTests
         Assert.IsFalse(t.TeachAtChime(), "only once");
         Assert.AreEqual(0, t.On(TeachEvent.Hit, 1), "rule 1 already learned at the chime");
     }
+
+    [Test] public void AWithdrawnCardIsTaughtNextTime()
+    {
+        save = new HashSet<int>(); var t = new Teaching(save.Contains, n => save.Add(n), n => save.Remove(n));
+        Assert.AreEqual(1, t.On(TeachEvent.Hit, 0));
+        t.Withdraw(); // the night ended before the card could open
+        Assert.IsFalse(save.Contains(1));
+        Assert.AreEqual(1, t.On(TeachEvent.Hit, 0), "the same lesson comes again");
+    }
 }
