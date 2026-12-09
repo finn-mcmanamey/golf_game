@@ -31,8 +31,8 @@ namespace Sleepwalker.EditorTools
             var director = new GameObject("NightDirector").AddComponent<NightDirector>();
             director.player = player;
             director.sleeper = sleeper;
-            director.billPrefab = NightmarePrefab("Bill", Nightmare.Kind.Bill, new Vector3(0.5f, 0.05f, 0.35f), new Color(0.85f, 0.82f, 0.7f));
-            director.wardrobePrefab = NightmarePrefab("Wardrobe", Nightmare.Kind.Wardrobe, new Vector3(1.2f, 2.4f, 0.7f), new Color(0.22f, 0.14f, 0.1f));
+            director.billPrefab = NightmarePrefab("Bill", "Mite", Nightmare.Kind.Bill, new Vector3(0.5f, 0.05f, 0.35f), new Color(0.85f, 0.82f, 0.7f));
+            director.wardrobePrefab = NightmarePrefab("Wardrobe", "Lodger", Nightmare.Kind.Wardrobe, new Vector3(1.2f, 2.4f, 0.7f), new Color(0.22f, 0.14f, 0.1f));
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             EditorBuildSettings.scenes = new[] { new EditorBuildSettingsScene(ScenePath, true) };
@@ -211,11 +211,11 @@ namespace Sleepwalker.EditorTools
 
             var view = go.AddComponent<SleeperView>();
             view.tether = line; view.arrow = arrow.transform; view.ghostHouse = ghost;
-            view.rig = Rig(go, "Sleeper");
+            view.rig = Rig(go, "Sleeper", -1f);
             return view;
         }
 
-        static Nightmare NightmarePrefab(string name, Nightmare.Kind kind, Vector3 size, Color c)
+        static Nightmare NightmarePrefab(string name, string model, Nightmare.Kind kind, Vector3 size, Color c)
         {
             var go = new GameObject(name);
             var body = GameObject.CreatePrimitive(PrimitiveType.Cube);
@@ -225,19 +225,20 @@ namespace Sleepwalker.EditorTools
             var r = body.GetComponent<Renderer>();
             r.sharedMaterial = Mat(name, c);
             var n = go.AddComponent<Nightmare>();
-            n.kind = kind; n.glow = r; n.rig = Rig(go, name);
+            n.kind = kind; n.glow = r; n.rig = Rig(go, model, -1.2f); // spawned at 1.2 m, feet on the floor
             n.rig.greybox = r;
             var prefab = PrefabUtility.SaveAsPrefabAsset(go, $"{Root}/Prefabs/{name}.prefab").GetComponent<Nightmare>();
             Object.DestroyImmediate(go);
             return prefab;
         }
 
-        /// <summary>Adds a CharacterRig and plugs in a Meshy model from Characters/&lt;name&gt;/ if one has been imported.</summary>
-        static CharacterRig Rig(GameObject go, string name)
+        /// <summary>Adds a CharacterRig and plugs in a character model from Characters/&lt;name&gt;/ if one has been imported.</summary>
+        static CharacterRig Rig(GameObject go, string name, float footOffset)
         {
             var rig = go.AddComponent<CharacterRig>();
             rig.greybox = go.GetComponent<Renderer>();
             rig.model = MeshyAnimators.ModelFor(name);
+            rig.footOffset = footOffset;
             return rig;
         }
     }
