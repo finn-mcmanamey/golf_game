@@ -95,6 +95,46 @@ public class NightSmokeTests
         finally { NightDirector.NightNumber = keep; }
     }
 
+    // ch12 §5.7 + the review fix: the chime saves a checkpoint, and reopening (or Quit to title) resumes at that hour
+    [UnityTest] public IEnumerator ContinueResumesAtTheLastChime()
+    {
+        var flags = System.Reflection.BindingFlags.NonPublic | System.Reflection.BindingFlags.Static;
+        try
+        {
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+            yield return null; yield return null;
+            var d = NightDirector.I;
+            Assume.That(d.Script, Is.Not.Null, "night 1 runs on the hour script");
+            d.Begin();
+            d.DebugJumpTo(Clock.Ticks(180) - 30); // half a second before the first chime
+            float until = Time.realtimeSinceStartup + 5f;
+            while (Time.realtimeSinceStartup < until && d.Hour == 0) yield return null;
+            Assert.AreEqual(1, d.Hour, "the clock struck");
+            var saved = Progress.Hour;
+            Assert.IsTrue(saved.HasValue, "the chime kept a checkpoint");
+            Assert.AreEqual(d.HourStart.tick, saved.Value.Tick);
+
+            // as if the game were closed and opened again (Quit to title does the same)
+            typeof(NightDirector).GetField("progressLoaded", flags).SetValue(null, false);
+            typeof(NightDirector).GetField("introSeen", flags).SetValue(null, false);
+            Time.timeScale = 1;
+#if UNITY_EDITOR
+            yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+                "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+            yield return null; yield return null;
+            d = NightDirector.I;
+            d.Begin();
+            yield return null;
+            Assert.AreEqual(1, d.Hour, "Continue starts in hour 2, not hour 1");
+            Assert.GreaterOrEqual(d.Tick, saved.Value.Tick);
+        }
+        finally { Progress.ClearHour(); Time.timeScale = 1; }
+    }
+
     // Pack T13 PauseStopsTheNight: the clock holds over 60 frames, the cursor is freed, the journal counts the rules seen
     [UnityTest] public IEnumerator PauseStopsTheNight()
     {

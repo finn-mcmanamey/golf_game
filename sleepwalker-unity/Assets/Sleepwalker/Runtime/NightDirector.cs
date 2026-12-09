@@ -94,7 +94,7 @@ namespace Sleepwalker
             if (!progressLoaded) // carry on where they left off: the night, and the hour if a chime was saved
             {
                 NightNumber = Progress.CurrentNight; progressLoaded = true;
-                if (!Progress.Frozen && Progress.Hour is { } h) { retry = (h.Tick, h.Body, h.Lucidity100 / 100f); retryPips = h.Pips; }
+                if (!DevShot.Active && Progress.Hour is { } h) { retry = (h.Tick, h.Body, h.Lucidity100 / 100f); retryPips = h.Pips; }
             }
             var args = Environment.GetCommandLineArgs(); int ni = Array.IndexOf(args, "-shotNight"); // screenshots of a chosen night
             if (ni >= 0 && ni + 1 < args.Length && int.TryParse(args[ni + 1], out var forced)) NightNumber = forced;

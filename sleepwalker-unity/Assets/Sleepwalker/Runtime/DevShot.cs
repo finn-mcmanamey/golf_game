@@ -11,6 +11,9 @@ namespace Sleepwalker
 {
     public class DevShot : MonoBehaviour
     {
+        /// <summary>True when the player was started to take a screenshot: such runs never resume a saved hour.</summary>
+        public static bool Active => Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0;
+
         IEnumerator Start()
         {
             var args = Environment.GetCommandLineArgs();
