@@ -1,4 +1,8 @@
 // What the player has achieved, kept between sessions: the night they're on and the most nights they've survived.
+// Stored in a versioned save file with atomic writes (Saves/SaveStore.cs, pack P009); older PlayerPrefs progress
+// (save v1) is carried over the first time.
+using System;
+using Sleepwalker.Saves;
 using UnityEngine;
 
 namespace Sleepwalker
@@ -6,25 +10,62 @@ namespace Sleepwalker
     public static class Progress
     {
         /// <summary>Screenshot runs (-shot) must never change a real player's progress.</summary>
-        static readonly bool Frozen = System.Array.IndexOf(System.Environment.GetCommandLineArgs(), "-shot") >= 0;
+        static readonly bool Frozen = Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0;
+
+        static SaveData data;
+        /// <summary>Set if loading had to fall back or refuse; the title card can show it.</summary>
+        public static string Note { get; private set; }
+        static bool refused;
+
+        static string Folder => System.IO.Path.Combine(Application.persistentDataPath, "saves");
+
+        static SaveData Data
+        {
+            get
+            {
+                if (data != null) return data;
+                try { data = SaveStore.Load(Folder, out var note); Note = note; }
+                catch (SaveRefused e) { Note = e.Message; refused = true; data = new SaveData(); }
+                if (!refused && !System.IO.File.Exists(SaveStore.FileIn(Folder)) && PlayerPrefs.HasKey("night"))
+                {
+                    // save v1 lived in PlayerPrefs: bring it across once
+                    data.Night = Mathf.Max(1, PlayerPrefs.GetInt("night", 1));
+                    data.Best = PlayerPrefs.GetInt("best", 0);
+                    data.Dawns = data.Best;
+                    Write();
+                }
+                return data;
+            }
+        }
+
+        static void Write()
+        {
+            if (Frozen || refused) return; // never overwrite a newer game's save
+            data.LastPlayed = DateTime.UtcNow.ToString("yyyy-MM-dd");
+            try { SaveStore.Save(Folder, data, Application.version); }
+            catch (Exception e) { Debug.LogWarning("Couldn't save progress: " + e.Message); }
+        }
 
         /// <summary>The night to play next. Surviving to dawn moves it on; losing replays it.</summary>
         public static int CurrentNight
         {
-            get => Mathf.Max(1, PlayerPrefs.GetInt("night", 1));
-            set { if (Frozen) return; PlayerPrefs.SetInt("night", Mathf.Max(1, value)); PlayerPrefs.Save(); }
+            get => Mathf.Max(1, Data.Night);
+            set { Data.Night = Mathf.Max(1, value); Write(); }
         }
 
         /// <summary>The highest night ever survived to dawn (0 = none yet).</summary>
-        public static int BestNight => PlayerPrefs.GetInt("best", 0);
+        public static int BestNight => Data.Best;
 
         /// <summary>Records surviving a night. Returns true if it beats the old best.</summary>
         public static bool RecordDawn(int night)
         {
-            if (night <= BestNight) return false;
-            if (Frozen) return true;
-            PlayerPrefs.SetInt("best", night); PlayerPrefs.Save();
-            return true;
+            Data.Dawns++;
+            bool best = night > Data.Best;
+            if (best) Data.Best = night;
+            Write();
+            return best;
         }
+
+        public static void RecordLoss() { Data.Losses++; Write(); }
     }
 }

@@ -279,6 +279,7 @@ namespace Sleepwalker
             if (Phase == Phase.Over) return;
             Phase = Phase.Over;
             if (House.Outcome == Outcome.Dawn) NewBest = Progress.RecordDawn(NightNumber);
+            else Progress.RecordLoss();
             (Verdict, Tip) = House.Outcome switch
             {
                 Outcome.Dawn => ("Morning. They slept through.",
