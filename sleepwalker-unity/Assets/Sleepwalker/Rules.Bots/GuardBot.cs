@@ -3,6 +3,7 @@
 // is the "sloppy" player the director is tuned for (ch12: 40-75% of its nights should reach dawn).
 using Sleepwalker.Rules;
 using CoreInput = Sleepwalker.Rules.InputFrame;
+using Outcome = Sleepwalker.Rules.Outcome;
 
 namespace Sleepwalker.Bots.Core
 {
