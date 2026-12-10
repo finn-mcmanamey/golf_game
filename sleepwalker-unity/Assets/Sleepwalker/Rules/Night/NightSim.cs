@@ -28,7 +28,7 @@ namespace Sleepwalker.Rules
 
     public enum Outcome { None, Dawn, Hazard, Woke, Panic }
 
-    public enum EventKind { Telegraph, Hit, Parry, Push, Bump, Caught, Drift, Stirring, Hazard, Woke, Chime, Dawn }
+    public enum EventKind { Telegraph, Hit, Parry, Push, Bump, Caught, Drift, Stirring, Hazard, Woke, Chime, Dawn, Steer }
 
     /// <summary>Everything the core tells the outside world. Views, audio, subtitles, Animator triggers, telemetry and tests read these.</summary>
     public readonly struct SimEvent
@@ -88,6 +88,8 @@ namespace Sleepwalker.Rules
         public readonly int RulesVersion;
         public readonly SwRng Rng;
         public readonly Sleeper Sleeper;
+        /// <summary>Her bed: where Steer leads her back to.</summary>
+        public readonly Cell Bed;
         /// <summary>Theo (N09). Null in rules-only tests and the old greybox bots.</summary>
         public DreamerSim Dreamer;
         /// <summary>The nightmares (N10). Null in rules-only tests.</summary>
@@ -106,7 +108,7 @@ namespace Sleepwalker.Rules
         {
             House = house; Zones = zones; Night = night; Prep = prep; Tune = tune ?? new RulesTune(); RulesVersion = rulesVersion;
             Rng = SwRng.ForNight(runSeed, nightIndex);
-            Sleeper = new Sleeper { At = house.Beds[bed] };
+            Sleeper = new Sleeper { At = house.Beds[bed] }; Bed = house.Beds[bed];
             if (night.Guard) Sleeper.Meter.Limit = global::Sleepwalker.Stir.Pips - 1; // she turns over at two pips instead of waking
         }
 
@@ -117,12 +119,22 @@ namespace Sleepwalker.Rules
             if (Outcome != Outcome.None) return;
             Tick++;
             Dreamer?.Step(Tick, input, House, Prep);
+            if (Dreamer != null && Dreamer.LucidPressed) Steer();
             Director?.Step(this);
             Enemies?.Step(this);
             if (Dreamer != null && Dreamer.Nerve <= 0 && Outcome == Outcome.None) Outcome = Outcome.Panic; // thrown out of the dream (ch02 §9)
             UpdateDrift();
             UpdateStir();
             UpdateClock();
+        }
+
+        /// <summary>N17: Steer spends 100 lucidity to walk her one step home along the safe field. Never adds Stir.</summary>
+        void Steer()
+        {
+            var step = Dreamer.Lucidity.TrySteer(House, Prep, Sleeper.At, Bed, Tick);
+            if (step == null) return;
+            Sleeper.At += step.Value;
+            Events.Add(new SimEvent(EventKind.Steer, Tick, Sleeper.At, step.Value));
         }
 
         // ---- Pushes -------------------------------------------------------------------------------

@@ -24,6 +24,8 @@ namespace Sleepwalker.Rules
         public readonly Lucidity Lucidity = new Lucidity();
         /// <summary>The tick of the last swing (enemy brains read it to resolve hits), or -1.</summary>
         public int SwungAt = -1;
+        /// <summary>Lucid was pressed this tick (the sim spends it on Steer).</summary>
+        public bool LucidPressed;
         int swingReady, dashLeft; long dashX, dashY; byte lastButtons;
 
         public DreamerSim(Cell start) { X = Centre(start.X); Y = Centre(start.Y); }
@@ -37,6 +39,7 @@ namespace Sleepwalker.Rules
             bool pressed(byte b) => (input.Buttons & b) != 0 && (lastButtons & b) == 0;
             Blocking = (input.Buttons & InputFrame.Block) != 0;
             if (pressed(InputFrame.Block)) Defence.PressParry(tick); // a tap of block is the parry
+            LucidPressed = pressed(InputFrame.Lucid);
             Defence.Expire(tick);
 
             var (wx, wy) = Rotate(input.MoveX, input.MoveY, Yaw); // stick in view space → world, ×1024 per 127

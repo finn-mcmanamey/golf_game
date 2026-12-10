@@ -249,3 +249,4 @@ file,source,licence,author
 "Assets/Sleepwalker/Rules/Director/Home1Director.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Rules.Bots/GuardBot.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/Home1DirectorTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/Home1BalanceGateTests.cs","written for Sleepwalker","own work","Sleepwalker project"

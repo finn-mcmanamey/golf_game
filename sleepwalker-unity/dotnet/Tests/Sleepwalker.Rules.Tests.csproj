@@ -31,6 +31,7 @@
     <Compile Include="../../Assets/Sleepwalker/Tests/DreamerSimTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/EnemyBrainsTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/Home1DirectorTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/Home1BalanceGateTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Runtime/Bridge/TickPump.cs" />
   </ItemGroup>
   <ItemGroup>

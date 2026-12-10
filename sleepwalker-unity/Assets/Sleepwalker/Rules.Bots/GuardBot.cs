@@ -38,6 +38,7 @@ namespace Sleepwalker.Bots.Core
             var input = Stick(gx - theo.X, gy - theo.Y, yaw);
             if (inReach && (last.Buttons & CoreInput.Swing) == 0) input.Buttons |= CoreInput.Swing;
             if (ParryDue(sim) && rng.Range(100) < skill) input.Buttons |= CoreInput.Block; // a tap of block on the beat
+            if (sim.Sleeper.At != sim.Bed && theo.Lucidity.CanSteer(sim.Tick)) input.Buttons |= CoreInput.Lucid; // walk her home
             last = plan = input;
             return input;
         }
