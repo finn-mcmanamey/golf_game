@@ -90,6 +90,8 @@ namespace Sleepwalker.Rules
         public readonly Sleeper Sleeper;
         /// <summary>Theo (N09). Null in rules-only tests and the old greybox bots.</summary>
         public DreamerSim Dreamer;
+        /// <summary>The nightmares (N10). Null in rules-only tests.</summary>
+        public EnemyBrains Enemies;
 
         public int Tick { get; private set; }
         public Outcome Outcome { get; private set; }
@@ -113,7 +115,8 @@ namespace Sleepwalker.Rules
             if (Outcome != Outcome.None) return;
             Tick++;
             Dreamer?.Step(Tick, input, House, Prep);
-            // Director.Step(this); EnemyBrains.Step(this);  <- N10 and N14 plug in here
+            Enemies?.Step(this);
+            // Director.Step(this);  <- N14 plugs in here
             UpdateDrift();
             UpdateStir();
             UpdateClock();
@@ -217,6 +220,7 @@ namespace Sleepwalker.Rules
         {
             var s = Sleeper;
             if (Outcome != Outcome.None || !Night.Drift || Prep.Rugs.Contains(s.At)) return;
+            if (Enemies != null && Enemies.AnyLocked) return; // drift waits while a shove's line is locked, so the forecast holds
             s.DriftT++;
             if (s.DriftT == Night.DriftPeriodTicks - Tune.DriftWarnTicks) Events.Add(new SimEvent(EventKind.Stirring, Tick, s.At));
             if (s.DriftT < Night.DriftPeriodTicks) return;
@@ -241,6 +245,7 @@ namespace Sleepwalker.Rules
             h.Add(Tick); h.Add((int)Outcome); h.Add((int)EndHazard); h.Add(Rng.State);
             h.Add(Sleeper.At.X); h.Add(Sleeper.At.Y); h.Add(Sleeper.DriftT); h.Add(Sleeper.Meter.Set); h.Add(Sleeper.Meter.Current);
             Dreamer?.Hash(ref h);
+            Enemies?.Hash(ref h);
             return h.H;
         }
     }
