@@ -1,0 +1,188 @@
+// A playable preview of the rules core on 14 Gull Lane (N18, first slice). Everything that decides the night runs in
+// NightRunner; this file only reads it: blocks for the house, simple shapes for Wren and the nightmares, a first-person
+// camera on Theo and an OnGUI HUD. The old Night scene is untouched. Space: start or carry on. R: try the night again.
+using System.Collections.Generic;
+using Sleepwalker.Rules;
+using UnityEngine;
+using Frame = Sleepwalker.Rules.InputFrame;
+using RulesOutcome = Sleepwalker.Rules.Outcome;
+
+namespace Sleepwalker
+{
+    public sealed class CoreNightGame : MonoBehaviour
+    {
+        public TextAsset houseTxt, homeJson, nightsJson, tuneJson;
+        public Material baseMaterial;            // a URP Lit material the builder saves, so a build keeps the shader
+        public int night = 1, seed = 1;
+        public float lookDegreesPerPixel = 0.12f;
+
+        const float Um = 1e-6f, CellM = DreamerSim.CellUm * Um, EyeHeight = 1.6f;
+        HomeData home; NightRunner runner; readonly TickPump pump = new TickPump();
+        float unityYaw, pitch; byte latched; bool started;
+        Camera cam; Transform wren, root;
+        readonly Dictionary<object, Transform> views = new Dictionary<object, Transform>();
+        readonly Dictionary<Stroke, LineRenderer> lines = new Dictionary<Stroke, LineRenderer>();
+        string caption = ""; float captionUntil; readonly List<string> log = new List<string>();
+
+        void Start()
+        {
+            var texts = new Dictionary<string, string> { ["house.txt"] = houseTxt.text, ["home.json"] = homeJson.text, ["nights.json"] = nightsJson.text };
+            home = HomeLoader.Load(f => texts[f], tuneJson.text);
+            cam = Camera.main; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            BuildHouse();
+            Begin();
+        }
+
+        void Begin()
+        {
+            foreach (var v in views.Values) if (v) Destroy(v.gameObject);
+            foreach (var l in lines.Values) if (l) Destroy(l.gameObject);
+            views.Clear(); lines.Clear(); log.Clear();
+            runner = NightRunner.ForHome(home, night, seed);
+            unityYaw = 0; pitch = 0; started = false;
+            Say(night == 1 ? "Keep them off Wren. Stand between her and whatever comes." : $"Night {night}. Guard her until dawn.");
+        }
+
+        void Update()
+        {
+            if (!started) { if (Controls.Pressed(Act.Begin) || Key(UnityEngine.InputSystem.Key.Space)) started = true; Draw(); return; }
+            if (runner.Sim.Outcome != RulesOutcome.None) { EndKeys(); Draw(); return; }
+            if (Key(UnityEngine.InputSystem.Key.R)) { Begin(); return; }
+
+            var look = Controls.LookDelta() * lookDegreesPerPixel;
+            unityYaw += look.x; pitch = Mathf.Clamp(pitch - look.y, -60f, 60f);
+            latched |= InputRouter.ButtonsNow();
+            int ticks = pump.Advance(Time.unscaledDeltaTime);
+            if (ticks > 0) runner.Pump(ticks, Sample, OnEvent);
+            Draw();
+        }
+
+        /// <summary>One packed frame per rules tick. The core's yaw 0 faces down the house rows, which is world −z.</summary>
+        Frame Sample()
+        {
+            var m = Controls.Move;
+            byte b = (byte)(latched | InputRouter.ButtonsNow()); latched = 0;
+            if (Controls.Held(Act.Sprint)) b |= Frame.Sprint;
+            return new Frame { MoveX = FrameSampler.Axis(m.x), MoveY = FrameSampler.Axis(m.y), Yaw = FrameSampler.YawToBinary(180f - unityYaw), Buttons = b };
+        }
+
+        /// <summary>The project uses the Input System only, so keys are read through it, never UnityEngine.Input.</summary>
+        static bool Key(UnityEngine.InputSystem.Key k) => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current[k].wasPressedThisFrame;
+
+        void OnEvent(SimEvent e)
+        {
+            switch (e.Kind)
+            {
+                case EventKind.Push: Say("A nightmare reached her. Wren stumbles."); break;
+                case EventKind.Caught: Say("Caught. She settles."); break;
+                case EventKind.Steer: Say("You steer her a step home."); break;
+                case EventKind.Chime: Say("The clock strikes. Your Nerve steadies."); break;
+                case EventKind.Stirring: Say("She murmurs. She's about to walk."); break;
+            }
+        }
+
+        void EndKeys()
+        {
+            Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
+            if (!Key(UnityEngine.InputSystem.Key.Space) && !Key(UnityEngine.InputSystem.Key.R)) return;
+            if (runner.Sim.Outcome == RulesOutcome.Dawn && Key(UnityEngine.InputSystem.Key.Space)) night = Mathf.Min(night + 1, home.Nights.Length);
+            seed++; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
+            Begin();
+        }
+
+        // ---- views: read the core, never write it ----------------------------------------------------------
+
+        static Vector3 World(long x, long y, float h = 0) => new Vector3(x * Um, h, -y * Um);
+        static Vector3 CellCentre(Cell c, float h = 0) => World(DreamerSim.Centre(c.X), DreamerSim.Centre(c.Y), h);
+
+        void Draw()
+        {
+            var sim = runner.Sim; var theo = sim.Dreamer;
+            cam.transform.SetPositionAndRotation(World(theo.X, theo.Y, EyeHeight), Quaternion.Euler(pitch, unityYaw, 0));
+            wren.position = Vector3.Lerp(wren.position, CellCentre(sim.Sleeper.At, 0.5f), 0.25f);
+            foreach (var u in sim.Enemies.Unsent) Place(u, u.Alive, World(u.X, u.Y, 1.2f), PrimitiveType.Sphere, new Vector3(0.5f, 0.3f, 0.5f), Palette.Bone, u.Busy, u.Locked);
+            foreach (var w in sim.Enemies.Wardrobes) Place(w, !w.Dead, World(w.X, w.Y, 1.2f), PrimitiveType.Cube, new Vector3(1.2f, 2.4f, 0.7f), Palette.Wood, w.Busy, w.Locked);
+            foreach (var n in sim.Enemies.Nibs) Place(n, !n.Dead, World(n.X, n.Y, 0.9f), PrimitiveType.Cylinder, new Vector3(0.15f, 0.5f, 0.15f), Color.black, n.Busy, n.Busy);
+            foreach (var s in sim.Enemies.Ink.Strokes) Ink(s, sim.Tick);
+        }
+
+        /// <summary>One shape per nightmare; amber while winding up, red once its line on her is locked (canon 12).</summary>
+        void Place(object key, bool alive, Vector3 at, PrimitiveType shape, Vector3 size, Color colour, bool busy, bool locked)
+        {
+            if (!views.TryGetValue(key, out var t)) { t = Shape(shape, size, colour).transform; views[key] = t; }
+            t.gameObject.SetActive(alive);
+            if (!alive) return;
+            t.position = at;
+            t.GetComponent<Renderer>().material.color = locked ? Palette.Danger : busy ? Palette.Tell : colour;
+        }
+
+        void Ink(Stroke s, int tick)
+        {
+            if (!lines.TryGetValue(s, out var l))
+            {
+                l = new GameObject("Ink").AddComponent<LineRenderer>();
+                l.material = baseMaterial; l.widthMultiplier = 0.08f; l.positionCount = 2; l.startColor = l.endColor = Color.black;
+                l.SetPosition(0, World(s.Ax * 1000, s.Ay * 1000, 0.05f)); l.SetPosition(1, World(s.Bx * 1000, s.By * 1000, 0.05f));
+                lines[s] = l;
+            }
+            l.enabled = s.Alive(tick);
+        }
+
+        GameObject Shape(PrimitiveType type, Vector3 size, Color colour)
+        {
+            var g = GameObject.CreatePrimitive(type);
+            Destroy(g.GetComponent<Collider>());
+            g.transform.localScale = size; g.transform.SetParent(root, false);
+            var m = new Material(baseMaterial) { color = colour }; g.GetComponent<Renderer>().material = m;
+            return g;
+        }
+
+        /// <summary>The house from house.txt, one 1.6 m dream cell per character: walls, furniture, the red, her bed.</summary>
+        void BuildHouse()
+        {
+            root = new GameObject("Gull Lane (rules view)").transform;
+            var map = home.Map;
+            for (int y = 0; y < map.H; y++)
+                for (int x = 0; x < map.W; x++)
+                {
+                    var c = new Cell(x, y); char ch = map.At(c);
+                    var floor = Shape(PrimitiveType.Cube, new Vector3(CellM, 0.1f, CellM), Palette.Floor); floor.transform.position = CellCentre(c, -0.05f);
+                    if (ch == '#') { var w = Shape(PrimitiveType.Cube, new Vector3(CellM, 3f, CellM), Palette.Wall); w.transform.position = CellCentre(c, 1.5f); }
+                    else if (ch == 't') { var t = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.9f, 0.8f, CellM * 0.9f), Palette.Wood); t.transform.position = CellCentre(c, 0.4f); }
+                    else if (map.HazardAt(c) != HazardKind.None) { var h = Shape(PrimitiveType.Cube, new Vector3(CellM, 0.12f, CellM), Palette.Danger); h.transform.position = CellCentre(c, 0f); }
+                    else if (map.IsBed(c)) { var b = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.9f, 0.5f, CellM * 0.9f), Palette.Bone * 0.8f); b.transform.position = CellCentre(c, 0.25f); }
+                    if (home.FixedPrep.Rugs.Contains(c)) { var r = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.95f, 0.02f, CellM * 0.95f), Palette.Dream * 0.4f); r.transform.position = CellCentre(c, 0.01f); }
+                }
+            wren = Shape(PrimitiveType.Capsule, new Vector3(0.5f, 0.5f, 0.5f), Palette.Dream).transform;
+            wren.position = CellCentre(map.Beds["wren"], 0.5f);
+        }
+
+        // ---- HUD ------------------------------------------------------------------------------------------
+
+        void Say(string s) { caption = s; captionUntil = Time.unscaledTime + 4f; }
+
+        void OnGUI()
+        {
+            if (runner == null) return;
+            var sim = runner.Sim; var theo = sim.Dreamer; var big = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+            int hourTicks = sim.Night.HourTicks, hour = Mathf.Min(sim.Tick / hourTicks + 1, sim.Night.Hours);
+            GUI.Label(new Rect(20, 20, 600, 30), $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime");
+            GUI.Label(new Rect(20, 45, 600, 30), $"NERVE {theo.Nerve}   ·   STIR {new string('●', sim.Sleeper.Meter.Set)}{new string('○', Stir.Pips - sim.Sleeper.Meter.Set)}   ·   LUCIDITY {theo.Lucidity.Points / 100} ◆ (Q: steer her home)");
+            GUI.Label(new Rect(Screen.width / 2 - 2, Screen.height / 2 - 10, 20, 20), "+");
+            if (Time.unscaledTime < captionUntil) GUI.Label(new Rect(0, Screen.height - 120, Screen.width, 40), caption, big);
+            if (!started) GUI.Label(new Rect(0, Screen.height / 2 - 80, Screen.width, 40), "Rules preview · SPACE to begin · WASD, mouse, click to swing, right-click to block", big);
+            if (sim.Outcome != RulesOutcome.None)
+            {
+                string why = sim.Outcome switch
+                {
+                    RulesOutcome.Dawn => "Dawn. She slept through.",
+                    RulesOutcome.Hazard => $"She fell ({sim.EndHazard}).",
+                    RulesOutcome.Panic => "Your Nerve gave out. You were thrown from the dream.",
+                    _ => "She woke.",
+                };
+                GUI.Label(new Rect(0, Screen.height / 2 - 40, Screen.width, 40), why, big);
+                GUI.Label(new Rect(0, Screen.height / 2, Screen.width, 40), sim.Outcome == RulesOutcome.Dawn ? "SPACE next night · R play it again" : "SPACE or R try again", big);
+            }
+        }
+    }
+}
