@@ -70,3 +70,42 @@ namespace Sleepwalker.Bots.Core
         }
     }
 }
+
+namespace Sleepwalker.Bots.Core
+{
+    /// <summary>Plays whole seeded nights of a home with a GuardBot and tallies how they end (the N19 balance table).</summary>
+    public static class CoreRunner
+    {
+        public static Outcome Night(HomeData home, int night, int seed, int skill)
+        {
+            var r = NightRunner.ForHome(home, night, seed);
+            var bot = new GuardBot(skill, seed);
+            int end = r.Sim.Night.Hours * r.Sim.Night.HourTicks + 1;
+            while (r.Sim.Outcome == Outcome.None && r.Sim.Tick < end) r.Pump(1, () => bot.Think(r.Sim), null);
+            return r.Sim.Outcome;
+        }
+
+        /// <summary>One markdown row: skill, then "dawns/seeds" and the losses by cause for each night.</summary>
+        public static string Table(HomeData home, int seeds, int[] skills)
+        {
+            var sb = new System.Text.StringBuilder("| bot | " + string.Join(" | ", Nights(home)) + " |\n|---|" + new string('-', 0));
+            foreach (var _ in home.Nights) sb.Append("---|");
+            sb.Append('\n');
+            foreach (var skill in skills)
+            {
+                sb.Append($"| guard{skill} |");
+                for (int n = 1; n <= home.Nights.Length; n++)
+                {
+                    int dawn = 0, hazard = 0, woke = 0;
+                    for (int s = 1; s <= seeds; s++)
+                        switch (Night(home, n, s, skill)) { case Outcome.Dawn: dawn++; break; case Outcome.Hazard: hazard++; break; default: woke++; break; }
+                    sb.Append($" {dawn}/{seeds} (fell {hazard}, woke {woke}) |");
+                }
+                sb.Append('\n');
+            }
+            return sb.ToString();
+        }
+
+        static System.Collections.Generic.IEnumerable<string> Nights(HomeData home) { foreach (var n in home.Nights) yield return $"night {n.Night}"; }
+    }
+}

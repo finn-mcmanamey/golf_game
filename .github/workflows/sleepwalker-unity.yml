@@ -32,6 +32,10 @@ jobs:
         with: { dotnet-version: '8.0.x' }
       - run: dotnet test sleepwalker-unity/dotnet/Tests -c Release
       - run: dotnet run --project sleepwalker-unity/dotnet/Bots -c Release -- --seeds 1000 --night 2 > bots.csv
+      - name: Home 1 balance on the rules core (printed, not asserted)
+        run: |
+          echo "### Home 1 dawn rates (rules core, guard bots)" >> "$GITHUB_STEP_SUMMARY"
+          dotnet run --project sleepwalker-unity/dotnet/Bots -c Release -- --core sleepwalker-unity 30 | tee -a "$GITHUB_STEP_SUMMARY"
       - uses: actions/upload-artifact@v4
         with: { name: bot-nights, path: bots.csv }
 
