@@ -3,6 +3,7 @@
        Tests that need UnityEngine or the Runtime assembly run in the Unity job instead. -->
   <PropertyGroup><TargetFramework>net8.0</TargetFramework><IsPackable>false</IsPackable></PropertyGroup>
   <ItemGroup>
+    <Compile Include="UnityRoot.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/BotGateTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/BotTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/DirectorTests.cs" />
