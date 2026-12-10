@@ -575,7 +575,7 @@ namespace Sleepwalker
                     "Your dream health ran out. Hold right mouse to block and halve the damage. Tap it just before a hit lands to parry."),
                 _ => House.HitHazard switch
                 {
-                    Hazard.Stairs => (House.Prep.Pillows ? "She tumbled down the stairs onto the pillows." : "She fell down the stairs.",
+                    Hazard.Stairs => (House.Prep.Pillows ? "She tumbled down the stairs onto the pillows." : "She fell on the stairs.",
                         "Whatever reaches her drags her toward the nearest red. Stand between her and them, and hit them before they get there."),
                     Hazard.Stove => ("She burned a hand on the stove.",
                         "The kitchen is a trap. Spend lucidity ({Lucid}) to walk her home before the drift reaches it."),

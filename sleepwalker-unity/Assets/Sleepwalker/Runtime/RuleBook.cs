@@ -30,7 +30,7 @@ namespace Sleepwalker
         public const int Taught = 5; // numbered rules on night 1; the Steer note is a reward, not a rule
 
         /// <summary>B11's small note beside the diamonds (no slow-down).</summary>
-        public const string SteerNote = "{Lucid}  Steer: pull her one step toward bed. Diamonds come from parries. Spend one to bring her back.";
+        public const string SteerNote = "{Lucid}  Steer: pull her one step toward bed. Diamonds come from parries, blocks and kills. Spend one to bring her back.";
         /// <summary>B7's side note during the live wind-up (no slow-down).</summary>
         public const string DangerNote = "Red is where she gets hurt. Keep them off her: each one that reaches her drags her a step closer.";
     }

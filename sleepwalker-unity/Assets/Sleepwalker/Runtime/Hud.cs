@@ -643,7 +643,9 @@ namespace Sleepwalker
             string steps = held ? (left > 0 ? $"THE RUG HOLDS HER · {left} MORE" : "THE RUG HOLDS HER · NOW WORN FLAT") : p.Steps == 0 ? "she sways but holds" : p.Steps == 1 ? "WREN STUMBLES 1 STEP" : $"WREN STUMBLES {p.Steps} STEPS";
             string end = p.Hazard != Hazard.None ? $" · INTO {EndCardText.HazardWord(p.Hazard).ToUpperInvariant()}"
                 : D.House.Prep.Rugs.Contains(p.To) ? " · THE RUG CATCHES HER" : "";
-            pushCaption.text = $"THUD  ·  {steps.ToUpperInvariant()}{end}";
+            // say who did it, and where it was if you couldn't see it (playtest: "you rarely see what shoved her")
+            string who = p.Steps == 0 && held ? "" : p.OnScreen ? $"{p.Who.ToUpperInvariant()}  ·  " : $"{p.Who.ToUpperInvariant()} {p.Side.ToUpperInvariant()}  ·  ";
+            pushCaption.text = $"{who}{steps.ToUpperInvariant()}{end}";
             pushCaption.EnableInClassList("push-caption--red", p.Hazard != Hazard.None || D.Nearest is { steps: <= 1 });
             pushCaption.style.opacity = 1; pushCaptionLeft = 1.8f;
         }
@@ -698,7 +700,7 @@ namespace Sleepwalker
                     Once(c, "Lucid", "Press {Lucid} to walk her one step back toward bed.");
                     break;
                 case Cue.LodgerArrives:
-                    Once(c, "The Lodger", "It winds up slowly, then slams. If she is in the ring, she is dragged three steps. Hit it first.", true);
+                    Once(c, "The Wardrobe", "It winds up slowly, then slams. If she is in the ring, she is dragged three steps. Hit it first.", true);
                     break;
                 case Cue.Drift:
                     Once(c, "Sleepwalking", "Left alone, she drifts toward danger. A rug stops her.");
