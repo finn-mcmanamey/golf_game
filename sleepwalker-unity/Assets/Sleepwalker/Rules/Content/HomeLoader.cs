@@ -18,6 +18,8 @@ namespace Sleepwalker.Rules
         public int RestTicks = 240;
         /// <summary>Least ticks between two dives at her (the night's pace).</summary>
         public int DiveGapTicks = 15;
+        /// <summary>Wardrobes placed at the start of the night (Home 1: one on night 3).</summary>
+        public int Wardrobes;
         public bool Drifts => DriftPeriodTicks > 0;
     }
 
@@ -120,7 +122,7 @@ namespace Sleepwalker.Rules
                     PlayerPrep = (bool?)n["playerPrep"] ?? true, TeachGuard = (bool?)n["teachGuard"] ?? false,
                     Population = n["population"] != null ? n["population"].ToObject<int[]>() : new[] { 2, 3, 4, 1 },
                     Pursuers = (int?)n["pursuers"] ?? 1, RestTicks = (int?)n["restTicks"] ?? 240,
-                    DiveGapTicks = System.Math.Max(15, (int?)n["diveGapTicks"] ?? 15),
+                    DiveGapTicks = System.Math.Max(15, (int?)n["diveGapTicks"] ?? 15), Wardrobes = (int?)n["wardrobes"] ?? 0,
                 });
             return list.ToArray();
         }

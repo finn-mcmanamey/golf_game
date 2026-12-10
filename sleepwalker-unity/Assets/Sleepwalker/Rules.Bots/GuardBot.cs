@@ -33,8 +33,10 @@ namespace Sleepwalker.Bots.Core
             int stray = (100 - skill) / 3;
             var near = Nearest(sim, theo.X, theo.Y); // anything in reach gets swung at first, the way a person would
             bool inReach = near != null && EnemyBrains.Dist2(near.X, near.Y, theo.X, theo.Y) <= SwingAtUm * SwingAtUm;
-            var aim = inReach ? near : threat;
-            var yaw = aim != null ? (ushort)(Face(aim.X - theo.X, aim.Y - theo.Y) + ((rng.Range(2 * stray + 1) - stray) << 8)) : last.Yaw;
+            long ax = inReach ? near.X : threat?.X ?? 0, ay = inReach ? near.Y : threat?.Y ?? 0; bool aiming = inReach || threat != null;
+            foreach (var w in sim.Enemies.Wardrobes) // a winding-up Wardrobe in reach comes first: two hits cancel the slam
+                if (!w.Dead && w.Busy && EnemyBrains.Dist2(w.X, w.Y, theo.X, theo.Y) <= 2_600_000L * 2_600_000L) { ax = w.X; ay = w.Y; aiming = inReach = true; gx = w.X; gy = w.Y; }
+            var yaw = aiming ? (ushort)(Face(ax - theo.X, ay - theo.Y) + ((rng.Range(2 * stray + 1) - stray) << 8)) : last.Yaw;
             var input = Stick(gx - theo.X, gy - theo.Y, yaw);
             if (inReach && (last.Buttons & CoreInput.Swing) == 0) input.Buttons |= CoreInput.Swing;
             if (ParryDue(sim) && rng.Range(100) < skill) input.Buttons |= CoreInput.Block; // a tap of block on the beat

@@ -13,11 +13,11 @@ namespace Sleepwalker.Rules
         public const long FrontMinUm = 6_000_000, FrontMaxUm = 12_000_000;
         public const int FrontCos = 512;                                     // cos 60° ×1024
 
-        readonly int[] population; readonly int pursuers;
+        readonly int[] population; readonly int pursuers, wardrobes;
         readonly HazardMercy mercy = new HazardMercy();
         int nextSpawn, lastHour = -1;
 
-        public Home1Director(NightSpec spec) { population = spec.Population; pursuers = spec.Pursuers; }
+        public Home1Director(NightSpec spec) { population = spec.Population; pursuers = spec.Pursuers; wardrobes = spec.Wardrobes; }
 
         public HourPhase Phase(NightSim sim)
         {
@@ -32,6 +32,7 @@ namespace Sleepwalker.Rules
             int cap = mercy.Tokens(sim.Tick, pursuers, dist);
             if (sim.Sleeper.Meter.Set >= 2 && cap > 0) cap--;                // Stir guard: she is close to waking
             e.PursuerCap = cap;
+            if (sim.Tick == 1) for (int i = 0; i < wardrobes; i++) { var w = Anywhere(sim); if (w != null) e.Wardrobes.Add(new Wardrobe(w.Value)); }
 
             int hour = (sim.Tick - 1) / sim.Night.HourTicks;
             bool firstOfHour = hour != lastHour;

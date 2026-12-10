@@ -36,6 +36,9 @@ namespace Sleepwalker.Rules
         public const int SwingArcCos = 657;                            // cos 50° ×1024: the stick's 100° arc
 
         public readonly List<Unsent> Unsent = new List<Unsent>();
+        public readonly List<Wardrobe> Wardrobes = new List<Wardrobe>();
+        /// <summary>Which night of the home (the Wardrobe only attacks from night 3).</summary>
+        public int Night = 1;
         public readonly TokenPool Pool = new TokenPool(Tokens);
         public readonly PushBudget Budget = new PushBudget();
         public int PursuerCap = 1, TeleMult = 1000, Seen;
@@ -44,7 +47,7 @@ namespace Sleepwalker.Rules
         static readonly AttackData Dive = Attacks.Home1[0];
 
         /// <summary>True while any shove's line is locked: drift waits so the forecast stays true (ch02 §14.4).</summary>
-        public bool AnyLocked { get { foreach (var u in Unsent) if (u.Busy && u.Locked && !u.OnTheo) return true; return false; } }
+        public bool AnyLocked => LockedOnHer(null);
 
         public Unsent Spawn(Cell at) { var u = new Unsent(nextId++, DreamerSim.Centre(at.X), DreamerSim.Centre(at.Y)); Unsent.Add(u); return u; }
 
@@ -54,6 +57,7 @@ namespace Sleepwalker.Rules
             long wx = DreamerSim.Centre(sim.Sleeper.At.X), wy = DreamerSim.Centre(sim.Sleeper.At.Y);
             if (theo != null && theo.SwungAt == tick) Swing(sim, theo);
             ChoosePursuers(tick, wx, wy);
+            foreach (var w in Wardrobes) w.Step(sim, this, wx, wy);
             foreach (var u in Unsent)
             {
                 if (!u.Alive) continue;
@@ -113,7 +117,13 @@ namespace Sleepwalker.Rules
         }
 
         int lastDiveStart = int.MinValue / 2;
-        bool LockedOnHer(Unsent except) { foreach (var o in Unsent) if (o != except && o.Busy && o.Locked && !o.OnTheo) return true; return false; }
+        /// <summary>Is any shove's line on her locked (other than `except`'s)?</summary>
+        public bool LockedOnHer(Unsent except)
+        {
+            foreach (var o in Unsent) if (o != except && o.Busy && o.Locked && !o.OnTheo) return true;
+            foreach (var w in Wardrobes) if (w.Busy && w.Locked) return true;
+            return false;
+        }
 
         void WindUp(NightSim sim, Unsent u, long wx, long wy)
         {
@@ -149,6 +159,15 @@ namespace Sleepwalker.Rules
                 u.State = UnsentState.Dead; theo.Lucidity.Gain(DreamerSim.LucSwarmKill);
                 sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, u.Id));
             }
+            foreach (var w in Wardrobes)
+                if (!w.Dead && InArc(theo, fx, fy, fl, w.X, w.Y)) { w.Hit(sim, this); sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, -1)); }
+        }
+
+        static bool InArc(DreamerSim theo, long fx, long fy, long fl, long x, long y)
+        {
+            long dx = x - theo.X, dy = y - theo.Y, d = Fix.Isqrt((dx / 1000) * (dx / 1000) + (dy / 1000) * (dy / 1000)) * 1000;
+            if (d > DreamerSim.SwingReachUm + 400_000) return false; // the Wardrobe is big: reach its near face
+            return d == 0 || (dx / 1000 * fx + dy / 1000 * fy) * 1024 >= SwingArcCos * (d / 1000) * fl;
         }
 
         /// <summary>Loiterers hold a ring about 6 m from her.</summary>
@@ -169,6 +188,10 @@ namespace Sleepwalker.Rules
 
         public static long Dist2(long ax, long ay, long bx, long by) { long dx = (ax - bx) / 1000, dy = (ay - by) / 1000; return (dx * dx + dy * dy) * 1_000_000; }
 
-        public void Hash(ref Fnv h) { foreach (var u in Unsent) { h.Add(u.Id); h.Add((int)u.State); h.Add((int)(u.X >> 10)); h.Add((int)(u.Y >> 10)); } }
+        public void Hash(ref Fnv h)
+        {
+            foreach (var u in Unsent) { h.Add(u.Id); h.Add((int)u.State); h.Add((int)(u.X >> 10)); h.Add((int)(u.Y >> 10)); }
+            foreach (var w in Wardrobes) { h.Add(w.Hp); h.Add((int)(w.X >> 10)); h.Add((int)(w.Y >> 10)); h.Add(w.Busy ? 1 : 0); }
+        }
     }
 }
