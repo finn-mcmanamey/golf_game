@@ -28,6 +28,7 @@ namespace Sleepwalker.Rules
                 DriftPeriodTicks = spec.Drifts ? spec.DriftPeriodTicks : 1, Guard = spec.TeachGuard,
             };
             var sim = new NightSim(home.Map, new DreamZone[0], script, prep ?? home.FixedPrep, "wren", runSeed, night);
+            sim.Dreamer = new DreamerSim(home.Map.Beds["wren"] + new Cell(-1, 0)); // Theo starts at her bedside
             return new NightRunner(sim, new Replay { RunSeed = runSeed, Night = night, HomeId = home.Id, Bed = "wren" });
         }
 

@@ -46,7 +46,7 @@ namespace Sleepwalker.Rules
         public sbyte MoveX, MoveY;  // -127..127
         public ushort Yaw;          // binary angle 0..65535
         public byte Buttons;
-        public const byte Swing = 1, Dash = 2, Block = 4, Lucid = 8, Peek = 16;
+        public const byte Swing = 1, Dash = 2, Block = 4, Lucid = 8, Peek = 16, Sprint = 32;
 
         public ulong Pack() => (ulong)(byte)(MoveX + 128) | ((ulong)(byte)(MoveY + 128) << 8) | ((ulong)Yaw << 16) | ((ulong)Buttons << 32);
 
@@ -88,6 +88,8 @@ namespace Sleepwalker.Rules
         public readonly int RulesVersion;
         public readonly SwRng Rng;
         public readonly Sleeper Sleeper;
+        /// <summary>Theo (N09). Null in rules-only tests and the old greybox bots.</summary>
+        public DreamerSim Dreamer;
 
         public int Tick { get; private set; }
         public Outcome Outcome { get; private set; }
@@ -110,7 +112,8 @@ namespace Sleepwalker.Rules
             Events.Clear();
             if (Outcome != Outcome.None) return;
             Tick++;
-            // DreamerSim.Step(this, input); Director.Step(this); EnemyBrains.Step(this);  <- combat chapter's rules plug in here
+            Dreamer?.Step(Tick, input, House, Prep);
+            // Director.Step(this); EnemyBrains.Step(this);  <- N10 and N14 plug in here
             UpdateDrift();
             UpdateStir();
             UpdateClock();
@@ -237,6 +240,7 @@ namespace Sleepwalker.Rules
             var h = Fnv.Start();
             h.Add(Tick); h.Add((int)Outcome); h.Add((int)EndHazard); h.Add(Rng.State);
             h.Add(Sleeper.At.X); h.Add(Sleeper.At.Y); h.Add(Sleeper.DriftT); h.Add(Sleeper.Meter.Set); h.Add(Sleeper.Meter.Current);
+            Dreamer?.Hash(ref h);
             return h.H;
         }
     }

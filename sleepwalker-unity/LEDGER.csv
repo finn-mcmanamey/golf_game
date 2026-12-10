@@ -242,3 +242,5 @@ file,source,licence,author
 "Assets/Sleepwalker/Rules/Night/NightRunner.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Runtime/Bridge/NightRunnerView.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/NightRunnerTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Dreamer/DreamerSim.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/DreamerSimTests.cs","written for Sleepwalker","own work","Sleepwalker project"
