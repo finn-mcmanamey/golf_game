@@ -25,6 +25,21 @@ namespace Sleepwalker
         readonly Dictionary<object, Transform> views = new Dictionary<object, Transform>();
         readonly Dictionary<Stroke, LineRenderer> lines = new Dictionary<Stroke, LineRenderer>();
         string caption = ""; float captionUntil; readonly List<string> log = new List<string>();
+        Transform landing, guardRing; LineRenderer diveLine; int card; string[] cards; bool firstShoveTaught;
+
+        /// <summary>Short rule cards before a night starts (ch12: one idea each, read before the fight, never under it).</summary>
+        static string[] CardsFor(int night) => night switch
+        {
+            1 => new[] {
+                "THEY WANT HER.\nNightmares come for Wren, not you. A dive that reaches her shoves her a step.",
+                "STAND IN THE LINE.\nThe blue ring shows where. A dive that meets you hits you instead: it costs Nerve, not her.",
+                "AMBER, THEN RED.\nAmber is a wind-up. Red means its line is locked, and the red tile shows where she'd land. Swing first, or tap block on the beat.",
+                "STEER HER HOME.\nKills and parries fill your lucidity. Spend it to walk her a step back to bed.",
+            },
+            2 => new[] { "CROSSINGS-OUT.\nA nib inks a line through her. When it fires she slides along it. Rub the ink out where it crosses her, or kill the nib." },
+            3 => new[] { "THE WARDROBE.\nIt only wants her. Its slam throws her three steps from its centre. Two hits while it rears up stop it." },
+            _ => new string[0],
+        };
 
         void Start()
         {
@@ -41,13 +56,13 @@ namespace Sleepwalker
             foreach (var l in lines.Values) if (l) Destroy(l.gameObject);
             views.Clear(); lines.Clear(); log.Clear();
             runner = NightRunner.ForHome(home, night, seed);
-            unityYaw = 0; pitch = 0; started = false;
+            unityYaw = 0; pitch = 0; started = false; cards = CardsFor(night); card = 0; firstShoveTaught = night > 1;
             Say(night == 1 ? "Keep them off Wren. Stand between her and whatever comes." : $"Night {night}. Guard her until dawn.");
         }
 
         void Update()
         {
-            if (!started) { if (Controls.Pressed(Act.Begin)) started = true; Draw(); return; }
+            if (!started) { if (Controls.Pressed(Act.Begin) && ++card > cards.Length) started = true; Draw(); return; }
             if (runner.Sim.Outcome != RulesOutcome.None) { EndKeys(); Draw(); return; }
 
             var look = Controls.LookDelta() * lookDegreesPerPixel;
@@ -71,7 +86,9 @@ namespace Sleepwalker
         {
             switch (e.Kind)
             {
-                case EventKind.Push: Say("A nightmare reached her. Wren stumbles."); break;
+                case EventKind.Push:
+                    Say(firstShoveTaught ? "A nightmare reached her. Wren stumbles." : "That shove stirred her: the STIR marks fill. Three and she wakes.");
+                    firstShoveTaught = true; break;
                 case EventKind.Caught: Say("Caught. She settles."); break;
                 case EventKind.Steer: Say("You steer her a step home."); break;
                 case EventKind.Chime: Say("The clock strikes. Your Nerve steadies."); break;
@@ -103,6 +120,27 @@ namespace Sleepwalker
             foreach (var w in sim.Enemies.Wardrobes) Place(w, !w.Dead, World(w.X, w.Y, 1.2f), PrimitiveType.Cube, new Vector3(1.2f, 2.4f, 0.7f), Palette.Wood, w.Busy, w.Locked);
             foreach (var n in sim.Enemies.Nibs) Place(n, !n.Dead, World(n.X, n.Y, 0.9f), PrimitiveType.Cylinder, new Vector3(0.15f, 0.5f, 0.15f), Color.black, n.Busy, n.Busy);
             foreach (var s in sim.Enemies.Ink.Strokes) Ink(s, sim.Tick);
+            DrawTeaching(sim);
+        }
+
+        /// <summary>The dive line to her, the tile she'd land on once it locks, and the ring where Theo should stand.</summary>
+        void DrawTeaching(NightSim sim)
+        {
+            var threat = Teach.OnHer(sim);
+            diveLine.enabled = threat != null;
+            if (threat != null)
+            {
+                var c = threat.Value.Locked ? Palette.Danger : Palette.Tell;
+                diveLine.startColor = diveLine.endColor = c; diveLine.material.color = c;
+                diveLine.SetPosition(0, World(threat.Value.FromX, threat.Value.FromY, 1.0f)); diveLine.SetPosition(1, wren.position);
+            }
+            var lands = threat?.Lands;
+            landing.gameObject.SetActive(lands != null);
+            if (lands != null) landing.position = CellCentre(lands.Value, 0.03f);
+            var g = Teach.GuardSpot(sim);
+            bool showRing = g != null && (night == 1 || threat != null);
+            guardRing.gameObject.SetActive(showRing);
+            if (showRing) guardRing.position = World(g.Value.x, g.Value.y, 0.04f);
         }
 
         /// <summary>One shape per nightmare; amber while winding up, red once its line on her is locked (canon 12).</summary>
@@ -154,6 +192,10 @@ namespace Sleepwalker
                 }
             wren = Shape(PrimitiveType.Capsule, new Vector3(0.5f, 0.5f, 0.5f), Palette.Dream).transform;
             wren.position = CellCentre(map.Beds["wren"], 0.5f);
+            landing = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.9f, 0.03f, CellM * 0.9f), Palette.Danger).transform;
+            guardRing = Shape(PrimitiveType.Cylinder, new Vector3(0.9f, 0.01f, 0.9f), Palette.Dream).transform;
+            diveLine = new GameObject("Dive line").AddComponent<LineRenderer>();
+            diveLine.material = new Material(baseMaterial); diveLine.widthMultiplier = 0.06f; diveLine.positionCount = 2;
         }
 
         // ---- HUD ------------------------------------------------------------------------------------------
@@ -186,7 +228,9 @@ namespace Sleepwalker
             top.text = $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime";
             meters.text = $"NERVE {theo.Nerve}   ·   STIR {new string('●', sim.Sleeper.Meter.Set)}{new string('○', Stir.Pips - sim.Sleeper.Meter.Set)}   ·   LUCIDITY {theo.Lucidity.Points / 100} ◆ ({Controls.Key(Act.Lucid)}: steer her home)";
             bottom.text = Time.unscaledTime < captionUntil ? caption : "";
-            if (!started) centre.text = $"Rules preview · {Controls.Key(Act.Begin)} to begin · move, look, {Controls.Key(Act.Swing)} to swing, {Controls.Key(Act.Block)} to block";
+            if (!started) centre.text = card < cards.Length
+                ? $"{cards[card]}\n\n{Controls.Key(Act.Begin)} · {card + 1} of {cards.Length}"
+                : $"Night {night}. {Controls.Key(Act.Begin)} to begin · move, look, {Controls.Key(Act.Swing)} to swing, {Controls.Key(Act.Block)} to block";
             else if (sim.Outcome == RulesOutcome.None) centre.text = "";
             else
             {

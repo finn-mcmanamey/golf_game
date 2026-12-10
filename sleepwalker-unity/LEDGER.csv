@@ -256,3 +256,5 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/NibTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Runtime/CoreNight/CoreNightGame.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Editor/CoreNightSceneBuilder.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Night/Teach.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/TeachTests.cs","written for Sleepwalker","own work","Sleepwalker project"
