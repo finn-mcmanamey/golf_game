@@ -239,3 +239,6 @@ file,source,licence,author
 "Assets/Sleepwalker/Content/Homes/H01_Unsent/Rules/home.json","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Content/Homes/H01_Unsent/Rules/nights.json","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Content/Shared/Rules/tune.json","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Night/NightRunner.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Runtime/Bridge/NightRunnerView.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/NightRunnerTests.cs","written for Sleepwalker","own work","Sleepwalker project"
