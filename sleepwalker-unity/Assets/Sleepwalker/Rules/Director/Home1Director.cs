@@ -13,11 +13,11 @@ namespace Sleepwalker.Rules
         public const long FrontMinUm = 6_000_000, FrontMaxUm = 12_000_000;
         public const int FrontCos = 512;                                     // cos 60° ×1024
 
-        readonly int[] population; readonly int pursuers, wardrobes;
+        readonly int[] population; readonly int pursuers, wardrobes, nibs, nibRest;
         readonly HazardMercy mercy = new HazardMercy();
         int nextSpawn, lastHour = -1;
 
-        public Home1Director(NightSpec spec) { population = spec.Population; pursuers = spec.Pursuers; wardrobes = spec.Wardrobes; }
+        public Home1Director(NightSpec spec) { population = spec.Population; pursuers = spec.Pursuers; wardrobes = spec.Wardrobes; nibs = spec.Nibs; nibRest = spec.NibRestTicks; }
 
         public HourPhase Phase(NightSim sim)
         {
@@ -34,6 +34,7 @@ namespace Sleepwalker.Rules
             e.PursuerCap = cap;
             if (sim.Tick == 1) for (int i = 0; i < wardrobes; i++) { var w = Anywhere(sim); if (w != null) e.Wardrobes.Add(new Wardrobe(w.Value)); }
 
+            if (sim.Tick % NibCheckTicks == 0 && LiveNibs(e) < nibs) { var c = Anywhere(sim); if (c != null) e.Nibs.Add(new Nib(c.Value, nibRest)); }
             int hour = (sim.Tick - 1) / sim.Night.HourTicks;
             bool firstOfHour = hour != lastHour;
             if (sim.Tick < nextSpawn || Alive(e) >= population[(int)Phase(sim)]) return;
@@ -41,6 +42,9 @@ namespace Sleepwalker.Rules
             if (at == null) return;
             e.Spawn(at.Value); nextSpawn = sim.Tick + SpawnGapTicks; lastHour = hour;
         }
+
+        public const int NibCheckTicks = 1200; // a lost nib is replaced within 20 s
+        static int LiveNibs(EnemyBrains e) { int n = 0; foreach (var x in e.Nibs) if (!x.Dead) n++; return n; }
 
         static int Alive(EnemyBrains e) { int n = 0; foreach (var u in e.Unsent) if (u.Alive) n++; return n; }
 

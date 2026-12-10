@@ -118,7 +118,7 @@ namespace Sleepwalker.Rules
             Events.Clear();
             if (Outcome != Outcome.None) return;
             Tick++;
-            Dreamer?.Step(Tick, input, House, Prep);
+            Dreamer?.Step(Tick, input, House, Prep, Enemies?.Ink);
             if (Dreamer != null && Dreamer.LucidPressed) Steer();
             Director?.Step(this);
             Enemies?.Step(this);

@@ -37,6 +37,9 @@ namespace Sleepwalker.Rules
 
         public readonly List<Unsent> Unsent = new List<Unsent>();
         public readonly List<Wardrobe> Wardrobes = new List<Wardrobe>();
+        public readonly List<Nib> Nibs = new List<Nib>();
+        /// <summary>Crossings-Out ink: walls for Theo only (N13).</summary>
+        public readonly DreamGrid Ink = new DreamGrid();
         /// <summary>Which night of the home (the Wardrobe only attacks from night 3).</summary>
         public int Night = 1;
         public readonly TokenPool Pool = new TokenPool(Tokens);
@@ -58,6 +61,7 @@ namespace Sleepwalker.Rules
             if (theo != null && theo.SwungAt == tick) Swing(sim, theo);
             ChoosePursuers(tick, wx, wy);
             foreach (var w in Wardrobes) w.Step(sim, this, wx, wy);
+            foreach (var n in Nibs) n.Step(sim, this, wx, wy);
             foreach (var u in Unsent)
             {
                 if (!u.Alive) continue;
@@ -122,6 +126,7 @@ namespace Sleepwalker.Rules
         {
             foreach (var o in Unsent) if (o != except && o.Busy && o.Locked && !o.OnTheo) return true;
             foreach (var w in Wardrobes) if (w.Busy && w.Locked) return true;
+            foreach (var n in Nibs) if (n.Busy) return true; // a stroke is locked from the moment it is inked
             return false;
         }
 
@@ -159,6 +164,10 @@ namespace Sleepwalker.Rules
                 u.State = UnsentState.Dead; theo.Lucidity.Gain(DreamerSim.LucSwarmKill);
                 sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, u.Id));
             }
+            foreach (var n in Nibs)
+                if (!n.Dead && InArc(theo, fx, fy, fl, n.X, n.Y)) { n.Hit(sim, this); sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, -2)); }
+            // the stick lands 1.5 m ahead: it rubs out 1 m of any ink there
+            Ink.Swing(theo.X / 1000 + fx * 1500 / fl, theo.Y / 1000 + fy * 1500 / fl, sim.Tick);
             foreach (var w in Wardrobes)
                 if (!w.Dead && InArc(theo, fx, fy, fl, w.X, w.Y)) { w.Hit(sim, this); sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, -1)); }
         }
@@ -192,6 +201,7 @@ namespace Sleepwalker.Rules
         {
             foreach (var u in Unsent) { h.Add(u.Id); h.Add((int)u.State); h.Add((int)(u.X >> 10)); h.Add((int)(u.Y >> 10)); }
             foreach (var w in Wardrobes) { h.Add(w.Hp); h.Add((int)(w.X >> 10)); h.Add((int)(w.Y >> 10)); h.Add(w.Busy ? 1 : 0); }
+            foreach (var n in Nibs) { h.Add(n.Hp); h.Add((int)(n.X >> 10)); h.Add((int)(n.Y >> 10)); h.Add(n.Busy ? 1 : 0); }
         }
     }
 }

@@ -34,6 +34,11 @@ namespace Sleepwalker.Bots.Core
             var near = Nearest(sim, theo.X, theo.Y); // anything in reach gets swung at first, the way a person would
             bool inReach = near != null && EnemyBrains.Dist2(near.X, near.Y, theo.X, theo.Y) <= SwingAtUm * SwingAtUm;
             long ax = inReach ? near.X : threat?.X ?? 0, ay = inReach ? near.Y : threat?.Y ?? 0; bool aiming = inReach || threat != null;
+            foreach (var n in sim.Enemies.Nibs) // swing a nib that comes close; Steer undoes the steps its lines cost her
+            {
+                if (n.Dead) continue;
+                if (EnemyBrains.Dist2(n.X, n.Y, theo.X, theo.Y) <= SwingAtUm * SwingAtUm) { ax = n.X; ay = n.Y; aiming = inReach = true; }
+            }
             foreach (var w in sim.Enemies.Wardrobes) // a winding-up Wardrobe in reach comes first: two hits cancel the slam
                 if (!w.Dead && w.Busy && EnemyBrains.Dist2(w.X, w.Y, theo.X, theo.Y) <= 2_600_000L * 2_600_000L) { ax = w.X; ay = w.Y; aiming = inReach = true; gx = w.X; gy = w.Y; }
             var yaw = aiming ? (ushort)(Face(ax - theo.X, ay - theo.Y) + ((rng.Range(2 * stray + 1) - stray) << 8)) : last.Yaw;

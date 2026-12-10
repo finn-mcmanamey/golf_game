@@ -252,3 +252,5 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/Home1BalanceGateTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Rules/Enemies/Wardrobe.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/WardrobeTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Enemies/Nib.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/NibTests.cs","written for Sleepwalker","own work","Sleepwalker project"

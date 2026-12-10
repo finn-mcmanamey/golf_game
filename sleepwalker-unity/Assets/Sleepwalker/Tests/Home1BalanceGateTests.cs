@@ -1,5 +1,6 @@
 // N19 gate: Home 1's nights 2 and 3 on the rules core, 30 seeded nights each. A sloppy guard reaches dawn 40-75% of
-// the time (pack ch12's band) and a good one at least 90%. Deterministic, so a change that moves these is a real change.
+// the time (pack ch12's band). A good one wins 90%+ of night 2 and 70%+ of the climax, night 3 (ch05: about 1.5
+// attempts on a home's last night). Deterministic, so a change that moves these is a real change.
 using System.IO;
 using NUnit.Framework;
 using Sleepwalker.Bots.Core;
@@ -26,10 +27,11 @@ public class Home1BalanceGateTests
         Assert.That(d * 100 / Seeds, Is.InRange(40, 75), $"night {night}: {d}/{Seeds}");
     }
 
-    [Test] public void GoodGuardWinsNearlyAll([Values(2, 3)] int night)
+    [TestCase(2, 90)] [TestCase(3, 70)]
+    public void GoodGuardWinsMost(int night, int percent)
     {
         int d = Dawns(night, 70);
-        Assert.GreaterOrEqual(d * 100 / Seeds, 90, $"night {night}: {d}/{Seeds}");
+        Assert.GreaterOrEqual(d * 100 / Seeds, percent, $"night {night}: {d}/{Seeds}");
     }
 
     [Test] public void IdleLosesEveryNight([Values(1, 2, 3)] int night) => Assert.AreEqual(0, Dawns(night, 0));

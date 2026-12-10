@@ -26,6 +26,7 @@ namespace Sleepwalker.Rules
         public int SwungAt = -1;
         /// <summary>Lucid was pressed this tick (the sim spends it on Steer).</summary>
         public bool LucidPressed;
+        DreamGrid ink; int tick;
         int swingReady, dashLeft; long dashX, dashY; byte lastButtons;
 
         public DreamerSim(Cell start) { X = Centre(start.X); Y = Centre(start.Y); }
@@ -33,7 +34,7 @@ namespace Sleepwalker.Rules
         public static long Centre(int cell) => cell * CellUm + CellUm / 2;
         public Cell HouseCell => new Cell((int)(X / CellUm), (int)(Y / CellUm));
 
-        public void Step(int tick, InputFrame input, HouseMap house, Prep prep)
+        public void Step(int tick, InputFrame input, HouseMap house, Prep prep, DreamGrid ink = null)
         {
             Yaw = input.Yaw;
             bool pressed(byte b) => (input.Buttons & b) != 0 && (lastButtons & b) == 0;
@@ -53,6 +54,7 @@ namespace Sleepwalker.Rules
                 long tx = wx * top / (127 * 1024), ty = wy * top / (127 * 1024);
                 Vx = Approach(Vx, tx, top); Vy = Approach(Vy, ty, top);
             }
+            this.ink = ink; this.tick = tick;
             MoveAxis(house, prep, Vx, 0); MoveAxis(house, prep, 0, Vy);
             lastButtons = input.Buttons;
         }
@@ -79,6 +81,7 @@ namespace Sleepwalker.Rules
                 long px = nx + ((c & 1) == 0 ? -RadiusUm : RadiusUm), py = ny + ((c & 2) == 0 ? -RadiusUm : RadiusUm);
                 if (px < 0 || py < 0 || house.BlocksBody(new Cell((int)(px / CellUm), (int)(py / CellUm)), prep)) return;
             }
+            if (ink != null && ink.BlocksTheo(X / 1000, Y / 1000, nx / 1000, ny / 1000, tick)) return; // Crossings-Out ink is a wall to him
             X = nx; Y = ny;
         }
 
