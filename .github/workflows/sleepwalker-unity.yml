@@ -31,6 +31,9 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - run: dotnet test sleepwalker-unity/dotnet/Tests -c Release
+      - run: dotnet run --project sleepwalker-unity/dotnet/Bots -c Release -- --seeds 1000 --night 2 > bots.csv
+      - uses: actions/upload-artifact@v4
+        with: { name: bot-nights, path: bots.csv }
 
   licence:
     name: Unity licence present?

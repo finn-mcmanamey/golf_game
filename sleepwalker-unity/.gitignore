@@ -14,3 +14,6 @@
 # plain dotnet builds of the rules (dotnet/)
 dotnet/**/bin/
 dotnet/**/obj/
+
+# hand-written dotnet projects for CI (Unity-generated *.csproj stay ignored)
+!dotnet/**/*.csproj

@@ -1,0 +1,9 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- Runs seeded bot nights headless: the Unity assembly Sleepwalker.Rules.Bots plus a small Program.cs. -->
+  <PropertyGroup><OutputType>Exe</OutputType><TargetFramework>net8.0</TargetFramework><RootNamespace>Sleepwalker.Bots</RootNamespace></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../../Assets/Sleepwalker/Rules.Bots/**/*.cs" />
+    <Compile Include="Program.cs" />
+  </ItemGroup>
+  <ItemGroup><ProjectReference Include="../Rules/Sleepwalker.Rules.csproj" /></ItemGroup>
+</Project>
