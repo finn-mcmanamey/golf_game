@@ -28,7 +28,7 @@ namespace Sleepwalker.Rules
 
     public enum Outcome { None, Dawn, Hazard, Woke, Panic }
 
-    public enum EventKind { Telegraph, Hit, Parry, Push, Bump, Caught, Drift, Stirring, Hazard, Woke, Chime, Dawn }
+    public enum EventKind { Telegraph, Hit, Parry, Push, Bump, Caught, Drift, Stirring, Hazard, Woke, Chime, Dawn, Steer }
 
     /// <summary>Everything the core tells the outside world. Views, audio, subtitles, Animator triggers, telemetry and tests read these.</summary>
     public readonly struct SimEvent
@@ -46,7 +46,7 @@ namespace Sleepwalker.Rules
         public sbyte MoveX, MoveY;  // -127..127
         public ushort Yaw;          // binary angle 0..65535
         public byte Buttons;
-        public const byte Swing = 1, Dash = 2, Block = 4, Lucid = 8, Peek = 16;
+        public const byte Swing = 1, Dash = 2, Block = 4, Lucid = 8, Peek = 16, Sprint = 32;
 
         public ulong Pack() => (ulong)(byte)(MoveX + 128) | ((ulong)(byte)(MoveY + 128) << 8) | ((ulong)Yaw << 16) | ((ulong)Buttons << 32);
 
@@ -88,6 +88,14 @@ namespace Sleepwalker.Rules
         public readonly int RulesVersion;
         public readonly SwRng Rng;
         public readonly Sleeper Sleeper;
+        /// <summary>Her bed: where Steer leads her back to.</summary>
+        public readonly Cell Bed;
+        /// <summary>Theo (N09). Null in rules-only tests and the old greybox bots.</summary>
+        public DreamerSim Dreamer;
+        /// <summary>The nightmares (N10). Null in rules-only tests.</summary>
+        public EnemyBrains Enemies;
+        /// <summary>Spawns and caps (N14). Null in rules-only tests.</summary>
+        public Home1Director Director;
 
         public int Tick { get; private set; }
         public Outcome Outcome { get; private set; }
@@ -100,7 +108,7 @@ namespace Sleepwalker.Rules
         {
             House = house; Zones = zones; Night = night; Prep = prep; Tune = tune ?? new RulesTune(); RulesVersion = rulesVersion;
             Rng = SwRng.ForNight(runSeed, nightIndex);
-            Sleeper = new Sleeper { At = house.Beds[bed] };
+            Sleeper = new Sleeper { At = house.Beds[bed] }; Bed = house.Beds[bed];
             if (night.Guard) Sleeper.Meter.Limit = global::Sleepwalker.Stir.Pips - 1; // she turns over at two pips instead of waking
         }
 
@@ -110,10 +118,23 @@ namespace Sleepwalker.Rules
             Events.Clear();
             if (Outcome != Outcome.None) return;
             Tick++;
-            // DreamerSim.Step(this, input); Director.Step(this); EnemyBrains.Step(this);  <- combat chapter's rules plug in here
+            Dreamer?.Step(Tick, input, House, Prep, Enemies?.Ink);
+            if (Dreamer != null && Dreamer.LucidPressed) Steer();
+            Director?.Step(this);
+            Enemies?.Step(this);
+            if (Dreamer != null && Dreamer.Nerve <= 0 && Outcome == Outcome.None) Outcome = Outcome.Panic; // thrown out of the dream (ch02 §9)
             UpdateDrift();
             UpdateStir();
             UpdateClock();
+        }
+
+        /// <summary>N17: Steer spends 100 lucidity to walk her one step home along the safe field. Never adds Stir.</summary>
+        void Steer()
+        {
+            var step = Dreamer.Lucidity.TrySteer(House, Prep, Sleeper.At, Bed, Tick);
+            if (step == null) return;
+            Sleeper.At += step.Value;
+            Events.Add(new SimEvent(EventKind.Steer, Tick, Sleeper.At, step.Value));
         }
 
         // ---- Pushes -------------------------------------------------------------------------------
@@ -214,6 +235,7 @@ namespace Sleepwalker.Rules
         {
             var s = Sleeper;
             if (Outcome != Outcome.None || !Night.Drift || Prep.Rugs.Contains(s.At)) return;
+            if (Enemies != null && Enemies.AnyLocked) return; // drift waits while a shove's line is locked, so the forecast holds
             s.DriftT++;
             if (s.DriftT == Night.DriftPeriodTicks - Tune.DriftWarnTicks) Events.Add(new SimEvent(EventKind.Stirring, Tick, s.At));
             if (s.DriftT < Night.DriftPeriodTicks) return;
@@ -226,7 +248,15 @@ namespace Sleepwalker.Rules
         {
             if (Outcome != Outcome.None || Tick % Night.HourTicks != 0) return;
             int hour = Tick / Night.HourTicks;
-            if (hour < Night.Hours) { Sleeper.Meter.Chime(); Events.Add(new SimEvent(EventKind.Chime, Tick, Sleeper.At, default, hour)); return; }
+            if (hour < Night.Hours) { Sleeper.Meter.Chime(); if (Dreamer != null) Dreamer.Nerve = DreamerSim.NerveMax; /* N15: a fresh hour, fresh Nerve */ Events.Add(new SimEvent(EventKind.Chime, Tick, Sleeper.At, default, hour)); return; }
+            if (Enemies?.Boss != null && !Enemies.Boss.Done) return; // the boss hour lasts until the boss is beaten
+            EndAtDawn();
+        }
+
+        /// <summary>The night ends well: the clock ran out, or the home's boss fell.</summary>
+        public void EndAtDawn()
+        {
+            if (Outcome != Outcome.None) return;
             Outcome = Outcome.Dawn;
             Events.Add(new SimEvent(EventKind.Dawn, Tick, Sleeper.At));
         }
@@ -237,6 +267,8 @@ namespace Sleepwalker.Rules
             var h = Fnv.Start();
             h.Add(Tick); h.Add((int)Outcome); h.Add((int)EndHazard); h.Add(Rng.State);
             h.Add(Sleeper.At.X); h.Add(Sleeper.At.Y); h.Add(Sleeper.DriftT); h.Add(Sleeper.Meter.Set); h.Add(Sleeper.Meter.Current);
+            Dreamer?.Hash(ref h);
+            Enemies?.Hash(ref h);
             return h.H;
         }
     }

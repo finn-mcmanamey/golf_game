@@ -26,6 +26,18 @@
     <Compile Include="../../Assets/Sleepwalker/Tests/NightClockTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/RulesCoreTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/SlammerTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/HomeLoaderTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/NightRunnerTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/DreamerSimTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/EnemyBrainsTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/Home1DirectorTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/Home1BalanceGateTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/WardrobeTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/NibTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/TeachTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/WakingHourTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/BottomlessWardrobeTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Runtime/Bridge/TickPump.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- NUnit 3, as Unity's Test Framework uses. -->

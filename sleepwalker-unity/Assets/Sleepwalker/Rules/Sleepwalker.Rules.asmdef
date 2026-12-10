@@ -2,5 +2,9 @@
     "name": "Sleepwalker.Rules",
     "rootNamespace": "Sleepwalker",
     "noEngineReferences": true,
-    "autoReferenced": true
+    "autoReferenced": true,
+    "overrideReferences": true,
+    "precompiledReferences": [
+        "Newtonsoft.Json.dll"
+    ]
 }

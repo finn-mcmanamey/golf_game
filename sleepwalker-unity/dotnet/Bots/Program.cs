@@ -4,6 +4,15 @@ using System;
 using Sleepwalker.Bots;
 
 int seeds = 1000, night = 2; string botName = "prepped";
+if (args.Length > 0 && args[0] == "--core")
+{
+    // The rules core on the real Home 1 data: dawn rates per night for guard bots of three reaction rates (N19).
+    string root = args.Length > 1 ? args[1] : "sleepwalker-unity", rules = root + "/Assets/Sleepwalker/Content";
+    var home = Sleepwalker.Rules.HomeLoader.Load(f => System.IO.File.ReadAllText($"{rules}/Homes/H01_Unsent/Rules/{f}"),
+        System.IO.File.ReadAllText($"{rules}/Shared/Rules/tune.json"));
+    Console.Write(Sleepwalker.Bots.Core.CoreRunner.Table(home, args.Length > 2 ? int.Parse(args[2]) : 30, new[] { 0, 20, 40, 70, 95 }));
+    return 0;
+}
 for (int i = 0; i + 1 < args.Length; i += 2)
 {
     if (args[i] == "--seeds") seeds = int.Parse(args[i + 1]);
