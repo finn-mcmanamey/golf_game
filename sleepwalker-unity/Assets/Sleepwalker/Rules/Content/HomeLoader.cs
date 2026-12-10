@@ -11,6 +11,9 @@ namespace Sleepwalker.Rules
     {
         public int Night, Hours, HourTicks, DriftPeriodTicks; // DriftPeriodTicks 0 = no drift tonight
         public bool PlayerPrep, TeachGuard;
+        /// <summary>Unsent alive per hour phase: BUILD, PRESSURE, PEAK, RELAX (N14).</summary>
+        public int[] Population = { 2, 3, 4, 1 };
+        public int Pursuers = 1;
         public bool Drifts => DriftPeriodTicks > 0;
     }
 
@@ -82,6 +85,7 @@ namespace Sleepwalker.Rules
                 var n = h.Nights[i];
                 if (n.Night != i + 1) errs.Add($"night {i + 1} is numbered {n.Night}");
                 if (n.Hours < 1 || n.HourTicks < TicksPerSecond) errs.Add($"night {n.Night} has no playable hours");
+                if (n.Population == null || n.Population.Length != 4) errs.Add($"night {n.Night} needs 4 phase populations");
             }
             if (h.Nights.Length > 0 && h.Nights[0].PlayerPrep) errs.Add("night 1 must have no player prep (ruling 13)");
             return errs;
@@ -110,6 +114,8 @@ namespace Sleepwalker.Rules
                     Night = (int)n["night"], Hours = (int)n["hours"], HourTicks = (int)n["hourTicks"],
                     DriftPeriodTicks = (int?)n["driftPeriodTicks"] ?? 0,
                     PlayerPrep = (bool?)n["playerPrep"] ?? true, TeachGuard = (bool?)n["teachGuard"] ?? false,
+                    Population = n["population"] != null ? n["population"].ToObject<int[]>() : new[] { 2, 3, 4, 1 },
+                    Pursuers = (int?)n["pursuers"] ?? 1,
                 });
             return list.ToArray();
         }

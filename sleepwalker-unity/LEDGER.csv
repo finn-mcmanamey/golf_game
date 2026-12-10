@@ -246,3 +246,6 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/DreamerSimTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Rules/Enemies/EnemyBrains.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/EnemyBrainsTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Director/Home1Director.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules.Bots/GuardBot.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/Home1DirectorTests.cs","written for Sleepwalker","own work","Sleepwalker project"

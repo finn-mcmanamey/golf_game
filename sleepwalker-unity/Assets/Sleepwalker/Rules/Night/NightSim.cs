@@ -92,6 +92,8 @@ namespace Sleepwalker.Rules
         public DreamerSim Dreamer;
         /// <summary>The nightmares (N10). Null in rules-only tests.</summary>
         public EnemyBrains Enemies;
+        /// <summary>Spawns and caps (N14). Null in rules-only tests.</summary>
+        public Home1Director Director;
 
         public int Tick { get; private set; }
         public Outcome Outcome { get; private set; }
@@ -115,8 +117,8 @@ namespace Sleepwalker.Rules
             if (Outcome != Outcome.None) return;
             Tick++;
             Dreamer?.Step(Tick, input, House, Prep);
+            Director?.Step(this);
             Enemies?.Step(this);
-            // Director.Step(this);  <- N14 plugs in here
             UpdateDrift();
             UpdateStir();
             UpdateClock();
