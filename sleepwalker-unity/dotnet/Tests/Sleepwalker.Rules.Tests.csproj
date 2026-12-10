@@ -26,6 +26,7 @@
     <Compile Include="../../Assets/Sleepwalker/Tests/NightClockTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/RulesCoreTests.cs" />
     <Compile Include="../../Assets/Sleepwalker/Tests/SlammerTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/HomeLoaderTests.cs" />
   </ItemGroup>
   <ItemGroup>
     <!-- NUnit 3, as Unity's Test Framework uses. -->

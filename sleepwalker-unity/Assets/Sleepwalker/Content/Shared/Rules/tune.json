@@ -1,0 +1,18 @@
+{
+  "_note": "Times in 60 Hz ticks, rounded up from the seconds in Runtime/Tune.cs. Edit in seconds with TuneAsset.",
+  "billDiveTime": 21,
+  "billRecover": 36,
+  "billWindup": 27,
+  "dashCooldown": 36,
+  "dashIframes": 14,
+  "dashTime": 11,
+  "hitstopHeavy": 8,
+  "hitstopLight": 3,
+  "parryWindow": 12,
+  "shoveRestNight2": 270,
+  "shoveRestNight3": 210,
+  "shoveRestNight4": 165,
+  "swingCooldown": 23,
+  "wardrobeRecover": 72,
+  "wardrobeWindup": 54
+}

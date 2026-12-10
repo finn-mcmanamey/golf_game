@@ -1,0 +1,8 @@
+{
+  "_note": "14 Gull Lane (pack ch04 §5.1, N06). Cells are [x, y] in house.txt. Doors are in save-id order.",
+  "id": "H01_Unsent",
+  "name": "14 Gull Lane",
+  "beds": { "wren": [11, 3] },
+  "doors": [[3, 7], [8, 7], [3, 9], [9, 10]],
+  "fixedRugs": [[9, 2], [10, 2], [9, 3], [10, 3]]
+}
