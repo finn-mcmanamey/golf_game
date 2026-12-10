@@ -26,6 +26,7 @@ namespace Sleepwalker
         readonly Dictionary<Stroke, LineRenderer> lines = new Dictionary<Stroke, LineRenderer>();
         string caption = ""; float captionUntil; readonly List<string> log = new List<string>();
         Transform landing, guardRing; LineRenderer diveLine; int card; string[] cards; bool firstShoveTaught;
+        List<Cell> rugOptions = new List<Cell>(); int pick; bool moveHeld; Transform chosenRug; // the Waking Hour rug choice
 
         /// <summary>Short rule cards before a night starts (ch12: one idea each, read before the fight, never under it).</summary>
         static string[] CardsFor(int night) => night switch
@@ -56,13 +57,15 @@ namespace Sleepwalker
             foreach (var l in lines.Values) if (l) Destroy(l.gameObject);
             views.Clear(); lines.Clear(); log.Clear();
             runner = NightRunner.ForHome(home, night, seed);
+            rugOptions = home.Nights[night - 1].PlayerPrep ? WakingHour.RugOptions(home.Map, home.FixedPrep, home.Map.Beds["wren"]) : new List<Cell>();
+            pick = 0; chosenRug.gameObject.SetActive(rugOptions.Count > 0);
             unityYaw = 0; pitch = 0; started = false; cards = CardsFor(night); card = 0; firstShoveTaught = night > 1;
             Say(night == 1 ? "Keep them off Wren. Stand between her and whatever comes." : $"Night {night}. Guard her until dawn.");
         }
 
         void Update()
         {
-            if (!started) { if (Controls.Pressed(Act.Begin) && ++card > cards.Length) started = true; Draw(); return; }
+            if (!started) { Prelude(); Draw(); return; }
             if (runner.Sim.Outcome != RulesOutcome.None) { EndKeys(); Draw(); return; }
 
             var look = Controls.LookDelta() * lookDegreesPerPixel;
@@ -71,6 +74,22 @@ namespace Sleepwalker
             int ticks = pump.Advance(Time.unscaledDeltaTime);
             if (ticks > 0) runner.Pump(ticks, Sample, OnEvent);
             Draw();
+        }
+
+        /// <summary>Rule cards, then (nights 2+) the Waking Hour: pick one of three tiles by her bed for an extra rug.</summary>
+        void Prelude()
+        {
+            bool choosing = card == cards.Length && rugOptions.Count > 0;
+            if (choosing)
+            {
+                float x = Controls.Move.x; bool held = Mathf.Abs(x) > 0.5f;
+                if (held && !moveHeld) pick = (pick + (x > 0 ? 1 : rugOptions.Count - 1)) % rugOptions.Count;
+                moveHeld = held;
+                chosenRug.position = CellCentre(rugOptions[pick], 0.02f);
+            }
+            if (!Controls.Pressed(Act.Begin) || ++card <= cards.Length) return;
+            if (choosing) runner = NightRunner.ForHome(home, night, seed, WakingHour.With(home.FixedPrep, rugOptions[pick]));
+            started = true;
         }
 
         /// <summary>One packed frame per rules tick. The core's yaw 0 faces down the house rows, which is world −z.</summary>
@@ -193,6 +212,7 @@ namespace Sleepwalker
             wren = Shape(PrimitiveType.Capsule, new Vector3(0.5f, 0.5f, 0.5f), Palette.Dream).transform;
             wren.position = CellCentre(map.Beds["wren"], 0.5f);
             landing = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.9f, 0.03f, CellM * 0.9f), Palette.Danger).transform;
+            chosenRug = Shape(PrimitiveType.Cube, new Vector3(CellM * 0.95f, 0.02f, CellM * 0.95f), Palette.Dream * 0.7f).transform;
             guardRing = Shape(PrimitiveType.Cylinder, new Vector3(0.9f, 0.01f, 0.9f), Palette.Dream).transform;
             diveLine = new GameObject("Dive line").AddComponent<LineRenderer>();
             diveLine.material = new Material(baseMaterial); diveLine.widthMultiplier = 0.06f; diveLine.positionCount = 2;
@@ -230,6 +250,8 @@ namespace Sleepwalker
             bottom.text = Time.unscaledTime < captionUntil ? caption : "";
             if (!started) centre.text = card < cards.Length
                 ? $"{cards[card]}\n\n{Controls.Key(Act.Begin)} · {card + 1} of {cards.Length}"
+                : rugOptions.Count > 0
+                ? $"THE WAKING HOUR.\nLay one more rug by her bed. A rug catches her if a shove lands her on it.\n{Controls.Key(Act.Move)} left/right · option {pick + 1} of {rugOptions.Count} · {Controls.Key(Act.Begin)} to lay it and begin"
                 : $"Night {night}. {Controls.Key(Act.Begin)} to begin · move, look, {Controls.Key(Act.Swing)} to swing, {Controls.Key(Act.Block)} to block";
             else if (sim.Outcome == RulesOutcome.None) centre.text = "";
             else
