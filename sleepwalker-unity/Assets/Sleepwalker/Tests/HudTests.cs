@@ -20,6 +20,15 @@ public class HudTests
         StringAssert.StartsWith("They want her.", RuleBook.All[0].Headline);
     }
 
+    // playtest 2026-12-10: only E closed the chime card, so a mouse-only player sat under it for good
+    [Test] public void TheChimeCardClosesOnAClickOrSpaceToo()
+    {
+        Assert.IsTrue(Hud.ChimeCloses(true, false, 0f), "E closes it at once");
+        Assert.IsTrue(Hud.ChimeCloses(false, true, Hud.ChimeDeaf), "a click, Space or Enter closes it");
+        Assert.IsFalse(Hud.ChimeCloses(false, true, 0.1f), "but not a swing that was already on its way");
+        Assert.IsFalse(Hud.ChimeCloses(false, false, 60f), "nothing pressed: it waits");
+    }
+
     [Test] public void TheUxmlHasEveryNamedPiece()
     {
         var uxml = File.ReadAllText(Path.Combine(Application.dataPath, "Sleepwalker", "UI", "Hud.uxml"));

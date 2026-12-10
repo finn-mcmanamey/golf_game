@@ -6,11 +6,11 @@ public class Night1ScriptTests
 {
     static readonly NightScript S = NightScript.For(1);
 
-    [Test] public void ThreeHoursOfThreeMinutes()
+    [Test] public void ThreeHoursOfNinetySeconds()
     {
         Assert.AreEqual(3, S.Hours);
-        Assert.AreEqual(Clock.Ticks(180), S.HourTicks);
-        Assert.AreEqual(Clock.Ticks(540), S.TotalTicks);
+        Assert.AreEqual(Clock.Ticks(90), S.HourTicks);
+        Assert.AreEqual(Clock.Ticks(270), S.TotalTicks);
         Assert.IsNull(NightScript.For(2), "later nights keep the wave plan until N14");
     }
 
@@ -34,8 +34,8 @@ public class Night1ScriptTests
         for (int h = 0; h < 3; h++)
         {
             int start = h * S.HourTicks;
-            Assert.AreEqual(0, S.WantedAlive(start + Clock.Ticks(39)), $"hour {h + 1} quiet");
-            Assert.AreEqual(h + 1, S.WantedAlive(start + Clock.Ticks(41)), $"hour {h + 1} Unsent");
+            Assert.AreEqual(0, S.WantedAlive(start + Clock.Ticks(19)), $"hour {h + 1} quiet");
+            Assert.AreEqual(h + 1, S.WantedAlive(start + Clock.Ticks(21)), $"hour {h + 1} Unsent");
             Assert.AreEqual(h, S.Hour(start + 1));
         }
         Assert.IsTrue(S.IsChime(S.HourTicks)); Assert.IsTrue(S.IsChime(2 * S.HourTicks));

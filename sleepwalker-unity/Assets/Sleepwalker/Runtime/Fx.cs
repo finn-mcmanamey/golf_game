@@ -110,8 +110,10 @@ namespace Sleepwalker
                     Ring(groundRings, foot, Palette.Danger * 1.6f, 2.6f);
                     Burst(sparks, foot + Vector3.up * 0.6f, 16 * Mathf.Max(1, d.LastPush.steps), Palette.Danger * 2f, 5f, 0.05f, dir * 2.5f, 0.4f);
                     break;
-                case Cue.Rug:
-                    Ring(groundRings, new Vector3(at.x, 0.06f, at.z), Palette.Dream * 1.4f, 2f);
+                case Cue.Rug: // the rug caught her: a gold ring and a puff of motes, the same colour as the map's catches
+                    var rug = Grid.ToWorld(d.House.Body, 0.06f);
+                    Ring(groundRings, rug, Palette.Catch * 2.2f, 2.6f);
+                    Burst(motes, rug + Vector3.up * 0.4f, 36, Palette.Catch * 2f, 1.4f, 0.05f, Vector3.up * 1.2f);
                     break;
                 case Cue.Caught:
                     var edge = Grid.ToWorld(d.House.Body, 0.06f);

@@ -229,6 +229,9 @@ namespace Sleepwalker
             return state switch { State.Windup => t + 0.15f + reach, State.Dive => reach, _ => 1 + cells / 3 };
         }
 
+        /// <summary>Its shove just moved her: flash white and burst its want-line, so "what pushed her" has an answer.</summary>
+        public void ShowItWasMe() { flash = 1; var w = GetComponent<WantLine>(); if (w) w.Burst(); }
+
         public void Stun(float seconds) { state = State.Stun; t = seconds; Locked = false; if (rig) rig.Stagger(); }
 
         /// <summary>Takes damage; returns true if this killed it.</summary>

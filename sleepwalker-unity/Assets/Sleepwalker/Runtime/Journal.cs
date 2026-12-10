@@ -48,7 +48,7 @@ namespace Sleepwalker
             int night = NightDirector.NightNumber;
             goalLadder.Clear();
             Goal("THE STORY", "Get back to Wren's and say sorry.", "Theo thinks it is still Lantern Night.");
-            Goal("THIS HOME", "Help Wren rest.", night <= 3 ? $"Night {night} of 3" : $"Night {night}");
+            Goal("THIS HOME", "Help Wren rest.", night <= Bodyguard.HomeNights ? $"Night {night} of {Bodyguard.HomeNights}" : $"Night {night}, beyond Home 1");
             Goal("TONIGHT", "Keep her asleep until dawn.", d.Script != null ? $"Hour {d.Hour + 1} of {d.Hours}" : $"{Hud.Mmss(Mathf.Max(0, d.NightLengthSeconds - d.T))} to dawn");
             if (d.Script != null) Goal("THIS HOUR", "Keep her asleep till the clock strikes.", $"{Hud.Mmss(Mathf.Max(0, d.HourLengthSeconds - d.HourT))} left");
             Goal("RIGHT NOW", RightNow(), "", now: true);

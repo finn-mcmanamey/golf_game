@@ -15,7 +15,7 @@ namespace Sleepwalker
         public static string Next(System.Func<int, bool> seen)
         {
             if (!seen(1)) return "next: the first push";
-            if (!seen(3)) return "next: aiming the push";
+            if (!seen(3)) return "next: hitting them first";
             if (!seen(4)) return "next: the white flash";
             if (!seen(5)) return "next: the Stir eye";
             return "next: a longer night";

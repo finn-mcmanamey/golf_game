@@ -29,14 +29,21 @@ namespace Sleepwalker
         /// <summary>True when this nightmare should draw a line (the PlayMode test asks too).</summary>
         public bool Showing => drawn && drawn.activeSelf;
 
+        /// <summary>A shove just landed from this nightmare: flash a thick white line to her so the player sees who did it.</summary>
+        public void Burst() => burstLeft = BurstSeconds;
+        public bool Bursting => burstLeft > 0;
+        const float BurstSeconds = 0.7f;
+        float burstLeft;
+
         void LateUpdate()
         {
             var d = NightDirector.I;
-            bool show = owner && d && d.Phase == Phase.Night && owner.Pursuing;
+            burstLeft = Mathf.Max(0, burstLeft - Time.deltaTime);
+            bool show = owner && d && d.Phase == Phase.Night && (owner.Pursuing || Bursting);
             if (drawn.activeSelf != show) drawn.SetActive(show);
             if (!show) return;
 
-            bool windup = owner.Attacking, locked = owner.Locked;
+            bool windup = owner.Attacking || Bursting, locked = owner.Locked || Bursting;
             var col = locked ? Color.white : windup ? Palette.Tell : Ink;
             if (mat) { mat.SetColor("_BaseColor", col); mat.SetColor("_EmissionColor", col * (locked ? 2.4f : windup ? 1.8f : 0.9f)); }
 
@@ -46,7 +53,7 @@ namespace Sleepwalker
             verts.Clear(); tris.Clear();
             if (len > 0.3f)
             {
-                var dir = ab / len; var side = Vector3.Cross(Vector3.up, dir) * (windup ? 0.06f : 0.035f);
+                var dir = ab / len; var side = Vector3.Cross(Vector3.up, dir) * (Bursting ? 0.12f : windup ? 0.06f : 0.035f);
                 len -= 0.5f; // stop short of her body
                 if (windup) Quad(a, a + dir * len, side); // solid from the wind-up
                 else for (float s = 0; s < len; s += Dash + Gap) Quad(a + dir * s, a + dir * Mathf.Min(len, s + Dash), side);

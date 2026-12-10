@@ -14,6 +14,29 @@ public class HouseTests
         Assert.AreEqual(Outcome.None, h.Outcome);
     }
 
+    // playtest 2026-12-10: a 3-step Wardrobe slam from the loft bed slid her (1,1)->(1,4) down the wall, because the
+    // first step's direction was repeated. The bodyguard drag follows her drift path, so it reaches the stairs.
+    [Test] public void ADragFollowsTheDriftPathRoundCorners()
+    {
+        var straight = Fresh(House.LoftBed);
+        straight.Push(new Tile(0, 1), 3);
+        Assert.AreEqual(new Tile(1, 4), straight.Body, "the old straight push, for contrast");
+
+        var h = Fresh(House.LoftBed);
+        h.Drag(3, new Tile(0, 1));
+        Assert.AreEqual(Outcome.Hazard, h.Outcome);
+        Assert.AreEqual(Hazard.Stairs, h.HitHazard);
+    }
+
+    [Test] public void ADragStopsOnARug()
+    {
+        var prep = new Prep(); prep.Rugs.Add(new Tile(1, 2)); prep.Rugs.Add(new Tile(2, 1));
+        var h = new House(prep, House.LoftBed);
+        h.Drag(3, new Tile(0, 1));
+        Assert.AreEqual(Outcome.None, h.Outcome);
+        Assert.AreEqual(1, h.Pushes, "one step onto the rug, then it holds");
+    }
+
     [Test] public void StairsEndTheNight()
     {
         var h = Fresh(new Tile(1, 2));

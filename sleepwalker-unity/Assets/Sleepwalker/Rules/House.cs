@@ -194,6 +194,34 @@ namespace Sleepwalker
             if (step != null) Push(step.Value, 1, "drift");
         }
 
+        /// <summary>The bodyguard shove (ch02 §6.1 as the PC plays it, STATE.md): each of the `steps` follows her own drift
+        /// path toward the nearest red, re-read after every step, so a 3-step Wardrobe slam turns corners with the path
+        /// instead of sliding down a wall in the first step's direction. Walls, rugs, graces and hazards stop it as in
+        /// <see cref="Push"/>. With no reachable red it pushes along `otherwise`.</summary>
+        public void Drag(int steps, Tile otherwise, string why = "push", Tile? fallback = null)
+        {
+            // on a rug with holds left, the rug takes the whole shove and wears a little (raised as "held")
+            if (Prep.Rugs.Contains(Body) && RugHoldsLeft(Body) > 0)
+            {
+                rugWear[Body] = RugWorn(Body) + 1;
+                BodyMoved?.Invoke(Body, "held");
+                return;
+            }
+            for (int i = 0; i < steps && Outcome == Outcome.None; i++)
+            {
+                int before = Pushes; var at = Body;
+                Push(DriftStep() ?? otherwise, 1, why, fallback);
+                if (Pushes == before || Body.Equals(at) || Prep.Rugs.Contains(Body)) return; // stopped: wall, rug or a caught fall
+            }
+        }
+
+        /// <summary>Shoves a rug can hold her through (bodyguard drags only; <see cref="Push"/> and the tapes are unchanged).</summary>
+        public int RugHolds;
+        readonly Dictionary<Tile, int> rugWear = new();
+        int RugWorn(Tile t) => rugWear.TryGetValue(t, out var w) ? w : 0;
+        /// <summary>How many more shoves the rug on `t` will hold her through (0 off a rug or once it's worn flat).</summary>
+        public int RugHoldsLeft(Tile t) => Prep.Rugs.Contains(t) ? Math.Max(0, RugHolds - RugWorn(t)) : 0;
+
         /// <summary>Spending lucidity: one deliberate step back toward bed. Returns false if no step helps.</summary>
         public bool GuideHome(Tile bed)
         {

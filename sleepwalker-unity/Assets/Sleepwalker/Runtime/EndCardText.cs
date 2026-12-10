@@ -34,14 +34,21 @@ namespace Sleepwalker
         };
 
         /// <param name="last">The shove that ended it, if a shove did (null: she walked there in her sleep).</param>
+        /// <summary>What the dawn card says comes next. No promises about a day of prep until that part of the game exists (decision E).</summary>
+        public static string NextNight(int night) =>
+            night <= 1 ? "Tomorrow night a rug lies on her path to the red. They come in numbers, and the dream won't catch her."
+            : night < Bodyguard.HomeNights ? "The next night is longer and crueller, and the rug wears out sooner."
+            : night == Bodyguard.HomeNights ? "That was the last night of Home 1. The nights go on, harder, if you want them."
+            : "The next night is harder still.";
+
         public static Card For(Outcome outcome, Hazard hazard, PushRecord? last, int night, int hour, int hours, EndFacts facts = default)
         {
             string when = hours > 1 ? $"NIGHT {night} · HOUR {hour + 1} OF {hours}" : $"NIGHT {night}";
             if (outcome == Outcome.Dawn)
                 return new Card($"MORNING · NIGHT {night}", "Wren slept through.",
                     "The clock struck the last hour and the light came up. She never woke.",
-                    night <= 1 ? "Tonight the dream caught her at every edge. From tonight, she can wake." : "Every hit you parried or aimed away from the red kept her asleep.",
-                    night <= 1 ? "Tomorrow evening you'll be in her house before she sleeps. Get it ready." : "The next night is longer, and the Unsent come in numbers.");
+                    night <= 1 ? "Tonight the dream caught her once at the edge. From tonight, it won't." : "Every one you stopped before it reached her kept her asleep.",
+                    NextNight(night));
             if (outcome == Outcome.Stirred)
                 return new Card($"WREN WOKE · {when}", "The noise woke her.",
                     "Three Stir pips were set, and the third pip wakes her.",

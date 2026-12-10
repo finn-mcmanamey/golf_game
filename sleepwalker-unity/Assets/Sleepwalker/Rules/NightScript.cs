@@ -1,5 +1,5 @@
 // A night's teaching script as data (pack T04; ch12 first-30-minutes flow, ch04 §5.1 night 1 "Teach").
-// Night 1 is three dream hours of 3 minutes. Each hour opens with 40 quiet seconds, then the Unsent come one at a
+// Night 1 is three dream hours of 90 s (decision B; it was 3 minutes). Each hour opens with 20 quiet seconds, then the Unsent come one at a
 // time (two alive in hour 2, three in hour 3), but only ever one winds up at once, and the first three wind-ups
 // are 30% slower so a new player can read them. No drift, and the Wardrobe only creaks: it never attacks.
 // Nights after the first still use NightPlan until the Home 1 director (N14) replaces both.
@@ -28,7 +28,7 @@ namespace Sleepwalker
 
         public static NightScript Teaching => new()
         {
-            Hours = 3, HourTicks = Clock.Ticks(180), QuietTicks = Clock.Ticks(40),
+            Hours = 3, HourTicks = Clock.Ticks(90), QuietTicks = Clock.Ticks(20), // decision B (10 Dec): 4.5 minutes, was 9
             Drift = false, WardrobeAttacks = false,
             AlivePerHour = new[] { 1, 2, 3 }, MaxAttacking = 1,
             SlowWindups = 3, SlowPercent = 130, RespawnGapTicks = Clock.Ticks(4),

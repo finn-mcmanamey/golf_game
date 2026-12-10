@@ -102,7 +102,8 @@ namespace Sleepwalker
             }
             var args = Environment.GetCommandLineArgs(); int ni = Array.IndexOf(args, "-shotNight"); // screenshots of a chosen night
             if (ni >= 0 && ni + 1 < args.Length && int.TryParse(args[ni + 1], out var forced)) NightNumber = forced;
-            Rng = new Rng(seed * 7919 + NightNumber);
+            // decision F: Try again plays the same house with a new seed, so a retry isn't the same loss replayed
+            Rng = new Rng(SeedFor(seed, NightNumber, Attempt));
             var prep = new Prep { Pillows = pillowsAtStairs };
             if (lockKitchenDoor) prep.Locked.Add(House.Doors[0]);
             if (lockLoungeDoor) prep.Locked.Add(House.Doors[1]);
@@ -110,14 +111,19 @@ namespace Sleepwalker
             Script = NightScript.For(NightNumber);
             if (Script != null) prep.Rugs.Add(TeachingRug);
             House = new House(prep, House.LoftBed);
-            // ch12 teach-night guard: on the first night a push into the red always stops one step short. It is the same
-            // for everyone and doesn't react to skill; the dawn card says "From tonight, she can wake."
-            House.Graces = Script != null ? int.MaxValue : 0;
+            // decision A: from night 2 a rug lies on the first step of her path to the red, and holds her through a
+            // shove or two (Bodyguard.RugHolds), so the first burst can't carry her straight down the stairs
+            House.RugHolds = Sleepwalker.Bodyguard.RugHolds(NightNumber);
+            if (Script == null && House.DriftStep() is { } first) prep.Rugs.Add(House.LoftBed.Step(first));
+            // ch12 teach-night guard, cut down (decision B, 10 Dec): the first push into the red on night 1 stops one step
+            // short; the next one is a real fall, which Try again replays from the hour.
+            House.Graces = Script != null ? 1 : 0; // decision B: the dream catches her once, and only once; then she can fall
             Stir.Limit = Script != null ? Stir.Pips - 1 : Stir.Pips; // the teaching night can warn but never wake her
             Stir.PipSet += () => { CueAt = sleeper ? sleeper.transform.position : Vector3.zero; Raise(Cue.StirPip); };
             House.BodyMoved += OnBodyMoved;
             Nearest = House.NearestHazard();
             DressPrep(prep);
+            AssetKeeper.KeepSceneAssets(); // later nights reuse this night's loaded assets: no freeze at the start of each night
             if (Script == null) foreach (var w in NightPlan.For(NightNumber, NightSeconds)) plan.Enqueue(w);
 
             Phase = Phase.Intro;
@@ -145,6 +151,8 @@ namespace Sleepwalker
         /// <summary>Plays the hour again from where it began (pack T09: "Try again from 3:00").</summary>
         public void TryAgain()
         {
+            if (!Leave()) return;
+            Attempt++;
             PlaytestLog.Note("retry", "", Hour + 1);
             retry = Script != null ? HourStart : (0, House.LoftBed, 0f);
             retryPips = Script != null ? hourStartPips : 0;
@@ -155,6 +163,8 @@ namespace Sleepwalker
         /// <summary>Accepts the night as it went and moves the story on (ch04 "Let morning come"). No dawn is recorded.</summary>
         public void LetMorningCome()
         {
+            if (!Leave()) return;
+            Attempt = 0;
             Progress.ClearHour();
             Progress.CurrentNight = ++NightNumber;
             Time.timeScale = 1;
@@ -163,11 +173,15 @@ namespace Sleepwalker
 
         void OnDestroy() { if (I == this) I = null; }
 
+        /// <summary>The frame the night began: Space both begins and dashes, and the press that begins must not dash too.</summary>
+        public int BeganOnFrame { get; private set; } = -1;
+
         /// <summary>Leaves the intro card and starts the clock.</summary>
         public void Begin()
         {
             if (Phase != Phase.Intro) return;
             introSeen = true;
+            BeganOnFrame = Time.frameCount;
             Phase = Phase.Night;
             Time.timeScale = DreamSpeed;
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
@@ -189,10 +203,30 @@ namespace Sleepwalker
         void DressPrep(Prep prep)
         {
             foreach (var d in prep.Locked) Block(d, new Vector3(Grid.Size, 3f, Grid.Size), 1.5f, lockedDoorMaterial, keepCollider: true);
-            foreach (var r in prep.Rugs) Block(r, new Vector3(Grid.Size * 0.9f, 0.02f, Grid.Size * 0.9f), 0.01f, rugMaterial, keepCollider: false);
+            foreach (var r in prep.Rugs)
+            {
+                // a gold rim under the rug, in the map's "catches" colour, so a rug reads as "she's safe here" (playtest)
+                var rim = Block(r, new Vector3(Grid.Size * 0.96f, 0.015f, Grid.Size * 0.96f), 0.006f, null, keepCollider: false);
+                var m = rim.GetComponent<Renderer>().material; m.SetColor("_BaseColor", Palette.Catch); m.SetColor("_EmissionColor", Palette.Catch * 0.8f); m.EnableKeyword("_EMISSION");
+                rugRims[r] = m;
+                Block(r, new Vector3(Grid.Size * 0.84f, 0.02f, Grid.Size * 0.84f), 0.012f, rugMaterial, keepCollider: false);
+            }
         }
 
-        static void Block(Tile at, Vector3 size, float y, Material material, bool keepCollider)
+        /// <summary>Each rug's rim glows while it still has a catch left and goes dark once it is worn flat. Drawing only.</summary>
+        void GlowRugs()
+        {
+            foreach (var kv in rugRims)
+            {
+                bool holds = House.RugHolds == 0 || House.RugHoldsLeft(kv.Key) > 0;
+                float pulse = holds ? 0.8f + 0.3f * Mathf.Sin(Time.time * 2f) : 0.05f;
+                kv.Value.SetColor("_EmissionColor", Palette.Catch * pulse);
+                if (!holds) kv.Value.SetColor("_BaseColor", Palette.Catch * 0.25f);
+            }
+        }
+        readonly Dictionary<Tile, Material> rugRims = new();
+
+        static GameObject Block(Tile at, Vector3 size, float y, Material material, bool keepCollider)
         {
             var g = GameObject.CreatePrimitive(PrimitiveType.Cube);
             g.name = keepCollider ? "LockedDoor" : "Rug";
@@ -200,10 +234,12 @@ namespace Sleepwalker
             g.transform.localScale = size;
             if (material) g.GetComponent<Renderer>().sharedMaterial = material;
             if (!keepCollider) Destroy(g.GetComponent<Collider>());
+            return g;
         }
 
         void Update()
         {
+            if (rugRims.Count > 0) GlowRugs();
             if (Bodyguard && Phase == Phase.Night) TickPursuit(Time.deltaTime);
             switch (Phase)
             {
@@ -251,6 +287,7 @@ namespace Sleepwalker
         {
             if (Bodyguard && who.Pursuing) // ch02 `SHOVE_TOKENS`: one shove wind-up on her at a time
             {
+                if (Time.time - lastShoveAt < Sleepwalker.Bodyguard.ShoveRest(NightNumber)) return false; // decision A: a rest after each shove
                 int onHer = 0;
                 foreach (var n in Nightmares) if (n && n != who && n.Attacking && n.Pursuing) onHer++;
                 if (onHer >= Sleepwalker.Bodyguard.ShoveTokens) return false;
@@ -340,7 +377,8 @@ namespace Sleepwalker
         /// <summary>The title menu's New game: night 1 again, rules unseen.</summary>
         public void NewGame()
         {
-            Progress.NewGame(); NightNumber = 1; retry = null; retryPips = null;
+            if (!Leave()) return;
+            Progress.NewGame(); NightNumber = 1; Attempt = 0; retry = null; retryPips = null;
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -353,10 +391,17 @@ namespace Sleepwalker
             Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
         }
 
+        /// <summary>Set once this night has started to leave (next night, try again, let morning come, quit). One Enter on
+        /// the end card reaches both the shortcut and the focused button in the same frame; only the first may act,
+        /// or the night number goes up twice and a night is skipped (playtest 2026-12-10).</summary>
+        public bool Leaving { get; private set; }
+        bool Leave() { if (Leaving) return false; Leaving = true; return true; }
+
         /// <summary>Dreams the night again. After a dawn, the next night is harder.</summary>
         public void Restart()
         {
-            if (Phase == Phase.Over && House.Outcome == Outcome.Dawn) Progress.CurrentNight = ++NightNumber;
+            if (!Leave()) return;
+            if (Phase == Phase.Over && House.Outcome == Outcome.Dawn) { Progress.CurrentNight = ++NightNumber; Attempt = 0; }
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
         }
@@ -364,6 +409,7 @@ namespace Sleepwalker
         /// <summary>Back to the title card (the journal's Quit to title). Progress is already saved.</summary>
         public void QuitToTitle()
         {
+            if (!Leave()) return;
             introSeen = false; progressLoaded = false; // reload from the save, so Continue offers the last chime's hour
             Time.timeScale = 1;
             SceneManager.LoadScene(SceneManager.GetActiveScene().buildIndex);
@@ -377,18 +423,28 @@ namespace Sleepwalker
             CueAt = Grid.ToWorld(at, 0.05f);
             if (why == "drift") Raise(Cue.Drift);
             else if (why == "bump") { Stir.Add(StirCause.Bump); Raise(Cue.Bump); }
-            else if (why == "rug") Raise(Cue.Rug);
+            else if (why == "rug" || why == "held") Raise(Cue.Rug); // landed on a rug, or a rug held her where she stood
             else if (why == "caught") Raise(Cue.Caught);
             if (Nearest is { steps: <= 2 } n && (before == null || n.steps < before.Value.steps)) Raise(Cue.NearHazard);
         }
 
+        float lastShoveAt = -99;
+        /// <summary>Whoever landed the last shove on her, for effects that point at it.</summary>
+        public Nightmare LastShover { get; private set; }
+        /// <summary>Tries of this night since it was last won or moved past: Try again's new seed (decision F).</summary>
+        public static int Attempt;
+        /// <summary>The live night's seed: the same layout, but each Try again rolls the nightmares differently (decision F).</summary>
+        public static int SeedFor(int seed, int night, int attempt) => seed * 7919 + night + attempt * 104729;
+
         /// <summary>A nightmare reached her (bodyguard rule): she is dragged `push` steps along `travel`.</summary>
         public void BlowLanded(Vector3 travel, int push, bool heavy, Nightmare from = null)
         {
-            BlowsTaken++;
+            BlowsTaken++; lastShoveAt = Time.time; LastShover = from;
+            if (from) from.ShowItWasMe(); // show who did it: a white flash and a burst of its want-line
             int before = House.Pushes; var startedAt = House.Body;
             var dir = Grid.Dir(travel);
-            House.Push(dir, push, "push", Grid.Fallback(travel)); // a corner turns a diagonal shove straight
+            if (Bodyguard) House.Drag(push, dir, "push", Grid.Fallback(travel)); // every step follows her drift path to the red
+            else House.Push(dir, push, "push", Grid.Fallback(travel)); // a corner turns a diagonal shove straight
             LastPush = (dir, House.Pushes - before);
             Stir.Pushed(House.Pushes - before);
             // remember it for "How it happened": who, from which side of you, and where she went

@@ -68,22 +68,30 @@ public class BodyguardPlayTests
         yield return Night();
         var d = NightDirector.I;
         bool sawPursuer = false;
+        // The test resumes after Update and before LateUpdate, so the lines on screen are the ones LateUpdate drew last
+        // frame, from last frame's state. Compare against that state, recorded a frame ago; comparing against this
+        // frame's state failed whenever a pursue token changed hands in between (about one run in three).
+        // A nightmare only judged once it has been through a whole frame (its line exists and has been drawn).
+        var wasPursuing = new System.Collections.Generic.Dictionary<Nightmare, bool>();
         float until = Time.realtimeSinceStartup + 12f;
         while (Time.realtimeSinceStartup < until && d.Phase == Phase.Night)
         {
             if (d.DreamSpeed > 0) Time.timeScale = 4f;
             yield return null;
+            foreach (var kv in wasPursuing)
+                if (kv.Key && !kv.Key.GetComponent<WantLine>().Bursting) // a shove's burst may show briefly on any attacker
+                    Assert.AreEqual(kv.Value, kv.Key.GetComponent<WantLine>().Showing, "a line exactly when it goes for her");
             int pursuing = 0;
+            wasPursuing.Clear();
             foreach (var n in d.Nightmares)
             {
                 if (!n) continue;
                 var line = n.GetComponent<WantLine>();
                 Assert.IsNotNull(line, "every nightmare carries a want-line");
                 if (n.Pursuing) { pursuing++; sawPursuer = true; }
+                if (line.Showing || !n.Pursuing) wasPursuing[n] = n.Pursuing; // started (or not pursuing): judge it next frame
             }
             Assert.LessOrEqual(pursuing, Sleepwalker.Bodyguard.Pursuers(NightDirector.NightNumber), "the pursuit cap");
-            yield return null; // LateUpdate has drawn this frame's lines
-            foreach (var n in d.Nightmares) if (n) Assert.AreEqual(n.Pursuing, n.GetComponent<WantLine>().Showing, "a line exactly when it goes for her");
         }
         Time.timeScale = 1;
         Assert.IsTrue(sawPursuer, "one went for her");

@@ -18,7 +18,12 @@ namespace Sleepwalker
         public static string Note { get; private set; }
         static bool refused;
 
-        static string Folder => System.IO.Path.Combine(Application.persistentDataPath, "saves");
+        // -saveDir lets several copies of the game run side by side (agent playtests) without sharing one save
+        static string Folder => SaveDirArg ?? System.IO.Path.Combine(Application.persistentDataPath, "saves");
+        public static string SaveDirArg
+        {
+            get { var a = Environment.GetCommandLineArgs(); int i = Array.IndexOf(a, "-saveDir"); return i >= 0 && i + 1 < a.Length ? a[i + 1] : null; }
+        }
 
         static SaveData Data
         {

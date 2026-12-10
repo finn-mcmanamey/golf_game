@@ -82,7 +82,7 @@ namespace Sleepwalker
             var wish = transform.right * m.x + transform.forward * m.y;
             wish = Vector3.ClampMagnitude(wish, 1);
 
-            if (Controls.Pressed(Act.Dash) && dashCd <= 0)
+            if (Controls.Pressed(Act.Dash) && dashCd <= 0 && Time.frameCount != D.BeganOnFrame) // the Space that began the night isn't a dash
             {
                 dashT = Tn.dashTime; dashCd = Tn.dashCooldown; iframes = Tn.dashIframes;
                 dashDir = wish.sqrMagnitude > 0 ? wish : transform.forward;
@@ -99,7 +99,7 @@ namespace Sleepwalker
             if (dt > 0 && dashT <= 0) { var bv = body.velocity * (Time.deltaTime / dt); bv.y = 0; if (bv.sqrMagnitude < vel.sqrMagnitude) vel = bv; } // a wall stops you, not just your feet
             if (arms) arms.SetSpeed(vel.magnitude / Grid.Size);
 
-            if (Controls.Pressed(Act.Swing) && SwingAge >= Tn.swingCooldown && !blocking) StartSwing();
+            if (Controls.Pressed(Act.Swing) && SwingAge >= Tn.swingCooldown && !blocking && Time.frameCount != D.BeganOnFrame) StartSwing(); // nor is the click that began it a swing
             if (!swingResolved && SwingAge >= FightFeel.SwingWindup) { swingResolved = true; Strike(); }
 
             if (Controls.Pressed(Act.Lucid) && Lucidity >= Tn.lucidityCost && D.House.GuideHome(House.LoftBed))

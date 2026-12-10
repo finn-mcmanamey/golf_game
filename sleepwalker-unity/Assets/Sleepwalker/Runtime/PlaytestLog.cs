@@ -50,7 +50,7 @@ namespace Sleepwalker
             if (!d || Array.IndexOf(Environment.GetCommandLineArgs(), "-shot") >= 0) { enabled = false; return; } // screenshot runs leave no logs
             string id = DateTime.Now.ToString("yyyyMMdd-HHmmss");
             rows = new PlaytestRows(id, Application.version, d.seed, NightDirector.NightNumber);
-            var dir = Folder ?? Path.Combine(Application.persistentDataPath, "playtests");
+            var dir = Folder ?? (Progress.SaveDirArg is { } sd ? Path.Combine(sd, "playtests") : Path.Combine(Application.persistentDataPath, "playtests"));
             try { Directory.CreateDirectory(dir); } catch (Exception) { enabled = false; return; }
             path = Path.Combine(dir, $"night-{id}.csv");
             rows.Add(d.T, "start");

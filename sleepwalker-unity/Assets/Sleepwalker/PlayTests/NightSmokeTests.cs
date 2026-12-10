@@ -46,8 +46,38 @@ public class NightSmokeTests
         Assert.AreEqual(Phase.Night, d.Phase, "one press from the menu to control");
     }
 
+    // Playtest 2026-12-10: one Enter on the dawn card reached the shortcut and the focused "Next night" button in the
+    // same frame; both called Restart and night 2 was skipped. Leaving a night must happen once.
+    [UnityTest] public IEnumerator OneEnterOnTheDawnCardMovesOnOneNight()
+    {
+#if UNITY_EDITOR
+        yield return UnityEditor.SceneManagement.EditorSceneManager.LoadSceneAsyncInPlayMode(
+            "Assets/Sleepwalker/Scenes/Night.unity", new UnityEngine.SceneManagement.LoadSceneParameters(UnityEngine.SceneManagement.LoadSceneMode.Single));
+#endif
+        yield return null; yield return null;
+        var d = NightDirector.I;
+        int keep = NightDirector.NightNumber;
+        try
+        {
+            d.Begin();
+            d.House.Finish(Outcome.Dawn);
+            yield return null; // the director sees the outcome and shows the dawn card
+            Assert.AreEqual(Phase.Over, d.Phase);
+            int before = NightDirector.NightNumber;
+            // a test scene isn't in the build list, so the one reload logs this; a second reload would log it twice and fail
+            LogAssert.Expect(LogType.Error, new System.Text.RegularExpressions.Regex("Cannot load scene"));
+            d.Restart(); d.Restart(); // the shortcut and the focused button, same frame
+            Assert.AreEqual(before + 1, NightDirector.NightNumber, "one press, one night");
+            d.TryAgain(); d.LetMorningCome();
+            Assert.AreEqual(before + 1, NightDirector.NightNumber, "nothing else may act once the night is leaving");
+            yield return null; yield return null;
+            LogAssert.NoUnexpectedReceived();
+        }
+        finally { NightDirector.NightNumber = keep; }
+    }
+
     // Robustness: a minute and more of night 1, untouched, at 8x: Unsent arrive, wind up, hit, cards open and close,
-    // the guard holds. Any exception logged on the way fails the test.
+    // the one catch holds. Any exception logged on the way fails the test.
     [UnityTest] public IEnumerator NightOneRunsCleanlyWithNobodyAtTheKeys()
     {
 #if UNITY_EDITOR
@@ -64,8 +94,9 @@ public class NightSmokeTests
             yield return null;
         }
         Time.timeScale = 1;
-        Assert.AreNotEqual(Phase.Over, d.Phase, "night 1 can't be lost (the teach-night guard)");
-        Assert.Greater(d.Tick, 60 * 60, "the clock ran past the first minute");
+        // decision B: the dream catches her once; after that night 1 can be lost, but never before the catch is spent
+        if (d.Phase == Phase.Over) Assert.AreEqual(0, d.House.Graces, "she only falls once the dream's one catch is spent");
+        else Assert.Greater(d.Tick, 60 * 60, "the clock ran past the first minute");
     }
 
     // N25 on a real night 3: she murmurs before she walks, the warning clears after the step, nothing throws
@@ -113,7 +144,7 @@ public class NightSmokeTests
             var d = NightDirector.I;
             Assume.That(d.Script, Is.Not.Null, "night 1 runs on the hour script");
             d.Begin();
-            d.DebugJumpTo(Clock.Ticks(180) - 30); // half a second before the first chime
+            d.DebugJumpTo(d.Script.HourTicks - 30); // half a second before the first chime
             float until = Time.realtimeSinceStartup + 5f;
             while (Time.realtimeSinceStartup < until && d.Hour == 0) yield return null;
             Assert.AreEqual(1, d.Hour, "the clock struck");

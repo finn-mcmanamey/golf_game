@@ -30,6 +30,18 @@ namespace Sleepwalker
         /// <summary>ch02 `SHOVE_TOKENS`: one shove wind-up on her at a time (two only from Home 7).</summary>
         public const int ShoveTokens = 1;
 
+        /// <summary>The nights of Home 1. Cards and the HUD say "Night n of HomeNights"; later nights are extra.</summary>
+        public const int HomeNights = 4;
+
+        /// <summary>Seconds after a shove lands on her before any pursuer may start another wind-up on her. The agent
+        /// playtest (10 Dec) lost nights 2-4 to three shoves in 3.5 s: her bed is 3 steps from the stairs, so a burst
+        /// ended the night before Theo could answer. The rest is the space to answer in; it shrinks as nights go on.</summary>
+        public static float ShoveRest(int night) => night <= 1 ? 0f : night == 2 ? 4.5f : night == 3 ? 3.5f : 2.75f;
+
+        /// <summary>How many shoves a rug holds her through before it is worn flat for the night (from night 2 a rug
+        /// lies on the first step of her path to the red). On a rug a shove doesn't move her: the rug holds.</summary>
+        public static int RugHolds(int night) => night <= 1 ? 0 : night == 2 ? 2 : 1;
+
         /// <summary>ch05 targeting tags: Unsent are Seekers (a hit turns them), the Wardrobe is Fixated (it doesn't turn).</summary>
         public enum Tag { Seeker, Fixated, Hunter }
         public static Tag TagOf(Nightmare.Kind k) => k == Nightmare.Kind.Wardrobe ? Tag.Fixated : Tag.Seeker;

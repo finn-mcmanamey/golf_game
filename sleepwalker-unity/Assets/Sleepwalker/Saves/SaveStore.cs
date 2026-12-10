@@ -75,8 +75,17 @@ namespace Sleepwalker.Saves
                 fs.Write(bytes, 0, bytes.Length);
                 fs.Flush(true); // really on disk before the swap
             }
-            if (File.Exists(path)) File.Replace(tmp, path, BackupIn(folder));
-            else File.Move(tmp, path);
+            // the old save becomes the backup only if it reads: a damaged one must never push out the good backup
+            // it was rescued from, or a second bad write loses everything (playtest 2026-12-10)
+            if (File.Exists(path) && Readable(path)) File.Replace(tmp, path, BackupIn(folder));
+            else { if (File.Exists(path)) File.Delete(path); File.Move(tmp, path); }
+        }
+
+        static bool Readable(string path)
+        {
+            try { Decode(File.ReadAllText(path, Encoding.UTF8)); return true; }
+            catch (SaveRefused) { return true; } // a newer game's save is whole: keep it as the backup
+            catch (Exception) { return false; }
         }
 
         // ---- reading ----------------------------------------------------------------------------------------

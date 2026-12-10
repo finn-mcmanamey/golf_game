@@ -71,6 +71,19 @@ public class SaveTests
         Assert.IsNotNull(note);
     }
 
+    // playtest 2026-12-10: the save after a rescue used to move the damaged file into the backup slot
+    [Test] public void SavingOverADamagedFileKeepsTheGoodBackup()
+    {
+        SaveStore.Save(dir, new SaveData { Night = 2 }, "0.1.0");
+        SaveStore.Save(dir, new SaveData { Night = 3 }, "0.1.0");
+        File.WriteAllText(SaveStore.FileIn(dir), "garbage");
+        Assert.AreEqual(2, SaveStore.Load(dir, out _).Night, "rescued from the backup");
+        SaveStore.Save(dir, new SaveData { Night = 2 }, "0.1.0"); // the game writes what it loaded
+        File.WriteAllText(SaveStore.FileIn(dir), "garbage again");
+        Assert.AreEqual(2, SaveStore.Load(dir, out var note).Night, "a second bad write still finds a good backup");
+        StringAssert.Contains("damaged", note);
+    }
+
     [Test] public void AnOlderSaveMigrates() // T-SAVE-009-2
     {
         string body = "{\"best\":\"3\",\"night\":\"4\"}";

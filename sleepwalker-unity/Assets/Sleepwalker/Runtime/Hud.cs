@@ -151,6 +151,23 @@ namespace Sleepwalker
         }
 
         // ---- the tag over Wren (ch12 §4.2: "WREN · ASLEEP" when she is first in view, then how she stands) ----
+        Label peekBanner;
+        /// <summary>While peeking, a plain banner says what you are looking at (playtest: peek looked too like the dream).</summary>
+        void PeekBanner(bool on)
+        {
+            if (peekBanner == null)
+            {
+                peekBanner = new Label("THE REAL HOUSE  ·  RED HURTS HER  ·  BLUE IS THE WAY HOME") { pickingMode = PickingMode.Ignore };
+                var s = peekBanner.style;
+                s.position = Position.Absolute; s.top = Length.Percent(14); s.left = 0; s.right = 0;
+                s.unityTextAlign = TextAnchor.MiddleCenter; s.fontSize = 26; s.letterSpacing = 4;
+                s.color = Palette.Dream; s.backgroundColor = new Color(0.02f, 0.04f, 0.08f, 0.7f);
+                s.paddingTop = 8; s.paddingBottom = 8;
+                root.Q<VisualElement>("hud").Add(peekBanner);
+            }
+            peekBanner.style.display = on ? DisplayStyle.Flex : DisplayStyle.None;
+        }
+
         Label wrenTag; SleeperView sleeper;
         void WrenTag(bool night)
         {
@@ -233,10 +250,14 @@ namespace Sleepwalker
             if (!titleWasOn)
             {
                 titleWasOn = true; FocusSoon("btnBegin");
+                // the Settings page covered the menu, so the pointer-leave from Settings never came: without this the
+                // title kept treating Space as a press for Settings and ignored it (playtest 2026-12-10)
+                overOther = false;
                 bool returning = Progress.Returning; // read here: the director is awake by the first frame
                 var place = root.Q<Label>("savePlace");
                 place.text = returning ? $"{TitleText.Place(NightDirector.NightNumber, D.Script != null, D.Script != null ? D.Hour + 1 : 1)}\n{TitleText.Next(Progress.HasSeenRule)}" : "";
-                place.style.display = returning ? DisplayStyle.Flex : DisplayStyle.None;
+                if (Progress.Note != null) place.text = Progress.Note + (place.text.Length > 0 ? "\n" + place.text : ""); // a rescued or refused save says so
+                place.style.display = place.text.Length > 0 ? DisplayStyle.Flex : DisplayStyle.None;
             }
             var focused = root.panel?.focusController?.focusedElement as Button;
             NightDirector.HoldBegin = overOther || (focused != null && menuOthers.Contains(focused));
@@ -251,7 +272,7 @@ namespace Sleepwalker
             Cap("capPeek", Act.Peek); Cap("capLucid", Act.Lucid); Cap("capPause", Act.Pause);
             beginText.text = $"{Controls.Key(Act.Begin)}  TO FALL ASLEEP";
             var ph = root.Q<Label>("pauseHint");
-            if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
+            if (ph != null) ph.text = $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  {(D && D.Script == null ? "RESTART THE NIGHT" : "RESTART THIS HOUR")}";
             lucidReady.text = $"{Controls.Key(Act.Lucid)}  ·  STEER HER ONE STEP HOME";
             var again = root.Q<Label>("againText");
             if (again != null) again.text = D && D.House != null && D.House.Outcome == Outcome.Dawn
@@ -348,7 +369,7 @@ namespace Sleepwalker
                 root.Q<Button>("btnQuit").style.display = fromTitle ? DisplayStyle.None : DisplayStyle.Flex;
                 root.Q<VisualElement>("tabTonight").style.display = fromTitle ? DisplayStyle.None : DisplayStyle.Flex;
                 var hint = root.Q<Label>("pauseHint");
-                if (hint != null) hint.text = fromTitle ? $"{Controls.Key(Act.Pause)}  BACK" : $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  RESTART THIS HOUR";
+                if (hint != null) hint.text = fromTitle ? $"{Controls.Key(Act.Pause)}  BACK" : $"{Controls.Key(Act.Pause)}  RESUME     ·     {Controls.Key(Act.Restart)}  {(D && D.Script == null ? "RESTART THE NIGHT" : "RESTART THIS HOUR")}";
             }
             if (phase == Phase.Intro) UpdateTitleMenu(); else titleWasOn = false; // back from Settings: focus Begin again // fresh each time it opens; a pad starts on Resume
             pause.EnableInClassList("card--on", phase == Phase.Paused);
@@ -413,6 +434,7 @@ namespace Sleepwalker
             UpdateCards(dt);
             if (phase == Phase.Night) { ring.Show(D); stirEye.Show(D); }
             WrenTag(phase == Phase.Night);
+            PeekBanner(phase == Phase.Night && D.player && D.player.Peeking);
             TellArrow(phase == Phase.Night);
             // on the teaching night the Stir eye stays hidden until Rule 5 (B12); other nights it is always there
             bool eyeOn = D.Script == null || stirShown || Progress.HasSeenRule(5);
@@ -434,7 +456,9 @@ namespace Sleepwalker
 
         // ch12 §5.4 card timing: shown 0.3 s after its moment, never during a locked forecast or within 1.5 s of an
         // impact (it waits), the dream at 10% for at most 6 s, keys ignored for 0.4 s, then back to full over 0.5 s
-        const float CardDelay = 0.3f, CardSlow = 0.35f, CardMax = 6f, CardDeaf = 0.4f, CardRamp = 0.5f, ImpactClear = 1.5f;
+        /// <summary>A rule card ignores keys and clicks this long, so it can be read (playtest: cards were clicked away unread).</summary>
+        public const float CardDeaf = 1.5f;
+        const float CardDelay = 0.3f, CardSlow = 0.35f, CardMax = 6f, CardRamp = 0.5f, ImpactClear = 1.5f;
         int pendingRule; float pendingAt, rampLeft;
         Label sideNote; float sideNoteLeft;
 
@@ -502,13 +526,13 @@ namespace Sleepwalker
                 int waiting = ruleCard.ClassListContains("rule-card--on") ? 0 : pendingRule;
                 CloseRule(); pendingRule = waiting;
             }
-            chimeOpen = true; rampLeft = 0;
+            chimeOpen = true; rampLeft = 0; chimeOpenedAt = Time.unscaledTime;
             D.SetDreamSpeed(0); // the dream waits under the card
             int struck = D.Hour; // the hour just begun, from 0: the clock struck that many
             int night = NightDirector.NightNumber, hoursLeft = D.Hours - struck;
             chimeKicker.text = $"THE CLOCK STRIKES {Ordinal(struck)}";
             chimeRows.Clear();
-            Row("This home", $"Help Wren rest. <i>Night {night} of 3.</i>");
+            Row("This home", night <= Sleepwalker.Bodyguard.HomeNights ? $"Help Wren rest. <i>Night {night} of {Sleepwalker.Bodyguard.HomeNights}.</i>" : $"Help Wren rest. <i>Night {night}, beyond Home 1.</i>");
             Row("Tonight", $"Keep Wren asleep until dawn. <i>{hoursLeft} hour{(hoursLeft == 1 ? "" : "s")} left.</i>");
             var learned = new List<string>();
             foreach (var r in RuleBook.All) if (r.Number <= RuleBook.Taught && Progress.HasSeenRule(r.Number)) learned.Add("✓ " + r.Headline);
@@ -519,7 +543,7 @@ namespace Sleepwalker
                 : struck == 1 ? "Two of them. <i>Watch for the white flash: that is your moment.</i>"
                 : "Three of them, still one at a time. <i>Hits close together stir her.</i>");
             Row("Wren", WrenNow());
-            chimeKeys.text = $"{Controls.Key(Act.Interact)}  CARRY ON     ·     {Controls.Key(Act.Journal)}  JOURNAL";
+            chimeKeys.text = $"{Controls.Key(Act.Interact)} / {Controls.Key(Act.Begin)}  CARRY ON     ·     {Controls.Key(Act.Journal)}  JOURNAL";
             chimeCard.AddToClassList("card--on");
         }
 
@@ -540,6 +564,13 @@ namespace Sleepwalker
             return near is { } n ? $"{where} · {n.steps} step{(n.steps == 1 ? "" : "s")} from the {HouseMap.HazardName(n.hazard).ToLowerInvariant()}" : where + " · unhurt";
         }
 
+        float chimeOpenedAt;
+        /// <summary>The chime card closes on {Interact}, or on Begin (Space, Enter, a click) once it has been up a moment,
+        /// so a swing already in the hand doesn't skip it. Before, only E closed it, and a mouse-only player was stuck
+        /// under it for good (playtest 2026-12-10).</summary>
+        public static bool ChimeCloses(bool interact, bool begin, float openFor) => interact || (begin && openFor >= ChimeDeaf);
+        public const float ChimeDeaf = 0.8f;
+
         void CloseChime()
         {
             chimeOpen = false;
@@ -552,7 +583,7 @@ namespace Sleepwalker
             bool night = D.Phase == Phase.Night;
             lightsOutLeft -= dt;
             lightsOut.EnableInClassList("lights-out--on", night && lightsOutLeft > 0 && !chimeOpen);
-            if (chimeOpen && night && Controls.Pressed(Act.Interact)) CloseChime();
+            if (chimeOpen && night && ChimeCloses(Controls.Pressed(Act.Interact), Controls.Pressed(Act.Begin), Time.unscaledTime - chimeOpenedAt)) CloseChime();
             bool anyKey = Controls.Pressed(Act.Interact) || Controls.Pressed(Act.Begin) || Controls.Pressed(Act.Swing) || Controls.Pressed(Act.Block);
             bool cardUp = ruleCard.ClassListContains("rule-card--on");
             if (pendingRule != 0 && !cardUp && night && !chimeOpen && Time.unscaledTime >= pendingAt && !ImpactNear()) { OpenCard(pendingRule); pendingRule = 0; cardUp = true; }
@@ -607,7 +638,9 @@ namespace Sleepwalker
                 pushCaption = new Label { pickingMode = PickingMode.Ignore }; pushCaption.AddToClassList("push-caption");
                 root.Q<VisualElement>("hud").Add(pushCaption);
             }
-            string steps = p.Steps == 0 ? "she sways but holds" : p.Steps == 1 ? "WREN STUMBLES 1 STEP" : $"WREN STUMBLES {p.Steps} STEPS";
+            bool held = p.Steps == 0 && D.House.Prep.Rugs.Contains(p.To); // a rug took the whole shove
+            int left = D.House.RugHoldsLeft(p.To);
+            string steps = held ? (left > 0 ? $"THE RUG HOLDS HER · {left} MORE" : "THE RUG HOLDS HER · NOW WORN FLAT") : p.Steps == 0 ? "she sways but holds" : p.Steps == 1 ? "WREN STUMBLES 1 STEP" : $"WREN STUMBLES {p.Steps} STEPS";
             string end = p.Hazard != Hazard.None ? $" · INTO {EndCardText.HazardWord(p.Hazard).ToUpperInvariant()}"
                 : D.House.Prep.Rugs.Contains(p.To) ? " · THE RUG CATCHES HER" : "";
             pushCaption.text = $"THUD  ·  {steps.ToUpperInvariant()}{end}";
@@ -627,8 +660,8 @@ namespace Sleepwalker
             PromptCue(c);
             switch (c) // the teaching moments first (ch12): each may raise a rule card once per save
             {
-                case Cue.Begin when NightDirector.NightNumber <= 3:
-                    root.Q<Label>("loNight").text = $"Night {NightDirector.NightNumber} of 3";
+                case Cue.Begin when NightDirector.NightNumber <= Sleepwalker.Bodyguard.HomeNights:
+                    root.Q<Label>("loNight").text = $"Night {NightDirector.NightNumber} of {Sleepwalker.Bodyguard.HomeNights}";
                     lightsOutLeft = 5.5f;
                     break;
                 case Cue.Push: Teach(TeachEvent.Hit); PushCaption(); break;
@@ -730,7 +763,7 @@ namespace Sleepwalker
             endAssist.style.display = !won && NightDirector.HourLosses >= 2 ? DisplayStyle.Flex : DisplayStyle.None;
             var hits = new List<string>();
             for (int i = Mathf.Max(0, D.History.Count - 4); i < D.History.Count; i++) hits.Add($"HIT {i + 1} AT {Mmss(D.History[i].Time)}");
-            endHits.text = (hits.Count > 0 ? string.Join("   ·   ", hits) : "NO HITS LANDED") + (D.History.Count > 0 ? "\nREPLAY LOOPS · SAME SEED: IT WILL GO THE SAME WAY" : "");
+            endHits.text = (hits.Count > 0 ? string.Join("   ·   ", hits) : "NO HITS LANDED") + (D.History.Count > 0 ? "\nREPLAY LOOPS · TRY AGAIN PLAYS IT A LITTLE DIFFERENTLY" : "");
             root.Q<Button>("btnTryAgain").text = won ? "Next night" : D.Script != null ? $"Try again from {Mmss(D.HourStart.tick / (float)Sleepwalker.Clock.TicksPerSecond)}" : "Try again";
             root.Q<Button>("btnMorning").style.display = won ? DisplayStyle.None : DisplayStyle.Flex;
             root.Q<Button>("btnWatch").style.display = won || D.History.Count == 0 ? DisplayStyle.None : DisplayStyle.Flex;

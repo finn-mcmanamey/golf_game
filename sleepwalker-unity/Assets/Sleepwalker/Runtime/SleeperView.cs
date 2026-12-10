@@ -11,8 +11,13 @@ namespace Sleepwalker
         public GameObject ghostHouse;    // the real house's hazards, shown while peeking
         public CharacterRig rig;
         public float glide = 6f;
-        /// <summary>Drawn larger than life (pack T11, ch07 §3.1): she is the thing you protect, so she must read at a glance across a room.</summary>
-        public float drawScale = 1.85f;
+        /// <summary>Her size standing. It was 1.85 (larger than life, pack T11), but playtesters read a 3.7 m giant
+        /// standing on the bed; now a believable child, and her candle and want-lines keep her easy to find.</summary>
+        public float drawScale = 0.9f;
+        /// <summary>Her size lying asleep on the bed: about 1.25 m long, head on the pillow.</summary>
+        public float lyingScale = 0.62f;
+        const float MattressTop = 0.55f, PillowSide = 0.12f; // matches DreamDresser.Bed
+        float lying = 1; // 1 = asleep on her bed, 0 = up and stumbling
         /// <summary>Seconds to cross one cell when shoved: a visible stumble, not a teleport.</summary>
         public float secondsPerCell = 0.30f;
         public Light candle;
@@ -20,18 +25,32 @@ namespace Sleepwalker
 
         void Start()
         {
-            transform.localScale = Vector3.one * drawScale;
-            transform.position = new Vector3(transform.position.x, drawScale, transform.position.z); // feet on the floor
+            Pose(1);
             transform.position = Target();
             NightDirector.I.House.BodyMoved += (_, why) => { if (rig && why != "bump") rig.Hit(); };
         }
 
-        Vector3 Target() => Grid.ToWorld(NightDirector.I.House.Body, transform.position.y);
+        Vector3 Target()
+        {
+            var t = Grid.ToWorld(NightDirector.I.House.Body, Mathf.Lerp(drawScale, MattressTop + lyingScale * 0.4f, lying));
+            return t + Vector3.forward * PillowSide * lying;
+        }
+
+        /// <summary>Lies her down on the bed (1) or stands her up (0): drawing only.</summary>
+        void Pose(float l)
+        {
+            lying = l;
+            transform.localScale = Vector3.one * Mathf.Lerp(drawScale, lyingScale, l);
+            transform.rotation = Quaternion.Euler(90 * l, 0, 0); // head toward the pillow
+        }
 
         void LateUpdate()
         {
             var director = NightDirector.I;
             var before = transform.position;
+            bool onBed = director.House.Body.Equals(House.LoftBed);
+            bool settled = (Grid.ToWorld(director.House.Body, 0) - new Vector3(before.x, 0, before.z - PillowSide * lying)).magnitude < 0.3f;
+            Pose(Mathf.MoveTowards(lying, onBed && settled ? 1 : 0, Time.deltaTime / 0.35f)); // she sits up when shoved, lies back down home
             // she stumbles cell by cell at a steady pace, so every step of a shove can be counted
             transform.position = Vector3.MoveTowards(transform.position, Target(), Grid.Size / secondsPerCell * Time.deltaTime);
             if (candle) // a candle-white glow that pulses orange when she is a step from the red

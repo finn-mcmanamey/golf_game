@@ -108,8 +108,8 @@ namespace Sleepwalker.EditorTools
             // peeking at the real house: cold, still, washed out, as if waking
             Volume("PeekVolume", Profile("PeekPost", p =>
             {
-                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-45f); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Dream, 0.3f)); ca.postExposure.Override(0.35f);
-                var v = p.Add<Vignette>(true); v.intensity.Override(0.55f); v.color.Override(Palette.Dream * 0.25f);
+                var ca = p.Add<ColorAdjustments>(true); ca.saturation.Override(-90f); ca.colorFilter.Override(Color.Lerp(Color.white, Palette.Dream, 0.55f)); ca.postExposure.Override(0.6f); ca.contrast.Override(25f); // playtest: make peek unmistakable
+                var v = p.Add<Vignette>(true); v.intensity.Override(0.7f); v.color.Override(Palette.Dream * 0.35f);
                 p.Add<FilmGrain>(true).intensity.Override(0.6f);
             }), 2, 0);
         }
