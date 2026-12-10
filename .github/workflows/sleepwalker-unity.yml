@@ -31,12 +31,21 @@ jobs:
       - uses: actions/setup-dotnet@v4
         with: { dotnet-version: '8.0.x' }
       - run: dotnet test sleepwalker-unity/dotnet/Tests -c Release
-      - run: dotnet run --project sleepwalker-unity/dotnet/Bots -c Release -- --seeds 1000 --night 2 > bots.csv
-      - uses: actions/upload-artifact@v4
-        with: { name: bot-nights, path: bots.csv }
+
+  licence:
+    name: Unity licence present?
+    runs-on: ubuntu-latest
+    outputs:
+      ok: ${{ steps.check.outputs.ok }}
+    steps:
+      # Unity jobs need the three secrets above; without them, skip instead of failing red.
+      - id: check
+        run: echo "ok=${{ env.UNITY_LICENSE != '' && env.UNITY_EMAIL != '' && env.UNITY_PASSWORD != '' }}" >> "$GITHUB_OUTPUT"
 
   test:
     name: Unity tests (EditMode + PlayMode)
+    needs: licence
+    if: needs.licence.outputs.ok == 'true'
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
