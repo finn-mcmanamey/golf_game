@@ -1,8 +1,9 @@
 // N08: the runner gives the same night at any frame rate, hitstop never slows the clock, and a replay re-runs exactly.
 using System.IO;
 using NUnit.Framework;
-using Sleepwalker;
+using TickPump = Sleepwalker.TickPump;
 using Sleepwalker.Rules;
+using InputFrame = Sleepwalker.Rules.InputFrame;
 
 public class NightRunnerTests
 {
