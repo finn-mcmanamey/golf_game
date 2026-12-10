@@ -230,3 +230,6 @@ file,source,licence,author
 "Assets/Sleepwalker/UI/Hud.uxml","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/UI/HudPanel.asset","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/UI/SleepwalkerTheme.tss","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Runtime/Pilot.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Runtime/AssetKeeper.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/BalanceRampTests.cs","written for Sleepwalker","own work","Sleepwalker project"
