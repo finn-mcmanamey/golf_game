@@ -11,9 +11,9 @@ namespace Sleepwalker
         public NightRunner Runner { get; private set; }
         public readonly TickPump Pump = new TickPump();
         public event Action<SimEvent> OnSimEvent;
-        Func<InputFrame> sample;
+        Func<Rules.InputFrame> sample;
 
-        public void Begin(NightRunner runner, Func<InputFrame> sampler) { Runner = runner; sample = sampler; }
+        public void Begin(NightRunner runner, Func<Rules.InputFrame> sampler) { Runner = runner; sample = sampler; }
 
         /// <summary>Slow dream (rule card), Peek and the chime hold all just change the speed; 1000 is full.</summary>
         public void SetSpeed(int perMille) => Pump.SpeedPerMille = perMille;

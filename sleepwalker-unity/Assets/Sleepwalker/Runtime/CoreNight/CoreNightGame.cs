@@ -1,6 +1,7 @@
 // A playable preview of the rules core on 14 Gull Lane (N18, first slice). Everything that decides the night runs in
 // NightRunner; this file only reads it: blocks for the house, simple shapes for Wren and the nightmares, a first-person
-// camera on Theo and an OnGUI HUD. The old Night scene is untouched. Space: start or carry on. R: try the night again.
+// camera on Theo and a UI Toolkit HUD built in code. The old Night scene is untouched. Begin (Space/click): start or
+// carry on. Restart (Enter): try the night again from the end card. Every read goes through Controls.
 using System.Collections.Generic;
 using Sleepwalker.Rules;
 using UnityEngine;
@@ -12,7 +13,8 @@ namespace Sleepwalker
     public sealed class CoreNightGame : MonoBehaviour
     {
         public TextAsset houseTxt, homeJson, nightsJson, tuneJson;
-        public Material baseMaterial;            // a URP Lit material the builder saves, so a build keeps the shader
+        public Material baseMaterial;
+        public UnityEngine.UIElements.UIDocument hud; // the builder gives it the project's HUD panel settings            // a URP Lit material the builder saves, so a build keeps the shader
         public int night = 1, seed = 1;
         public float lookDegreesPerPixel = 0.12f;
 
@@ -45,9 +47,8 @@ namespace Sleepwalker
 
         void Update()
         {
-            if (!started) { if (Controls.Pressed(Act.Begin) || Key(UnityEngine.InputSystem.Key.Space)) started = true; Draw(); return; }
+            if (!started) { if (Controls.Pressed(Act.Begin)) started = true; Draw(); return; }
             if (runner.Sim.Outcome != RulesOutcome.None) { EndKeys(); Draw(); return; }
-            if (Key(UnityEngine.InputSystem.Key.R)) { Begin(); return; }
 
             var look = Controls.LookDelta() * lookDegreesPerPixel;
             unityYaw += look.x; pitch = Mathf.Clamp(pitch - look.y, -60f, 60f);
@@ -66,9 +67,6 @@ namespace Sleepwalker
             return new Frame { MoveX = FrameSampler.Axis(m.x), MoveY = FrameSampler.Axis(m.y), Yaw = FrameSampler.YawToBinary(180f - unityYaw), Buttons = b };
         }
 
-        /// <summary>The project uses the Input System only, so keys are read through it, never UnityEngine.Input.</summary>
-        static bool Key(UnityEngine.InputSystem.Key k) => UnityEngine.InputSystem.Keyboard.current != null && UnityEngine.InputSystem.Keyboard.current[k].wasPressedThisFrame;
-
         void OnEvent(SimEvent e)
         {
             switch (e.Kind)
@@ -84,8 +82,9 @@ namespace Sleepwalker
         void EndKeys()
         {
             Cursor.lockState = CursorLockMode.None; Cursor.visible = true;
-            if (!Key(UnityEngine.InputSystem.Key.Space) && !Key(UnityEngine.InputSystem.Key.R)) return;
-            if (runner.Sim.Outcome == RulesOutcome.Dawn && Key(UnityEngine.InputSystem.Key.Space)) night = Mathf.Min(night + 1, home.Nights.Length);
+            bool next = Controls.Pressed(Act.Begin), again = Controls.Pressed(Act.Restart);
+            if (!next && !again) return;
+            if (runner.Sim.Outcome == RulesOutcome.Dawn && next) night = Mathf.Min(night + 1, home.Nights.Length);
             seed++; Cursor.lockState = CursorLockMode.Locked; Cursor.visible = false;
             Begin();
         }
@@ -161,17 +160,35 @@ namespace Sleepwalker
 
         void Say(string s) { caption = s; captionUntil = Time.unscaledTime + 4f; }
 
-        void OnGUI()
+        UnityEngine.UIElements.Label top, meters, centre, bottom;
+
+        UnityEngine.UIElements.Label Line(UnityEngine.UIElements.VisualElement parent, float top, int size, bool centred)
         {
-            if (runner == null) return;
-            var sim = runner.Sim; var theo = sim.Dreamer; var big = new GUIStyle(GUI.skin.label) { fontSize = 22, alignment = TextAnchor.MiddleCenter };
+            var l = new UnityEngine.UIElements.Label();
+            l.style.position = UnityEngine.UIElements.Position.Absolute; l.style.top = UnityEngine.UIElements.Length.Percent(top);
+            l.style.left = 0; l.style.right = 0; l.style.fontSize = size; l.style.color = Color.white;
+            l.style.unityTextAlign = centred ? TextAnchor.MiddleCenter : TextAnchor.MiddleLeft;
+            l.style.paddingLeft = 24; parent.Add(l); return l;
+        }
+
+        /// <summary>Text only, rebuilt each frame from the core's state (the art pass replaces it).</summary>
+        void LateUpdate()
+        {
+            if (runner == null || hud == null) return;
+            if (top == null)
+            {
+                var r = hud.rootVisualElement; r.pickingMode = UnityEngine.UIElements.PickingMode.Ignore;
+                top = Line(r, 2, 20, false); meters = Line(r, 6, 20, false); centre = Line(r, 42, 28, true); bottom = Line(r, 82, 24, true);
+                Line(r, 49, 24, true).text = "+";
+            }
+            var sim = runner.Sim; var theo = sim.Dreamer;
             int hourTicks = sim.Night.HourTicks, hour = Mathf.Min(sim.Tick / hourTicks + 1, sim.Night.Hours);
-            GUI.Label(new Rect(20, 20, 600, 30), $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime");
-            GUI.Label(new Rect(20, 45, 600, 30), $"NERVE {theo.Nerve}   ·   STIR {new string('●', sim.Sleeper.Meter.Set)}{new string('○', Stir.Pips - sim.Sleeper.Meter.Set)}   ·   LUCIDITY {theo.Lucidity.Points / 100} ◆ (Q: steer her home)");
-            GUI.Label(new Rect(Screen.width / 2 - 2, Screen.height / 2 - 10, 20, 20), "+");
-            if (Time.unscaledTime < captionUntil) GUI.Label(new Rect(0, Screen.height - 120, Screen.width, 40), caption, big);
-            if (!started) GUI.Label(new Rect(0, Screen.height / 2 - 80, Screen.width, 40), "Rules preview · SPACE to begin · WASD, mouse, click to swing, right-click to block", big);
-            if (sim.Outcome != RulesOutcome.None)
+            top.text = $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime";
+            meters.text = $"NERVE {theo.Nerve}   ·   STIR {new string('●', sim.Sleeper.Meter.Set)}{new string('○', Stir.Pips - sim.Sleeper.Meter.Set)}   ·   LUCIDITY {theo.Lucidity.Points / 100} ◆ ({Controls.Key(Act.Lucid)}: steer her home)";
+            bottom.text = Time.unscaledTime < captionUntil ? caption : "";
+            if (!started) centre.text = $"Rules preview · {Controls.Key(Act.Begin)} to begin · move, look, {Controls.Key(Act.Swing)} to swing, {Controls.Key(Act.Block)} to block";
+            else if (sim.Outcome == RulesOutcome.None) centre.text = "";
+            else
             {
                 string why = sim.Outcome switch
                 {
@@ -180,8 +197,9 @@ namespace Sleepwalker
                     RulesOutcome.Panic => "Your Nerve gave out. You were thrown from the dream.",
                     _ => "She woke.",
                 };
-                GUI.Label(new Rect(0, Screen.height / 2 - 40, Screen.width, 40), why, big);
-                GUI.Label(new Rect(0, Screen.height / 2, Screen.width, 40), sim.Outcome == RulesOutcome.Dawn ? "SPACE next night · R play it again" : "SPACE or R try again", big);
+                centre.text = why + "\n" + (sim.Outcome == RulesOutcome.Dawn
+                    ? $"{Controls.Key(Act.Begin)} next night · {Controls.Key(Act.Restart)} play it again"
+                    : $"{Controls.Key(Act.Begin)} or {Controls.Key(Act.Restart)} try again");
             }
         }
     }

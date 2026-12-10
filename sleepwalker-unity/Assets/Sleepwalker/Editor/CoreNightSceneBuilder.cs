@@ -33,6 +33,11 @@ namespace Sleepwalker.EditorTools
             game.nightsJson = AssetDatabase.LoadAssetAtPath<TextAsset>(Rules + "nights.json");
             game.tuneJson = AssetDatabase.LoadAssetAtPath<TextAsset>(Root + "/Content/Shared/Rules/tune.json");
             game.baseMaterial = mat;
+            // the HUD: the main game's panel settings (made by Build Night Scene); text is added in code
+            var panel = AssetDatabase.LoadAssetAtPath<UnityEngine.UIElements.PanelSettings>(Root + "/UI/HudPanel.asset");
+            if (panel == null) { panel = ScriptableObject.CreateInstance<UnityEngine.UIElements.PanelSettings>(); AssetDatabase.CreateAsset(panel, Root + "/UI/CoreNightPanel.asset"); }
+            game.hud = game.gameObject.AddComponent<UnityEngine.UIElements.UIDocument>();
+            game.hud.panelSettings = panel;
 
             EditorSceneManager.SaveScene(scene, ScenePath);
             Debug.Log("Sleepwalker: built " + ScenePath);
