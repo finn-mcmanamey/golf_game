@@ -3,7 +3,7 @@
 // is the "sloppy" player the director is tuned for (ch12: 40-75% of its nights should reach dawn).
 using Sleepwalker.Rules;
 using CoreInput = Sleepwalker.Rules.InputFrame;
-using Outcome = Sleepwalker.Rules.Outcome;
+
 
 namespace Sleepwalker.Bots.Core
 {
@@ -77,12 +77,12 @@ namespace Sleepwalker.Bots.Core
     /// <summary>Plays whole seeded nights of a home with a GuardBot and tallies how they end (the N19 balance table).</summary>
     public static class CoreRunner
     {
-        public static Outcome Night(HomeData home, int night, int seed, int skill)
+        public static global::Sleepwalker.Rules.Outcome Night(HomeData home, int night, int seed, int skill)
         {
             var r = NightRunner.ForHome(home, night, seed);
             var bot = new GuardBot(skill, seed);
             int end = r.Sim.Night.Hours * r.Sim.Night.HourTicks + 1;
-            while (r.Sim.Outcome == Outcome.None && r.Sim.Tick < end) r.Pump(1, () => bot.Think(r.Sim), null);
+            while (r.Sim.Outcome == global::Sleepwalker.Rules.Outcome.None && r.Sim.Tick < end) r.Pump(1, () => bot.Think(r.Sim), null);
             return r.Sim.Outcome;
         }
 
@@ -99,7 +99,7 @@ namespace Sleepwalker.Bots.Core
                 {
                     int dawn = 0, hazard = 0, woke = 0;
                     for (int s = 1; s <= seeds; s++)
-                        switch (Night(home, n, s, skill)) { case Outcome.Dawn: dawn++; break; case Outcome.Hazard: hazard++; break; default: woke++; break; }
+                        switch (Night(home, n, s, skill)) { case global::Sleepwalker.Rules.Outcome.Dawn: dawn++; break; case global::Sleepwalker.Rules.Outcome.Hazard: hazard++; break; default: woke++; break; }
                     sb.Append($" {dawn}/{seeds} (fell {hazard}, woke {woke}) |");
                 }
                 sb.Append('\n');
