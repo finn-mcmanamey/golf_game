@@ -1,6 +1,7 @@
 // N19 (part): a bot for the rules core under the bodyguard rule. It stands between Wren and the nightmare going
-// for her and swings when one is in reach. `skill` (0-100) is how often it reacts on a given tick, so a low skill
-// is the "sloppy" player the director is tuned for (ch12: 40-75% of its nights should reach dawn).
+// for her and swings when one is in reach. `skill` (0-100) sets how late it reacts (a fresh look every 1-31 ticks)
+// and how far its aim strays, so a low skill is the "sloppy" player the director is tuned for (ch12: 40-75% of its
+// nights should reach dawn). Skill 0 never acts.
 using Sleepwalker.Rules;
 using CoreInput = Sleepwalker.Rules.InputFrame;
 
@@ -9,28 +10,35 @@ namespace Sleepwalker.Bots.Core
 {
     public sealed class GuardBot
     {
-        public const long GuardOffsetUm = 800_000, SwingAtUm = 2_000_000, CloseEnoughUm = 150_000;
+        public const long GuardOffsetUm = 800_000, SwingAtUm = 2_200_000, CloseEnoughUm = 150_000;
         readonly int skill; readonly SwRng rng;
-        CoreInput last;
+        CoreInput last, plan; int nextLook;
         public string Name => $"guard{skill}";
 
         public GuardBot(int skill, int seed) { this.skill = skill; rng = new SwRng(unchecked((uint)(seed * 2654435761u + 17))); }
 
         public CoreInput Think(NightSim sim)
         {
-            if (rng.Range(100) >= skill) return new CoreInput { Yaw = last.Yaw }; // a slow tick: stands still, keeps looking
+            if (skill <= 0) return default;
+            if (sim.Tick < nextLook) { last = plan; plan.Buttons = 0; return last; } // still acting on its last look
+            nextLook = sim.Tick + 1 + (100 - skill) * 30 / 100;
             var theo = sim.Dreamer;
             long wx = DreamerSim.Centre(sim.Sleeper.At.X), wy = DreamerSim.Centre(sim.Sleeper.At.Y);
             var threat = Threat(sim, wx, wy);
             long tx = threat?.X ?? wx, ty = threat?.Y ?? wy + 1;
-            // guard point: a step from her, toward the threat
+            // guard point: out from her toward the threat (meet them away from the bed), never more than 1.6 m out
             long dx = tx - wx, dy = ty - wy, d = Fix.Isqrt((dx / 1000) * (dx / 1000) + (dy / 1000) * (dy / 1000)) * 1000;
-            long gx = d > 0 ? wx + dx * GuardOffsetUm / d : wx, gy = d > 0 ? wy + dy * GuardOffsetUm / d : wy + GuardOffsetUm;
-            var yaw = threat != null ? Face(threat.X - theo.X, threat.Y - theo.Y) : last.Yaw;
+            long off = System.Math.Max(GuardOffsetUm, System.Math.Min(1_600_000, d - 1_500_000));
+            long gx = d > 0 ? wx + dx * off / d : wx, gy = d > 0 ? wy + dy * off / d : wy + off;
+            int stray = (100 - skill) / 3;
+            var near = Nearest(sim, theo.X, theo.Y); // anything in reach gets swung at first, the way a person would
+            bool inReach = near != null && EnemyBrains.Dist2(near.X, near.Y, theo.X, theo.Y) <= SwingAtUm * SwingAtUm;
+            var aim = inReach ? near : threat;
+            var yaw = aim != null ? (ushort)(Face(aim.X - theo.X, aim.Y - theo.Y) + ((rng.Range(2 * stray + 1) - stray) << 8)) : last.Yaw;
             var input = Stick(gx - theo.X, gy - theo.Y, yaw);
-            if (threat != null && EnemyBrains.Dist2(threat.X, threat.Y, theo.X, theo.Y) <= SwingAtUm * SwingAtUm && (last.Buttons & CoreInput.Swing) == 0)
-                input.Buttons |= CoreInput.Swing;
-            last = input;
+            if (inReach && (last.Buttons & CoreInput.Swing) == 0) input.Buttons |= CoreInput.Swing;
+            if (ParryDue(sim) && rng.Range(100) < skill) input.Buttons |= CoreInput.Block; // a tap of block on the beat
+            last = plan = input;
             return input;
         }
 
@@ -46,6 +54,25 @@ namespace Sleepwalker.Bots.Core
                 if ((hunts && !bestHunts) || (hunts == bestHunts && dd < bd)) { best = u; bd = dd; bestHunts = hunts; }
             }
             return best;
+        }
+
+        static Unsent Nearest(NightSim sim, long x, long y)
+        {
+            Unsent best = null; long bd = long.MaxValue;
+            foreach (var u in sim.Enemies.Unsent) { if (!u.Alive) continue; long d = EnemyBrains.Dist2(u.X, u.Y, x, y); if (d < bd) { bd = d; best = u; } }
+            return best;
+        }
+
+        /// <summary>Is a blow aimed at Theo, or at her through him, due to land in the parry window?</summary>
+        static bool ParryDue(NightSim sim)
+        {
+            foreach (var u in sim.Enemies.Unsent)
+            {
+                if (!u.Busy) continue;
+                int left = u.WindupStart + u.Windup - sim.Tick;
+                if (left >= 1 && left <= 10) return true;
+            }
+            return false;
         }
 
         /// <summary>The binary angle that best faces (dx, dy): checks all 256 steps, so no atan in the rules.</summary>
@@ -97,10 +124,10 @@ namespace Sleepwalker.Bots.Core
                 sb.Append($"| guard{skill} |");
                 for (int n = 1; n <= home.Nights.Length; n++)
                 {
-                    int dawn = 0, hazard = 0, woke = 0;
+                    int dawn = 0, hazard = 0, woke = 0, panic = 0;
                     for (int s = 1; s <= seeds; s++)
-                        switch (Night(home, n, s, skill)) { case global::Sleepwalker.Rules.Outcome.Dawn: dawn++; break; case global::Sleepwalker.Rules.Outcome.Hazard: hazard++; break; default: woke++; break; }
-                    sb.Append($" {dawn}/{seeds} (fell {hazard}, woke {woke}) |");
+                        switch (Night(home, n, s, skill)) { case global::Sleepwalker.Rules.Outcome.Dawn: dawn++; break; case global::Sleepwalker.Rules.Outcome.Hazard: hazard++; break; case global::Sleepwalker.Rules.Outcome.Panic: panic++; break; default: woke++; break; }
+                    sb.Append($" {dawn}/{seeds} (fell {hazard}, woke {woke}, nerve {panic}) |");
                 }
                 sb.Append('\n');
             }

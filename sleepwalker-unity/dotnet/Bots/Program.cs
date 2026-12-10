@@ -10,7 +10,7 @@ if (args.Length > 0 && args[0] == "--core")
     string root = args.Length > 1 ? args[1] : "sleepwalker-unity", rules = root + "/Assets/Sleepwalker/Content";
     var home = Sleepwalker.Rules.HomeLoader.Load(f => System.IO.File.ReadAllText($"{rules}/Homes/H01_Unsent/Rules/{f}"),
         System.IO.File.ReadAllText($"{rules}/Shared/Rules/tune.json"));
-    Console.Write(Sleepwalker.Bots.Core.CoreRunner.Table(home, args.Length > 2 ? int.Parse(args[2]) : 30, new[] { 20, 40, 70, 95 }));
+    Console.Write(Sleepwalker.Bots.Core.CoreRunner.Table(home, args.Length > 2 ? int.Parse(args[2]) : 30, new[] { 0, 20, 40, 70, 95 }));
     return 0;
 }
 for (int i = 0; i + 1 < args.Length; i += 2)

@@ -53,6 +53,7 @@ public class NightRunnerTests
     {
         var r = NightRunner.ForHome(Home(), 1, runSeed: 3);
         Assert.IsTrue(r.Sim.Night.Guard); Assert.IsFalse(r.Sim.Night.Drift);
+        r.Sim.Director = null; // the clock alone: with nightmares, an idle Theo now loses his Nerve
         r.Pump(3 * 5400, () => default, null);
         Assert.AreEqual(Outcome.Dawn, r.Sim.Outcome, "three 90 s hours reach dawn");
     }

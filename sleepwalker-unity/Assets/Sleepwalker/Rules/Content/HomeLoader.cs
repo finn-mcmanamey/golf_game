@@ -14,6 +14,10 @@ namespace Sleepwalker.Rules
         /// <summary>Unsent alive per hour phase: BUILD, PRESSURE, PEAK, RELAX (N14).</summary>
         public int[] Population = { 2, 3, 4, 1 };
         public int Pursuers = 1;
+        /// <summary>Ticks an Unsent rests among the loiterers after a dive before it may hunt her again.</summary>
+        public int RestTicks = 240;
+        /// <summary>Least ticks between two dives at her (the night's pace).</summary>
+        public int DiveGapTicks = 15;
         public bool Drifts => DriftPeriodTicks > 0;
     }
 
@@ -115,7 +119,8 @@ namespace Sleepwalker.Rules
                     DriftPeriodTicks = (int?)n["driftPeriodTicks"] ?? 0,
                     PlayerPrep = (bool?)n["playerPrep"] ?? true, TeachGuard = (bool?)n["teachGuard"] ?? false,
                     Population = n["population"] != null ? n["population"].ToObject<int[]>() : new[] { 2, 3, 4, 1 },
-                    Pursuers = (int?)n["pursuers"] ?? 1,
+                    Pursuers = (int?)n["pursuers"] ?? 1, RestTicks = (int?)n["restTicks"] ?? 240,
+                    DiveGapTicks = System.Math.Max(15, (int?)n["diveGapTicks"] ?? 15),
                 });
             return list.ToArray();
         }

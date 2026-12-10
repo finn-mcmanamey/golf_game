@@ -29,7 +29,7 @@ namespace Sleepwalker.Rules
             };
             var sim = new NightSim(home.Map, new DreamZone[0], script, prep ?? home.FixedPrep, "wren", runSeed, night);
             sim.Dreamer = new DreamerSim(home.Map.Beds["wren"] + new Cell(-1, 0)); // Theo starts at her bedside
-            sim.Enemies = new EnemyBrains { PursuerCap = spec.Pursuers };
+            sim.Enemies = new EnemyBrains { PursuerCap = spec.Pursuers, RestTicks = spec.RestTicks, DiveGapTicks = spec.DiveGapTicks };
             sim.Director = new Home1Director(spec);
             return new NightRunner(sim, new Replay { RunSeed = runSeed, Night = night, HomeId = home.Id, Bed = "wren" });
         }

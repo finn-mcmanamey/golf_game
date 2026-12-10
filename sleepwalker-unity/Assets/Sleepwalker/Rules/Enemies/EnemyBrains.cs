@@ -1,7 +1,7 @@
 // N10 + N11: the Unsent as live rules under the bodyguard rule (canon ruling 18, ch02 §6.0). Micrometres and ticks.
 // They go for Wren, not Theo. Only `PursuerCap` pursue her at a time (nearest to her first, ties by id); the rest
-// loiter 6 m off and fight Theo if he comes within 3 m. One shove wind-up on her at a time. The dive's line locks
-// 9 ticks before impact; at impact Theo's circle is tested first (body-block), then she is shoved one step AWAY.
+// loiter 6 m off and fight Theo if he comes within 3 m. Pursuers circle her at 2-4 m and dive from there, 0.25 s
+// apart, with only one locked line on her at a time. The line locks 9 ticks before impact; at impact Theo's circle is tested first (body-block), then she is shoved one step AWAY.
 // They fly straight (dream things); pathing round furniture is a view concern for now.
 using System;
 using System.Collections.Generic;
@@ -16,7 +16,7 @@ namespace Sleepwalker.Rules
         public long X, Y;
         public UnsentState State = UnsentState.Loiter;
         public bool OnTheo;                 // this wind-up is aimed at Theo, not her
-        public int WindupStart, Windup, AggroUntil = -1, RecoverUntil, Token = -1;
+        public int WindupStart, Windup, AggroUntil = -1, RecoverUntil, RestUntil, Token = -1;
         public long LockDx, LockDy; public bool Locked;
         public Unsent(int id, long x, long y) { Id = id; X = x; Y = y; }
         public bool Alive => State != UnsentState.Dead;
@@ -27,7 +27,12 @@ namespace Sleepwalker.Rules
     {
         public const long SpeedUmPerTick = 60_000;                     // 3.6 m/s
         public const long LoiterUm = 6_000_000, FightTheoUm = 3_000_000, ReachUm = 1_200_000;
-        public const int AggroTicks = 180, RecoverTicks = 60, Tokens = 2;
+        public const long OrbitUm = 3_000_000, DiveReachUm = 4_000_000;    // circle her bed at 2-4 m; dive from there (ch05)
+        public const int AggroTicks = 180, RecoverTicks = 60, Tokens = 3, StaggerTicks = 15;
+        /// <summary>After a dive an Unsent rejoins the loiterers for this long before it may hunt her again.</summary>
+        public int RestTicks = 240;
+        /// <summary>The least time between two dives at her, whoever makes them: the night's pace (nights.json). Never under the 0.25 s stagger.</summary>
+        public int DiveGapTicks = StaggerTicks;
         public const int SwingArcCos = 657;                            // cos 50° ×1024: the stick's 100° arc
 
         public readonly List<Unsent> Unsent = new List<Unsent>();
@@ -57,7 +62,7 @@ namespace Sleepwalker.Rules
                 bool nearTheo = theo != null && Dist2(u.X, u.Y, theo.X, theo.Y) <= FightTheoUm * FightTheoUm;
                 if (theo != null && (tick < u.AggroUntil || (u.State == UnsentState.Loiter && nearTheo)))
                     Approach(sim, u, theo.X, theo.Y, onTheo: true);
-                else if (u.State == UnsentState.Pursue) Approach(sim, u, wx, wy, onTheo: false);
+                else if (u.State == UnsentState.Pursue) Circle(sim, u, wx, wy);
                 else Hover(u, wx, wy);
             }
         }
@@ -71,7 +76,7 @@ namespace Sleepwalker.Rules
                 Unsent best = null; long bd = long.MaxValue;
                 foreach (var u in Unsent)
                 {
-                    if (u.State != UnsentState.Loiter || tick < u.AggroUntil) continue;
+                    if (u.State != UnsentState.Loiter || tick < u.AggroUntil || tick < u.RestUntil) continue;
                     long d = Dist2(u.X, u.Y, wx, wy);
                     if (d < bd) { bd = d; best = u; } // list is in id order, so ties keep the lower id
                 }
@@ -83,7 +88,6 @@ namespace Sleepwalker.Rules
         void Approach(NightSim sim, Unsent u, long tx, long ty, bool onTheo)
         {
             if (Dist2(u.X, u.Y, tx, ty) > ReachUm * ReachUm) { Move(u, tx, ty, SpeedUmPerTick); return; }
-            if (!onTheo && (ShoveWindingUp() || !Budget.Allows(sim.Tick, Dive.Steps))) return; // one shove on her at a time
             int token = Pool.Take(sim.Tick, Dive.Heavy);
             if (token < 0) return;
             u.Token = token; u.OnTheo = onTheo; u.State = UnsentState.WindUp; u.WindupStart = sim.Tick; u.Locked = false;
@@ -92,19 +96,40 @@ namespace Sleepwalker.Rules
             sim.Events.Add(new SimEvent(EventKind.Telegraph, sim.Tick, sim.Sleeper.At, default, u.Id));
         }
 
-        bool ShoveWindingUp() { foreach (var u in Unsent) if (u.Busy && !u.OnTheo) return true; return false; }
+        /// <summary>A pursuer flies to 3 m from her and circles; with a token, and 0.25 s after the last dive began, it winds up.</summary>
+        void Circle(NightSim sim, Unsent u, long wx, long wy)
+        {
+            long d2 = Dist2(u.X, u.Y, wx, wy);
+            if (d2 > DiveReachUm * DiveReachUm) { Move(u, wx, wy, SpeedUmPerTick); return; }
+            if (d2 < (OrbitUm - 1_000_000) * (OrbitUm - 1_000_000)) Move(u, wx, wy, -SpeedUmPerTick);
+            else { long dx = u.X - wx, dy = u.Y - wy; Move(u, u.X - dy, u.Y + dx, SpeedUmPerTick); } // a quarter turn: circle
+            if (sim.Tick < lastDiveStart + DiveGapTicks || !Budget.Allows(sim.Tick, Dive.Steps)) return;
+            int token = Pool.Take(sim.Tick, Dive.Heavy);
+            if (token < 0) return;
+            u.Token = token; u.OnTheo = false; u.State = UnsentState.WindUp; u.WindupStart = sim.Tick; u.Locked = false;
+            u.Windup = Attacks.Windup(Dive, TeleMult, Seen++); lastDiveStart = sim.Tick;
+            Budget.Spend(sim.Tick, Dive.Steps);
+            sim.Events.Add(new SimEvent(EventKind.Telegraph, sim.Tick, sim.Sleeper.At, default, u.Id));
+        }
+
+        int lastDiveStart = int.MinValue / 2;
+        bool LockedOnHer(Unsent except) { foreach (var o in Unsent) if (o != except && o.Busy && o.Locked && !o.OnTheo) return true; return false; }
 
         void WindUp(NightSim sim, Unsent u, long wx, long wy)
         {
             var theo = sim.Dreamer; int age = sim.Tick - u.WindupStart;
             long tx = u.OnTheo ? theo.X : wx, ty = u.OnTheo ? theo.Y : wy;
-            if (!u.Locked && age >= Attacks.LockTick(u.Windup)) { u.LockDx = tx - u.X; u.LockDy = ty - u.Y; u.Locked = true; }
+            if (!u.Locked && age >= Attacks.LockTick(u.Windup))
+            {
+                if (!u.OnTheo && LockedOnHer(u)) { u.Windup++; return; } // one locked line on her at a time: hold the fold a tick
+                u.LockDx = tx - u.X; u.LockDy = ty - u.Y; u.Locked = true;
+            }
             if (age < u.Windup) return;
             if (u.OnTheo) theo.TakeHit(sim.Tick, Dive.Nerve);
             else if (theo == null || theo.ShoveReachesHer(u.X, u.Y, u.X + u.LockDx, u.Y + u.LockDy, sim.Tick, Dive.Nerve))
                 sim.PushFromDream(u.LockDx, u.LockDy, Dive.Steps, Dive.Heavy);
             else { u.AggroUntil = sim.Tick + AggroTicks; Budget.Refund(u.WindupStart, Dive.Steps); } // he took it: it turns on him
-            Release(sim.Tick, u); u.State = UnsentState.Recover; u.RecoverUntil = sim.Tick + RecoverTicks;
+            Release(sim.Tick, u); u.State = UnsentState.Recover; u.RecoverUntil = sim.Tick + RecoverTicks; u.RestUntil = sim.Tick + RestTicks;
         }
 
         void Release(int tick, Unsent u) { Pool.Give(u.Token, tick, Dive.Heavy); u.Token = -1; }
