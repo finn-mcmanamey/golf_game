@@ -22,6 +22,8 @@ namespace Sleepwalker.Rules
                 if (u.Busy && !u.OnTheo) return new Threat(u.X, u.Y, u.Locked, u.Locked ? Land(sim, u.LockDx, u.LockDy, 1) : null);
             foreach (var w in e.Wardrobes)
                 if (w.Busy) return new Threat(w.X, w.Y, w.Locked, w.Locked ? Land(sim, w.LockDx, w.LockDy, w.Current.Steps) : null);
+            var b = e.Boss;
+            if (b != null && b.Busy) return new Threat(b.FromX, b.FromY, b.Locked, b.Locked ? Land(sim, b.LockDx, b.LockDy, b.Current.Steps) : null);
             foreach (var n in e.Nibs)
                 if (n.Busy) { var p = n.Line.Push; return new Threat(n.X, n.Y, true, Land(sim, p.dx, p.dy, 1)); }
             return null;

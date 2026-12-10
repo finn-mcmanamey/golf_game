@@ -41,6 +41,13 @@ namespace Sleepwalker.Bots.Core
             }
             foreach (var w in sim.Enemies.Wardrobes) // a winding-up Wardrobe in reach comes first: two hits cancel the slam
                 if (!w.Dead && w.Busy && EnemyBrains.Dist2(w.X, w.Y, theo.X, theo.Y) <= 2_600_000L * 2_600_000L) { ax = w.X; ay = w.Y; aiming = inReach = true; gx = w.X; gy = w.Y; }
+            var b = sim.Enemies.Boss; // B1: block its sweeps and hangers, chop its heavy wind-ups, hit it when nothing else is near
+            if (b != null && !b.Done && b.Phase != BossPhase.Breath)
+            {
+                bool bossReach = EnemyBrains.Dist2(b.X, b.Y, theo.X, theo.Y) <= 3_000_000L * 3_000_000L;
+                if (b.Busy && !b.Current.Heavy) { long ox = b.FromX - wx, oy = b.FromY - wy, od = Fix.Isqrt((ox / 1000) * (ox / 1000) + (oy / 1000) * (oy / 1000)) * 1000; if (od > 0) { gx = wx + ox * GuardOffsetUm / od; gy = wy + oy * GuardOffsetUm / od; } }
+                else if (b.Busy || b.PanelOpen || !inReach) { gx = (wx + b.X) / 2; gy = (wy + b.Y) / 2; if (bossReach) { ax = b.X; ay = b.Y; aiming = inReach = true; } }
+            }
             var yaw = aiming ? (ushort)(Face(ax - theo.X, ay - theo.Y) + ((rng.Range(2 * stray + 1) - stray) << 8)) : last.Yaw;
             var input = Stick(gx - theo.X, gy - theo.Y, yaw);
             if (inReach && (last.Buttons & CoreInput.Swing) == 0) input.Buttons |= CoreInput.Swing;
@@ -80,6 +87,8 @@ namespace Sleepwalker.Bots.Core
                 int left = u.WindupStart + u.Windup - sim.Tick;
                 if (left >= 1 && left <= 10) return true;
             }
+            var b = sim.Enemies.Boss;
+            if (b != null && b.Busy && b.Current.Heavy) { int left = b.WindupStart + b.Windup - sim.Tick; if (left >= 1 && left <= 10) return true; }
             return false;
         }
 
@@ -116,7 +125,7 @@ namespace Sleepwalker.Bots.Core
         {
             var r = NightRunner.ForHome(home, night, seed);
             var bot = new GuardBot(skill, seed);
-            int end = r.Sim.Night.Hours * r.Sim.Night.HourTicks + 1;
+            int end = (r.Sim.Night.Hours + 2) * r.Sim.Night.HourTicks + 1; // a boss hour may run on past dawn
             while (r.Sim.Outcome == global::Sleepwalker.Rules.Outcome.None && r.Sim.Tick < end) r.Pump(1, () => bot.Think(r.Sim), null);
             return r.Sim.Outcome;
         }

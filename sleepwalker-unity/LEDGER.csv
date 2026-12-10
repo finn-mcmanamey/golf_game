@@ -260,3 +260,5 @@ file,source,licence,author
 "Assets/Sleepwalker/Tests/TeachTests.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Rules/Night/WakingHour.cs","written for Sleepwalker","own work","Sleepwalker project"
 "Assets/Sleepwalker/Tests/WakingHourTests.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Rules/Enemies/BottomlessWardrobe.cs","written for Sleepwalker","own work","Sleepwalker project"
+"Assets/Sleepwalker/Tests/BottomlessWardrobeTests.cs","written for Sleepwalker","own work","Sleepwalker project"

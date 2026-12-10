@@ -4,5 +4,6 @@
   "name": "14 Gull Lane",
   "beds": { "wren": [11, 3] },
   "doors": [[3, 7], [8, 7], [3, 9], [9, 10]],
-  "fixedRugs": [[9, 2], [10, 2], [9, 3], [10, 3]]
+  "fixedRugs": [[9, 2], [10, 2], [9, 3], [10, 3]],
+  "boss": { "at": [12, 4], "doorPush": [-1, 1], "_note": "B1 fills the east wall by her bed; door sweeps push her toward the landing door" }
 }

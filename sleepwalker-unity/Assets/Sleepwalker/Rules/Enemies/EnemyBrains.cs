@@ -38,6 +38,8 @@ namespace Sleepwalker.Rules
         public readonly List<Unsent> Unsent = new List<Unsent>();
         public readonly List<Wardrobe> Wardrobes = new List<Wardrobe>();
         public readonly List<Nib> Nibs = new List<Nib>();
+        /// <summary>The home's boss on its last night (B1), or null.</summary>
+        public BottomlessWardrobe Boss;
         /// <summary>Crossings-Out ink: walls for Theo only (N13).</summary>
         public readonly DreamGrid Ink = new DreamGrid();
         /// <summary>Which night of the home (the Wardrobe only attacks from night 3).</summary>
@@ -62,6 +64,7 @@ namespace Sleepwalker.Rules
             ChoosePursuers(tick, wx, wy);
             foreach (var w in Wardrobes) w.Step(sim, this, wx, wy);
             foreach (var n in Nibs) n.Step(sim, this, wx, wy);
+            Boss?.Step(sim, this, wx, wy);
             foreach (var u in Unsent)
             {
                 if (!u.Alive) continue;
@@ -122,8 +125,9 @@ namespace Sleepwalker.Rules
 
         int lastDiveStart = int.MinValue / 2;
         /// <summary>Is any shove's line on her locked (other than `except`'s)?</summary>
-        public bool LockedOnHer(Unsent except)
+        public bool LockedOnHer(Unsent except, BottomlessWardrobe exceptBoss = null)
         {
+            if (Boss != null && Boss != exceptBoss && Boss.Busy && Boss.Locked) return true;
             foreach (var o in Unsent) if (o != except && o.Busy && o.Locked && !o.OnTheo) return true;
             foreach (var w in Wardrobes) if (w.Busy && w.Locked) return true;
             foreach (var n in Nibs) if (n.Busy) return true; // a stroke is locked from the moment it is inked
@@ -170,12 +174,13 @@ namespace Sleepwalker.Rules
             Ink.Swing(theo.X / 1000 + fx * 1500 / fl, theo.Y / 1000 + fy * 1500 / fl, sim.Tick);
             foreach (var w in Wardrobes)
                 if (!w.Dead && InArc(theo, fx, fy, fl, w.X, w.Y)) { w.Hit(sim, this); sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, -1)); }
+            if (Boss != null && !Boss.Done && InArc(theo, fx, fy, fl, Boss.X, Boss.Y, BottomlessWardrobe.ReachExtraUm)) { Boss.Hit(sim); sim.Events.Add(new SimEvent(EventKind.Hit, sim.Tick, theo.HouseCell, default, -3)); }
         }
 
-        static bool InArc(DreamerSim theo, long fx, long fy, long fl, long x, long y)
+        static bool InArc(DreamerSim theo, long fx, long fy, long fl, long x, long y, long extra = 400_000)
         {
             long dx = x - theo.X, dy = y - theo.Y, d = Fix.Isqrt((dx / 1000) * (dx / 1000) + (dy / 1000) * (dy / 1000)) * 1000;
-            if (d > DreamerSim.SwingReachUm + 400_000) return false; // the Wardrobe is big: reach its near face
+            if (d > DreamerSim.SwingReachUm + extra) return false; // the Wardrobe is big: reach its near face
             return d == 0 || (dx / 1000 * fx + dy / 1000 * fy) * 1024 >= SwingArcCos * (d / 1000) * fl;
         }
 
@@ -201,6 +206,7 @@ namespace Sleepwalker.Rules
         {
             foreach (var u in Unsent) { h.Add(u.Id); h.Add((int)u.State); h.Add((int)(u.X >> 10)); h.Add((int)(u.Y >> 10)); }
             foreach (var w in Wardrobes) { h.Add(w.Hp); h.Add((int)(w.X >> 10)); h.Add((int)(w.Y >> 10)); h.Add(w.Busy ? 1 : 0); }
+            Boss?.Hash(ref h);
             foreach (var n in Nibs) { h.Add(n.Hp); h.Add((int)(n.X >> 10)); h.Add((int)(n.Y >> 10)); h.Add(n.Busy ? 1 : 0); }
         }
     }

@@ -15,9 +15,14 @@ namespace Sleepwalker.Rules
 
         readonly int[] population; readonly int pursuers, wardrobes, nibs, nibRest;
         readonly HazardMercy mercy = new HazardMercy();
+        readonly bool boss; readonly Cell bossAt, bossPush;
         int nextSpawn, lastHour = -1;
 
-        public Home1Director(NightSpec spec) { population = spec.Population; pursuers = spec.Pursuers; wardrobes = spec.Wardrobes; nibs = spec.Nibs; nibRest = spec.NibRestTicks; }
+        public Home1Director(NightSpec spec, Cell bossAt = default, Cell bossPush = default)
+        {
+            boss = spec.Boss; this.bossAt = bossAt; this.bossPush = bossPush;
+            population = spec.Population; pursuers = spec.Pursuers; wardrobes = spec.Wardrobes; nibs = spec.Nibs; nibRest = spec.NibRestTicks;
+        }
 
         public HourPhase Phase(NightSim sim)
         {
@@ -34,15 +39,24 @@ namespace Sleepwalker.Rules
             e.PursuerCap = cap;
             if (sim.Tick == 1) for (int i = 0; i < wardrobes; i++) { var w = Anywhere(sim); if (w != null) e.Wardrobes.Add(new Wardrobe(w.Value)); }
 
+            if (boss && e.Boss == null && sim.Tick == (sim.Night.Hours - 1) * sim.Night.HourTicks + 1) // the last hour: B1 fills the wall
+            {
+                foreach (var w in e.Wardrobes) w.Dead = true;
+                e.Boss = new BottomlessWardrobe(bossAt, bossPush, sim.Tick);
+            }
+            if (e.Boss != null && e.Boss.Phase == BossPhase.Breath) return; // the breath: nothing new comes
+            if (e.Boss != null && e.PursuerCap > BossPursuers) e.PursuerCap = BossPursuers; // the boss is the fight; the Unsent are its chorus
             if (sim.Tick % NibCheckTicks == 0 && LiveNibs(e) < nibs) { var c = Anywhere(sim); if (c != null) e.Nibs.Add(new Nib(c.Value, nibRest)); }
             int hour = (sim.Tick - 1) / sim.Night.HourTicks;
             bool firstOfHour = hour != lastHour;
-            if (sim.Tick < nextSpawn || Alive(e) >= population[(int)Phase(sim)]) return;
+            int want = population[(int)Phase(sim)]; if (e.Boss != null && want > BossPopulation) want = BossPopulation;
+            if (sim.Tick < nextSpawn || Alive(e) >= want) return;
             var at = firstOfHour ? InFront(sim) ?? Anywhere(sim) : Anywhere(sim);
             if (at == null) return;
             e.Spawn(at.Value); nextSpawn = sim.Tick + SpawnGapTicks; lastHour = hour;
         }
 
+        public const int BossPursuers = 1, BossPopulation = 2;
         public const int NibCheckTicks = 1200; // a lost nib is replaced within 20 s
         static int LiveNibs(EnemyBrains e) { int n = 0; foreach (var x in e.Nibs) if (!x.Dead) n++; return n; }
 

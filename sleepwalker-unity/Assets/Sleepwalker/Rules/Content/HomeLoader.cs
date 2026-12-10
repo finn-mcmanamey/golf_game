@@ -22,6 +22,8 @@ namespace Sleepwalker.Rules
         public int Wardrobes;
         /// <summary>Crossings-Out nibs kept alive through the night (Home 1: from night 2).</summary>
         public int Nibs, NibRestTicks = 600;
+        /// <summary>The home's boss fights in this night's last hour (B1 on Home 1's night 3).</summary>
+        public bool Boss;
         public bool Drifts => DriftPeriodTicks > 0;
     }
 
@@ -32,6 +34,8 @@ namespace Sleepwalker.Rules
         public HouseMap Map;
         public Prep FixedPrep;
         public NightSpec[] Nights;
+        /// <summary>Where the boss stands, and which way its door sweeps push her (home.json "boss").</summary>
+        public Cell BossAt, BossDoorPush;
         public TuneTicks Tune;
     }
 
@@ -71,6 +75,7 @@ namespace Sleepwalker.Rules
             {
                 Id = (string)home["id"], Name = (string)home["name"], Map = map, FixedPrep = prep,
                 Nights = Nights(JArray.Parse(readHomeFile("nights.json"))), Tune = Tune(tuneJson),
+                BossAt = home["boss"] != null ? ToCell(home["boss"]["at"]) : default, BossDoorPush = home["boss"] != null ? ToCell(home["boss"]["doorPush"]) : default,
             };
         }
 
@@ -99,6 +104,8 @@ namespace Sleepwalker.Rules
             return errs;
         }
 
+        static Cell ToCell(JToken c) => new Cell((int)c[0], (int)c[1]);
+
         static List<Cell> Cells(JToken arr)
         {
             var list = new List<Cell>();
@@ -124,7 +131,7 @@ namespace Sleepwalker.Rules
                     PlayerPrep = (bool?)n["playerPrep"] ?? true, TeachGuard = (bool?)n["teachGuard"] ?? false,
                     Population = n["population"] != null ? n["population"].ToObject<int[]>() : new[] { 2, 3, 4, 1 },
                     Pursuers = (int?)n["pursuers"] ?? 1, RestTicks = (int?)n["restTicks"] ?? 240,
-                    DiveGapTicks = System.Math.Max(15, (int?)n["diveGapTicks"] ?? 15), Wardrobes = (int?)n["wardrobes"] ?? 0, Nibs = (int?)n["nibs"] ?? 0, NibRestTicks = (int?)n["nibRestTicks"] ?? 600,
+                    DiveGapTicks = System.Math.Max(15, (int?)n["diveGapTicks"] ?? 15), Wardrobes = (int?)n["wardrobes"] ?? 0, Nibs = (int?)n["nibs"] ?? 0, NibRestTicks = (int?)n["nibRestTicks"] ?? 600, Boss = (bool?)n["boss"] ?? false,
                 });
             return list.ToArray();
         }

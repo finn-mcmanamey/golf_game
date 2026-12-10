@@ -38,7 +38,10 @@ namespace Sleepwalker
                 "STEER HER HOME.\nKills and parries fill your lucidity. Spend it to walk her a step back to bed.",
             },
             2 => new[] { "CROSSINGS-OUT.\nA nib inks a line through her. When it fires she slides along it. Rub the ink out where it crosses her, or kill the nib." },
-            3 => new[] { "THE WARDROBE.\nIt only wants her. Its slam throws her three steps from its centre. Two hits while it rears up stop it." },
+            3 => new[] {
+                "THE WARDROBE.\nIt only wants her. Its slam throws her three steps from its centre. Two hits while it rears up stop it.",
+                "THE LAST HOUR.\nSomething fills the wall by her bed. Hit it, stop its slams, block its sweeps. When its back panel glows, hit that.",
+            },
             _ => new string[0],
         };
 
@@ -139,6 +142,7 @@ namespace Sleepwalker
             foreach (var w in sim.Enemies.Wardrobes) Place(w, !w.Dead, World(w.X, w.Y, 1.2f), PrimitiveType.Cube, new Vector3(1.2f, 2.4f, 0.7f), Palette.Wood, w.Busy, w.Locked);
             foreach (var n in sim.Enemies.Nibs) Place(n, !n.Dead, World(n.X, n.Y, 0.9f), PrimitiveType.Cylinder, new Vector3(0.15f, 0.5f, 0.15f), Color.black, n.Busy, n.Busy);
             foreach (var s in sim.Enemies.Ink.Strokes) Ink(s, sim.Tick);
+            DrawBoss(sim);
             DrawTeaching(sim);
         }
 
@@ -163,6 +167,29 @@ namespace Sleepwalker
         }
 
         /// <summary>One shape per nightmare; amber while winding up, red once its line on her is locked (canon 12).</summary>
+        BossPhase lastBossPhase = BossPhase.Done;
+
+        /// <summary>B1: a ceiling-high block in the wall; its panel glows in the last phase; inside it, she is out of sight.</summary>
+        void DrawBoss(NightSim sim)
+        {
+            var b = sim.Enemies.Boss;
+            Place("boss", b != null && !b.Done, b == null ? default : World(b.X, b.Y, 1.6f), PrimitiveType.Cube, new Vector3(CellM * 0.9f, 3.2f, CellM * 1.6f), Palette.Wood * 0.6f, b != null && b.Busy, b != null && b.Locked);
+            Place("panel", b != null && b.PanelOpen, b == null ? default : World(b.X, b.Y, 1.6f) + Vector3.up * 0.2f, PrimitiveType.Cube, new Vector3(CellM * 0.95f, 1.2f, CellM * 0.6f), Palette.Lamp, false, false);
+            if (b != null && b.Busy) Place("blow", true, World(b.FromX, b.FromY, 1.2f), PrimitiveType.Sphere, Vector3.one * 0.35f, Palette.Tell, true, b.Locked);
+            else Place("blow", false, default, PrimitiveType.Sphere, Vector3.one * 0.35f, Palette.Tell, false, false);
+            wren.gameObject.SetActive(b == null || b.Phase != BossPhase.Inside);
+            var phase = b == null ? BossPhase.Done : b.Phase;
+            if (phase == lastBossPhase) return;
+            lastBossPhase = phase;
+            switch (phase)
+            {
+                case BossPhase.Doors: Say("The wall by her bed opens. It is the Wardrobe, and it has no back."); break;
+                case BossPhase.Breath: Say("It shudders. Breathe. Your Nerve steadies."); break;
+                case BossPhase.Inside: Say("You're inside it. You can't see her: block the hangers from her left and right."); break;
+                case BossPhase.Tips: Say("It rears to fall on her. Parry the fall, and hit the glowing panel."); break;
+            }
+        }
+
         void Place(object key, bool alive, Vector3 at, PrimitiveType shape, Vector3 size, Color colour, bool busy, bool locked)
         {
             if (!views.TryGetValue(key, out var t)) { t = Shape(shape, size, colour).transform; views[key] = t; }
@@ -245,7 +272,10 @@ namespace Sleepwalker
             }
             var sim = runner.Sim; var theo = sim.Dreamer;
             int hourTicks = sim.Night.HourTicks, hour = Mathf.Min(sim.Tick / hourTicks + 1, sim.Night.Hours);
-            top.text = $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime";
+            var boss = sim.Enemies.Boss;
+            top.text = boss != null && !boss.Done
+                ? $"NIGHT {night} · THE BOTTOMLESS WARDROBE   ·   {(boss.Phase == BossPhase.Tips ? $"PANEL {boss.Panel} hits" : $"{boss.Hp} / {BottomlessWardrobe.Hp0}")}   ·   dawn waits until it falls"
+                : $"NIGHT {night} OF {home.Nights.Length}   ·   HOUR {hour} OF {sim.Night.Hours}   ·   {(sim.Tick % hourTicks) * 100 / hourTicks}% to the chime";
             meters.text = $"NERVE {theo.Nerve}   ·   STIR {new string('●', sim.Sleeper.Meter.Set)}{new string('○', Stir.Pips - sim.Sleeper.Meter.Set)}   ·   LUCIDITY {theo.Lucidity.Points / 100} ◆ ({Controls.Key(Act.Lucid)}: steer her home)";
             bottom.text = Time.unscaledTime < captionUntil ? caption : "";
             if (!started) centre.text = card < cards.Length

@@ -249,6 +249,14 @@ namespace Sleepwalker.Rules
             if (Outcome != Outcome.None || Tick % Night.HourTicks != 0) return;
             int hour = Tick / Night.HourTicks;
             if (hour < Night.Hours) { Sleeper.Meter.Chime(); if (Dreamer != null) Dreamer.Nerve = DreamerSim.NerveMax; /* N15: a fresh hour, fresh Nerve */ Events.Add(new SimEvent(EventKind.Chime, Tick, Sleeper.At, default, hour)); return; }
+            if (Enemies?.Boss != null && !Enemies.Boss.Done) return; // the boss hour lasts until the boss is beaten
+            EndAtDawn();
+        }
+
+        /// <summary>The night ends well: the clock ran out, or the home's boss fell.</summary>
+        public void EndAtDawn()
+        {
+            if (Outcome != Outcome.None) return;
             Outcome = Outcome.Dawn;
             Events.Add(new SimEvent(EventKind.Dawn, Tick, Sleeper.At));
         }
