@@ -1,0 +1,19 @@
+# Unity generated folders
+/[Ll]ibrary/
+/[Tt]emp/
+/[Oo]bj/
+/[Bb]uild/
+/[Bb]uilds/
+/[Ll]ogs/
+/[Uu]ser[Ss]ettings/
+*.csproj
+*.sln
+.vs/
+.idea/
+
+# plain dotnet builds of the rules (dotnet/)
+dotnet/**/bin/
+dotnet/**/obj/
+
+# hand-written dotnet projects for CI (Unity-generated *.csproj stay ignored)
+!dotnet/**/*.csproj

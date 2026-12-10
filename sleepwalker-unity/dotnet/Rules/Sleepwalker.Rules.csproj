@@ -1,0 +1,5 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The same files as the Unity assembly Sleepwalker.Rules (noEngineReferences). -->
+  <PropertyGroup><TargetFramework>netstandard2.1</TargetFramework><RootNamespace>Sleepwalker</RootNamespace></PropertyGroup>
+  <ItemGroup><Compile Include="../../Assets/Sleepwalker/Rules/**/*.cs" /></ItemGroup>
+</Project>

@@ -1,0 +1,57 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// 07 impossible geometry + enemy dissolve. The dreamer's wardrobe opens onto a lake shore far bigger than the house
+// (a portal: here a render-target portal; in Godot a stencil portal), and an Undertow wraith burns away after a lucid hit.
+import { THREE, Pipeline, makeRenderer, buildBedroom, bedroomLights, done, NOISE_GLSL } from './07_lib.js';
+import { DREAM, patchDream } from './07_dream.js';
+import { DISSOLVE, patchDissolve, shedMotes, wraithGeometry } from './07_dissolve.js';
+import * as BGU from 'three/addons/utils/BufferGeometryUtils.js';
+const W = innerWidth, H = innerHeight, r = makeRenderer(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
+const room = buildBedroom(scene, { wardZ: 0.4 });
+const { key, fog } = bedroomLights(scene, room, { moonIntensity: 2.2, fogKey: 7 });
+const seen = new Set(); scene.traverse((o) => { const m = o.material; if (o.isMesh && m && m.isMeshStandardMaterial && !seen.has(m)) { seen.add(m); patchDream(m, { inkFromMap: m === room.wallMat }); } });
+DREAM.uRadius.value = 60; DREAM.uStretch.value = 0.0; DREAM.uTime.value = 4; DREAM.uFront.value.set(0, 0, 0); DREAM.uWallCaustic.value = 0.25; DREAM.uCaustic.value.setRGB(0.09, 0.28, 0.34);
+key.light.color.setRGB(0.4, 0.8, 0.85); room.lamp.light.color.setRGB(0.4, 0.7, 0.8); room.lamp.light.intensity = 0.5; room.lamp.bulb.material.color.setRGB(2, 6, 7); room.lamp.shade.material.emissive.setRGB(0.15, 0.45, 0.5);
+// --- the other place: a vast lake shore at the blue hour, seen only through the wardrobe
+const other = new THREE.Scene(); other.background = new THREE.Color(0, 0, 0);
+const skyM = new THREE.ShaderMaterial({ side: THREE.BackSide, depthWrite: false, vertexShader: 'varying vec3 vD; void main(){ vD = normalize(position); gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: `${NOISE_GLSL} varying vec3 vD; void main(){ float h = vD.y; vec3 low = vec3(1.4, 0.75, 0.42), mid = vec3(0.25, 0.32, 0.55), top = vec3(0.02, 0.04, 0.1);
+    vec3 c = mix(low, mid, smoothstep(0.0, 0.12, h)); c = mix(c, top, smoothstep(0.1, 0.6, h)); c *= 1.0 - 0.35 * smoothstep(0.45, 0.75, fbm2(vD.xz / max(h, 0.05) * 2.0)) * smoothstep(0.02, 0.2, h);
+    if (h < 0.0) c = mix(low * 0.5, vec3(0.01, 0.015, 0.03), smoothstep(0.0, -0.08, h)); gl_FragColor = vec4(c, 1.0); }` });
+const sky = new THREE.Mesh(new THREE.SphereGeometry(400, 32, 16), skyM); other.add(sky);
+const lake = new THREE.Mesh(new THREE.PlaneGeometry(2000, 2000), new THREE.MeshStandardMaterial({ color: 0x0a1218, roughness: 0.08, metalness: 0.6 })); lake.rotation.x = -Math.PI / 2; lake.position.y = -0.6; other.add(lake);
+const pmrem = new THREE.PMREMGenerator(r); const envScene = new THREE.Scene(); envScene.add(sky.clone()); other.environment = pmrem.fromScene(envScene, 0, 1, 1000).texture;
+const pierM = new THREE.MeshStandardMaterial({ color: 0x1a1410, roughness: 0.9 });
+const wardPos = new THREE.Vector3(room.wardrobe.x, 0, room.wardrobe.z);
+for (let i = 0; i < 22; i++) { const b = new THREE.Mesh(new THREE.BoxGeometry(1.4, 0.06, 0.22), pierM); b.position.set(wardPos.x + 0.3 + i * 0.26, -0.03, wardPos.z); b.rotation.y = Math.PI / 2; b.rotation.z = (i % 3 - 1) * 0.02; other.add(b); }
+for (let i = 0; i < 6; i++) for (const s of [-1, 1]) { const p = new THREE.Mesh(new THREE.CylinderGeometry(0.05, 0.06, 1.6), pierM); p.position.set(wardPos.x + 0.5 + i * 1.0, -0.5, wardPos.z + s * 0.7); other.add(p); }
+const post = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.04, 2.6), pierM); post.position.set(wardPos.x + 5.2, 1.2, wardPos.z + 0.6); other.add(post);
+const lampG = new THREE.Mesh(new THREE.SphereGeometry(0.08, 16, 8), new THREE.MeshBasicMaterial({ color: new THREE.Color(9, 6, 2.5) })); lampG.position.set(wardPos.x + 5.2, 2.55, wardPos.z + 0.6); other.add(lampG);
+const pl = new THREE.PointLight(0xffb060, 4, 0, 2); pl.position.copy(lampG.position); other.add(pl);
+// a small figure far down the pier, back turned (the dreamer, younger)
+const kid = new THREE.Mesh(new THREE.CapsuleGeometry(0.11, 0.6, 6, 12), new THREE.MeshStandardMaterial({ color: 0x1a1d24, roughness: 0.8 })); kid.position.set(wardPos.x + 4.6, 0.42, wardPos.z - 0.1); other.add(kid);
+const kidH = new THREE.Mesh(new THREE.SphereGeometry(0.1, 16, 12), kid.material); kidH.position.set(wardPos.x + 4.6, 0.92, wardPos.z - 0.1); other.add(kidH);
+other.add(new THREE.HemisphereLight(0x8090c0, 0x100808, 0.6));
+const otherRT = new THREE.WebGLRenderTarget(W, H, { type: THREE.HalfFloatType, samples: 4 });
+// the wardrobe opening shows the other render target, sampled in screen space (a render-target portal)
+const portalM = new THREE.ShaderMaterial({ uniforms: { tOther: { value: otherRT.texture }, res: { value: new THREE.Vector2(W, H) } },
+  vertexShader: 'void main(){ gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }',
+  fragmentShader: 'uniform sampler2D tOther; uniform vec2 res; void main(){ gl_FragColor = vec4(texture2D(tOther, gl_FragCoord.xy / res).rgb, 1.0); }' });
+// replace the dark inner panel: wide open doors, portal plane in the opening
+scene.traverse((o) => { if (o.isMesh && o.material && o.material.color && o.material.color.getHex() === 0x050403) o.visible = false; });
+const portal = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.9), portalM); portal.rotation.y = -Math.PI / 2; portal.position.set(wardPos.x - 0.335, 1.1, wardPos.z); portal.userData.noVolShadow = true; scene.add(portal);
+// --- the wraith, mid-dissolve after a lucid strike to the chest
+const wr = new THREE.Mesh(wraithGeometry(BGU), patchDissolve(new THREE.MeshStandardMaterial({ color: 0x1c2624, roughness: 0.28, metalness: 0.0, side: THREE.DoubleSide })));
+wr.position.set(0.35, 0, 0.35); wr.rotation.y = -1.0; wr.castShadow = true; scene.add(wr); wr.updateMatrixWorld();
+DISSOLVE.uHit.value.set(0.42, 1.55, 0.5); DISSOLVE.uDissolve.value = 0.17;
+scene.add(shedMotes(wr, DISSOLVE.uHit.value, 0.17, 450));
+const glowL = new THREE.PointLight(0x7ff0ff, 0.35, 0, 2); glowL.position.set(-0.4, 1.9, 0.9); scene.add(glowL);
+// --- camera, render the other place first, then the room
+const cam = new THREE.PerspectiveCamera(64, W / H, 0.05, 900); cam.position.set(-1.3, 1.58, 2.15); cam.lookAt(1.2, 1.15, -0.1);
+fog.lamps.push({ pos: glowL.position.clone(), color: [0.05, 0.22, 0.25] });
+const pipe = new Pipeline(r, scene, cam, W, H, fog, { exposure: 1.4, edgeTint: [0.55, 0.95, 1.0], desatEdge: 0.3 });
+r.setRenderTarget(otherRT); r.clear(); r.render(other, cam);
+pipe.time = 4; pipe.render(); done();
+</script></body></html>

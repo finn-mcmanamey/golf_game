@@ -1,0 +1,28 @@
+# Sleepwalker (Unity) git rules, from pack ch09 §repo and phase P001.
+# Unity text assets: LF endings, merged with Unity's smart YAML merge tool (see README, "UnityYAMLMerge").
+*.unity      merge=unityyamlmerge eol=lf
+*.prefab     merge=unityyamlmerge eol=lf
+*.asset      merge=unityyamlmerge eol=lf
+*.controller merge=unityyamlmerge eol=lf
+*.anim       merge=unityyamlmerge eol=lf
+*.mat        merge=unityyamlmerge eol=lf
+*.meta       merge=unityyamlmerge eol=lf
+*.cs   text eol=lf
+*.uxml text eol=lf
+*.uss  text eol=lf
+*.md   text
+*.csv  text eol=lf
+
+# Binary art and audio. ch09 wants these in Git LFS; they stay as plain binaries for now because the
+# history already holds them that way and nothing can be pushed tonight (DECISIONS.md #34). To switch:
+#   git lfs install && git lfs migrate import --include="sleepwalker-unity/**/*.fbx,..." on a branch.
+*.fbx  binary
+*.glb  binary
+*.png  binary
+*.tga  binary
+*.psd  binary
+*.exr  binary
+*.wav  binary
+*.ogg  binary
+*.bank binary
+*.blend binary

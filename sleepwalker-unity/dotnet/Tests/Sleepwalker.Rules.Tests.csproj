@@ -1,0 +1,41 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The edit-mode tests that only touch the pure rules, saves and bots, run without Unity.
+       Tests that need UnityEngine or the Runtime assembly run in the Unity job instead. -->
+  <PropertyGroup><TargetFramework>net8.0</TargetFramework><IsPackable>false</IsPackable></PropertyGroup>
+  <ItemGroup>
+    <Compile Include="UnityRoot.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/BotGateTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/BotTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/DirectorTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/DriftWarnTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/FairnessTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/GreyboxGoldenTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/GullLaneDraftTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/GullLaneTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/HouseTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/LedgerTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/NotchTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/PushRulesTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/PushTableTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/SaveTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/SteerTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/StirTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/StrokeTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/DefenceTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/DiverTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/NightClockTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/RulesCoreTests.cs" />
+    <Compile Include="../../Assets/Sleepwalker/Tests/SlammerTests.cs" />
+  </ItemGroup>
+  <ItemGroup>
+    <!-- NUnit 3, as Unity's Test Framework uses. -->
+    <PackageReference Include="NUnit" Version="3.14.0" />
+    <PackageReference Include="NUnit3TestAdapter" Version="4.6.0" />
+    <PackageReference Include="Microsoft.NET.Test.Sdk" Version="17.11.1" />
+  </ItemGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Rules/Sleepwalker.Rules.csproj" />
+    <Compile Include="../../Assets/Sleepwalker/Rules.Bots/**/*.cs" />
+    <ProjectReference Include="../Saves/Sleepwalker.Saves.csproj" />
+  </ItemGroup>
+</Project>

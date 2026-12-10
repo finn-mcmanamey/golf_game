@@ -1,0 +1,15 @@
+{
+    "name": "Sleepwalker.Editor",
+    "rootNamespace": "Sleepwalker.EditorTools",
+    "references": [
+        "Sleepwalker.Rules",
+        "Sleepwalker",
+        "Unity.RenderPipelines.Universal.Runtime",
+        "Unity.RenderPipelines.Core.Runtime",
+        "Unity.InputSystem",
+        "UnityEngine.UI"
+    ],
+    "includePlatforms": [
+        "Editor"
+    ]
+}

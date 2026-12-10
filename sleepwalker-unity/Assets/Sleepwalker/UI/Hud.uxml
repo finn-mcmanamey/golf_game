@@ -1,0 +1,189 @@
+<ui:UXML xmlns:ui="UnityEngine.UIElements">
+    <ui:Style src="Hud.uss" />
+    <ui:VisualElement name="root" class="root" picking-mode="Ignore">
+        <ui:VisualElement name="hud" class="hud" picking-mode="Ignore">
+            <ui:VisualElement name="objective" class="objective" picking-mode="Ignore">
+                <ui:Label name="nightText" class="objective-small" text="WREN · NIGHT 1 · HOUR 1 OF 3" />
+                <ui:Label name="objectiveText" class="objective-big" text="Keep Wren asleep till the clock strikes" />
+                <ui:VisualElement class="hour-row" picking-mode="Ignore">
+                    <ui:VisualElement class="hour-bar" picking-mode="Ignore"><ui:VisualElement name="hourFill" class="hour-fill" /></ui:VisualElement>
+                    <ui:Label name="hourLeft" class="hour-left" text="3:00" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="dawn" class="dawn" picking-mode="Ignore">
+                <ui:VisualElement name="dawnDial" class="dawn-dial" picking-mode="Ignore" />
+                <ui:Label name="dawnText" class="dawn-label caps" text="DAWN IN 1:15" />
+            </ui:VisualElement>
+            <ui:VisualElement name="danger" class="danger" picking-mode="Ignore">
+                <ui:Label name="dangerText" class="danger-text caps" text="2 STEPS FROM THE STAIRS" />
+            </ui:VisualElement>
+            <ui:VisualElement name="crosshair" class="crosshair" picking-mode="Ignore" />
+            <ui:VisualElement name="nerve" class="meter meter--left" picking-mode="Ignore">
+                <ui:Label class="meter-label caps" text="NERVE" />
+                <ui:VisualElement class="bar">
+                    <ui:VisualElement name="healthFill" class="bar-fill bar-fill--health" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="lucidity" class="lucidity" picking-mode="Ignore">
+                <ui:VisualElement class="diamonds" picking-mode="Ignore">
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond0" class="diamond-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond1" class="diamond-fill" /></ui:VisualElement>
+                    <ui:VisualElement class="diamond"><ui:VisualElement name="diamond2" class="diamond-fill" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="lucidReady" class="lucid-ready caps" text="Q  ·  STEER HER ONE STEP HOME" />
+            </ui:VisualElement>
+            <ui:VisualElement name="prompt" class="prompt" picking-mode="Ignore">
+                <ui:VisualElement name="promptBox" class="prompt-box">
+                    <ui:Label name="promptTitle" class="prompt-title caps" text="PARRY" />
+                    <ui:Label name="promptText" class="prompt-text" text="" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="lightsOut" class="lights-out" picking-mode="Ignore">
+            <ui:Label class="lo-kicker" text="LIGHTS OUT" />
+            <ui:Label name="loWho" class="lo-who" text="Wren Ashby, 12 · asleep in her room" />
+            <ui:Label class="lo-goal" text="Keep her asleep and safe till dawn" />
+            <ui:Label name="loNight" class="lo-night" text="Night 1 of 3" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="ruleCard" class="rule-card" picking-mode="Ignore">
+            <ui:VisualElement class="rule-card-inner" picking-mode="Ignore">
+                <ui:Label name="ruleKicker" class="rule-kicker" text="RULE 1 · NEW" />
+                <ui:Label name="ruleHeadline" class="rule-headline" text="They want her." />
+                <ui:VisualElement name="ruleDiagram" class="rule-diagram" picking-mode="Ignore" />
+                <ui:Label name="ruleBody" class="rule-body" text="Whatever reaches her drags her one step toward the nearest red. Stand in its way." />
+                <ui:Label name="ruleFooter" class="rule-footer" text="the dream slows while you read · any key to carry on · kept in your journal" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+
+        <ui:VisualElement name="chimeCard" class="card chime">
+            <ui:VisualElement class="chime-inner">
+                <ui:Label name="chimeKicker" class="chime-kicker" text="THE CLOCK STRIKES ONE" />
+                <ui:Label class="chime-title" text="She slept through the hour" />
+                <ui:VisualElement name="chimeRows" class="chime-rows" />
+                <ui:Label name="chimeKeys" class="chime-keys" text="E  CARRY ON     ·     TAB  JOURNAL" />
+            </ui:VisualElement>
+        </ui:VisualElement>
+        <ui:VisualElement name="intro" class="card card--title">
+            <ui:VisualElement name="titleShade" class="title-shade" picking-mode="Ignore" />
+            <ui:VisualElement class="card-inner">
+                <ui:Label class="title" text="SLEEPWALKER" />
+                <ui:Label class="tagline" text="Keep them asleep. Keep them safe. Find your way home." />
+                <ui:Label class="subtitle" text="A NIGHT INSIDE SOMEONE ELSE'S DREAM" />
+                <ui:Label class="story" text="Your sister Wren is sleepwalking through the house. You are inside her dream." />
+                <ui:Label class="story story--dream" text="The nightmares want her. Each one that reaches her drags her real body a step toward danger. Hits on you never move her." />
+                <ui:Label class="story story--danger" text="Red marks where she gets hurt: the stairs, the stove, the hearth, the front door." />
+                <ui:Label class="story" text="Fight the nightmares. Keep her safe until dawn." />
+                <ui:VisualElement class="controls">
+                    <ui:VisualElement class="key"><ui:Label name="capMove" class="key-cap" text="WASD" /><ui:Label class="key-text" text="move" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capSwing" class="key-cap" text="LMB" /><ui:Label class="key-text" text="swing" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capBlock" class="key-cap" text="RMB" /><ui:Label class="key-text" text="block · tap just before a hit to parry" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capDash" class="key-cap" text="SPACE" /><ui:Label class="key-text" text="dash" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capPeek" class="key-cap" text="R" /><ui:Label class="key-text" text="hold to see the real house" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capLucid" class="key-cap" text="Q" /><ui:Label class="key-text" text="Steer: a full diamond guides her a step home" /></ui:VisualElement>
+                    <ui:VisualElement class="key"><ui:Label name="capPause" class="key-cap" text="ESC" /><ui:Label class="key-text" text="pause" /></ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="introProgress" class="intro-progress" />
+                <ui:VisualElement name="titleMenu" class="title-menu">
+                    <ui:Button name="btnBegin" class="menu-main" text="Begin" />
+                    <ui:Label name="savePlace" class="menu-place" />
+                    <ui:VisualElement class="menu-row">
+                        <ui:Button name="btnNewGame" class="menu-item" text="New game" />
+                        <ui:Button name="btnTitleSettings" class="menu-item" text="Settings" />
+                        <ui:Button name="btnQuitGame" class="menu-item" text="Quit" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+                <ui:Label name="beginText" class="begin" text="SPACE  TO FALL ASLEEP" />
+                <ui:Label name="comfortLine" class="menu-comfort" />
+            </ui:VisualElement>
+            <ui:VisualElement name="lastTimeBox" class="last-time" picking-mode="Ignore">
+                <ui:Label class="last-time-k" text="LAST TIME" />
+                <ui:Label name="lastTime" class="last-time-text" />
+            </ui:VisualElement>
+            <ui:Label name="buildStamp" class="build-stamp" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="pause" class="card journal">
+            <ui:VisualElement class="journal-top">
+                <ui:Label name="pauseKicker" class="journal-kicker" text="PAUSED · THE DREAM WAITS" />
+                <ui:VisualElement class="journal-tabs">
+                    <ui:Button name="tabTonight" class="journal-tab journal-tab--on" text="Tonight" />
+                    <ui:Button name="tabSettings" class="journal-tab" text="Settings" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="pageTonight" class="journal-pages">
+                <ui:VisualElement class="paper paper--left">
+                    <ui:Label class="paper-title" text="Where you are" />
+                    <ui:VisualElement name="goalLadder" class="goal-ladder" />
+                    <ui:VisualElement class="paper-rule" />
+                    <ui:VisualElement class="paper-head">
+                        <ui:Label class="paper-title paper-title--small" text="Rules you've learned" />
+                        <ui:Label name="rulesCount" class="paper-note" text="0 OF 4 TONIGHT" />
+                    </ui:VisualElement>
+                    <ui:VisualElement name="rulesList" class="rules-list" />
+                </ui:VisualElement>
+                <ui:VisualElement class="paper paper--right">
+                    <ui:Label class="paper-title" text="The house, as it really is" />
+                    <ui:Label class="paper-note" text="ONE SQUARE = ONE OF HER STEPS" />
+                    <ui:VisualElement name="houseMap" class="house-map" />
+                    <ui:VisualElement class="map-legend">
+                        <ui:Label class="legend legend--red" text="▨ hurts or wakes her" />
+                        <ui:Label class="legend legend--gold" text="⁘ catches her" />
+                        <ui:Label class="legend legend--gold" text="◯ Wren" />
+                        <ui:Label class="legend legend--blue" text="● you" />
+                    </ui:VisualElement>
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement name="pageSettings" class="card-inner journal-settings">
+                <ui:VisualElement class="pause-columns">
+                <ui:VisualElement class="settings">
+                    <ui:Slider name="sensitivity" class="setting" label="Mouse sensitivity" low-value="0.25" high-value="3" value="1" />
+                    <ui:Slider name="volume" class="setting" label="Volume" low-value="0" high-value="1" value="0.8" />
+                    <ui:Toggle name="invertY" class="setting" label="Invert mouse Y" />
+                    <ui:Slider name="fov" class="setting" label="Field of view" low-value="70" high-value="110" value="90" show-input-field="false" />
+                    <ui:Slider name="shake" class="setting" label="Camera shake" low-value="0" high-value="1" value="0.6" />
+                    <ui:Slider name="headBob" class="setting" label="Head bob" low-value="0" high-value="1" value="0.5" />
+                    <ui:Slider name="padSensitivity" class="setting" label="Pad look sensitivity" low-value="0.25" high-value="3" value="1" />
+                    <ui:DropdownField name="promptMode" class="setting" label="Tutorial prompts" />
+                    <ui:DropdownField name="textSize" class="setting" label="Caption size" />
+                </ui:VisualElement>
+                <ui:VisualElement name="controlsList" class="settings rebinds" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="journal-buttons">
+                <ui:Button name="btnResume" class="journal-button journal-button--main" text="Resume" />
+                <ui:Button name="btnRestart" class="journal-button" text="Restart this hour" />
+                <ui:Button name="btnSettings" class="journal-button" text="Settings" />
+                <ui:Button name="btnQuit" class="journal-button" text="Quit to title" />
+            </ui:VisualElement>
+            <ui:Label name="pauseHint" class="journal-hint" text="ESC  RESUME" />
+        </ui:VisualElement>
+
+        <ui:VisualElement name="end" class="card end">
+            <ui:VisualElement class="end-columns">
+                <ui:VisualElement class="end-words">
+                    <ui:Label name="endKicker" class="end-kicker" text="WREN WOKE · NIGHT 1 · HOUR 2 OF 3" />
+                    <ui:Label name="verdict" class="verdict" text="She fell on the stairs." />
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="WHAT" /><ui:Label name="endWhat" class="end-text" /></ui:VisualElement>
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="WHY" /><ui:Label name="endWhy" class="end-text" /></ui:VisualElement>
+                    <ui:VisualElement class="end-row"><ui:Label class="end-key" text="NEXT TIME" /><ui:Label name="tip" class="end-text end-text--next" /></ui:VisualElement>
+                    <ui:Label name="endStats" class="end-stats" text="" />
+                </ui:VisualElement>
+                <ui:VisualElement class="end-map-panel">
+                    <ui:Label class="end-map-title" text="HOW IT HAPPENED · THE REAL HOUSE, FROM ABOVE" />
+                    <ui:VisualElement name="endMap" class="end-map" />
+                    <ui:Label name="endHits" class="end-hits" text="" />
+                </ui:VisualElement>
+            </ui:VisualElement>
+            <ui:VisualElement class="end-buttons">
+                <ui:Button name="btnTryAgain" class="end-button end-button--main" text="Try again" />
+                <ui:Button name="btnWatch" class="end-button" text="Watch again" />
+                <ui:Button name="btnMorning" class="end-button" text="Let morning come" />
+            </ui:VisualElement>
+            <ui:Label name="endAssist" class="end-assist" text="Want it gentler? Assists are in the journal (Tab). Nothing is locked." />
+            <ui:Label name="againText" class="end-hint" text="ENTER  TRY AGAIN     ·     E  LET MORNING COME" />
+        </ui:VisualElement>
+        <ui:VisualElement name="fade" class="fade" picking-mode="Ignore" />
+    </ui:VisualElement>
+</ui:UXML>

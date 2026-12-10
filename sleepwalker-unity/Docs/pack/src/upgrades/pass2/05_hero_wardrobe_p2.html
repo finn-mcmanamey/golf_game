@@ -1,0 +1,51 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+import * as L from './05_lib.js'; import * as F from './05_fp.js'; import * as U from './05_up.js';
+const { THREE, V, std, glow, mk } = L;
+const ctx = U.setup({ fov: 70, fog: 0x0a0812, bg: 0x0a0812, fogD: 0.11, exposure: 1.15 }); const { s, c } = ctx; s.add(c);
+c.position.set(0.7, 1.4, 2.7); c.lookAt(-0.35, 1.2, -1.5);
+const kidWall = U.wallpaper({ seed: 12, base: '#26304a', ink: '#c9b27a', motif: 'star', damp: 0.6, repeat: [2.4, 1.1] });
+U.room(s, { w: 5.2, d: 6.5, h: 2.6, wallTex: kidWall, trim: 0xd8d0c0 });
+s.add(new THREE.AmbientLight(0x303a60, 0.25)); s.add(new THREE.HemisphereLight(0x4a5a90, 0x100808, 0.35));
+F.windowMoon(s, 2.59, 1.5, -0.9, -Math.PI / 2, { i: 140, tx: 0.6 });
+const lampL = new THREE.PointLight(0xffb070, 3.5, 4, 1.6); lampL.position.set(-2.3, 0.95, 1.2); s.add(lampL);
+mk(new THREE.CylinderGeometry(0.08, 0.14, 0.16, 16, 1, true), std(0xe8c890, { e: 0xffa050, ei: 0.8, side: THREE.DoubleSide }), -2.3, 0.95, 1.2, s); mk(new THREE.BoxGeometry(0.45, 0.6, 0.4), std(0x3a2418), -2.3, 0.3, 1.2, s);
+const key = new THREE.SpotLight(0xb0a0ff, 18, 8, 0.5, 0.9, 1.4); key.position.set(1.8, 2.4, 1.5); key.target.position.set(0.2, 1.2, -1.5); s.add(key, key.target);
+// the Wardrobe, mid-telegraph: leaning in, doors gaping, legs flexed for the slam
+const wd = U.wardrobeCreature({ lift: 0.55, open: 0.9, eye: 7, lean: 0.06, inner: 0.35, eyeCol: 0xffa23a, innerCol: 0x4a2208 }); wd.position.set(0.2, 0, -1.5); wd.rotation.y = 0.12; wd.scale.setScalar(1.12); s.add(wd);
+const inner = new THREE.PointLight(0xffa23a, 3, 3.0, 1.8); inner.position.set(0.2, 1.9, -0.95); s.add(inner);
+F.ring(s, 0.2, -1.15, 1.8, 0xffa23a, 1.8, 0.03);
+const back = new THREE.SpotLight(0x8aa0ff, 25, 9, 0.6, 0.8, 1.5); back.position.set(-1.5, 2.5, -3.1); back.target.position.set(0.2, 1.2, -1.5); s.add(back, back.target);
+// stairs doorway (hazard) on the left, child's bed + ghost Sleeper
+F.doorway(s, -1.55, -3.24, 0, { hazard: true });
+const bed = new THREE.Group(); bed.position.set(-1.65, 0, -0.2); s.add(bed);
+const frameM = new THREE.MeshPhysicalMaterial({ map: U.woodGrain({ seed: 5, base: [58, 36, 24] }), roughness: 0.45, clearcoat: 0.3 });
+mk(new U.RoundedBoxGeometry(1.0, 0.26, 1.9, 4, 0.08), new THREE.MeshPhysicalMaterial({ map: U.quilt({ seed: 6, cols: ['#384a7a', '#c9b27a', '#6a2a3a', '#d8d0c0'], n: 5 }), roughness: 0.95, sheen: 0.7, sheenColor: new THREE.Color(0x8a9ac8) }), 0, 0.43, 0, bed);
+mk(new U.RoundedBoxGeometry(1.05, 0.28, 1.95, 2, 0.03), frameM, 0, 0.14, 0, bed);
+mk(new U.RoundedBoxGeometry(1.08, 0.8, 0.07, 2, 0.02), frameM, 0, 0.55, -1.0, bed);
+for (const sx of [-1, 1]) mk(new THREE.SphereGeometry(0.05, 14, 10), frameM, sx * 0.5, 0.98, -1.0, bed);
+mk(new U.RoundedBoxGeometry(0.5, 0.13, 0.32, 4, 0.06), new THREE.MeshPhysicalMaterial({ color: 0xd0d0dc, roughness: 1, sheen: 0.5 }), 0, 0.62, -0.75, bed);
+F.ghostBox(s, 1.05, 0.6, 1.95, -1.65, 0.3, -0.2); F.ghostBox(s, 0.9, 2.05, 0.1, -1.55, 1.02, -3.2, 0);
+U.ghostSleeper(s, -1.65, 0.58, -0.2, 0);
+{ const ar = F.pushArrow(s, -1.65, -0.55, 0, { len: 1.2, k: 1.5, y: 0.8 }); ar.scale.x = 1.7; ar.rotation.x = -Math.PI / 2 + 0.75; }
+// toys + clutter
+const bl = [0xc04040, 0x40a0c0, 0xd0b040]; for (let i = 0; i < 6; i++) { const b = mk(new U.RoundedBoxGeometry(0.12, 0.12, 0.12, 2, 0.015), new THREE.MeshPhysicalMaterial({ color: bl[i % 3], roughness: 0.4, clearcoat: 0.6 }), 1.2 + (i % 3) * 0.16, 0.06 + Math.floor(i / 3) * 0.12, 0.2 + (i % 2) * 0.05, s); b.rotation.y = i; }
+const bear = U.teddy(); bear.position.set(-0.4, 0, 0.3); bear.rotation.y = 0.6; s.add(bear);
+const nl = mk(new THREE.SphereGeometry(0.06, 14, 10), glow(0xffa040, 0.6), 2.5, 0.35, 1.2, s); // the nightlight, dying
+// rug
+const rug = mk(new THREE.CircleGeometry(0.9, 64), new THREE.MeshPhysicalMaterial({ map: U.quilt({ seed: 9, cols: ['#6a2a3a', '#5a2232', '#7a3446'], n: 12 }), roughness: 1, sheen: 0.8, sheenColor: new THREE.Color(0x9a4a5a) }), 0.4, 0.005, 0.6, s); rug.position.set(0.3, 0.005, 1.0); rug.rotation.x = -Math.PI / 2;
+U.pointMotes(s, { n: 400, min: [-2, 0.3, -3], max: [2, 2.4, 1.5], col: [1.0, 0.9, 0.82], size: 0.012, opacity: 0.55 });
+U.arm(c, { x: 0.3, y: -0.3, rx: -0.5, ry: 0.2, rz: -0.25, blade: 0.6 });
+function tealTether(to, o = {}) { // the held Tether (ch06 §8): blue-green #5FD3D0, not the old gold
+  c.updateMatrixWorld(); const from = V(o.fx ?? -0.42, o.fy ?? -0.36, -0.75).applyMatrix4(c.matrixWorld);
+  const mid = from.clone().lerp(to, 0.5); mid.y -= o.sag ?? 0.25;
+  const pts = [from, from.clone().lerp(mid, 0.5).add(V(0, 0.05, 0)), mid, mid.clone().lerp(to, 0.5), to];
+  L.tube(pts, 0.0035, glow(0x5fd3d0, 2.4), s, 80, 6); L.tube(pts, 0.01, glow(0x5fd3d0, 0.8, 0.22), s, 80, 6);
+}
+tealTether(V(-1.6, 0.82, -0.1), { sag: 0.12 });
+const tag = document.createElement('div'); tag.style.cssText = 'position:absolute;left:34px;bottom:26px;font:600 15px "DejaVu Sans";color:#efe2d2;text-shadow:0 1px 4px #000;letter-spacing:1px';
+tag.innerHTML = 'HOME 1, WREN ASHBY · THE WARDROBE · slam telegraph 0.90 s · push 3 away from it<br><span style="font:500 13px DejaVu Sans;color:#c0b0c0">Amber ring = slam radius (the tell). White arrow on the ghost Sleeper = where this hit would shove the real body (toward the stairs).</span>';
+document.body.appendChild(tag);
+U.finish(ctx, { fogDensity: 0.06, lamps: [{ pos: V(-2.3, 0.95, 1.2), color: [0.9, 0.55, 0.25] }, { pos: V(0.2, 1.9, -0.95), color: [1.2, 0.6, 0.15] }, { pos: V(-1.65, 0.6, -0.2), color: [0.5, 0.4, 0.28] }], ambient: [0.01, 0.012, 0.03], expK: 1.1 });
+</script></body></html>

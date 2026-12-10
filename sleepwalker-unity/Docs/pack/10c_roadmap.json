@@ -1,0 +1,5967 @@
+{
+ "chapter": "10",
+ "version": "1.2",
+ "date": "2026-12-09",
+ "canon": "00_CANON.md v1.2",
+ "engine": "Unity 6000.6.12f1 (URP; 6.3 LTS fallback), C#, Steamworks.NET, FMOD for Unity + Steam Audio; characters code-built in Blender + CC0 (no paid Meshy)",
+ "start": "2026-12-14",
+ "launch": "2029-11-13",
+ "nextFest": [
+  "2029-10-15",
+  "2029-10-22"
+ ],
+ "contingency": 1.15,
+ "effectiveDaysPerWeek": 4.4,
+ "totals": {
+  "phases": 152,
+  "devDays": 585,
+  "devDaysWithContingency": 673,
+  "phaseTests": 468,
+  "gateTests": 17
+ },
+ "idNote": "v1.0 IDs are kept. New phases use P000 or a letter suffix (P011a, P079a, P126a) so build order stays ID order and no test ID changes.",
+ "blocks": [
+  {
+   "code": "FND",
+   "name": "Foundation and rules core",
+   "gate": "G0 Foundation",
+   "start": "2026-12-14",
+   "end": "2027-02-16",
+   "devDays": 35,
+   "phaseCount": 14,
+   "firstPhase": "P000",
+   "lastPhase": "P012"
+  },
+  {
+   "code": "PSH",
+   "name": "First-person push prototype",
+   "gate": "G1 Push reads",
+   "start": "2027-02-16",
+   "end": "2027-04-28",
+   "devDays": 39,
+   "phaseCount": 14,
+   "firstPhase": "P013",
+   "lastPhase": "P026"
+  },
+  {
+   "code": "CMB",
+   "name": "Combat, Lucidity and failure",
+   "gate": null,
+   "start": "2027-04-28",
+   "end": "2027-07-01",
+   "devDays": 35,
+   "phaseCount": 14,
+   "firstPhase": "P027",
+   "lastPhase": "P040"
+  },
+  {
+   "code": "DAY",
+   "name": "Waking Hour (day prep)",
+   "gate": null,
+   "start": "2027-07-01",
+   "end": "2027-07-29",
+   "devDays": 15,
+   "phaseCount": 8,
+   "firstPhase": "P041",
+   "lastPhase": "P048"
+  },
+  {
+   "code": "VS1",
+   "name": "Home 1 vertical slice",
+   "gate": "G2 Vertical slice",
+   "start": "2027-07-29",
+   "end": "2027-11-12",
+   "devDays": 58,
+   "phaseCount": 16,
+   "firstPhase": "P049",
+   "lastPhase": "P064"
+  },
+  {
+   "code": "STP",
+   "name": "Steam page and announce",
+   "gate": "G3 Page live",
+   "start": "2027-11-12",
+   "end": "2027-12-06",
+   "devDays": 13,
+   "phaseCount": 6,
+   "firstPhase": "P065",
+   "lastPhase": "P070"
+  },
+  {
+   "code": "PRD",
+   "name": "Production systems",
+   "gate": null,
+   "start": "2027-12-06",
+   "end": "2028-02-06",
+   "devDays": 34,
+   "phaseCount": 11,
+   "firstPhase": "P071",
+   "lastPhase": "P080"
+  },
+  {
+   "code": "HMB",
+   "name": "Homes 2-8 blockout",
+   "gate": "G4 Alpha",
+   "start": "2028-02-06",
+   "end": "2028-11-27",
+   "devDays": 161,
+   "phaseCount": 24,
+   "firstPhase": "P081",
+   "lastPhase": "P104"
+  },
+  {
+   "code": "DMO",
+   "name": "Public demo",
+   "gate": "G4b Public demo",
+   "start": "2028-11-27",
+   "end": "2029-01-06",
+   "devDays": 22,
+   "phaseCount": 8,
+   "firstPhase": "P105",
+   "lastPhase": "P112"
+  },
+  {
+   "code": "ART",
+   "name": "Content, art and audio passes",
+   "gate": "G5 Beta",
+   "start": "2029-01-06",
+   "end": "2029-09-15",
+   "devDays": 138,
+   "phaseCount": 23,
+   "firstPhase": "P113",
+   "lastPhase": "P134"
+  },
+  {
+   "code": "REL",
+   "name": "Next Fest, release and launch",
+   "gate": "G6 Next Fest / G7 RC / G8 Launch",
+   "start": "2029-09-15",
+   "end": "2029-11-26",
+   "devDays": 35,
+   "phaseCount": 14,
+   "firstPhase": "P135",
+   "lastPhase": "P148"
+  }
+ ],
+ "gates": [
+  {
+   "gate": "G0 Foundation",
+   "phase": "P012",
+   "date": "2027-02-16"
+  },
+  {
+   "gate": "G1 Push reads",
+   "phase": "P026",
+   "date": "2027-04-28"
+  },
+  {
+   "gate": "G2 Vertical slice",
+   "phase": "P064",
+   "date": "2027-11-12"
+  },
+  {
+   "gate": "G3 Page live",
+   "phase": "P070",
+   "date": "2027-12-06"
+  },
+  {
+   "gate": "G4 Alpha",
+   "phase": "P104",
+   "date": "2028-11-27"
+  },
+  {
+   "gate": "G4b Public demo",
+   "phase": "P112",
+   "date": "2029-01-06"
+  },
+  {
+   "gate": "G5 Beta",
+   "phase": "P134",
+   "date": "2029-09-15"
+  },
+  {
+   "gate": "G6 Next Fest",
+   "phase": "P136",
+   "date": "2029-10-22"
+  },
+  {
+   "gate": "G7 RC",
+   "phase": "P145",
+   "date": "2029-11-06"
+  },
+  {
+   "gate": "G8 Launch",
+   "phase": "P146",
+   "date": "2029-11-13"
+  }
+ ],
+ "phases": [
+  {
+   "id": "P000",
+   "block": "FND",
+   "goal": "Evaluate the sibling Unity project (branch `claude/project-thread-404h4r`)",
+   "deps": [],
+   "deliverable": "Audit of `sleepwalker-unity/` on that branch of the repo: does it open in Unity 6000.6.12f1 (the user's editor; 6.3 LTS fallback), build in batch mode, keep rules code engine-free, follow ch09's layers and ch11's character spec? ADR: **adopt**, **port pieces** or **restart**, with the list of what moves into P001-P012",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2026-12-14",
+   "end": "2026-12-18",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-BLD-000-1",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "The branch opens and builds a Windows x64 player in batch mode, or every blocking error is listed in the audit",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-000-2",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Any push/hazard rules code in it runs the greybox golden cases; pass rate recorded (0 % allowed, but recorded)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-000-3",
+     "area": "ART",
+     "kind": "manual check",
+     "check": "Every character already in it (the six code-made stand-ins imported by `MeshyImport`) has a ledger row (generator version, CC0 base) and is mapped to ch05's roster per ch11 §11.6, or is marked for rebuild",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-000-4",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "ADR records adopt / port / restart, with the days it saves or costs against P001-P012",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P001",
+   "block": "FND",
+   "goal": "Unity 6000.6.12f1 (URP) project, repo layout and licences ledger",
+   "deps": [
+    "P000"
+   ],
+   "deliverable": "Unity 6000.6.12f1 project from the URP template in git (or the sibling project conformed, per the P000 ADR): Git LFS rules for FBX/PSD/WAV/EXR, Force Text serialisation, visible meta files, UnityYAMLMerge set up, editor version pinned in `ProjectSettings/ProjectVersion.txt`; `assets/LEDGER.csv` (file, source URL, licence, author); README build steps",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2026-12-18",
+   "end": "2026-12-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-BLD-001-1",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Clean clone builds a Windows x64 IL2CPP player in batch mode (`-batchmode -nographics`, build script method) in CI with zero errors",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-001-2",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Ledger check fails the build if any file under `Assets/` lacks a ledger row with an allowed licence (CC0, Fab Standard, Asset Store EULA, CC BY 4.0 with credit (Meshy free plan), own work including generator output)",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-001-3",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Project opens in the pinned editor on a second machine with no compile errors, missing scripts or missing references",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P002",
+   "block": "FND",
+   "goal": "CI pipeline: GameCI tests, Windows build, artefact upload",
+   "deps": [
+    "P001"
+   ],
+   "deliverable": "GitHub Actions with GameCI `unity-test-runner` (Unity Test Framework, EditMode + PlayMode) and `unity-builder` (StandaloneWindows64); Library folder cache; Unity licence activated from repository secrets; build artefact with version stamp",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2026-12-21",
+   "end": "2026-12-27",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-BLD-002-1",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "A deliberately failing unit test turns the pipeline red and blocks merge to main",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-002-2",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Every build shows `version+commit` on the title screen and in `build_info.json` (written by a pre-build step)",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-002-3",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Full pipeline time from push to artefact <= 25 min with a warm Library cache",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P003",
+   "block": "FND",
+   "goal": "Rules core port: house grid, Sleeper state, push resolution (deterministic)",
+   "deps": [
+    "P001"
+   ],
+   "deliverable": "`Sleepwalker.Rules` C# assembly (asmdef with `noEngineReferences: true`, integer/fixed-point maths): 0.8 m house grid, Sleeper pose/cell, `ApplyPush(dir8, strength)` with 8-way axis bias (ch02 §14.5); port of the greybox `rules.ts` (draft PR 13)",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2026-12-27",
+   "end": "2027-01-03",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SIM-003-1",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Golden cases exported from the greybox tests (>= 40 push inputs) give identical Sleeper cells in the C# port, in EditMode tests and in a plain `dotnet test` run outside Unity",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-003-2",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Rules assembly compiles with `noEngineReferences`; any `UnityEngine` reference fails compilation, and a lint fails CI if the flag is removed",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-003-3",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Push of strength 0 is a no-op; push into a wall stops at the wall and logs a `blocked` event",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P004",
+   "block": "FND",
+   "goal": "Fixed-step simulation clock and seeded RNG service",
+   "deps": [
+    "P003"
+   ],
+   "deliverable": "60 Hz rules tick driven by our own clock (not `Time.deltaTime`), `Rng` with named streams per system; frame-rate-independent rules",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-01-03",
+   "end": "2027-01-07",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SIM-004-1",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Same seed + same input tape gives a byte-identical state hash after 10,000 ticks, run 3 times",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-004-2",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Rules results identical at render 30, 60 and 144 fps for a 5-minute tape",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-004-3",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Analyzer check: no `UnityEngine.Random`, `System.Random`, `Time.*` or float maths inside `Sleepwalker.Rules` outside `Rng` and the fixed-point helpers",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P005",
+   "block": "FND",
+   "goal": "Input tape record/replay and state hashing",
+   "deps": [
+    "P004"
+   ],
+   "deliverable": "Record every input and tick; replay to the same hash; save tape on crash",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-01-07",
+   "end": "2027-01-10",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SIM-005-1",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Replaying a recorded 20-min session reproduces the final state hash",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-005-2",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Tape survives a forced process kill (flushed at least every 5 s)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-005-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "A tape recorded on build N replays on N+1 or reports a clear version mismatch, never a silent divergence",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P006",
+   "block": "FND",
+   "goal": "Headless bot harness",
+   "deps": [
+    "P005"
+   ],
+   "deliverable": "Bot API (move, look, attack, parry, peek) driving the rules core; batch runner (`dotnet` console, no Unity needed) with CSV output",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-01-10",
+   "end": "2027-01-16",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SIM-006-1",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "1,000 seeded bot nights run headless in <= 10 min on CI",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-006-2",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Bot that only stands still produces the expected Drift-only outcome distribution for the test house",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-006-3",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Runner exits non-zero if any night throws, soft-locks (> 60 s no state change) or diverges on replay",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P007",
+   "block": "FND",
+   "goal": "First-person controller and camera comfort baseline",
+   "deps": [
+    "P001"
+   ],
+   "deliverable": "First-person controller on `CharacterController`, Input System look (mouse/gamepad), Cinemachine camera with FOV, head-bob toggle, crouch",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-01-16",
+   "end": "2027-01-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-007-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "FOV slider 70-110 (default 90), head-bob off by default, camera shake 0-100 % all work and persist",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-007-2",
+     "area": "ACC",
+     "kind": "human playtest",
+     "check": "5 testers play 10 min in the test house: none reports nausea above 2/5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-007-3",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Input to camera motion <= 3 frames at 60 fps (240 fps video of a mouse flick)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P008",
+   "block": "FND",
+   "goal": "Input remapping and gamepad support",
+   "deps": [
+    "P007"
+   ],
+   "deliverable": "Input System action asset for keyboard/mouse, XInput and DualSense; rebinding UI (`PerformInteractiveRebinding`); glyph swap",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-01-21",
+   "end": "2027-01-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-008-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Every action remappable on both devices; conflicts flagged",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-008-2",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Hot-swapping devices updates prompts within one frame",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-008-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Whole test house playable with gamepad only and with mouse+keyboard only",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P009",
+   "block": "FND",
+   "goal": "Save system skeleton (versioned, atomic)",
+   "deps": [
+    "P003"
+   ],
+   "deliverable": "JSON save with schema version in `Application.persistentDataPath`, atomic write (temp file + `File.Replace`), migration hook, Steam Cloud-ready path",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-01-25",
+   "end": "2027-01-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SAVE-009-1",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Killing the process during a write never corrupts the previous save (200 randomised kills)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-009-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "A v1 save loads in v2 through the migration hook; unknown future version shows a clear message",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-009-3",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Save/load round-trip gives an identical rules-state hash",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P010",
+   "block": "FND",
+   "goal": "Debug overlay, telemetry log and test-build probes",
+   "deps": [
+    "P005"
+   ],
+   "deliverable": "F-key overlay (Sleeper cell, push queue, Lucidity, Stir, fps), local CSV telemetry, probe hooks for playtests behind a `SLEEPWALKER_PROBES` scripting define",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-01-29",
+   "end": "2027-02-01",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-BLD-010-1",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Telemetry writes deaths, wakes, injuries, pushes, peeks, dream hour times per session with build + seed",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-010-2",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Overlay and probes are compiled out of release builds (the release build profile has no `SLEEPWALKER_PROBES` define; a CI check greps the player assembly)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-010-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Opt-in telemetry prompt; default off in release; no network sending",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P011",
+   "block": "FND",
+   "goal": "Asset pipeline: FBX/glTF import presets, LODs, BC7/BC5, Addressables, CC0 intake",
+   "deps": [
+    "P001"
+   ],
+   "deliverable": "`AssetPostprocessor` + Preset Manager presets (BC7 albedo/ORM, BC5 normals, mipmap streaming, LOD Group, collision); glTFast for glTF; one Addressables group per home; a sample CC0 interior kit imported and ledgered",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-02-01",
+   "end": "2027-02-07",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-011-1",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Importing an FBX or glTF fixture applies the preset (compression, LOD, collision) with no manual steps (EditMode test)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-011-2",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Texture memory report per scene and per Addressables group generated in CI",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-011-3",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Ledger check passes for the sample kit",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P011a",
+   "block": "FND",
+   "goal": "Code-built character pipeline proof (chapter 11)",
+   "deps": [
+    "P011"
+   ],
+   "deliverable": "One test Sleeper end to end from the Blender generator in `characters/src/` (`cast.py` parameters, `rig.py` Unity-Humanoid bones, `moves.py` 30 fps clips, `build.py` FBX + GLB + `build_report.json`), on a CC0 MPFB base, imported as Humanoid with a valid Avatar; a sleepwalk loop retargeted; an Animator where rules state drives position (root motion off); steps written in `docs/character_pipeline.md`",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-02-07",
+   "end": "2027-02-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-011a-1",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Import validator: Humanoid Avatar valid, LOD0 <= 25k triangles, <= 2 materials, textures within ch06 budgets; CI fails otherwise",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-011a-2",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Sleepwalk loop on the 0.8 m grid: foot sliding <= 3 cm per step in a top-down capture strip",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-011a-3",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Ledger row records the generator version, the CC0 base and its source URL, and the date (any Meshy free-plan asset also records its CC BY 4.0 credit)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P012",
+   "block": "FND",
+   "goal": "Steam integration stub and Windows packaging",
+   "deps": [
+    "P002"
+   ],
+   "deliverable": "Steamworks.NET init (`SteamManager`), `steam_appid.txt` for development only, `SteamAPI.RestartAppIfNecessary` in release, app ID placeholder, achievements stub, Steam overlay check, SteamPipe depot script",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-02-12",
+   "end": "2027-02-16",
+   "gate": "G0 Foundation",
+   "tests": [
+    {
+     "id": "T-STM-012-1",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Build launches with and without Steam running; no crash when Steam is absent",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-012-2",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Shift+Tab overlay opens in game; pause triggers on overlay",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-012-3",
+     "area": "STM",
+     "kind": "automated",
+     "check": "Depot upload script produces a valid build in a private branch",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P013",
+   "block": "PSH",
+   "goal": "Real-house test home and Sleeper body in 3D",
+   "deps": [
+    "P003",
+    "P011a"
+   ],
+   "deliverable": "One small greybox two-storey house on the 0.8 m grid (stairs, kitchen stove, window, front door); the Sleeper body from P011a, animated kinematically from rules state (root motion off)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-02-16",
+   "end": "2027-02-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-HAZ-013-1",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "Sleeper's 3D position always equals the rules-core cell within 2 cm after each tick",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-013-2",
+     "area": "HAZ",
+     "kind": "capture+review",
+     "check": "Sleeper silhouette readable at 12 m in greyscale capture from 4 standard angles",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-013-3",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "All six hazard types from canon are placeable as data in the test house",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P014",
+   "block": "PSH",
+   "goal": "Dream space and mapping to the real house",
+   "deps": [
+    "P013"
+   ],
+   "deliverable": "Dream arena authored over the same footprint at ×2 (1 step = 1.6 m of dream floor), rotated only in quarter turns per room; direction map dream -> house",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-02-22",
+   "end": "2027-02-27",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SIM-014-1",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Every dream-floor cell maps to exactly one house direction set; unmapped cells fail validation",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-014-2",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "A room rotated a quarter turn maps hits correctly in 8 test directions",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-014-3",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "3 of 5 testers can say which way 'forward in the dream' moves the Sleeper after 5 min",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P015",
+   "block": "PSH",
+   "goal": "Shove direction and push resolution in first person",
+   "deps": [
+    "P014",
+    "P006"
+   ],
+   "deliverable": "Enemy shove vectors (attacker -> Sleeper, v1.4) -> push direction (8-way with axis bias, ch02 §14.5) and strength classes light/heavy; contact tests Theo's circle first (body-block), then her; hits on Theo never push; push events into rules core",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-02-27",
+   "end": "2027-03-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PUSH-015-1",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Hit from angle a resolves to the 8-way direction in ch02's axis-bias golden table, in the mapped frame, for 360 test angles",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-015-2",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Heavy hit pushes 2 cells (default) and stops at walls; push chain events logged",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-015-3",
+     "area": "PUSH",
+     "kind": "bot",
+     "check": "Seeded bot nights: no push ever occurs without a telegraph event >= `PUSH_TELEGRAPH_MS` before it",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P016",
+   "block": "PSH",
+   "goal": "Tether: glowing thread from hand to Sleeper",
+   "deps": [
+    "P015"
+   ],
+   "deliverable": "Tether as a URP ribbon (Shader Graph) from Theo's hand to the Sleeper's ghost position; tension shows the queued push direction",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-03-04",
+   "end": "2027-03-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PUSH-016-1",
+     "area": "PUSH",
+     "kind": "capture+review",
+     "check": "Tether visible against every surface in the test house in greyscale + blur captures",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-016-2",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Tether shows the incoming push direction from telegraph start, every hit, 1,000 bot hits",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-016-3",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe: >= 70 % of predictions correct in first 10 min (first pass; G1 needs 80 %)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P017",
+   "block": "PSH",
+   "goal": "Ghost house overlay",
+   "deps": [
+    "P014"
+   ],
+   "deliverable": "Faint real-house walls, stairs and hazards drawn in the dream; distance fade; hazard glyphs",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-03-12",
+   "end": "2027-03-19",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PUSH-017-1",
+     "area": "PUSH",
+     "kind": "capture+review",
+     "check": "Hazards in the ghost house distinct by shape and value, not colour alone (3 CVD filters)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-017-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Glance test: from a 1 s screenshot, >= 80 % of testers name the hazard nearest the Sleeper",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-017-3",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Overlay costs <= 1.5 ms GPU at 1080p Medium on min spec (Unity Profiler GPU module)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P018",
+   "block": "PSH",
+   "goal": "Peeking: close eyes to see the real house",
+   "deps": [
+    "P017"
+   ],
+   "deliverable": "Hold-to-peek: dream fades, real house fades in around the Sleeper; dream keeps running (risk)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-03-19",
+   "end": "2027-03-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PUSH-018-1",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Peek in and out <= 250 ms each; enemies keep acting during the peek",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-018-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Testers use peek unprompted within 5 min (>= 4 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-018-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Peek works as hold or toggle (setting)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P019",
+   "block": "PSH",
+   "goal": "Push preview: landing marker and hazard warning",
+   "deps": [
+    "P016",
+    "P017"
+   ],
+   "deliverable": "Before a telegraphed shove lands on her, a marker shows the Sleeper's landing cell; red ring if it lands on a hazard",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-03-25",
+   "end": "2027-03-30",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PUSH-019-1",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Preview cell equals the resolved landing cell in 100 % of 10,000 bot shoves",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-019-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Blame test: after an injury, >= 80 % say the correct cause in their own words",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-019-3",
+     "area": "PUSH",
+     "kind": "capture+review",
+     "check": "Marker visible with eyes on enemy (marker within 25 degrees of screen centre or edge arrow)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P020",
+   "block": "PSH",
+   "goal": "Drift: the body wanders unless anchored",
+   "deps": [
+    "P015"
+   ],
+   "deliverable": "Drift timer, drift direction bias toward nearest hazard, anchoring by pillow/rug items (stub)",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-03-30",
+   "end": "2027-04-03",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-HAZ-020-1",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "Drift step cadence equals `DRIFT_INTERVAL_S` +- 1 tick; telegraphed 2 s ahead on the Tether",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-020-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle bot: Sleeper reaches a hazard in the test house in 4-8 min (design target)",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-020-3",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "Anchored Sleeper never drifts; anchor removal resumes drift next interval",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P021",
+   "block": "PSH",
+   "goal": "Hazards: injure, wake and their consequences",
+   "deps": [
+    "P020"
+   ],
+   "deliverable": "Stairs, stove, hearth, window, front door, bath with injury/wake rules and outcomes",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-04-03",
+   "end": "2027-04-08",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-HAZ-021-1",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "Each hazard triggers its outcome exactly once per entry; data-driven table matches combat chapter",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-021-2",
+     "area": "HAZ",
+     "kind": "human playtest",
+     "check": "Failure screen names cause and counter; >= 4 of 5 testers can restate it",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-021-3",
+     "area": "HAZ",
+     "kind": "automated",
+     "check": "Death/wake to control <= 5 s including reload",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P022",
+   "block": "PSH",
+   "goal": "Three readability variants for A/B (Tether only / Tether+ghost / all + preview)",
+   "deps": [
+    "P018",
+    "P019",
+    "P021"
+   ],
+   "deliverable": "Build switch with 3 variants; probe questionnaire; telemetry tagging",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-04-08",
+   "end": "2027-04-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-022-1",
+     "area": "PT",
+     "kind": "automated",
+     "check": "Variant flag recorded in every telemetry row",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-022-2",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "Probe questions identical across variants (scripted)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-022-3",
+     "area": "PT",
+     "kind": "automated",
+     "check": "Each variant passes the bot no-unreadable-push check",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P023",
+   "block": "PSH",
+   "goal": "Push-readability playtest round 1 (5 blind testers)",
+   "deps": [
+    "P022"
+   ],
+   "deliverable": "Session logs, probe results, video; ranked fixes list",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-04-12",
+   "end": "2027-04-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-023-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "5 testers new to the game, 30 min each, 3 variants counterbalanced",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-023-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Report: per-variant prediction accuracy, blame accuracy, peek count, fear 1-7",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-023-3",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "Every failed probe tagged with a cause category",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P024",
+   "block": "PSH",
+   "goal": "Fix round and readability round 2",
+   "deps": [
+    "P023"
+   ],
+   "deliverable": "Fixes from round 1; second blind round of 5",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-04-17",
+   "end": "2027-04-23",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-024-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "New 5 testers; prediction accuracy >= 80 % after 20 min in the chosen variant",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-024-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Blame accuracy >= 80 %; no tester says 'random' about a push",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-024-3",
+     "area": "PUSH",
+     "kind": "capture+review",
+     "check": "Greyscale + blur captures re-checked after fixes",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P025",
+   "block": "PSH",
+   "goal": "Feel tuning: telegraph timing, hit-stop, push audio",
+   "deps": [
+    "P024"
+   ],
+   "deliverable": "`PUSH_TELEGRAPH_MS`, hit-stop by class, push sound per class and per floor surface",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-04-23",
+   "end": "2027-04-27",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-025-1",
+     "area": "AUD",
+     "kind": "human playtest",
+     "check": "Eyes-shut test: testers tell light vs heavy push by sound in >= 90 % of 20 cues",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-025-2",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Hit-stop frames match the class table (light 3, heavy 8 at 60 fps)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-025-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Push readable muted (visual only) and with eyes shut (audio only) in a scripted check",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P026",
+   "block": "PSH",
+   "goal": "GATE G1: the push reads in first person (pivot point)",
+   "deps": [
+    "P025"
+   ],
+   "deliverable": "Gate report: metrics vs thresholds; decision continue / change solution / fall back to third-person peek camera",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-04-27",
+   "end": "2027-04-28",
+   "gate": "G1 Push reads",
+   "tests": [
+    {
+     "id": "T-PT-026-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "G1 thresholds all met in round 2 or a round 3 (see 10 section 2)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-026-2",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "Decision recorded as an ADR with evidence links",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-026-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Determinism suite green on the gate build",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P027",
+   "block": "CMB",
+   "goal": "Melee core: strike, block, parry window",
+   "deps": [
+    "P015"
+   ],
+   "deliverable": "Two-hand dream weapon (per combat chapter), strike chain, block, parry with window",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-04-28",
+   "end": "2027-05-06",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-027-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Parry window equals `PARRY_MS` at 30/60/144 fps (tick-based)",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-027-2",
+     "area": "CMB",
+     "kind": "human playtest",
+     "check": "Toy test: testers keep striking a dummy 2 min unprompted (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-027-3",
+     "area": "CMB",
+     "kind": "capture+review",
+     "check": "Strike/hit/perfect each have distinct sound + VFX tier",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P028",
+   "block": "CMB",
+   "goal": "Enemy framework: perception, telegraph, attack data",
+   "deps": [
+    "P027",
+    "P006"
+   ],
+   "deliverable": "Enemy state machine, attack data tables (wind-up, active, recovery, push class, target tag Seeker/Fixated/Hunter, v1.4)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-05-06",
+   "end": "2027-05-11",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-028-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Every attack row has wind-up >= 340 ms (new) and a push class; validator fails otherwise",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-028-2",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Bot fights 500 seeded duels with no stuck enemy state",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-028-3",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Enemy behaviour deterministic under replay",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P029",
+   "block": "CMB",
+   "goal": "Enemy archetype 1: the Reacher (pins a direction)",
+   "deps": [
+    "P028"
+   ],
+   "deliverable": "First archetype, asks 'can you get between it and her before it reaches her?' (v1.4)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-05-11",
+   "end": "2027-05-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-029-1",
+     "area": "CMB",
+     "kind": "human playtest",
+     "check": "Testers step into its want-line and block a grab within 3 encounters (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-029-2",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Bot win rate vs archetype 40-70 % (intermediate)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-029-3",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "All Reacher attacks telegraph on the Tether",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P030",
+   "block": "CMB",
+   "goal": "Enemy archetype 2: the Swarm (many light pushes)",
+   "deps": [
+    "P028"
+   ],
+   "deliverable": "Asks 'can you stop many small pushes adding up?'",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-05-17",
+   "end": "2027-05-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-030-1",
+     "area": "CMB",
+     "kind": "human playtest",
+     "check": "Testers name the threat after 2 encounters",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-030-2",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Chained light pushes preview the cumulative landing cell",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-030-3",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "12 swarm units hold p95 <= 16.7 ms on min spec",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P031",
+   "block": "CMB",
+   "goal": "Enemy archetype 3: the Heavy (one big shove)",
+   "deps": [
+    "P028"
+   ],
+   "deliverable": "Asks 'can you stop the one shove that matters?'",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-05-22",
+   "end": "2027-05-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-031-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Heavy wind-up 1.2-2.0 s with audio cue at start",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-031-2",
+     "area": "CMB",
+     "kind": "human playtest",
+     "check": "Testers parry a Heavy by encounter 3 (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-031-3",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "Heavy landing preview shown >= 1 s before impact",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P032",
+   "block": "CMB",
+   "goal": "Lucidity: earn and spend",
+   "deps": [
+    "P027"
+   ],
+   "deliverable": "Earned by perfect parries/kills; spent to steer the Sleeper or bend the dream (2 verbs MVP)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-05-28",
+   "end": "2027-06-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LUC-032-1",
+     "area": "LUC",
+     "kind": "automated",
+     "check": "Earn/spend values match the combat chapter table; cap enforced",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-032-2",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Bot that hoards vs bot that spends: spender protects Sleeper better (else spend is not worth it)",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-032-3",
+     "area": "LUC",
+     "kind": "human playtest",
+     "check": "Testers spend Lucidity unprompted by end of first night (>= 4 of 5)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P033",
+   "block": "CMB",
+   "goal": "Player harm, Sleeper harm, Stir and night outcome rules",
+   "deps": [
+    "P021",
+    "P032"
+   ],
+   "deliverable": "Player 'fade' state, Sleeper injury tiers, the **Stir** meter (3 pips, filled by clustered shoves on her; the third pip wakes the dreamer), dawn win, wake loss; outcome screen",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-02",
+   "end": "2027-06-06",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-033-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Every loss path ends on an outcome screen naming cause, never a soft-lock",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-033-2",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Seeded bots reach each outcome (dawn, Stir wake, hazard wake, injury, player fade) at least once in 1,000 nights",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-033-3",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Retry restarts at the last checkpoint with <= 60 s replayed",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P034",
+   "block": "CMB",
+   "goal": "Night structure: dream hours, chime checkpoints, dawn clock",
+   "deps": [
+    "P033"
+   ],
+   "deliverable": "A night is 3-5 dream hours of ~3 min each, with a chime checkpoint after each hour (ch04); diegetic dawn clock",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-06",
+   "end": "2027-06-09",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-034-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Checkpoint at every chime; save written atomically",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-034-2",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Pause anywhere stops the dawn clock",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-034-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "No 5-min span with no decision, surprise or feeling in >= 4 of 5 testers' logs",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P035",
+   "block": "CMB",
+   "goal": "Hit-stop, camera kick and juice tiers with sliders",
+   "deps": [
+    "P027",
+    "P025"
+   ],
+   "deliverable": "Three-channel impact (freeze, sound, kick); juice tier slider; flash limiter",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-09",
+   "end": "2027-06-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-035-1",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Flashes <= 3 per second in all combat VFX (frame analysis)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-035-2",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Shake slider 0 % removes all kicks; reduced-flash option works",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-035-3",
+     "area": "CMB",
+     "kind": "capture+review",
+     "check": "Miss, hit and perfect visibly and audibly distinct",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P036",
+   "block": "CMB",
+   "goal": "Fear dial and assists",
+   "deps": [
+    "P033"
+   ],
+   "deliverable": "Story / Standard / Nightmare presets plus individual assists (slower telegraphs, longer parry, push preview always on, jump-scare softening)",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-13",
+   "end": "2027-06-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-036-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Difficulty and each assist changeable any time from pause",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-036-2",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Assist values applied to rules core deterministically (recorded in tape)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-036-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Story-mode tester finishes the test night without a loss they call unfair",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P037",
+   "block": "CMB",
+   "goal": "Encounter director (paced threat, not random odds)",
+   "deps": [
+    "P029",
+    "P030",
+    "P031",
+    "P034"
+   ],
+   "deliverable": "Authored encounter beats with a pacing director that varies timing within bounds, never difficulty odds",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-06-17",
+   "end": "2027-06-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-037-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Threat on 4-10 % of a dream hour's minutes, never two peaks back to back",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-037-2",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Director choices seeded and replayable",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-037-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Fear rating at rests <= 3/7 and at peaks >= 5/7 (median)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P038",
+   "block": "CMB",
+   "goal": "Bot balance pass across archetypes and assists",
+   "deps": [
+    "P037",
+    "P036"
+   ],
+   "deliverable": "Balance CSVs; win/loss/injury rates per preset",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-22",
+   "end": "2027-06-26",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-038-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard: bot dawn rate 50-75 % first attempt; Story >= 90 %; Nightmare 20-45 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-038-2",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "No single Lucidity use wins > 60 % of encounters (no dominant strategy)",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-038-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Balance report reviewed against felt-difficulty survey",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P039",
+   "block": "CMB",
+   "goal": "Combat readability capture suite",
+   "deps": [
+    "P035",
+    "P037"
+   ],
+   "deliverable": "Automated screenshots/greyscale/CVD of each enemy attack phase",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-06-26",
+   "end": "2027-06-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-039-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Enemies read by silhouette in flat-black capture at 8 m",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-039-2",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "One top-tier effect on screen at a time in all captures",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-039-3",
+     "area": "ACC",
+     "kind": "capture+review",
+     "check": "Three colour-blind filters keep telegraphs distinct",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P040",
+   "block": "CMB",
+   "goal": "Combat playtest round (5 blind)",
+   "deps": [
+    "P038",
+    "P039"
+   ],
+   "deliverable": "PT-C report, fixes list",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-06-28",
+   "end": "2027-07-01",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-040-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Fun: median 'want to play another night' >= 4/5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-040-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Felt vs measured difficulty within 1 point on 5-point scale per dream hour",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-040-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Push prediction stays >= 80 % with enemies active",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P041",
+   "block": "DAY",
+   "goal": "Waking Hour layer: walk the real house by day",
+   "deps": [
+    "P013",
+    "P009"
+   ],
+   "deliverable": "Day mode in the real house as Theo's unseen presence (per story chapter), timer-free",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-07-01",
+   "end": "2027-07-07",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-DAY-041-1",
+     "area": "DAY",
+     "kind": "human playtest",
+     "check": "Testers understand day prepares night within 3 min (>= 4 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-041-2",
+     "area": "DAY",
+     "kind": "automated",
+     "check": "Day state serialises into the night's rules state",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-041-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "No time pressure in day; pause anywhere",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P042",
+   "block": "DAY",
+   "goal": "Prep actions: rugs, pillows, locked doors",
+   "deps": [
+    "P041",
+    "P020"
+   ],
+   "deliverable": "3 prep verbs with limited charges per day; effect on hazards and drift; household noise feeds Stir (ch03)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-07-07",
+   "end": "2027-07-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-DAY-042-1",
+     "area": "DAY",
+     "kind": "automated",
+     "check": "Each prep effect matches the hazard table (e.g. locked door blocks a push edge), and day noise adds Stir per ch03's table",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-042-2",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "Bot comparison: prepared house lowers injury rate by >= 30 % vs unprepared",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-042-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No single prep layout is best on > 60 % of seeded nights (prep stays a decision)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P043",
+   "block": "DAY",
+   "goal": "Night preview from day: ghost of likely drift paths",
+   "deps": [
+    "P042"
+   ],
+   "deliverable": "Optional ghost lines showing drift tendencies",
+   "devDays": 2,
+   "tier": "S",
+   "start": "2027-07-12",
+   "end": "2027-07-16",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-DAY-043-1",
+     "area": "DAY",
+     "kind": "human playtest",
+     "check": "Testers use the preview to place a prep item (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-043-2",
+     "area": "DAY",
+     "kind": "automated",
+     "check": "Preview paths equal bot idle-drift paths for that seed",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-043-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Preview off in Nightmare, on by default in Story",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P044",
+   "block": "DAY",
+   "goal": "Clues and the dreamer's life in the day",
+   "deps": [
+    "P041"
+   ],
+   "deliverable": "Readable props (letters, photos) and environmental story hooks feeding the night",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-07-16",
+   "end": "2027-07-20",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-044-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Every clue prop has subtitle-safe text <= 2 lines x 40 chars per screen",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-044-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "Testers can state the dreamer's fear after the day (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-044-3",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Text >= 18 px at 1080p, contrast >= 4.5:1 on worst background",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P045",
+   "block": "DAY",
+   "goal": "Day-night transition and sleep sequence",
+   "deps": [
+    "P041",
+    "P034"
+   ],
+   "deliverable": "Transition scene (falling into the dream); skippable after first view",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-07-20",
+   "end": "2027-07-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-045-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Transition skippable on repeat; never replayed after a retry",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-045-2",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "Transition load <= 4 s on min spec SSD",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-045-3",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Save at transition",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P046",
+   "block": "DAY",
+   "goal": "Day UI: inventory of prep charges, house map",
+   "deps": [
+    "P042"
+   ],
+   "deliverable": "Diegetic notebook map; prep charges shown",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-07-22",
+   "end": "2027-07-23",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-046-1",
+     "area": "ACC",
+     "kind": "capture+review",
+     "check": "Map icons distinct in greyscale",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-046-2",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "UI scales to 200 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-046-3",
+     "area": "DAY",
+     "kind": "human playtest",
+     "check": "No tester asks 'how many can I place?'",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P047",
+   "block": "DAY",
+   "goal": "Day/night bot balance",
+   "deps": [
+    "P042",
+    "P038"
+   ],
+   "deliverable": "Combined loop balance (prep x combat)",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-07-23",
+   "end": "2027-07-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-DAY-047-1",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "Combined bot: dawn rate within target bands for each preset",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-047-2",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "Skipping prep entirely is still survivable on Story",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-047-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Replays identical across day+night tapes",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P048",
+   "block": "DAY",
+   "goal": "Full-loop greybox playtest (day + night)",
+   "deps": [
+    "P047",
+    "P040"
+   ],
+   "deliverable": "PT-L report",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-07-25",
+   "end": "2027-07-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-048-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "5 blind testers finish one loop; median fun >= 4/5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-048-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Testers retell a moment where prep saved the Sleeper (>= 2 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-048-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "No tester calls a push or wake 'random'",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P049",
+   "block": "VS1",
+   "goal": "Home 1 *The Unsent* (Wren Ashby): real-house layout (final footprint)",
+   "deps": [
+    "P048"
+   ],
+   "deliverable": "14 Gull Lane on the 0.8 m grid per ch04: top bunk, turning stairs, front door; collision; nav",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-07-29",
+   "end": "2027-08-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-049-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Every room reachable; every hazard reachable by the Sleeper by at least one push path",
+     "status": "specified"
+    },
+    {
+     "id": "T-LVL-049-2",
+     "area": "LVL",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard in 4-8 min",
+     "status": "specified"
+    },
+    {
+     "id": "T-LVL-049-3",
+     "area": "LVL",
+     "kind": "manual check",
+     "check": "Footprint matches level chapter plan within 0.5 m",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P050",
+   "block": "VS1",
+   "goal": "Home 1 *The Unsent* (Wren Ashby): dream architecture (surreal blockout)",
+   "deps": [
+    "P049",
+    "P014"
+   ],
+   "deliverable": "The house of letters folded over the real plan at ×2, quarter-turn rooms only; mapped directions",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2027-08-05",
+   "end": "2027-08-14",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-050-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Direction-map validator passes for every dream cell",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-050-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 80 % in Home 1 rooms incl. folded ones",
+     "status": "specified"
+    },
+    {
+     "id": "T-LVL-050-3",
+     "area": "LVL",
+     "kind": "human playtest",
+     "check": "Testers point to the house's front door from the dream at 2 checkpoints (>= 3 of 5)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P051",
+   "block": "VS1",
+   "goal": "Home 1 *The Unsent* (Wren Ashby): nights, encounters and director script",
+   "deps": [
+    "P050",
+    "P037"
+   ],
+   "deliverable": "3 nights of 3-5 dream hours each (ch04), encounter beats, rest beats; teaches push, Tether and basic prep",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-08-14",
+   "end": "2027-08-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-051-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Bot dawn rate in Standard 50-75 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-051-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Interest curve: one peak per dream hour, rest after each",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-051-3",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "No encounter placed where the preview marker is off-screen without an edge arrow",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P052",
+   "block": "VS1",
+   "goal": "Home 1 *The Unsent* (Wren Ashby): nightmare theme and the Wardrobe climax",
+   "deps": [
+    "P050"
+   ],
+   "deliverable": "Letters motif; Unsent swarm (light pushes); the Wardrobe as the home's climax (ch05)",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-08-22",
+   "end": "2027-08-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-052-1",
+     "area": "ART",
+     "kind": "human playtest",
+     "check": "Testers name the dreamer's fear from the dream alone (>= 3 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-052-2",
+     "area": "CMB",
+     "kind": "human playtest",
+     "check": "Bespoke enemy asks a new question (tester notes a changed tactic)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-052-3",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Motif readable in greyscale capture",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P053",
+   "block": "VS1",
+   "goal": "Home 1 *The Unsent* (Wren Ashby): story, day clues and Rest Beat",
+   "deps": [
+    "P044",
+    "P051"
+   ],
+   "deliverable": "Scripted scenes, sleep-talk, Rest Beat (Letter No. 1 folded into a lantern); subtitles",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-08-29",
+   "end": "2027-09-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-053-1",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "Ending: >= 3 of 5 testers report feeling something (1-7 'moved' >= 4)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-053-2",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Every scene skippable, none replayed after a retry",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-053-3",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Subtitles on by default, <= 40 chars x 2 lines, speaker named",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P054",
+   "block": "VS1",
+   "goal": "Art direction pass: URP lighting, fog, palette (Soft Ruin)",
+   "deps": [
+    "P050"
+   ],
+   "deliverable": "Baked lightmaps + Adaptive Probe Volumes (no realtime-GI dependency on Low/Medium), height fog, per-home Volume profile and LUT per ch06/ch07",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2027-09-05",
+   "end": "2027-09-14",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-054-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Style matches graphics chapter references (art review checklist >= 8/10)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-054-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on GTX 1060 at 1080p Medium",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-054-3",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Darkness never hides a hazard: hazard luminance >= 3:1 vs surround",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P055",
+   "block": "VS1",
+   "goal": "Set dressing with CC0 / Megascans / packs",
+   "deps": [
+    "P054",
+    "P011"
+   ],
+   "deliverable": "Furnished house + dream rooms; ledger complete",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2027-09-14",
+   "end": "2027-09-24",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-055-1",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger 100 % complete; no disallowed licence",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-055-2",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "No repeated hero prop visible twice in one frame (capture sweep)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-055-3",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "Draw calls <= 2,000 and VRAM <= 3.5 GB at Medium",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P056",
+   "block": "VS1",
+   "goal": "Home 1 characters (code-built) and Theo's hands",
+   "deps": [
+    "P052",
+    "P054"
+   ],
+   "deliverable": "Code-built Humanoid characters from the Blender generator per ch06 §10 and ch11: Wren (Sleeper and day), the Unsent swarm unit, the Wardrobe; animation sets (sleepwalk, push-stumble, idle, tells, attacks, deaths) per ch11; Theo's viewmodel hands built by hand",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2027-09-24",
+   "end": "2027-10-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-056-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Enemy silhouettes distinct in flat-black at 8 m",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-056-2",
+     "area": "ART",
+     "kind": "human playtest",
+     "check": "Testers describe enemies as 'unsettling' not 'goofy' (>= 4 of 5)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-056-3",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Sleeper readable through the ghost overlay at 12 m",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-056-4",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Every Home 1 clip on ch11's list exists and the tell key frame sits within ±1 frame of the attack data's wind-up end",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P057",
+   "block": "VS1",
+   "goal": "Audio pass: ambience, enemy cues, push sounds, music stems",
+   "deps": [
+    "P051",
+    "P025"
+   ],
+   "deliverable": "Per ch08 with FMOD for Unity + Steam Audio: ambience beds, cue set, landing pre-creaks, adaptive music layers",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-10-05",
+   "end": "2027-10-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-057-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Every verb and state change has a distinct sound (checklist)",
+     "status": "specified"
+    },
+    {
+     "id": "T-AUD-057-2",
+     "area": "AUD",
+     "kind": "human playtest",
+     "check": "Eyes-shut: testers locate an off-screen enemy to within 45 degrees (>= 70 %)",
+     "status": "specified"
+    },
+    {
+     "id": "T-AUD-057-3",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Separate master/effects/music/voice/ambience sliders persist",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P058",
+   "block": "VS1",
+   "goal": "UI/UX pass: HUD-light, menus, settings",
+   "deps": [
+    "P036",
+    "P046"
+   ],
+   "deliverable": "Title, pause, settings (graphics, audio, controls, access), minimal HUD",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-10-12",
+   "end": "2027-10-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-058-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Title to control <= 3 inputs (Continue / New -> control)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-058-2",
+     "area": "ACC",
+     "kind": "capture+review",
+     "check": "All text >= 18 px at 1080p; scalable to 200 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-058-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Settings persist across restarts",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P059",
+   "block": "VS1",
+   "goal": "Performance pass on min spec",
+   "deps": [
+    "P055",
+    "P056"
+   ],
+   "deliverable": "Profiling (Unity Profiler, Frame Debugger), LODs, occlusion culling, PSO warm-up at load (Unity 6 PSO tracing or a `ShaderVariantCollection` warm-up)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-10-17",
+   "end": "2027-10-23",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PERF-059-1",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms, no frame >= 100 ms over a 10-min Home 1 route on GTX 1060",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-059-2",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "No shader or PSO compile during play: no compile markers in a 10-min Profiler capture after warm-up",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-059-3",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "Boot to title <= 10 s on SATA SSD",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P060",
+   "block": "VS1",
+   "goal": "Save/continue and chapter flow for Home 1",
+   "deps": [
+    "P053",
+    "P009"
+   ],
+   "deliverable": "Autosave at dream hour starts, Continue, chapter select stub",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-10-23",
+   "end": "2027-10-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SAVE-060-1",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Kill at random x 20 during Home 1: lose <= 60 s each time",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-060-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Continue resumes the exact dream hour and prep state",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-060-3",
+     "area": "ACC",
+     "kind": "human playtest",
+     "check": "'Could I stop now without losing anything?' answered yes at 10 random moments",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P061",
+   "block": "VS1",
+   "goal": "Vertical-slice bug bash and soak",
+   "deps": [
+    "P059",
+    "P060"
+   ],
+   "deliverable": "Bug list to zero A/B bugs; 2-hour soak",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-10-25",
+   "end": "2027-10-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-061-1",
+     "area": "REL",
+     "kind": "automated",
+     "check": "2-hour soak: no crash, leak < 200 MB growth",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-061-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Zero open A (crash/soft-lock/save loss) or B (blocks progress) bugs",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-061-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Determinism suite green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P062",
+   "block": "VS1",
+   "goal": "Vertical-slice blind playtest (2 rounds of 5)",
+   "deps": [
+    "P061"
+   ],
+   "deliverable": "PT-VS report: fear, fun, readability, retellable moments",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-10-28",
+   "end": "2027-11-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-062-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Push prediction >= 85 %, blame >= 85 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-062-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Median fun >= 4/5; >= 3 of 5 'would buy/wishlist'",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-062-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Peak fear >= 5/7; no scare type rated lower on repeat by > 1 point",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P063",
+   "block": "VS1",
+   "goal": "Vertical-slice fixes and capture build",
+   "deps": [
+    "P062"
+   ],
+   "deliverable": "Fixes; trailer capture tools (free cam, hide HUD, time freeze)",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-11-05",
+   "end": "2027-11-10",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-063-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Capture tools hidden from release builds",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-063-2",
+     "area": "MKT",
+     "kind": "capture+review",
+     "check": "20 key-art screenshots at 1080p captured from the build",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-063-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Fix list closed or deferred with reason",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P064",
+   "block": "VS1",
+   "goal": "GATE G2: vertical slice of Home 1",
+   "deps": [
+    "P063"
+   ],
+   "deliverable": "Gate review: quality gates QG-01..QG-16 at VS level; scope and budget re-plan",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-11-10",
+   "end": "2027-11-12",
+   "gate": "G2 Vertical slice",
+   "tests": [
+    {
+     "id": "T-PT-064-1",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "All G2 exit criteria met (section 2), including the engine ADR from P000 confirmed against VS evidence",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-064-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Budget decision (art option) confirmed or changed with evidence",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-064-3",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Schedule re-forecast from actual phase days (+-15 %)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P065",
+   "block": "STP",
+   "goal": "Capsule art set",
+   "deps": [
+    "P064"
+   ],
+   "deliverable": "Header 920x430, small 462x174, main 1232x706, vertical 748x896, library 600x900 + hero + logo",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2027-11-12",
+   "end": "2027-11-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-065-1",
+     "area": "MKT",
+     "kind": "human playtest",
+     "check": "Squint test: 10 strangers say 'horror' and describe the hook from the small capsule (>= 6 of 10)",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-065-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "All sizes delivered at Steam specs; logo legible at 184x69",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-065-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Art is original; ledger row for any commissioned piece",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P066",
+   "block": "STP",
+   "goal": "Announce trailer (60-80 s)",
+   "deps": [
+    "P063"
+   ],
+   "deliverable": "Trailer per trailer beats (section 10.3), captured in engine",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-11-17",
+   "end": "2027-11-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-066-1",
+     "area": "MKT",
+     "kind": "human playtest",
+     "check": "Push rule understood from trailer alone by >= 6 of 10 viewers",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-066-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "First gameplay inside 5 s; title + 'Wishlist' at end",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-066-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Music licence/ownership recorded",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P067",
+   "block": "STP",
+   "goal": "Steam store page",
+   "deps": [
+    "P065",
+    "P066",
+    "P012"
+   ],
+   "deliverable": "Description, 5+ screenshots/GIFs, tags, mature-content survey, system requirements",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2027-11-25",
+   "end": "2027-11-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STM-067-1",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Page passes Valve review first time or fixes logged",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-067-2",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "First line of description states the hook (push rule)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-067-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Min spec on page equals tested min spec",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P068",
+   "block": "STP",
+   "goal": "Press kit, website, devlog channel",
+   "deps": [
+    "P066"
+   ],
+   "deliverable": "One-page site with press kit, mailing list",
+   "devDays": 2,
+   "tier": "S",
+   "start": "2027-11-28",
+   "end": "2027-12-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-068-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Press kit has fact sheet, 10 screenshots, trailer, logo, contact",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-068-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Mailing list double opt-in, GDPR-compliant",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-068-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Devlog cadence plan: 2 posts/month",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P069",
+   "block": "STP",
+   "goal": "Wishlist tracking dashboard",
+   "deps": [
+    "P067"
+   ],
+   "deliverable": "Weekly export of Steamworks wishlist stats into a sheet; UTM links",
+   "devDays": 1,
+   "tier": "S",
+   "start": "2027-12-02",
+   "end": "2027-12-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-069-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Weekly wishlist adds/deletes and conversion recorded",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-069-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "UTM links for each channel",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-069-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Milestone alerts at 2k/7k/15k/30k",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P070",
+   "block": "STP",
+   "goal": "GATE G3: page live and announce",
+   "deps": [
+    "P067",
+    "P068",
+    "P069"
+   ],
+   "deliverable": "Page public; announce push (social, press, communities)",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2027-12-04",
+   "end": "2027-12-06",
+   "gate": "G3 Page live",
+   "tests": [
+    {
+     "id": "T-MKT-070-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Page public; trailer posted on 3+ channels",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-070-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Wishlists recorded from day 1",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-070-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Coming-soon date range set (no exact date)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P071",
+   "block": "PRD",
+   "goal": "Home template and content pipeline",
+   "deps": [
+    "P064"
+   ],
+   "deliverable": "Home scene template (Unity scene template + ScriptableObject data tables for hazards, encounters, prep), validator tool run in CI",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2027-12-06",
+   "end": "2027-12-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-071-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator runs on every home in CI (reachability, mapping, telegraph rules)",
+     "status": "specified"
+    },
+    {
+     "id": "T-LVL-071-2",
+     "area": "LVL",
+     "kind": "manual check",
+     "check": "New home scaffolded in <= 1 day from template",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-071-3",
+     "area": "SIM",
+     "kind": "automated",
+     "check": "Homes are data, not code: no home-specific script in rules core",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P072",
+   "block": "PRD",
+   "goal": "Surreal architecture kit (procedural + modular)",
+   "deps": [
+    "P054"
+   ],
+   "deliverable": "Code-made impossible geometry: stretched corridors, recursive doorways, room folds",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2027-12-13",
+   "end": "2027-12-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-072-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Kit pieces snap on the 1.6 m dream grid (0.8 m real × 2); no seams in captures",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-072-2",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Procedural rooms keep hazard readability (luminance rule)",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-072-3",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "Kit room <= 300 draw calls",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P073",
+   "block": "PRD",
+   "goal": "Enemy kit expansion (archetypes 4-6)",
+   "deps": [
+    "P038"
+   ],
+   "deliverable": "Three more archetypes, each asking a new question",
+   "devDays": 6,
+   "tier": "S",
+   "start": "2027-12-22",
+   "end": "2028-01-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-073-1",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Each new archetype's question documented and different from existing six",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-073-2",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Bot win rate 40-70 % per archetype",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-073-3",
+     "area": "PUSH",
+     "kind": "automated",
+     "check": "All attacks pass telegraph validator",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P074",
+   "block": "PRD",
+   "goal": "Narrative system: dialogue, journal, flags",
+   "deps": [
+    "P053"
+   ],
+   "deliverable": "Dialogue runner on Yarn Spinner for Unity (MIT; replaces a hand-built runner), journal of dreamers, story flags; Unity Localization string tables",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2028-01-02",
+   "end": "2028-01-06",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-074-1",
+     "area": "STY",
+     "kind": "automated",
+     "check": "All strings via keys; missing key fails CI",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-074-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Flags saved and restored with saves",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-074-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Journal readable with 200 % text scale",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P075",
+   "block": "PRD",
+   "goal": "Between-homes flow (Theo's thread through Lowmere)",
+   "deps": [
+    "P074"
+   ],
+   "deliverable": "Chapter transitions and map of Lowmere per story chapter",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2028-01-06",
+   "end": "2028-01-11",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-075-1",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "Testers can say where they are in the story arc between homes",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-075-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Chapter select unlocks completed homes",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-075-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Every transition skippable",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P076",
+   "block": "PRD",
+   "goal": "Accessibility suite completion",
+   "deps": [
+    "P058"
+   ],
+   "deliverable": "Remap, subtitles styles, colour-blind aids, reduced flashes, arachnophobia-style motif toggles, hold->toggle",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2028-01-11",
+   "end": "2028-01-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ACC-076-1",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Checklist against quality gates QG-10..QG-13 passes",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-076-2",
+     "area": "ACC",
+     "kind": "human playtest",
+     "check": "One-handed, muted and colour-blind runs of a Home 1 dream hour complete",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-076-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Content warnings screen with optional motif toggles",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P077",
+   "block": "PRD",
+   "goal": "Settings and graphics presets with auto-detect",
+   "deps": [
+    "P059"
+   ],
+   "deliverable": "Low (Steam Deck 800p/40), Medium (GTX 1060 1080p/60), High (RTX 3070 1440p/60), Ultra as URP assets; auto-pick on first run; upscaler option (URP STP or FSR 1)",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2028-01-17",
+   "end": "2028-01-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PERF-077-1",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "Auto-detect picks Low on Steam Deck, Medium on GTX 1060 and High on RTX 3070",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-077-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Low preset holds 40 fps at 800p on Steam Deck in Home 1's heaviest room",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-077-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "All settings persist and apply without restart where possible",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P078",
+   "block": "PRD",
+   "goal": "Achievements and stats design (Steam)",
+   "deps": [
+    "P012"
+   ],
+   "deliverable": "20-30 achievements tied to play stories, not grind",
+   "devDays": 1,
+   "tier": "S",
+   "start": "2028-01-21",
+   "end": "2028-01-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STM-078-1",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "No achievement requires grinding or missable-only content without warning",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-078-2",
+     "area": "STM",
+     "kind": "automated",
+     "check": "Each achievement unlock tested in a scripted save",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-078-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Icons ledgered",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P079",
+   "block": "PRD",
+   "goal": "Steam Cloud and save robustness",
+   "deps": [
+    "P060",
+    "P012"
+   ],
+   "deliverable": "Steam Auto-Cloud config; conflict handling",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2028-01-22",
+   "end": "2028-01-24",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-SAVE-079-1",
+     "area": "SAVE",
+     "kind": "manual check",
+     "check": "Save made on PC A continues on PC B",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-079-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Cloud conflict shows both timestamps; no silent overwrite",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-079-3",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Saves survive game update (migration test)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P079a",
+   "block": "PRD",
+   "goal": "Character batch for Homes 2-8 from the generator (alpha quality)",
+   "deps": [
+    "P011a",
+    "P056"
+   ],
+   "deliverable": "Rigged Humanoid Sleepers and day versions for Mo, Edith, Gordon, Marta, Frank, Neville and Ruth; the Walkers; Theo's own body for Ward 3; base meshes for each home's enemies; the shared sleepwalk/push library from ch11 on every body",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-01-24",
+   "end": "2028-02-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-079a-1",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Import validator green for every character",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-079a-2",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Line-up capture: all Sleepers distinct in flat-black silhouette at 12 m and keep ch06 rules (ovals, mitten hands, eyes closed)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-079a-3",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "The Walkers read cooler-white than Ruth's candle-white Sleeper in a greyscale + colour capture",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-079a-4",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Ledger rows complete with generator version and CC0 base for every generated asset",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P080",
+   "block": "PRD",
+   "goal": "Production pipeline review",
+   "deps": [
+    "P071",
+    "P072",
+    "P073",
+    "P074",
+    "P075",
+    "P079a"
+   ],
+   "deliverable": "Timed dry-run: one throwaway mini-home through the full pipeline",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2028-02-02",
+   "end": "2028-02-06",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-BLD-080-1",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Mini-home built in <= 5 days end to end",
+     "status": "specified"
+    },
+    {
+     "id": "T-LVL-080-2",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "All validators green on the mini-home",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-080-3",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Per-home estimate updated from the dry-run",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P081",
+   "block": "HMB",
+   "goal": "Home 2 *Last Orders* (Mo Pike): real house, hazards and prep",
+   "deps": [
+    "P080"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-02-06",
+   "end": "2028-02-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-081-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-081-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-081-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P082",
+   "block": "HMB",
+   "goal": "Home 2 *Last Orders* (Mo Pike): dream blockout and encounters",
+   "deps": [
+    "P081"
+   ],
+   "deliverable": "Dream architecture at ×2; 3 nights of 3-5 dream hours (ch04); encounters introducing: full prep economy and household; Unpaid Bills; boss Final Notice",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2028-02-17",
+   "end": "2028-03-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-082-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-082-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-082-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-082-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P083",
+   "block": "HMB",
+   "goal": "Home 2 *Last Orders* (Mo Pike): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P082",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-03-04",
+   "end": "2028-03-14",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-083-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-083-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-083-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P084",
+   "block": "HMB",
+   "goal": "Home 3 *Chalk* (Edith Saltonstall): real house, hazards and prep",
+   "deps": [
+    "P081"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-03-14",
+   "end": "2028-03-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-084-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-084-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-084-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P085",
+   "block": "HMB",
+   "goal": "Home 3 *Chalk* (Edith Saltonstall): dream blockout and encounters",
+   "deps": [
+    "P084"
+   ],
+   "deliverable": "Dream architecture at ×2; 4 nights of 3-5 dream hours (ch04); encounters introducing: Tooth Rain (MOVE push); boss The Long Smile",
+   "devDays": 10,
+   "tier": "M",
+   "start": "2028-03-25",
+   "end": "2028-04-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-085-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-085-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-085-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-085-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P086",
+   "block": "HMB",
+   "goal": "Home 3 *Chalk* (Edith Saltonstall): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P085",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-04-12",
+   "end": "2028-04-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-086-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-086-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-086-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P087",
+   "block": "HMB",
+   "goal": "Home 4 *A Deer on the Road* (Gordon Dace): real house, hazards and prep",
+   "deps": [
+    "P084"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-04-21",
+   "end": "2028-05-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-087-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-087-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-087-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P088",
+   "block": "HMB",
+   "goal": "Home 4 *A Deer on the Road* (Gordon Dace): dream blockout and encounters",
+   "deps": [
+    "P087"
+   ],
+   "deliverable": "Dream architecture at ×2; 4 nights of 3-5 dream hours (ch04); encounters introducing: ice and slide floors, Highbeams; boss The Oncoming",
+   "devDays": 10,
+   "tier": "M",
+   "start": "2028-05-02",
+   "end": "2028-05-20",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-088-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-088-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-088-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-088-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P089",
+   "block": "HMB",
+   "goal": "Home 4 *A Deer on the Road* (Gordon Dace): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P088",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-05-20",
+   "end": "2028-05-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-089-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-089-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-089-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P090",
+   "block": "HMB",
+   "goal": "Home 5 *Six Minutes* (Marta Kowal): real house, hazards and prep",
+   "deps": [
+    "P087"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-05-29",
+   "end": "2028-06-09",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-090-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-090-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-090-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P091",
+   "block": "HMB",
+   "goal": "Home 5 *Six Minutes* (Marta Kowal): dream blockout and encounters",
+   "deps": [
+    "P090"
+   ],
+   "deliverable": "Dream architecture at ×2; 4 nights of 3-5 dream hours (ch04); encounters introducing: water, wet floors, rising damp; boss The Deep End",
+   "devDays": 10,
+   "tier": "M",
+   "start": "2028-06-09",
+   "end": "2028-06-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-091-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-091-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-091-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-091-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P092",
+   "block": "HMB",
+   "goal": "Home 5 *Six Minutes* (Marta Kowal): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P091",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-06-28",
+   "end": "2028-07-07",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-092-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-092-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-092-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P093",
+   "block": "HMB",
+   "goal": "Home 6 *The Report* (Sgt Frank Ibbotson): real house, hazards and prep",
+   "deps": [
+    "P090"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-07-07",
+   "end": "2028-07-18",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-093-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-093-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-093-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P094",
+   "block": "HMB",
+   "goal": "Home 6 *The Report* (Sgt Frank Ibbotson): dream blockout and encounters",
+   "deps": [
+    "P093"
+   ],
+   "deliverable": "Dream architecture at ×2; 4 nights of 3-5 dream hours (ch04); encounters introducing: Mirror You; boss The Vanity",
+   "devDays": 10,
+   "tier": "M",
+   "start": "2028-07-18",
+   "end": "2028-08-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-094-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-094-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-094-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-094-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P095",
+   "block": "HMB",
+   "goal": "Home 6 *The Report* (Sgt Frank Ibbotson): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P094",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-08-05",
+   "end": "2028-08-14",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-095-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-095-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-095-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P096",
+   "block": "HMB",
+   "goal": "Home 7 *The Sluice* (Neville Crane): real house, hazards and prep",
+   "deps": [
+    "P093"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-08-14",
+   "end": "2028-08-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-096-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-096-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-096-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P097",
+   "block": "HMB",
+   "goal": "Home 7 *The Sluice* (Neville Crane): dream blockout and encounters",
+   "deps": [
+    "P096"
+   ],
+   "deliverable": "Dream architecture at ×2; 4 nights of 3-5 dream hours (ch04); encounters introducing: the house rearranges each night (sluice gates); a second Sleeper only if ch01 supports it",
+   "devDays": 10,
+   "tier": "M",
+   "start": "2028-08-25",
+   "end": "2028-09-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-097-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-097-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-097-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-097-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P098",
+   "block": "HMB",
+   "goal": "Home 7 *The Sluice* (Neville Crane): story scenes (placeholder VO) and Rest Beat",
+   "deps": [
+    "P097",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-09-13",
+   "end": "2028-09-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-098-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-098-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-098-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P099",
+   "block": "HMB",
+   "goal": "Home 8 *Home* (Ruth Marsh's house, then Ward 3 Bed 4): real house, hazards and prep",
+   "deps": [
+    "P096"
+   ],
+   "deliverable": "Footprint on the 0.8 m grid per ch04, hazards, prep layout, day clues placeholder",
+   "devDays": 7,
+   "tier": "M",
+   "start": "2028-09-22",
+   "end": "2028-10-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-099-1",
+     "area": "LVL",
+     "kind": "automated",
+     "check": "Validator: reachability, mapping, hazards reachable",
+     "status": "specified"
+    },
+    {
+     "id": "T-HAZ-099-2",
+     "area": "HAZ",
+     "kind": "bot",
+     "check": "Idle-drift bot reaches first hazard within the home's target window",
+     "status": "specified"
+    },
+    {
+     "id": "T-DAY-099-3",
+     "area": "DAY",
+     "kind": "bot",
+     "check": "No prep layout best on > 60 % of seeded nights",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P100",
+   "block": "HMB",
+   "goal": "Home 8 *Home* (Ruth Marsh's house, then Ward 3 Bed 4): dream blockout and encounters",
+   "deps": [
+    "P099"
+   ],
+   "deliverable": "Dream architecture at ×2; 3 nights of 3-5 dream hours (ch04); encounters introducing: Ruth's house (2 nights, the Walkers), then Ward 3 Bed 4 with Theo's own body as the Sleeper; boss The Undertow",
+   "devDays": 12,
+   "tier": "M",
+   "start": "2028-10-04",
+   "end": "2028-10-26",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-100-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard bot dawn rate 50-75 %; difficulty steps up no more than one band from the previous home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PUSH-100-2",
+     "area": "PUSH",
+     "kind": "human playtest",
+     "check": "Freeze probe >= 85 % in this home's new spaces",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-100-3",
+     "area": "CMB",
+     "kind": "manual check",
+     "check": "Twist documented: what this home changes about the right answer",
+     "status": "specified"
+    },
+    {
+     "id": "T-LUC-100-4",
+     "area": "LUC",
+     "kind": "bot",
+     "check": "Spending Lucidity beats hoarding it on >= 60 % of seeded nights in this home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P101",
+   "block": "HMB",
+   "goal": "Home 8 *Home* (Ruth Marsh's house, then Ward 3 Bed 4): story scenes (placeholder VO), Ruth's recognition and the endings",
+   "deps": [
+    "P100",
+    "P074"
+   ],
+   "deliverable": "Scripted story beats, ending of rest; temp audio",
+   "devDays": 8,
+   "tier": "M",
+   "start": "2028-10-26",
+   "end": "2028-11-10",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-101-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Story beats match the story chapter outline; every scene skippable",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-101-2",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "'Moved' rating >= 4/7 for the ending (internal + 3 testers)",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-101-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Full-home replay deterministic",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-101-4",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "All three endings in ch01 (Morning, The Keeper, Lantern Night) reachable, and each understood by >= 4 of 5 testers; Ruth sees Theo exactly once",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P102",
+   "block": "HMB",
+   "goal": "Full-campaign stitch and timing pass",
+   "deps": [
+    "P101"
+   ],
+   "deliverable": "All 8 homes playable start to finish; chapter flow; timing logs",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2028-11-10",
+   "end": "2028-11-16",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-LVL-102-1",
+     "area": "LVL",
+     "kind": "human playtest",
+     "check": "Two internal full playthroughs of all 29 nights: total 10.5-13 h median",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-102-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Save/continue across every home boundary",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-102-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Bot campaign run: no soft-lock in 100 seeded campaigns",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P103",
+   "block": "HMB",
+   "goal": "Alpha blind playtest (3 rounds of 5, Homes 1-4 / 3-6 / 5-8)",
+   "deps": [
+    "P102"
+   ],
+   "deliverable": "PT-A report",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2028-11-16",
+   "end": "2028-11-25",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-103-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Median fun >= 4/5 for every home; no home below 3.5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-103-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Repetition check: no tester rates 'this feels like the last home' >= 4/5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-103-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Push prediction stays >= 85 % in every home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P104",
+   "block": "HMB",
+   "goal": "GATE G4: Alpha",
+   "deps": [
+    "P103"
+   ],
+   "deliverable": "Gate review; scope cut decision point (see 10 section 8)",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2028-11-25",
+   "end": "2028-11-27",
+   "gate": "G4 Alpha",
+   "tests": [
+    {
+     "id": "T-PT-104-1",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "All G4 exit criteria met",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-104-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Scope-cut ladder applied if forecast launch slips > 8 weeks",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-104-3",
+     "area": "BLD",
+     "kind": "manual check",
+     "check": "Schedule re-forecast",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P105",
+   "block": "DMO",
+   "goal": "Demo scope: prologue + Home 1 (polished), 45-60 min",
+   "deps": [
+    "P104"
+   ],
+   "deliverable": "Demo branch; content lock; demo ending card with wishlist CTA",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2028-11-27",
+   "end": "2028-11-30",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-105-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Demo contains no content beyond Home 1 except the teaser",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-105-2",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Separate demo app ID; demo saves do not break full game",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-105-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "End card links to store page",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P106",
+   "block": "DMO",
+   "goal": "Demo polish from VS playtest notes and alpha learnings",
+   "deps": [
+    "P105"
+   ],
+   "deliverable": "Home 1 brought to beta quality",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2028-11-30",
+   "end": "2028-12-11",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-106-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 9/10 for demo areas",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-106-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "QG-07 frame pacing on min spec, and 40 fps on the Steam Deck Low tier (if the Should is in)",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-106-3",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Full accessibility suite in demo",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P107",
+   "block": "DMO",
+   "goal": "Demo onboarding and first 10 minutes",
+   "deps": [
+    "P106"
+   ],
+   "deliverable": "First-minute hook, first push within 3 min, first scare by 5 min",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2028-12-11",
+   "end": "2028-12-17",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-107-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Testers reach first push within 3 min and first decision within 60 s",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-107-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Quit rate before minute 10 <= 10 % in blind test",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-107-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "5 of 5 testers can explain the push rule after 10 min",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P108",
+   "block": "DMO",
+   "goal": "Demo telemetry (opt-in) and feedback form",
+   "deps": [
+    "P106",
+    "P010"
+   ],
+   "deliverable": "Opt-in anonymised stats, in-game feedback link",
+   "devDays": 1,
+   "tier": "S",
+   "start": "2028-12-17",
+   "end": "2028-12-18",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-108-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Opt-in only; privacy note on page",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-108-2",
+     "area": "MKT",
+     "kind": "automated",
+     "check": "Events for: start, first push, first loss, finish, quit point",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-108-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Feedback form link in pause menu",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P109",
+   "block": "DMO",
+   "goal": "Demo blind playtest and streamer test",
+   "deps": [
+    "P107"
+   ],
+   "deliverable": "2 rounds of 5 + 3 small streamers",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2028-12-18",
+   "end": "2028-12-24",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-109-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Median 'would wishlist' >= 4/5",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-109-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Clip test: at least one 15-30 s moment per session a streamer would clip",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-109-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "No A/B bugs in 10 full demo runs",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P110",
+   "block": "DMO",
+   "goal": "Public demo on Steam (early demo, kept live until launch)",
+   "deps": [
+    "P109",
+    "P070"
+   ],
+   "deliverable": "Demo app live; announced; updated from feedback; rebuilt for Next Fest at P135",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2028-12-24",
+   "end": "2028-12-28",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STM-110-1",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Demo build passes Valve review",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-110-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Demo announced via page event, mailing list, socials",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-110-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Demo median playtime tracked weekly (target >= 30 min)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P111",
+   "block": "DMO",
+   "goal": "Demo update loop and community channel",
+   "deps": [
+    "P110"
+   ],
+   "deliverable": "Two demo updates from feedback; Discord/forum with bug-report template",
+   "devDays": 3,
+   "tier": "S",
+   "start": "2028-12-28",
+   "end": "2029-01-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-111-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Every demo update has public patch notes and a page event",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-111-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Crash reports from demo triaged within 48 h",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-111-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Top-10 feedback themes logged and mapped to phases",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P112",
+   "block": "DMO",
+   "goal": "GATE G4b: public demo baseline",
+   "deps": [
+    "P111"
+   ],
+   "deliverable": "Demo metrics review: playtime, finish rate, wishlist lift, top complaints",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2029-01-02",
+   "end": "2029-01-06",
+   "gate": "G4b Public demo",
+   "tests": [
+    {
+     "id": "T-MKT-112-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Demo median playtime >= 30 min; finish rate >= 40 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-112-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Wishlist adds per demo player recorded (baseline for Next Fest)",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-112-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Go/no-go on Next Fest slot recorded",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P113",
+   "block": "ART",
+   "goal": "Home 2 *Last Orders* (Mo Pike): art, lighting and set-dressing pass",
+   "deps": [
+    "P110"
+   ],
+   "deliverable": "Home 2 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-01-06",
+   "end": "2029-01-22",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-113-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-113-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-113-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P114",
+   "block": "ART",
+   "goal": "Home 2 *Last Orders* (Mo Pike): audio, VO and story polish",
+   "deps": [
+    "P113"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-01-22",
+   "end": "2029-02-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-114-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-114-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-114-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P115",
+   "block": "ART",
+   "goal": "Home 3 *Chalk* (Edith Saltonstall): art, lighting and set-dressing pass",
+   "deps": [
+    "P113"
+   ],
+   "deliverable": "Home 3 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-02-02",
+   "end": "2029-02-19",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-115-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-115-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-115-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P116",
+   "block": "ART",
+   "goal": "Home 3 *Chalk* (Edith Saltonstall): audio, VO and story polish",
+   "deps": [
+    "P115"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-02-19",
+   "end": "2029-03-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-116-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-116-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-116-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P117",
+   "block": "ART",
+   "goal": "Home 4 *A Deer on the Road* (Gordon Dace): art, lighting and set-dressing pass",
+   "deps": [
+    "P115"
+   ],
+   "deliverable": "Home 4 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-03-02",
+   "end": "2029-03-18",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-117-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-117-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-117-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P118",
+   "block": "ART",
+   "goal": "Home 4 *A Deer on the Road* (Gordon Dace): audio, VO and story polish",
+   "deps": [
+    "P117"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-03-18",
+   "end": "2029-03-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-118-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-118-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-118-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P119",
+   "block": "ART",
+   "goal": "Home 5 *Six Minutes* (Marta Kowal): art, lighting and set-dressing pass",
+   "deps": [
+    "P117"
+   ],
+   "deliverable": "Home 5 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-03-29",
+   "end": "2029-04-15",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-119-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-119-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-119-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P120",
+   "block": "ART",
+   "goal": "Home 5 *Six Minutes* (Marta Kowal): audio, VO and story polish",
+   "deps": [
+    "P119"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-04-15",
+   "end": "2029-04-26",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-120-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-120-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-120-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P121",
+   "block": "ART",
+   "goal": "Home 6 *The Report* (Sgt Frank Ibbotson): art, lighting and set-dressing pass",
+   "deps": [
+    "P119"
+   ],
+   "deliverable": "Home 6 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-04-26",
+   "end": "2029-05-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-121-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-121-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-121-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P122",
+   "block": "ART",
+   "goal": "Home 6 *The Report* (Sgt Frank Ibbotson): audio, VO and story polish",
+   "deps": [
+    "P121"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-05-12",
+   "end": "2029-05-23",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-122-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-122-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-122-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P123",
+   "block": "ART",
+   "goal": "Home 7 *The Sluice* (Neville Crane): art, lighting and set-dressing pass",
+   "deps": [
+    "P121"
+   ],
+   "deliverable": "Home 7 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 9,
+   "tier": "M",
+   "start": "2029-05-23",
+   "end": "2029-06-08",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-123-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-123-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-123-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P124",
+   "block": "ART",
+   "goal": "Home 7 *The Sluice* (Neville Crane): audio, VO and story polish",
+   "deps": [
+    "P123"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-06-08",
+   "end": "2029-06-19",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-124-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-124-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-124-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P125",
+   "block": "ART",
+   "goal": "Home 8 *Home* (Ruth Marsh's house, then Ward 3 Bed 4): art, lighting and set-dressing pass",
+   "deps": [
+    "P123"
+   ],
+   "deliverable": "Home 8 environment to final art quality (characters come from P079a and P126a); ledger complete",
+   "devDays": 11,
+   "tier": "M",
+   "start": "2029-06-19",
+   "end": "2029-07-10",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-125-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Art review checklist >= 8/10; readability captures pass",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-125-2",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "p95 <= 16.7 ms on min spec for the home's heaviest route",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-125-3",
+     "area": "ART",
+     "kind": "automated",
+     "check": "Ledger complete; licence check green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P126",
+   "block": "ART",
+   "goal": "Home 8 *Home* (Ruth Marsh's house, then Ward 3 Bed 4): audio, VO and story polish",
+   "deps": [
+    "P125"
+   ],
+   "deliverable": "Final ambience, cues, music layers, recorded VO, subtitles",
+   "devDays": 6,
+   "tier": "M",
+   "start": "2029-07-10",
+   "end": "2029-07-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-126-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Verb/state sound checklist complete; mix at -16 LUFS integrated (+-1)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-126-2",
+     "area": "STY",
+     "kind": "automated",
+     "check": "Subtitles match VO lines 100 %; timing within 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-126-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "3 testers: ending 'moved' >= 4/7",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P126a",
+   "block": "ART",
+   "goal": "Final character and animation pass, Homes 2-8 (generator + hand polish)",
+   "deps": [
+    "P126",
+    "P079a"
+   ],
+   "deliverable": "Bosses and enemies to final quality; Ruth's recognition scene; Theo aged nine in the car; every tell re-timed against attack data; LODs per ch06 §14",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2029-07-21",
+   "end": "2029-07-30",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-126a-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "Every enemy and boss named from a flat-black silhouette at 8 m",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-126a-2",
+     "area": "CMB",
+     "kind": "automated",
+     "check": "Tell key frames match attack data within ±1 frame for every attack clip",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-126a-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Bosses described as 'unsettling' not 'goofy' by >= 4 of 5 testers",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-126a-4",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Character triangle and texture budgets (ch06 §14) hold on min spec in each home's busiest fight",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P127",
+   "block": "ART",
+   "goal": "Music: themes and adaptive layers final",
+   "deps": [
+    "P126"
+   ],
+   "deliverable": "Final score per audio chapter",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2029-07-30",
+   "end": "2029-08-06",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-AUD-127-1",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Every home has a theme and a rest variant; music on own slider, default <= 70 %",
+     "status": "specified"
+    },
+    {
+     "id": "T-AUD-127-2",
+     "area": "AUD",
+     "kind": "manual check",
+     "check": "Rights for every cue recorded",
+     "status": "specified"
+    },
+    {
+     "id": "T-AUD-127-3",
+     "area": "AUD",
+     "kind": "human playtest",
+     "check": "Testers can tell rest from threat music with eyes shut",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P128",
+   "block": "ART",
+   "goal": "Cinematics and ending sequences",
+   "deps": [
+    "P126"
+   ],
+   "deliverable": "Unity Timeline scenes for the prologue and endings, in first person",
+   "devDays": 4,
+   "tier": "S",
+   "start": "2029-08-06",
+   "end": "2029-08-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-128-1",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Every cinematic skippable; subtitles",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-128-2",
+     "area": "PERF",
+     "kind": "automated",
+     "check": "No hitch >= 100 ms in cinematics",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-128-3",
+     "area": "STY",
+     "kind": "human playtest",
+     "check": "Ending choice understood (>= 4 of 5 testers)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P129",
+   "block": "ART",
+   "goal": "Global visual polish: post-processing, VFX, UI art",
+   "deps": [
+    "P126"
+   ],
+   "deliverable": "Final grade, VFX tiering, menus art",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2029-08-13",
+   "end": "2029-08-21",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-ART-129-1",
+     "area": "ART",
+     "kind": "capture+review",
+     "check": "One top-tier effect at a time in all capture sweeps",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-129-2",
+     "area": "ACC",
+     "kind": "automated",
+     "check": "Flash limiter passes on all VFX",
+     "status": "specified"
+    },
+    {
+     "id": "T-ART-129-3",
+     "area": "ART",
+     "kind": "human playtest",
+     "check": "Art scored >= 4/5 by 5 testers",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P130",
+   "block": "ART",
+   "goal": "Balance and difficulty pass across campaign",
+   "deps": [
+    "P126",
+    "P038"
+   ],
+   "deliverable": "Per-home bot and human balance; preset tuning",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2029-08-21",
+   "end": "2029-08-26",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-CMB-130-1",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Standard dawn rates rise in difficulty by no more than one band per home",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-130-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Felt vs measured difficulty within 1 point per home",
+     "status": "specified"
+    },
+    {
+     "id": "T-CMB-130-3",
+     "area": "CMB",
+     "kind": "bot",
+     "check": "Story preset: >= 95 % bot dawn rate in every home",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P131",
+   "block": "ART",
+   "goal": "Beta blind playtest (full campaign, 5 testers, remote)",
+   "deps": [
+    "P127",
+    "P128",
+    "P129",
+    "P130"
+   ],
+   "deliverable": "PT-B report with completion funnel",
+   "devDays": 5,
+   "tier": "M",
+   "start": "2029-08-26",
+   "end": "2029-09-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PT-131-1",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": ">= 3 of 5 finish the campaign; median length 10-12 h",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-131-2",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Median fun >= 4/5; median fear at peaks >= 5/7",
+     "status": "specified"
+    },
+    {
+     "id": "T-PT-131-3",
+     "area": "PT",
+     "kind": "human playtest",
+     "check": "Zero 'unfair push' complaints across all sessions",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P132",
+   "block": "ART",
+   "goal": "Beta fixes",
+   "deps": [
+    "P131"
+   ],
+   "deliverable": "Fix list closed",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2029-09-04",
+   "end": "2029-09-12",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-132-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Zero A bugs, <= 10 B bugs open",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-132-2",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Determinism + bot campaign green",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-132-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Fix verification by repro tape",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P133",
+   "block": "ART",
+   "goal": "Content lock and string freeze",
+   "deps": [
+    "P132"
+   ],
+   "deliverable": "No new content; strings frozen for localisation",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2029-09-12",
+   "end": "2029-09-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-133-1",
+     "area": "STY",
+     "kind": "automated",
+     "check": "String count frozen; diff report empty after lock",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-133-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Change control: post-lock changes need a bug ID",
+     "status": "specified"
+    },
+    {
+     "id": "T-BLD-133-3",
+     "area": "BLD",
+     "kind": "automated",
+     "check": "Branch protection on release branch",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P134",
+   "block": "ART",
+   "goal": "GATE G5: Beta",
+   "deps": [
+    "P133"
+   ],
+   "deliverable": "Gate review",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2029-09-13",
+   "end": "2029-09-15",
+   "gate": "G5 Beta",
+   "tests": [
+    {
+     "id": "T-PT-134-1",
+     "area": "PT",
+     "kind": "manual check",
+     "check": "All G5 exit criteria met",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-134-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Wishlist count vs the 7,000 pre-Fest target reviewed; launch date set or moved",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-134-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Release checklist drafted",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P135",
+   "block": "REL",
+   "goal": "Next Fest kit: demo v3 from beta, trailer v2, broadcast plan",
+   "deps": [
+    "P134",
+    "P112"
+   ],
+   "deliverable": "Demo rebuilt on beta code; Next Fest trailer; capsule refresh; registration before Valve deadline",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2029-09-15",
+   "end": "2029-09-23",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-135-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Registered before the Fest deadline; trailer ready for Valve's trailer pull",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-135-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "At least 3 livestream sessions scheduled for Fest week",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-135-3",
+     "area": "MKT",
+     "kind": "human playtest",
+     "check": "Capsule squint test re-run with 10 strangers (>= 7 of 10 name horror + hook)",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P136",
+   "block": "REL",
+   "goal": "GATE G6: Steam Next Fest week (pinned to Valve's dates)",
+   "deps": [
+    "P135"
+   ],
+   "deliverable": "Fest ops: livestreams, 24 h hotfixes, community replies; post-Fest report",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2029-10-15",
+   "end": "2029-10-22",
+   "gate": "G6 Next Fest",
+   "tests": [
+    {
+     "id": "T-MKT-136-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Wishlists before/during/after recorded and compared to benchmark table",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-136-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Hotfix shipped in < 24 h when needed (rehearsed before Fest)",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-136-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Post-Fest go/no-go on launch date written within 7 days",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P137",
+   "block": "REL",
+   "goal": "Localisation (EFIGS + Simplified Chinese, Should)",
+   "deps": [
+    "P133"
+   ],
+   "deliverable": "Translated Unity Localization tables; TextMeshPro font assets with CJK coverage; layout check",
+   "devDays": 4,
+   "tier": "S",
+   "start": "2029-09-23",
+   "end": "2029-09-30",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STY-137-1",
+     "area": "STY",
+     "kind": "automated",
+     "check": "No missing keys per language; text fits all boxes (overflow capture)",
+     "status": "specified"
+    },
+    {
+     "id": "T-STY-137-2",
+     "area": "STY",
+     "kind": "manual check",
+     "check": "Native reviewer sign-off per language",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-137-3",
+     "area": "ACC",
+     "kind": "capture+review",
+     "check": "CJK fonts render at 18 px+",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P138",
+   "block": "REL",
+   "goal": "Hardware compatibility sweep",
+   "deps": [
+    "P133"
+   ],
+   "deliverable": "Min spec, AMD, Intel Arc/iGPU, laptops, ultrawide, 4K",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2029-09-30",
+   "end": "2029-10-05",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PERF-138-1",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Min spec and high target hit QG-06",
+     "status": "specified"
+    },
+    {
+     "id": "T-PERF-138-2",
+     "area": "PERF",
+     "kind": "manual check",
+     "check": "Launch on 6 GPU families without crash",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-138-3",
+     "area": "ACC",
+     "kind": "capture+review",
+     "check": "UI correct at 16:9, 16:10, 21:9",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P139",
+   "block": "REL",
+   "goal": "Steam Deck verification pass",
+   "deps": [
+    "P138"
+   ],
+   "deliverable": "Deck controls (Steam Input), text size, Low tier at 800p with a 40 fps cap",
+   "devDays": 2,
+   "tier": "S",
+   "start": "2029-10-05",
+   "end": "2029-10-09",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-PERF-139-1",
+     "area": "PERF",
+     "kind": "capture+review",
+     "check": "Deck Low tier holds 40 fps with no hitch >= 100 ms",
+     "status": "specified"
+    },
+    {
+     "id": "T-ACC-139-2",
+     "area": "ACC",
+     "kind": "manual check",
+     "check": "Text >= 9 px equivalent per Deck guidelines; all glyphs show Deck buttons",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-139-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Deck compatibility review submitted",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P140",
+   "block": "REL",
+   "goal": "Soak, kill and save-corruption tests",
+   "deps": [
+    "P133"
+   ],
+   "deliverable": "8-hour soak, 50 random kills, disk-full test",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2029-10-09",
+   "end": "2029-10-13",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-140-1",
+     "area": "REL",
+     "kind": "automated",
+     "check": "8-hour soak: no crash, memory growth < 300 MB",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-140-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "50 random kills: no corrupted save; loss <= 60 s",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-140-3",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Disk-full during save: previous save intact, message shown",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P141",
+   "block": "REL",
+   "goal": "Achievements, cloud, overlay final",
+   "deps": [
+    "P078",
+    "P079",
+    "P133"
+   ],
+   "deliverable": "All Steam features (Steamworks.NET) live in the release branch",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2029-10-13",
+   "end": "2029-10-15",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STM-141-1",
+     "area": "STM",
+     "kind": "automated",
+     "check": "Every achievement unlocks from a scripted save",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-141-2",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Cloud sync across two PCs",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-141-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Overlay, screenshots, Steam Input default config",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P142",
+   "block": "REL",
+   "goal": "Launch trailer, store page refresh, press/creator outreach",
+   "deps": [
+    "P136"
+   ],
+   "deliverable": "Launch trailer, new screenshots, key list for creators, embargo plan",
+   "devDays": 4,
+   "tier": "M",
+   "start": "2029-10-22",
+   "end": "2029-10-29",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-MKT-142-1",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Keys sent 2-3 weeks pre-launch with embargo",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-142-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Page shows final price, launch discount, release date",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-142-3",
+     "area": "MKT",
+     "kind": "human playtest",
+     "check": "Trailer push-rule comprehension >= 7 of 10",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P143",
+   "block": "REL",
+   "goal": "Release candidate build",
+   "deps": [
+    "P137",
+    "P138",
+    "P140",
+    "P141"
+   ],
+   "deliverable": "RC1 with zero A bugs; release notes",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2029-10-29",
+   "end": "2029-11-02",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-143-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Zero A and zero B bugs; known-issues list",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-143-2",
+     "area": "REL",
+     "kind": "automated",
+     "check": "Clean-machine install from Steam beta branch works",
+     "status": "specified"
+    },
+    {
+     "id": "T-SIM-143-3",
+     "area": "SIM",
+     "kind": "bot",
+     "check": "Final determinism and campaign bot suite green",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P144",
+   "block": "REL",
+   "goal": "Certification-style checklist and Valve build review",
+   "deps": [
+    "P143"
+   ],
+   "deliverable": "Release checklist incl. legal, ratings questionnaire, EULA",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2029-11-02",
+   "end": "2029-11-04",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-STM-144-1",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Store and build review approved",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-144-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Licence ledger exported to credits/legal file",
+     "status": "specified"
+    },
+    {
+     "id": "T-STM-144-3",
+     "area": "STM",
+     "kind": "manual check",
+     "check": "Content descriptors match the game",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P145",
+   "block": "REL",
+   "goal": "GATE G7: Release candidate sign-off",
+   "deps": [
+    "P144"
+   ],
+   "deliverable": "Go/no-go meeting with checklist",
+   "devDays": 1,
+   "tier": "M",
+   "start": "2029-11-04",
+   "end": "2029-11-06",
+   "gate": "G7 RC",
+   "tests": [
+    {
+     "id": "T-REL-145-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "All quality gates pass on RC",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-145-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Rollback plan: previous build kept on a branch",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-145-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Launch-day comms ready",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P146",
+   "block": "REL",
+   "goal": "Launch",
+   "deps": [
+    "P145"
+   ],
+   "deliverable": "Release; day-1 monitoring",
+   "devDays": 2,
+   "tier": "M",
+   "start": "2029-11-13",
+   "end": "2029-11-15",
+   "gate": "G8 Launch",
+   "tests": [
+    {
+     "id": "T-REL-146-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Release button pressed on a Tue-Thu morning (PT); dev available 72 h",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-146-2",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Crash reports triaged within 12 h",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-146-3",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Launch-week wishlist conversion recorded",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P147",
+   "block": "REL",
+   "goal": "Day-7 patch",
+   "deps": [
+    "P146"
+   ],
+   "deliverable": "Fixes from launch reports",
+   "devDays": 3,
+   "tier": "M",
+   "start": "2029-11-15",
+   "end": "2029-11-20",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-147-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Patch ships <= 7 days after launch",
+     "status": "specified"
+    },
+    {
+     "id": "T-SAVE-147-2",
+     "area": "SAVE",
+     "kind": "automated",
+     "check": "Patch keeps all saves valid",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-147-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Top-5 review complaints addressed or answered",
+     "status": "specified"
+    }
+   ]
+  },
+  {
+   "id": "P148",
+   "block": "REL",
+   "goal": "Day-30 update and post-launch review",
+   "deps": [
+    "P147"
+   ],
+   "deliverable": "Quality-of-life update; retrospective; DLC/console decision",
+   "devDays": 3,
+   "tier": "S",
+   "start": "2029-11-20",
+   "end": "2029-11-26",
+   "gate": null,
+   "tests": [
+    {
+     "id": "T-REL-148-1",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Retrospective written: estimate vs actual per block",
+     "status": "specified"
+    },
+    {
+     "id": "T-MKT-148-2",
+     "area": "MKT",
+     "kind": "manual check",
+     "check": "Review score and refund rate reported",
+     "status": "specified"
+    },
+    {
+     "id": "T-REL-148-3",
+     "area": "REL",
+     "kind": "manual check",
+     "check": "Next-step decision recorded",
+     "status": "specified"
+    }
+   ]
+  }
+ ],
+ "wordingNote": "v1.2 changed wording only (synced from 10b_phase_table.md); phase IDs, days, dates and test IDs are as in v1.1."
+}

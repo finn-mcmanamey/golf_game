@@ -1,0 +1,8 @@
+{
+    "name": "Sleepwalker.Saves",
+    "rootNamespace": "Sleepwalker.Saves",
+    "noEngineReferences": true,
+    "overrideReferences": true,
+    "precompiledReferences": ["Newtonsoft.Json.dll"],
+    "autoReferenced": true
+}

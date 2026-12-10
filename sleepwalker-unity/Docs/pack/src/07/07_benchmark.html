@@ -1,0 +1,16 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// 07 render-quality benchmark: a dreamer's bedroom at night. Moonlight through a mullioned window and bare branches,
+// shadowed volumetric fog, a warm bedside lamp, SSAO, bloom, AgX, grade, grain. This is the "real house" look target.
+import { THREE, Pipeline, makeRenderer, buildBedroom, bedroomLights, beamDust, done } from './07_lib.js';
+const W = innerWidth, H = innerHeight, r = makeRenderer(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
+const room = buildBedroom(scene);
+const { key, fog } = bedroomLights(scene, room);
+beamDust(scene, room, key.dir, 260);
+const cam = new THREE.PerspectiveCamera(62, W / H, 0.05, 60); cam.position.set(1.45, 1.6, 2.2); cam.lookAt(-0.55, 0.85, -1.6);
+room.moonDisc.position.set(-0.9, 3.4, -16); room.moonDisc.lookAt(cam.position);
+const pipe = new Pipeline(r, scene, cam, W, H, fog, { exposure: 1.5 });
+pipe.time = 3.0; pipe.render(); done();
+</script></body></html>

@@ -1,0 +1,7 @@
+{
+    "name": "Sleepwalker.Rules.Bots",
+    "rootNamespace": "Sleepwalker.Bots",
+    "references": ["Sleepwalker.Rules"],
+    "noEngineReferences": true,
+    "autoReferenced": false
+}

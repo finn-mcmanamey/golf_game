@@ -1,0 +1,74 @@
+<!DOCTYPE html><html><head><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// v1.2 image pass: shared frame pipeline (fog, AO, AgX), sculpted Sleeper, aged star wallpaper, real boards, patchwork quilt, figured wood.
+import { THREE, Pipeline, stage, glowSprite, motes, RoundedBoxGeometry, finish } from './06b_lib.js';
+import { human, wallpaper, boards as boardTex, woodGrain, quilt as quiltTex, shaft, drape, V } from './up_lib.js';
+import { rng } from './04_common.js';
+const { W: VW, H: VH, r, scene: s, cam: c } = stage({ fov: 58, bg: [0.02, 0.027, 0.05], env: 0.03 });
+s.fog = new THREE.FogExp2(0x0b1020, 0.035);
+s.add(new THREE.HemisphereLight(0x6577a6, 0x1a1418, 0.32));
+const R = rng(5);
+const wp = wallpaper({ seed: 8, base: '#3c4a66', ink: '#d9c48e', motif: 'star', damp: 0.7, repeat: [2.2, 1.6] });
+const wallM = new THREE.MeshStandardMaterial({ map: wp, roughness: 0.92 });
+const boards = boardTex({ seed: 6, base: [107, 75, 51], n: 8, repeat: [1.4, 1.4] });
+const floorM = new THREE.MeshPhysicalMaterial({ map: boards, roughness: 0.55, clearcoat: 0.25, clearcoatRoughness: 0.5 });
+const wardM = new THREE.MeshPhysicalMaterial({ map: woodGrain({ seed: 9, base: [106, 74, 52] }), roughness: 0.42, clearcoat: 0.35 }), trimM = new THREE.MeshPhysicalMaterial({ color: 0xe6e0d2, roughness: 0.45, clearcoat: 0.3 });
+const quilt = quiltTex({ seed: 2, cols: ['#c0473d', '#e7c46a', '#3f7d8c', '#e9e2cf'], n: 4 });
+const W = 4.4, D = 4.6, H = 2.7, DX = 0.25, DW = 1.25, DH = 2.25;
+function box(w, h, d, m, x, y, z, g) { const b = new THREE.Mesh(Math.min(w, h, d) > 0.05 ? new RoundedBoxGeometry(w, h, d, 2, Math.min(0.02, Math.min(w, h, d) * 0.3)) : new THREE.BoxGeometry(w, h, d), m); b.position.set(x, y, z); b.castShadow = b.receiveShadow = true; g.add(b); return b; }
+function room(n) {
+  const g = new THREE.Group(); const k = 1 + n * 0.16; // the wardrobe grows each loop
+  box(W, 0.05, D, floorM, 0, -0.025, -D / 2, g);
+  box(W, 0.05, D, new THREE.MeshStandardMaterial({ color: 0x2c3242, roughness: 1 }), 0, H + 0.025, -D / 2, g);
+  box(0.08, H, D, wallM, -W / 2, H / 2, -D / 2, g); box(0.08, H, D, wallM, W / 2, H / 2, -D / 2, g);
+  // back wall with doorway at x = DX
+  const left = (DX - DW / 2) + W / 2, right = W / 2 - (DX + DW / 2);
+  box(left, H, 0.1, wallM, -W / 2 + left / 2, H / 2, -D, g); box(right, H, 0.1, wallM, W / 2 - right / 2, H / 2, -D, g); box(DW, H - DH, 0.1, wallM, DX, DH + (H - DH) / 2, -D, g);
+  for (const [w, h, x, y] of [[0.08, DH, DX - DW / 2 - 0.04, DH / 2], [0.08, DH, DX + DW / 2 + 0.04, DH / 2], [DW + 0.16, 0.08, DX, DH + 0.04]]) box(w, h, 0.14, trimM, x, y, -D, g);
+  // window on the left wall, moonlit
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(1.1, 1.2), new THREE.MeshBasicMaterial({ color: new THREE.Color(0x8fb4ff).multiplyScalar(n === 0 ? 2.2 : 1.4), fog: true, toneMapped: false })); win.position.set(-W / 2 + 0.05, 1.5, -1.3); win.rotation.y = Math.PI / 2; g.add(win);
+  if (n < 3) shaft(g, V(-W / 2 + 0.1, 1.5, -1.3), V(0.4, 0.0, -1.9), { r0: 0.55, r1: 1.0, color: [0.45, 0.58, 1.0], k: n === 0 ? 0.1 : 0.07 });
+  box(0.06, 0.06, 1.2, trimM, -W / 2 + 0.06, 1.5, -1.3, g); box(0.06, 1.2, 0.06, trimM, -W / 2 + 0.06, 1.5, -1.3, g);
+  for (const dz of [-0.75, 0.15]) box(0.04, 1.7, 0.35, new THREE.MeshStandardMaterial({ color: 0x7c3b3b, roughness: 1 }), -W / 2 + 0.12, 1.45, -1.3 + dz + 0.3, g);
+  // bed along the left wall
+  box(0.95, 0.35, 2.0, wardM, -W / 2 + 0.55, 0.18, -2.9, g);
+  const q = box(0.92, 0.12, 1.6, new THREE.MeshPhysicalMaterial({ map: quilt, roughness: 0.95, sheen: 0.6, sheenColor: new THREE.Color(0xd8c8b0) }), -W / 2 + 0.55, 0.41, -2.7, g);
+  box(0.6, 0.14, 0.36, new THREE.MeshPhysicalMaterial({ color: 0xece6da, roughness: 1, sheen: 0.5 }), -W / 2 + 0.55, 0.44, -3.62, g); box(0.95, 0.9, 0.06, wardM, -W / 2 + 0.55, 0.45, -3.92, g);
+  // wardrobe on the right, taller every loop, one door ajar onto darkness
+  const wh = Math.min(1.95 * k, H - 0.05), wz = -2.6; box(0.6, wh, 1.1, wardM, W / 2 - 0.32, wh / 2, wz, g);
+  box(0.66, 0.06, 1.18, wardM, W / 2 - 0.32, wh - 0.03, wz, g); for (const pz of [-0.27, 0.27]) for (const py of [0.3, 0.68]) box(0.02, wh * 0.28, 0.38, wardM, W / 2 - 0.63, wh * py, wz + pz, g);
+  const dark = new THREE.Mesh(new THREE.PlaneGeometry(0.09, wh * 0.9), new THREE.MeshBasicMaterial({ color: 0x000000 })); dark.position.set(W / 2 - 0.63, wh / 2, wz + 0.02); dark.rotation.y = -Math.PI / 2; g.add(dark);
+  const ajar = box(0.03, wh * 0.92, 0.52, new THREE.MeshStandardMaterial({ color: 0x46342a, roughness: 0.5 }), W / 2 - 0.75, wh / 2, wz + 0.3, g); ajar.rotation.y = 0.55;
+  for (const dz of [-0.025, 0.025]) { const e = new THREE.Mesh(new THREE.SphereGeometry(0.02, 8, 6), new THREE.MeshBasicMaterial({ color: 0xfff2c0 })); e.position.set(W / 2 - 0.66, wh * 0.8, wz + dz); g.add(e); }
+  // rug, toy box, poster
+  const rug = new THREE.Mesh(new THREE.CircleGeometry(0.8, 32), new THREE.MeshStandardMaterial({ color: 0x2f6a5a, roughness: 1 })); rug.rotation.x = -Math.PI / 2; rug.position.set(0.2, 0.005, -2.2); rug.receiveShadow = true; g.add(rug);
+  box(0.6, 0.4, 0.4, new THREE.MeshStandardMaterial({ color: 0xc9a14a }), W / 2 - 0.45, 0.2, -1.0, g);
+  // the Sleeper: in each loop the body lies one step nearer the doorway (drift made visible)
+  const step = Math.min(n, 4) * 0.8;
+  const body = human({ h: 1.4, build: 'child', outfit: 'gown', pose: 'lie', hair: 'long', seed: 30 + n, res: n === 0 ? 112 : 76, headRes: n === 0 ? 72 : 44,
+    colors: { cloth: 0xffe9c4, skin: 0xf0d2b8, hair: 0x5a3a26 }, glow: 0xffd9a0, glowAmt: n === 0 ? 0.1 : 0.16 });
+  if (n === 0) { body.position.set(-W / 2 + 0.5, 0.36, -3.0); body.rotation.y = Math.PI / 2; }
+  else { body.position.set(-W / 2 + 0.75 + step * 0.45, 0.0, -2.75 - step * 0.25); body.rotation.y = Math.PI / 2 - 0.9; }
+  g.add(body);
+  // in the real room she is tucked in: the patchwork duvet is draped over her body, only her head on the pillow
+  if (n === 0) { q.visible = false; const dv = drape([body], { cx: -W / 2 + 0.55, cz: -2.49, w: 0.92, d: 1.2, top: 0.36, hang: 0.22, nx: 70, nz: 96, smooth: 8, map: quiltTex({ seed: 2, cols: ['#c0473d', '#e7c46a', '#3f7d8c', '#e9e2cf'], n: 5 }) }); g.add(dv); }
+  const bg = glowSprite(0xffd9a0, 1.6, n === 0 ? 0.18 : 0.12); bg.position.copy(body.position).add(V(0.2, 0.25, -0.3)); g.add(bg);
+  // night-light
+  const nl = new THREE.PointLight(n === 0 ? 0xffb070 : 0x8fa8ff, n === 0 ? 3.4 : 1.8, 6, 1.6); nl.position.set(0.3, 1.7, -2.0); if (n < 2) { nl.castShadow = true; nl.shadow.mapSize.set(512, 512); } g.add(nl);
+  return g;
+}
+const pivot = new THREE.Vector3(DX, DH / 2, 0);
+for (let n = 0; n < 6; n++) { const g = room(n); const holder = new THREE.Group(); holder.position.set(pivot.x, pivot.y, -D * n); holder.rotation.z = n * 0.16; g.position.set(-pivot.x, -pivot.y, 0); holder.add(g); s.add(holder); }
+// ghost house: the real room is only this one; its outline in cyan
+const gm = new THREE.LineBasicMaterial({ color: new THREE.Color(0xb8c8e0).multiplyScalar(1.7), transparent: true, opacity: 0.75, fog: false, toneMapped: false });
+const gh = new THREE.LineSegments(new THREE.EdgesGeometry(new THREE.BoxGeometry(3.6, 2.4, 4.0)), gm); gh.position.set(-0.2, 1.2, -2.0); s.add(gh);
+// the real house's next room (landing) beyond the door: a ghost doorway with a red hazard glyph for the stairs
+const lip = new THREE.Mesh(new THREE.BoxGeometry(DW * 0.9, 0.01, 0.05), new THREE.MeshBasicMaterial({ color: new THREE.Color(0xff4f45).multiplyScalar(2.5), fog: false, toneMapped: false })); lip.position.set(DX, 0.02, -D - 0.6); s.add(lip);
+c.position.set(-0.3, 1.38, -0.3); c.lookAt(0.25, 1.1, -10);
+motes(s, { n: 260, min: [-2, 0.2, -6], max: [2, 2.6, -0.5], col: [0.8, 0.85, 1.0], size: 0.01, opacity: 0.45 });
+const lamps = [{ pos: new THREE.Vector3(0.3, 1.7, -2.0), color: [0.8, 0.55, 0.3] }, { pos: new THREE.Vector3(0.3, 1.4, -6.4), color: [0.4, 0.5, 0.9] }, { pos: new THREE.Vector3(-1.6, 0.9, -3.2), color: [0.25, 0.2, 0.14] }];
+const fog = { density: 0.018, falloff: 0.0, baseY: 0, noiseAmt: 0.6, noiseScale: 0.6, ambient: [0.01, 0.013, 0.03], lamps, lampG: 0.35, maxDist: 30, steps: 56, box: [[-4, -1, -30], [4, 4, 1]] };
+const pipe = new Pipeline(r, s, c, VW, VH, fog, { exposure: 1.2, bloomAmt: 0.05, sat: 1.05, punch: 1.1, vignette: 0.85, grain: 0.03, shadowTint: [0.92, 0.98, 1.1], highTint: [1.06, 1.0, 0.9], lift: 0.006, aoAmt: 0.7 });
+await finish(pipe);
+</script></body></html>

@@ -1,0 +1,1164 @@
+/* Sleepwalker HUD. Colours follow Docs/ART_BIBLE.md: night #0E1020, bone #E6DCC6, dream #8FE3FF, danger #FF3B4E, lamp #FFB070. */
+.root {
+    flex-grow: 1;
+    color: rgb(230, 220, 198);
+    -unity-font-style: normal;
+}
+
+.hud {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+}
+
+.caps {
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+}
+
+/* ---- Top: objective, dawn dial, danger warning -------------------------------------------- */
+.objective {
+    position: absolute;
+    left: 40px;
+    top: 34px;
+    font-size: 18px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+.objective-sub {
+    font-size: 13px;
+    margin-top: 4px;
+    color: rgba(143, 227, 255, 0.75);
+    letter-spacing: 2px;
+}
+
+.dawn {
+    position: absolute;
+    top: 18px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.dawn-dial {
+    width: 240px;
+    height: 74px;
+}
+
+.dawn-label {
+    font-size: 16px;
+    margin-top: -4px;
+    color: rgba(230, 220, 198, 0.9);
+}
+
+.danger {
+    position: absolute;
+    top: 132px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    transition-duration: 0.25s;
+}
+
+.danger--on {
+    opacity: 1;
+}
+
+.danger-text {
+    font-size: 22px;
+    color: rgb(255, 59, 78);
+    background-color: rgba(14, 16, 32, 0.7);
+    padding: 6px 18px;
+    border-radius: 3px;
+}
+
+/* ---- Bottom: dream health and lucidity ------------------------------------------------------ */
+.meter {
+    position: absolute;
+    bottom: 40px;
+    width: 300px;
+}
+
+.meter--left {
+    left: 40px;
+}
+
+.meter--right {
+    right: 40px;
+    align-items: flex-end;
+}
+
+.meter-label {
+    font-size: 13px;
+    margin-bottom: 6px;
+    color: rgba(230, 220, 198, 0.8);
+}
+
+.bar {
+    width: 300px;
+    height: 10px;
+    background-color: rgba(14, 16, 32, 0.75);
+    border-width: 1px;
+    border-color: rgba(230, 220, 198, 0.35);
+    border-radius: 2px;
+}
+
+.bar-fill {
+    height: 100%;
+    width: 100%;
+    border-radius: 1px;
+}
+
+.bar-fill--health {
+    background-color: rgb(230, 220, 198);
+}
+
+.bar-fill--low {
+    background-color: rgb(255, 59, 78);
+}
+
+.bar-fill--lucid {
+    background-color: rgb(143, 227, 255);
+}
+
+.lucid-ready {
+    font-size: 15px;
+    margin-top: 8px;
+    color: rgb(143, 227, 255);
+    opacity: 0;
+    transition-duration: 0.3s;
+}
+
+.lucid-ready--on {
+    opacity: 1;
+}
+
+/* ---- Centre: crosshair and coaching prompt --------------------------------------------------- */
+.crosshair {
+    position: absolute;
+    left: 50%;
+    top: 50%;
+    width: 4px;
+    height: 4px;
+    margin-left: -2px;
+    margin-top: -2px;
+    border-radius: 2px;
+    background-color: rgba(230, 220, 198, 0.7);
+}
+
+.prompt {
+    position: absolute;
+    bottom: 120px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    translate: 0 12px;
+    transition-duration: 0.35s;
+}
+
+.prompt--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.prompt-box {
+    max-width: 760px;
+    background-color: rgba(14, 16, 32, 0.78);
+    border-left-width: 3px;
+    border-color: rgb(143, 227, 255);
+    padding: 12px 22px;
+}
+
+.prompt-box--danger {
+    border-color: rgb(255, 59, 78);
+}
+
+.prompt-title {
+    font-size: 15px;
+    color: rgb(143, 227, 255);
+    margin-bottom: 4px;
+}
+
+.prompt-box--danger .prompt-title {
+    color: rgb(255, 59, 78);
+}
+
+.prompt-text {
+    font-size: 18px;
+    white-space: normal;
+    color: rgb(230, 220, 198);
+}
+
+/* ---- Full-screen cards: intro, pause, end ---------------------------------------------------- */
+.card {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(14, 16, 32, 0.82);
+    align-items: center;
+    justify-content: center;
+    display: none;
+}
+
+.card--on {
+    display: flex;
+}
+
+.card--dawn {
+    background-color: rgba(60, 30, 40, 0.45);
+}
+
+.card-inner {
+    width: 860px;
+    align-items: center;
+}
+
+.title {
+    font-size: 72px;
+    letter-spacing: 18px;
+    color: rgb(230, 220, 198);
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+
+.subtitle {
+    font-size: 16px;
+    letter-spacing: 6px;
+    color: rgba(143, 227, 255, 0.85);
+    margin-bottom: 36px;
+}
+
+.story {
+    font-size: 21px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    margin-bottom: 14px;
+    color: rgba(230, 220, 198, 0.92);
+}
+
+.story--danger {
+    color: rgb(255, 59, 78);
+}
+
+.story--dream {
+    color: rgb(143, 227, 255);
+}
+
+.controls {
+    flex-direction: row;
+    flex-wrap: wrap;
+    justify-content: center;
+    margin-top: 26px;
+    margin-bottom: 34px;
+}
+
+.key {
+    flex-direction: row;
+    align-items: center;
+    margin: 6px 14px;
+}
+
+.key-cap {
+    font-size: 13px;
+    color: rgb(14, 16, 32);
+    background-color: rgb(230, 220, 198);
+    padding: 3px 8px;
+    border-radius: 3px;
+    margin-right: 8px;
+    -unity-font-style: bold;
+}
+
+.key-text {
+    font-size: 15px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+.begin {
+    font-size: 17px;
+    letter-spacing: 5px;
+    color: rgb(255, 176, 112);
+    -unity-font-style: bold;
+    transition-duration: 0.8s;
+}
+
+.begin--dim {
+    opacity: 0.35;
+}
+
+.verdict {
+    font-size: 46px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(230, 220, 198);
+    margin-bottom: 14px;
+}
+
+.verdict--lost {
+    color: rgb(255, 59, 78);
+}
+
+.verdict--won {
+    color: rgb(255, 176, 112);
+}
+
+.stats {
+    flex-direction: row;
+    justify-content: center;
+    margin: 18px 0 26px 0;
+}
+
+.stat {
+    align-items: center;
+    margin: 0 22px;
+}
+
+.stat-value {
+    font-size: 34px;
+    color: rgb(230, 220, 198);
+    -unity-font-style: bold;
+}
+
+.stat-name {
+    font-size: 12px;
+    letter-spacing: 3px;
+    color: rgba(230, 220, 198, 0.6);
+}
+
+.tip {
+    font-size: 19px;
+    white-space: normal;
+    -unity-text-align: middle-center;
+    color: rgb(143, 227, 255);
+    margin-bottom: 30px;
+    max-width: 760px;
+}
+
+.fade {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(14, 16, 32);
+    opacity: 1;
+    transition-duration: 0.6s;
+}
+
+.fade--out {
+    opacity: 0;
+}
+
+/* ---- settings on the pause card ---- */
+.settings {
+    width: 560px;
+    margin-top: 28px;
+    margin-bottom: 28px;
+    padding: 18px 26px;
+    background-color: rgba(230, 220, 198, 0.06);
+    border-left-width: 2px;
+    border-left-color: rgb(143, 227, 255);
+}
+
+.setting {
+    margin: 8px 0;
+}
+
+.setting > Label {
+    color: rgb(230, 220, 198);
+    font-size: 18px;
+    min-width: 210px;
+}
+
+.setting #unity-tracker {
+    background-color: rgba(230, 220, 198, 0.18);
+    border-width: 0;
+    height: 4px;
+    margin-top: -2px;
+}
+
+.setting #unity-dragger {
+    background-color: rgb(143, 227, 255);
+    border-width: 0;
+    width: 14px;
+    height: 14px;
+    border-radius: 7px;
+    margin-top: -7px;
+}
+
+.setting #unity-checkmark {
+    background-color: rgba(230, 220, 198, 0.12);
+    border-color: rgb(143, 227, 255);
+    -unity-background-image-tint-color: rgb(143, 227, 255);
+}
+
+.intro-progress {
+    color: rgb(143, 227, 255);
+    font-size: 16px;
+    letter-spacing: 4px;
+    margin-top: 18px;
+    -unity-text-align: middle-center;
+}
+
+/* which build this is (P002): small and quiet, bottom right of the title card */
+.build-stamp { position: absolute; right: 18px; bottom: 12px; font-size: 12px; color: rgba(232, 226, 212, 0.35); letter-spacing: 1px; }
+
+/* pause card: settings and controls side by side (P007/P008) */
+.pause-columns { flex-direction: row; justify-content: center; align-items: flex-start; }
+.pause-columns > .settings { width: 470px; margin-left: 8px; margin-right: 8px; }
+.pause-columns > .rebinds { width: 380px; }
+#pause > .card-inner { width: 980px; }
+#controlsTitle { color: rgb(143, 227, 255); font-size: 13px; letter-spacing: 3px; margin-bottom: 6px; -unity-font-style: bold; }
+.bind-row { flex-direction: row; align-items: center; justify-content: space-between; margin: 5px 0; }
+.bind-name { color: rgb(230, 220, 198); font-size: 17px; }
+.bind-key { min-width: 96px; height: 30px; margin: 0; font-size: 14px; -unity-font-style: bold; color: rgb(20, 22, 38); background-color: rgb(230, 220, 198); border-width: 0; border-radius: 3px; }
+.bind-key:hover { background-color: rgb(255, 245, 222); }
+.bind-key--waiting { background-color: rgb(255, 176, 112); }
+.bind-clash { color: rgb(255, 162, 58); font-size: 13px; margin: -2px 0 4px 0; -unity-text-align: middle-right; }
+.bind-reset { margin-top: 12px; height: 28px; font-size: 12px; letter-spacing: 2px; color: rgb(143, 227, 255); background-color: rgba(143, 227, 255, 0.08); border-color: rgba(143, 227, 255, 0.4); border-width: 1px; border-radius: 3px; }
+.bind-reset:hover { background-color: rgba(143, 227, 255, 0.18); }
+
+/* ---- Goal ladder, top left (pack T06, ch12 goal hierarchy): this hour is big, tonight is small ---- */
+.objective-small {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(143, 227, 255, 0.8);
+    -unity-font-style: bold;
+}
+
+.objective-big {
+    font-size: 26px;
+    margin-top: 2px;
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+}
+
+.hour-row {
+    flex-direction: row;
+    align-items: center;
+    margin-top: 8px;
+}
+
+.hour-bar {
+    width: 260px;
+    height: 4px;
+    background-color: rgba(230, 220, 198, 0.18);
+    border-radius: 2px;
+}
+
+.hour-fill {
+    height: 100%;
+    width: 0;
+    background-color: rgb(255, 176, 112);
+    border-radius: 2px;
+}
+
+.hour-left {
+    font-size: 16px;
+    margin-left: 12px;
+    color: rgba(230, 220, 198, 0.85);
+}
+
+/* nerve shows only when it matters (below half) */
+#nerve {
+    opacity: 0;
+    transition-duration: 0.4s;
+}
+
+#nerve.meter--on {
+    opacity: 1;
+}
+
+/* ---- Lucidity: three diamonds, bottom centre ---------------------------------------------------- */
+.lucidity {
+    position: absolute;
+    bottom: 34px;
+    left: 0;
+    right: 0;
+    align-items: center;
+}
+
+.diamonds {
+    flex-direction: row;
+}
+
+.diamond {
+    width: 18px;
+    height: 18px;
+    margin: 0 11px;
+    rotate: 45deg;
+    border-width: 1.5px;
+    border-color: rgba(200, 180, 255, 0.75);
+    background-color: rgba(14, 16, 32, 0.6);
+    overflow: hidden;
+    justify-content: flex-end;
+}
+
+.diamond-fill {
+    width: 100%;
+    height: 0;
+    background-color: rgb(200, 180, 255);
+}
+
+.diamond--full {
+    border-color: rgb(235, 225, 255);
+    scale: 1.12 1.12;
+}
+
+.lucid-ready {
+    margin-top: 12px;
+    color: rgb(214, 200, 255);
+}
+
+/* ---- The pause journal (ch12 12_journal_pause): two pages of letter paper --------------------- */
+.journal {
+    background-color: rgba(10, 12, 26, 0.9);
+    justify-content: flex-start;
+    padding: 28px 60px;
+}
+
+.journal-top {
+    width: 100%;
+    flex-direction: row;
+    align-items: center;
+    margin-bottom: 18px;
+}
+
+.journal-kicker {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: rgba(230, 220, 198, 0.75);
+    width: 30%;
+}
+
+.journal-tabs {
+    flex-direction: row;
+}
+
+.journal-tab, .journal-button {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgba(230, 220, 198, 0.6);
+    font-size: 20px;
+    margin: 0 14px;
+    padding: 4px 6px;
+}
+
+.journal-tab:hover, .journal-button:hover {
+    color: rgb(255, 255, 255);
+}
+
+.journal-tab--on {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-bottom-width: 2px;
+    border-color: rgb(240, 232, 214);
+}
+
+.journal-pages {
+    flex-direction: row;
+    justify-content: center;
+    flex-grow: 1;
+    max-height: 760px;
+}
+
+.paper {
+    background-color: rgb(230, 220, 198);
+    color: rgb(42, 46, 70);
+    padding: 26px 32px;
+    margin: 0 18px;
+    border-radius: 2px;
+    border-bottom-width: 3px;
+    border-color: rgba(0, 0, 0, 0.3);
+}
+
+.paper--left {
+    width: 640px;
+    rotate: -0.6deg;
+}
+
+.paper--right {
+    width: 700px;
+    rotate: 0.5deg;
+}
+
+.paper-title {
+    font-size: 36px;
+    -unity-font-style: bold;
+    color: rgb(28, 32, 56);
+    margin-bottom: 10px;
+}
+
+.paper-title--small {
+    font-size: 26px;
+    margin-bottom: 0;
+}
+
+.paper-head {
+    flex-direction: row;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 10px;
+}
+
+.paper-note {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(58, 90, 138, 0.85);
+}
+
+.paper-rule {
+    height: 2px;
+    background-color: rgba(58, 90, 138, 0.25);
+    margin: 14px 0;
+}
+
+.goal-row {
+    flex-direction: row;
+    margin: 5px 0;
+}
+
+.goal-key {
+    width: 130px;
+    font-size: 13px;
+    letter-spacing: 1.5px;
+    color: rgb(58, 90, 138);
+    padding-top: 4px;
+}
+
+.goal-key--now {
+    color: rgb(200, 60, 52);
+}
+
+.goal-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.rule-row {
+    flex-direction: row;
+    margin: 6px 0;
+}
+
+.rule-num {
+    width: 30px;
+    font-size: 19px;
+    color: rgb(58, 90, 138);
+}
+
+.rule-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.rule-text--unknown {
+    color: rgba(58, 90, 138, 0.5);
+    -unity-font-style: italic;
+}
+
+.house-map {
+    flex-grow: 1;
+    min-height: 420px;
+    margin-top: 10px;
+}
+
+.map-label {
+    font-size: 12px;
+    -unity-font-style: bold;
+    letter-spacing: 1px;
+}
+
+.map-label--hazard { color: rgb(200, 52, 44); }
+.map-label--ink { color: rgb(40, 44, 70); }
+.map-label--gold { color: rgb(150, 105, 20); }
+.map-label--blue { color: rgb(48, 76, 128); }
+
+.map-legend {
+    flex-direction: row;
+    margin-top: 10px;
+}
+
+.legend {
+    font-size: 15px;
+    margin-right: 22px;
+}
+
+.legend--red { color: rgb(200, 52, 44); }
+.legend--gold { color: rgb(150, 105, 20); }
+.legend--blue { color: rgb(48, 76, 128); }
+
+.journal-settings {
+    display: none;
+    flex-grow: 1;
+    justify-content: center;
+}
+
+.journal-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 20px;
+}
+
+.journal-button--main {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-width: 1.5px;
+    border-color: rgba(240, 232, 214, 0.6);
+    border-radius: 16px;
+    padding: 4px 22px;
+}
+
+.journal-hint {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255, 176, 112, 0.8);
+    margin-top: 8px;
+}
+/* ---- Lights-out card (ch12 B5): bottom centre, a few seconds ------------------------------------ */
+.lights-out {
+    position: absolute;
+    bottom: 260px;
+    left: 0;
+    right: 0;
+    align-items: center;
+    opacity: 0;
+    translate: 0 10px;
+    transition-duration: 0.6s;
+}
+
+.lights-out--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.lo-kicker {
+    font-size: 14px;
+    letter-spacing: 6px;
+    color: rgba(255, 176, 112, 0.9);
+    -unity-font-style: bold;
+    margin-bottom: 6px;
+}
+
+.lo-who {
+    font-size: 30px;
+    color: rgb(255, 233, 196);
+    -unity-font-style: bold;
+}
+
+.lo-goal {
+    font-size: 22px;
+    color: rgb(240, 232, 214);
+    margin-top: 4px;
+}
+
+.lo-night {
+    font-size: 18px;
+    -unity-font-style: italic;
+    color: rgba(143, 227, 255, 0.85);
+    margin-top: 4px;
+}
+
+/* ---- Rule cards (ch12 B6-B11): letter paper over a slowed dream --------------------------------- */
+.rule-card {
+    position: absolute;
+    left: 0;
+    right: 0;
+    bottom: 110px;
+    align-items: center;
+    opacity: 0;
+    translate: 0 16px;
+    transition-duration: 0.3s;
+}
+
+.rule-card--on {
+    opacity: 1;
+    translate: 0 0;
+}
+
+.rule-card-inner {
+    width: 620px;
+    background-color: rgb(230, 220, 198);
+    padding: 20px 30px 16px 30px;
+    border-radius: 2px;
+    border-left-width: 5px;
+    border-color: rgb(255, 162, 58);
+    rotate: -0.4deg;
+}
+
+.rule-kicker {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgb(58, 90, 138);
+    -unity-font-style: bold;
+}
+
+.rule-headline {
+    font-size: 30px;
+    color: rgb(28, 32, 56);
+    -unity-font-style: bold;
+    white-space: normal;
+    margin: 4px 0 6px 0;
+}
+
+.rule-diagram {
+    height: 70px;
+    margin: 4px 0;
+}
+
+.rule-body {
+    font-size: 20px;
+    color: rgb(42, 46, 70);
+    white-space: normal;
+}
+
+.rule-footer {
+    font-size: 13px;
+    color: rgba(58, 90, 138, 0.8);
+    margin-top: 12px;
+    -unity-font-style: italic;
+}
+
+/* ---- Chime card (ch12 B8): the dream pauses at each hour --------------------------------------- */
+.chime {
+    background-color: rgba(10, 12, 26, 0.72);
+}
+
+.chime-inner {
+    width: 760px;
+    background-color: rgb(230, 220, 198);
+    padding: 28px 40px 22px 40px;
+    border-radius: 2px;
+    rotate: 0.4deg;
+}
+
+.chime-kicker {
+    font-size: 14px;
+    letter-spacing: 4px;
+    color: rgb(58, 90, 138);
+    -unity-font-style: bold;
+}
+
+.chime-title {
+    font-size: 38px;
+    -unity-font-style: bold;
+    color: rgb(28, 32, 56);
+    margin: 4px 0 16px 0;
+}
+
+.chime-rows {
+    margin-bottom: 14px;
+}
+
+.chime-row {
+    flex-direction: row;
+    margin: 5px 0;
+}
+
+.chime-key {
+    width: 140px;
+    font-size: 15px;
+    -unity-font-style: bold;
+    color: rgb(58, 90, 138);
+    padding-top: 3px;
+}
+
+.chime-text {
+    flex-shrink: 1;
+    font-size: 19px;
+    white-space: normal;
+    color: rgb(36, 40, 62);
+}
+
+.chime-keys {
+    font-size: 15px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    color: rgb(190, 110, 40);
+    -unity-text-align: middle-center;
+    margin-top: 6px;
+}
+/* ---- Lull ring words (pack T08): the outcome in words, never colour alone ------------------------ */
+.ring-tag {
+    position: absolute;
+    -unity-text-align: upper-center;
+    font-size: 17px;
+    letter-spacing: 2px;
+    -unity-font-style: bold;
+    color: rgb(255, 196, 140);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+
+.ring-tag--red { color: rgb(255, 110, 100); }
+.ring-tag--gold { color: rgb(255, 210, 120); }
+
+.ring-tag2 {
+    position: absolute;
+    -unity-text-align: upper-center;
+    font-size: 15px;
+    letter-spacing: 2px;
+    color: rgb(255, 110, 100);
+    text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9);
+}
+/* ---- "How it happened" (pack T09, ch12): words on the left, the real house on the right ---------- */
+.end {
+    background-color: rgba(12, 8, 14, 0.88);
+}
+
+.end-columns {
+    flex-direction: row;
+    align-items: center;
+    justify-content: center;
+}
+
+.end-words {
+    width: 600px;
+    margin-right: 50px;
+}
+
+.end-kicker {
+    font-size: 15px;
+    letter-spacing: 3px;
+    color: rgb(255, 110, 100);
+    -unity-font-style: bold;
+    margin-bottom: 8px;
+}
+
+.end-kicker--won {
+    color: rgb(255, 196, 120);
+}
+
+.end .verdict {
+    -unity-text-align: upper-left;
+    font-size: 52px;
+    margin-bottom: 20px;
+}
+
+.end-row {
+    flex-direction: row;
+    margin: 6px 0;
+}
+
+.end-key {
+    width: 120px;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.55);
+    padding-top: 4px;
+}
+
+.end-text {
+    flex-shrink: 1;
+    font-size: 21px;
+    white-space: normal;
+    color: rgb(236, 228, 210);
+}
+
+.end-text--next {
+    color: rgb(255, 190, 110);
+}
+
+.end-stats {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.55);
+    margin-top: 18px;
+}
+
+.end-map-panel {
+    width: 620px;
+    background-color: rgb(20, 22, 34);
+    border-width: 1px;
+    border-color: rgba(230, 220, 198, 0.25);
+    border-radius: 6px;
+    padding: 16px 20px;
+}
+
+.end-map-title {
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(230, 220, 198, 0.7);
+    margin-bottom: 10px;
+}
+
+.end-map {
+    height: 430px;
+}
+
+.end-hits {
+    font-size: 13px;
+    letter-spacing: 1px;
+    color: rgba(230, 220, 198, 0.7);
+    margin-top: 10px;
+}
+
+.end-buttons {
+    flex-direction: row;
+    justify-content: center;
+    margin-top: 34px;
+}
+
+.end-button {
+    background-color: rgba(0, 0, 0, 0);
+    border-width: 0;
+    color: rgba(230, 220, 198, 0.75);
+    font-size: 22px;
+    margin: 0 18px;
+}
+
+.end-button:hover {
+    color: rgb(255, 255, 255);
+}
+
+.end-button--main {
+    color: rgb(240, 232, 214);
+    -unity-font-style: bold;
+    border-width: 1.5px;
+    border-color: rgba(240, 232, 214, 0.6);
+    border-radius: 18px;
+    padding: 4px 24px;
+}
+
+.end-hint {
+    font-size: 14px;
+    letter-spacing: 3px;
+    color: rgba(255, 176, 112, 0.8);
+    margin-top: 10px;
+}
+
+.map-label--num { color: rgb(30, 34, 54); font-size: 11px; }
+.map-label--num-hurt { color: rgb(255, 255, 255); font-size: 11px; }
+/* ---- the push caption (pack T11): a line under the hazard banner whenever she is shoved ---------- */
+.push-caption {
+    position: absolute;
+    top: 168px;
+    left: 0;
+    right: 0;
+    -unity-text-align: middle-center;
+    font-size: 17px;
+    letter-spacing: 3px;
+    -unity-font-style: bold;
+    color: rgb(255, 233, 196);
+    text-shadow: 0 2px 6px rgba(0, 0, 0, 0.9);
+}
+
+.push-caption--red {
+    color: rgb(255, 122, 46);
+}
+/* ---- focus ring for gamepad / keyboard navigation of the menus -------------------------------------- */
+.end-button:focus, .journal-button:focus, Button:focus {
+    border-color: rgb(255, 196, 107);
+    border-width: 2px;
+}
+/* ---- Stir (pack N03): the eye and pips, bottom left; the dream dims while she surfaces -------------- */
+.stir-word {
+    position: absolute;
+    left: 70px;
+    top: 0;
+    font-size: 13px;
+    letter-spacing: 2px;
+    color: rgba(255, 233, 196, 0.8);
+    -unity-font-style: bold;
+    margin: 0;
+    padding: 0;
+}
+
+.stir-word--warn {
+    color: rgb(255, 122, 46);
+}
+
+.surfacing-dim {
+    position: absolute;
+    left: 0;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgb(4, 2, 10);
+    opacity: 0;
+}
+/* ---- side notes (ch12 B7, B11): no slow-down, right edge, fade after 6 s ----------------------------- */
+.side-note {
+    position: absolute;
+    right: 48px;
+    top: 300px;
+    width: 340px;
+    padding: 14px 18px;
+    background-color: rgba(230, 220, 198, 0.94);
+    border-left-width: 4px;
+    border-left-color: rgb(255, 162, 58);
+    color: rgb(30, 36, 51);
+    font-size: 17px;
+    white-space: normal;
+    border-radius: 3px;
+}
+.end-assist {
+    font-size: 15px;
+    color: rgba(230, 220, 198, 0.8);
+    -unity-font-style: italic;
+    margin-top: 12px;
+    -unity-text-align: middle-center;
+}
+/* ---- title menu (T16) ---- */
+.title-menu { align-items: center; margin-top: 18px; }
+.menu-main {
+    font-size: 30px; -unity-font-style: bold; color: rgb(255, 233, 196);
+    background-color: rgba(255, 162, 58, 0.16); border-width: 2px; border-color: rgb(255, 196, 107);
+    border-radius: 26px; padding: 8px 46px; min-width: 260px;
+}
+.menu-main:hover, .menu-main:focus { background-color: rgba(255, 162, 58, 0.32); }
+.menu-place { font-size: 15px; color: rgba(230, 220, 198, 0.85); -unity-text-align: middle-center; margin-top: 8px; -unity-font-style: italic; }
+.menu-row { flex-direction: row; justify-content: center; margin-top: 12px; }
+.menu-item {
+    font-size: 17px; color: rgba(230, 220, 198, 0.8); background-color: rgba(0, 0, 0, 0);
+    border-width: 0; border-bottom-width: 1px; border-color: rgba(0, 0, 0, 0); margin: 0 12px; padding: 4px 6px;
+}
+.menu-item:hover, .menu-item:focus { color: rgb(255, 196, 107); border-color: rgb(255, 196, 107); }
+.menu-comfort { font-size: 12px; color: rgba(230, 220, 198, 0.55); -unity-text-align: middle-center; margin-top: 14px; letter-spacing: 1px; }
+/* ---- title card as a main menu over the room (ch12 §5.7: key art with a left gradient) ---- */
+.card--title { background-color: rgba(0, 0, 0, 0); justify-content: center; align-items: flex-start; }
+.title-shade { position: absolute; left: 0; top: 0; bottom: 0; width: 62%; }
+.card--title .card-inner { width: 640px; margin-left: 96px; align-items: flex-start; }
+.card--title .title { font-size: 76px; letter-spacing: 14px; -unity-text-align: middle-left; margin-bottom: 2px; color: rgb(255, 233, 196); }
+.tagline { font-size: 22px; -unity-font-style: italic; color: rgb(255, 196, 107); margin-bottom: 10px; -unity-text-align: middle-left; }
+.card--title .subtitle { margin-bottom: 26px; font-size: 13px; letter-spacing: 5px; }
+.card--title .story { -unity-text-align: middle-left; font-size: 18px; margin-bottom: 9px; }
+.card--title .controls { justify-content: flex-start; margin-top: 12px; }
+.card--title .title-menu { align-items: flex-start; }
+.card--title .menu-place { -unity-text-align: middle-left; }
+.card--title .menu-row { justify-content: flex-start; margin-left: -12px; }
+.card--title .begin { -unity-text-align: middle-left; }
+.card--title .menu-comfort { -unity-text-align: middle-left; }
+.card--title .intro-progress { -unity-text-align: middle-left; }
+/* ---- caption size setting (S / M / L / XL) ---- */
+.text-s .prompt-text { font-size: 15px; }  .text-s .push-caption { font-size: 13px; }  .text-s .side-note { font-size: 13px; }
+.text-l .prompt-text { font-size: 22px; }  .text-l .push-caption { font-size: 19px; }  .text-l .side-note { font-size: 18px; }
+.text-xl .prompt-text { font-size: 27px; } .text-xl .push-caption { font-size: 23px; } .text-xl .side-note { font-size: 21px; }
+/* dropdowns in Settings: dark field, light text, so the choice is readable */
+.setting .unity-base-popup-field__input {
+    background-color: rgba(14, 16, 32, 0.9);
+    border-color: rgba(143, 227, 255, 0.5);
+    border-width: 1px;
+    border-radius: 3px;
+}
+.setting .unity-base-popup-field__text { color: rgb(230, 220, 198); font-size: 16px; }
+.setting .unity-base-popup-field__arrow { -unity-background-image-tint-color: rgb(143, 227, 255); }
+.settings { background-color: rgba(14, 16, 32, 0.78); }
+/* ---- the title's "Last time" note, top right (ch12 §5.7) ---- */
+.last-time { position: absolute; top: 56px; right: 64px; width: 380px; padding: 14px 18px; background-color: rgba(14, 16, 32, 0.72); border-left-width: 2px; border-color: rgb(255, 196, 107); }
+.last-time-k { font-size: 12px; letter-spacing: 3px; color: rgb(255, 196, 107); margin-bottom: 6px; }
+.last-time-text { font-size: 15px; color: rgba(230, 220, 198, 0.92); white-space: normal; }
+/* ---- the tag over Wren ---- */
+.wren-tag { position: absolute; width: 300px; -unity-text-align: middle-center; font-size: 13px; letter-spacing: 3px; color: rgba(255, 233, 196, 0.82); -unity-font-style: bold; text-shadow: 0 1px 3px rgba(0, 0, 0, 0.9); }
+.wren-tag--red { color: rgb(255, 122, 46); }
+.text-l .wren-tag { font-size: 16px; } .text-xl .wren-tag { font-size: 19px; } .text-s .wren-tag { font-size: 11px; }
+/* the edge tell: a wind-up off screen (FEEL_AUDIT #5) */
+.tell-arrow { position: absolute; width: 48px; height: 48px; font-size: 40px; -unity-text-align: middle-center; color: rgb(255, 178, 74); text-shadow: 0 0 6px rgba(0, 0, 0, 0.9); }
+.tell-arrow--locked { color: rgb(255, 238, 210); }

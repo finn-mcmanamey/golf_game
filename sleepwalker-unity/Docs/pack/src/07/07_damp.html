@@ -1,0 +1,39 @@
+<!DOCTYPE html><html><head><meta charset="utf-8"><style>html,body{margin:0;background:#000;overflow:hidden}</style>
+<script type="importmap">{"imports":{"three":"/render/node_modules/three/build/three.module.js","three/addons/":"/render/node_modules/three/examples/jsm/"}}</script></head><body>
+<script type="module">
+// 07 Undertow damp creeping up a real wall: the same wallpaper as the benchmark bedroom, lit by a bedside lamp.
+import { THREE, Pipeline, makeRenderer, wallpaperTex, floorTex, floorRough, woodTex, canvasTex, done } from './07_lib.js';
+import { DAMP, patchDamp } from './07_damp.js';
+const W = innerWidth, H = innerHeight, r = makeRenderer(W, H);
+const scene = new THREE.Scene(); scene.background = new THREE.Color(0, 0, 0);
+const paper = patchDamp(new THREE.MeshStandardMaterial({ map: wallpaperTex(3, '#8a9279', '#5d6a55', [2.6, 1.15]), roughness: 0.9 }));
+const back = new THREE.Mesh(new THREE.PlaneGeometry(4.2, 2.7), paper); back.position.set(0.1, 1.35, 0); back.receiveShadow = true; scene.add(back);
+const side = new THREE.Mesh(new THREE.PlaneGeometry(3, 2.7), paper); side.rotation.y = Math.PI / 2; side.position.set(-2.0, 1.35, 1.5); side.receiveShadow = true; scene.add(side);
+const floor = new THREE.Mesh(new THREE.PlaneGeometry(6, 5), new THREE.MeshStandardMaterial({ map: floorTex(5, [1.2, 1.2]), roughnessMap: floorRough(5, [1.2, 1.2]), roughness: 0.6 })); floor.rotation.x = -Math.PI / 2; floor.position.set(0, 0, 2); floor.receiveShadow = true; scene.add(floor);
+const trim = new THREE.MeshStandardMaterial({ color: 0xcdc4ad, roughness: 0.5 });
+const sk1 = new THREE.Mesh(new THREE.BoxGeometry(4.2, 0.16, 0.03), trim); sk1.position.set(0.1, 0.08, 0.015); scene.add(sk1);
+const sk2 = new THREE.Mesh(new THREE.BoxGeometry(0.03, 0.16, 3), trim); sk2.position.set(-1.985, 0.08, 1.5); scene.add(sk2);
+// framed photograph (a lake at dusk), tilted on its nail; and a light switch
+const photo = canvasTex(256, (g, S) => { const gr = g.createLinearGradient(0, 0, 0, S); gr.addColorStop(0, '#4b5b6b'); gr.addColorStop(0.55, '#a3907a'); gr.addColorStop(0.56, '#2e3a40'); gr.addColorStop(1, '#1d2428'); g.fillStyle = gr; g.fillRect(0, 0, S, S);
+  g.fillStyle = 'rgba(20,24,24,0.95)'; g.beginPath(); g.moveTo(0, S * 0.56); for (let x = 0; x <= S; x += 6) g.lineTo(x, S * 0.5 - Math.abs(Math.sin(x * 0.03)) * 18); g.lineTo(S, S * 0.56); g.fill();
+  g.fillStyle = 'rgba(240,230,200,0.7)'; g.fillRect(S * 0.3, S * 0.6, 4, 30); g.fillRect(S * 0.31, S * 0.6, 26, 3); });
+const fr = new THREE.Group(); const fm = new THREE.MeshStandardMaterial({ map: woodTex(9, [44, 30, 20]), roughness: 0.45 });
+fr.add(new THREE.Mesh(new THREE.BoxGeometry(0.5, 0.4, 0.03), fm)); const ph = new THREE.Mesh(new THREE.PlaneGeometry(0.42, 0.32), new THREE.MeshStandardMaterial({ map: photo, roughness: 0.15 })); ph.position.z = 0.016; fr.add(ph);
+fr.position.set(0.55, 1.72, 0.03); fr.rotation.z = -0.07; fr.traverse((o) => o.castShadow = true); scene.add(fr);
+const sw = new THREE.Mesh(new THREE.BoxGeometry(0.08, 0.12, 0.015), new THREE.MeshStandardMaterial({ color: 0xe8e2d2, roughness: 0.35 })); sw.position.set(1.55, 1.2, 0.008); scene.add(sw);
+// a puddle at the skirting
+const pud = new THREE.Mesh(new THREE.CircleGeometry(0.6, 48), new THREE.MeshStandardMaterial({ color: 0x050605, roughness: 0.04, transparent: true, opacity: 0.6 })); pud.rotation.x = -Math.PI / 2; pud.scale.set(1.2, 0.3, 1); pud.position.set(0.9, 0.003, 0.2); scene.add(pud);
+// lighting: warm lamp from the left (grazing, so wet sheen and blisters read), cool fill from the window behind camera
+const lamp = new THREE.PointLight(0xffa25a, 3.2, 0, 2); lamp.position.set(-1.5, 1.0, 1.0); lamp.castShadow = true; lamp.shadow.mapSize.set(1024, 1024); lamp.shadow.bias = -0.002; scene.add(lamp);
+const shadeMat = new THREE.MeshStandardMaterial({ color: 0xe0c9a0, emissive: new THREE.Color(1, 0.6, 0.3), emissiveIntensity: 1.4, side: THREE.DoubleSide });
+const shade = new THREE.Mesh(new THREE.CylinderGeometry(0.1, 0.17, 0.19, 32, 1, true), shadeMat); shade.position.set(-1.5, 1.06, 1.0); scene.add(shade);
+const tbl = new THREE.Mesh(new THREE.BoxGeometry(0.45, 0.62, 0.42), new THREE.MeshStandardMaterial({ map: woodTex(2), roughness: 0.55 })); tbl.position.set(-1.55, 0.31, 1.0); tbl.castShadow = true; scene.add(tbl);
+const base = new THREE.Mesh(new THREE.CylinderGeometry(0.03, 0.07, 0.3, 20), new THREE.MeshStandardMaterial({ color: 0x8a6a3a, metalness: 0.9, roughness: 0.35 })); base.position.set(-1.5, 0.77, 1.0); scene.add(base);
+const moon = new THREE.DirectionalLight(0x8fa8ff, 0.5); moon.position.set(2, 3, 5); scene.add(moon);
+scene.add(new THREE.HemisphereLight(0x2a3548, 0x0e0a08, 0.25));
+DAMP.uLevel.value = 0.95; DAMP.uTime.value = 2.0;
+const cam = new THREE.PerspectiveCamera(50, W / H, 0.05, 40); cam.position.set(0.9, 1.25, 2.6); cam.lookAt(-0.35, 0.95, 0);
+const fog = { density: 0.05, falloff: 0.3, noiseAmt: 0.5, noiseScale: 1.2, ambient: [0.01, 0.012, 0.02], lamps: [{ pos: lamp.position.clone(), color: [0.5, 0.28, 0.12] }], lampG: 0.2, maxDist: 8, box: [[-2, 0, 0], [3, 2.7, 4]] };
+const pipe = new Pipeline(r, scene, cam, W, H, fog, { exposure: 1.35, aoRadius: 0.3 });
+pipe.time = 2; pipe.render(); done();
+</script></body></html>

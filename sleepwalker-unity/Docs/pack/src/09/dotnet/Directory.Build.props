@@ -1,0 +1,10 @@
+<Project>
+  <!-- Match what Unity 6 compiles: C# 9 against .NET Standard 2.1. Catches syntax Unity can't build before Unity ever sees it. -->
+  <PropertyGroup>
+    <LangVersion>9.0</LangVersion>
+    <Nullable>disable</Nullable>
+    <ImplicitUsings>disable</ImplicitUsings>
+    <TreatWarningsAsErrors>true</TreatWarningsAsErrors>
+    <EnableDefaultCompileItems>false</EnableDefaultCompileItems>
+  </PropertyGroup>
+</Project>
